@@ -1,0 +1,62 @@
+{
+  "schema": 3,
+  "course": {
+    "id": "equipment",
+    "label": "Equipment"
+  },
+  "exam": {
+    "id": "final",
+    "label": "Final Exam"
+  },
+  "canonicalBank": null,
+  "banks": [],
+  "studioSources": [
+    {
+      "key": "efb1",
+      "bankId": "bank1",
+      "label": "Equipment Final Exam",
+      "groupLabel": "Equipment Final Exam",
+      "data": "questions.json",
+      "format": "canonical",
+      "count": 348,
+      "sets": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "setLabels": {
+        "1": "Anesthesia outside the OR (NORA, MRI, altitude)",
+        "2": "Neuromuscular monitoring",
+        "3": "Neuromonitoring (EEG, evoked potentials, ICP, cerebral oximetry)",
+        "4": "ECG rhythms and conduction",
+        "5": "ECG ischemia, leads and intraoperative monitoring"
+      }
+    }
+  ],
+  "sync": {
+    "schema": 1,
+    "mode": "local-first",
+    "studioStorageKey": "mbu_studio_equipment_final_v1",
+    "metadataKey": "mbu_sync_meta_v1",
+    "deviceKey": "mbu_device_id_v1",
+    "adapterApi": "MBUSync.registerAdapter(name, adapter)"
+  },
+  "sessionEnvironment": "equipment-final-v1",
+  "defaultBankEngine": "canonical",
+  "bankPage": "bank.html",
+  "uidNamespace": "equipment-final",
+  "studio": {
+    "sourceMode": "unified",
+    "label": "Equipment Final Exam",
+    "topicField": "topic",
+    "emptyTopicsMeansAll": true
+  },
+  "contentTaxonomy": {
+    "topics": [],
+    "sourceTitles": [
+      "Equipment Final Exam"
+    ]
+  }
+}
