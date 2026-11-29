@@ -17,6 +17,7 @@ async function buildIndex(){
   const roots=[
     {path:'equipment/exam-1/',course:'Equipment & Hazards'},
     {path:'equipment/exam-2/',course:'Equipment Exam 2'},
+    {path:'equipment/final/',course:'Equipment Final Exam'},
     {path:'basic-principles/exam-1/',course:'Basic Principles'},
     {path:'pharm/clinical-pharm/',course:'Clinical Pharmacology'}
   ];
