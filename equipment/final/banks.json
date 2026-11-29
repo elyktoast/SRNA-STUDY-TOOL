@@ -14,11 +14,34 @@
     {
       "key": "efb1",
       "bankId": "bank1",
-      "label": "Equipment Final Exam",
+      "label": "Equipment Final Exam — Questions 1–348",
       "groupLabel": "Equipment Final Exam",
       "data": "questions.json",
       "format": "canonical",
       "count": 348,
+      "sets": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "setLabels": {
+        "1": "Anesthesia outside the OR (NORA, MRI, altitude)",
+        "2": "Neuromuscular monitoring",
+        "3": "Neuromonitoring (EEG, evoked potentials, ICP, cerebral oximetry)",
+        "4": "ECG rhythms and conduction",
+        "5": "ECG ischemia, leads and intraoperative monitoring"
+      }
+    },
+    {
+      "key": "efb2",
+      "bankId": "bank2",
+      "label": "Equipment Final Exam — Questions 349–500",
+      "groupLabel": "Equipment Final Exam",
+      "data": "questions-2.json",
+      "format": "canonical",
+      "count": 152,
       "sets": [
         1,
         2,
@@ -56,7 +79,8 @@
   "contentTaxonomy": {
     "topics": [],
     "sourceTitles": [
-      "Equipment Final Exam"
+      "Equipment Final Exam",
+      "Equipment Final Exam — Additional Questions"
     ]
   }
 }
