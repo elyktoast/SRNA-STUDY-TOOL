@@ -41,6 +41,8 @@ jobs:
         run: node scripts/test-equipment-exam2.mjs
       - name: Validate Equipment Final Exam integration
         run: node scripts/test-equipment-final.mjs
+      - name: Validate Basic Principles Final Exam integration
+        run: node scripts/test-basic-principles-final.mjs
       - name: Validate question content integrity
         run: npm run test:content
       - name: Verify content revisions and learner-history isolation

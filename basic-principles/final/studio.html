@@ -1,0 +1,486 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Final Exam Study Studio</title><style>
+:root{--p:#1a365d;--pl:#2b6cb0;--b:#d7e0ea;--bg:#edf2f7;--mut:#718096;--soft:#f8fafc;--ok:#22543d;--bad:#9b2c2c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#1a202c}
+.wrap{max-width:1180px;margin:auto;padding:22px 18px 40px}
+body.mbu-quiz-active>.wrap>.top{display:none}
+body.mbu-quiz-active>.wrap{max-width:1040px;padding:20px}
+.panel{background:#fff;border:1px solid #dbe4ee;border-radius:16px;padding:24px;box-shadow:0 2px 12px #0f172a0d;margin-bottom:16px}
+.top{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+#studioTitle{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.btn{border:0;border-radius:9px;padding:10px 14px;font-weight:750;cursor:pointer;background:var(--p);color:#fff;transition:transform .08s ease,box-shadow .14s ease,background .14s ease}
+.btn:hover{box-shadow:0 3px 10px #0f172a1a}
+.btn:active{transform:translateY(1px)}
+.btn.out{background:#fff;color:var(--p);border:1px solid #b7c5d5}
+.btn.out:hover{background:#f8fafc}
+.btn.bad{background:var(--bad)}
+.btn:disabled{opacity:.48;cursor:not-allowed;box-shadow:none;transform:none}
+.mut{color:var(--mut);font-size:.88rem;line-height:1.45}
+.hidden{display:none!important}
+.controls{display:flex;gap:8px;flex-wrap:wrap}
+.resume-active-row{display:flex;gap:10px;align-items:stretch;margin-bottom:16px}.resume-active-main{flex:1;text-align:left}.resume-active-end{margin-left:auto;white-space:nowrap;padding-inline:18px}@media(max-width:620px){.resume-active-row{gap:8px}.resume-active-main{font-size:.9rem}.resume-active-end{padding-inline:12px}}
+.field{padding:10px 11px;border:1px solid #cbd5e0;border-radius:9px;background:#fff;font:inherit;color:#1a202c}
+.field:focus{border-color:#7aa2ce;box-shadow:0 0 0 3px #2b6cb01c;outline:none}
+.grid{display:grid;gap:12px}
+.card{border:1px solid var(--b);border-radius:12px;padding:15px}
+.pill{display:inline-block;padding:3px 8px;border-radius:999px;background:#edf2f7;color:#475569;font-size:.72rem;font-weight:800}
+.bar{height:8px;background:#e2e8f0;border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;background:#2b6cb0}
+.topic{display:grid;grid-template-columns:minmax(160px,240px) 58px 1fr;gap:9px;align-items:center;margin:9px 0}.analytics-group{margin:10px 0;border:1px solid #e2e8f0;border-radius:10px;padding:0 12px}.analytics-group summary{cursor:pointer;padding:12px 0;font-weight:800;color:#183153;list-style-position:inside}.analytics-group[open] summary{border-bottom:1px solid #edf2f7;margin-bottom:8px}
+.searchrow,.reportrow{padding:12px 0;border-bottom:1px solid #edf2f7}
+.searchrow:last-child,.reportrow:last-child{border-bottom:0}
+
+#home{padding:0;overflow:hidden}
+.studio-home-head{padding:24px 24px 18px;border-bottom:1px solid #edf2f7;background:linear-gradient(180deg,#fbfdff,#fff)}
+.studio-home-head h2{margin:0;color:#183153;font-size:1.25rem}
+.studio-home-head p{margin:5px 0 0;color:#718096;font-size:.9rem;line-height:1.45}
+.studio-home-body{display:grid;gap:22px;padding:22px 24px 26px}
+.studio-section{min-width:0}
+.studio-section+.studio-section{padding-top:22px;border-top:1px solid #e2e8f0}
+.studio-section__head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:12px}
+.studio-section__head h2{margin:0;font-size:1.08rem;color:#1e293b}
+.studio-section__head p{margin:3px 0 0;color:#718096;font-size:.82rem;line-height:1.4}
+.studio-section__meta{flex:none;color:#718096;font-size:.78rem;font-weight:700}
+
+.studio-quick-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.studio-quick-card{display:flex;min-width:0;min-height:142px;flex-direction:column;align-items:flex-start;padding:15px;border:1px solid #dbe4ee;border-radius:12px;background:#f8fafc}
+.studio-quick-card h3{margin:0 0 5px;font-size:.96rem;color:#1e293b}
+.studio-quick-card .mut{margin-bottom:12px;font-size:.8rem}
+.studio-quick-card .btn{margin-top:auto;width:100%;padding:8px 10px;font-size:.82rem}
+#resumeActive{display:block;width:100%;margin:0 0 14px;padding:13px 15px;text-align:left;border-radius:11px;background:#1a365d}
+#resumeActive:disabled{background:#94a3b8}
+
+.studio-builder-shell{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(270px,.62fr);gap:14px;align-items:start}
+.studio-builder-main,.studio-builder-options{min-width:0;border:1px solid #dbe4ee;border-radius:13px;background:#f8fafc}
+.studio-builder-main{padding:16px}
+.studio-builder-options{padding:16px;position:sticky;top:12px}
+.studio-builder-tabs{display:flex;gap:6px;margin-bottom:8px}
+.studio-builder-tabs .btn{padding:8px 11px;font-size:.82rem}
+#buildModeHelp{margin:0 0 13px}
+.pickbox{border:0;border-radius:0;padding:0;background:transparent}
+.pickbox h4{margin:0 0 10px;font-size:.93rem;color:#1e293b}
+.pickactions{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tiny{padding:5px 8px;font-size:.75rem}
+.checklist{display:grid;gap:6px;max-height:350px;overflow:auto;padding-right:5px}
+.checkitem{display:flex;gap:8px;align-items:flex-start;font-size:.86rem;line-height:1.35}
+.checkitem input{margin-top:2px}
+#sourceChecks>div{padding:10px 11px;margin:0 0 8px!important;background:#fff;border:1px solid #e2e8f0;border-radius:10px}
+#sourceChecks>div:last-child{margin-bottom:0!important}
+#sourceChecks label,#topicChecks label{padding:2px 0}
+.studio-option-label{display:block;margin:0 0 5px;color:#64748b;font-size:.76rem;font-weight:800}
+.studio-builder-options .field{width:100%;margin-bottom:12px}
+.studio-adaptive-card{margin:1px 0 14px;padding:11px;border:1px solid #d7e0ea;border-radius:10px;background:#fff}
+.studio-adaptive-card .checkitem{margin:0}
+.studio-adaptive-card .mut{display:block;margin-top:3px;font-size:.76rem}
+.studio-start-btn{width:100%;min-height:44px}
+.studio-builder-note{margin-top:9px;color:#718096;font-size:.78rem;line-height:1.45}
+
+.studio-secondary-grid{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:14px;align-items:start}
+.studio-analytics-card{min-width:0}
+.studio-analytics-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:0 0 16px}
+.studio-metric{padding:12px;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc}
+.studio-metric span{display:block;color:#718096;font-size:.72rem;font-weight:750}
+.studio-metric strong{display:block;margin-top:3px;color:#1a365d;font-size:1.12rem}
+#analytics{max-width:820px}
+#analytics h3{margin:17px 0 8px;font-size:.9rem;color:#475569}
+.studio-report-card{padding:15px;border:1px solid #e2e8f0;border-radius:12px;background:#f8fafc}
+.studio-report-card h3{margin:0 0 5px;font-size:.92rem}
+.studio-report-card .btn{width:100%;margin-top:11px;padding:8px 10px;font-size:.82rem}
+
+.studio-load-panel{margin:0;padding:12px 24px;border-bottom:1px solid #bee3f8;background:#ebf8ff}
+.studio-load-summary{font-weight:800;color:#1a365d}
+.studio-load-sources{display:grid;gap:6px;margin-top:8px}
+.studio-load-source{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.84rem}
+.studio-load-source .mut{font-size:.78rem}
+.studio-load-source.failed{color:#9b2c2c}
+.studio-load-source .btn{padding:5px 8px;font-size:.74rem}
+
+/* Search and reports */
+#search,#reports{max-width:900px;margin-left:auto;margin-right:auto}
+#search h2,#reports h2{margin-top:0;color:#183153}
+
+/* Exam 2 quiz header: compact progress-first presentation. */
+body.mbu-quiz-active #quiz .mbu-session-head{gap:10px}
+body.mbu-quiz-active #quiz .mbu-session-title{flex:1;min-width:220px}
+body.mbu-quiz-active #quiz #sessionBadge{font-weight:850;letter-spacing:.025em}
+body.mbu-quiz-active #quiz #qprog{font-weight:750}
+body.mbu-quiz-active #quiz .mbu-session-title::after{content:"";display:block;width:100%;height:6px;margin-top:9px;border-radius:99px;background:linear-gradient(to right,#3478d4 var(--exam2-progress,0%),#e2e8f0 var(--exam2-progress,0%))}
+@media(max-width:650px){body.mbu-quiz-active #quiz .mbu-session-title{min-width:0;width:100%}}
+
+/* Exam 2 Design 2: focused card, compact toolbar, consistent controls. */
+body.mbu-quiz-active #studioHomeNav{display:none!important}
+body.mbu-quiz-active #quiz{max-width:1040px;padding:20px 24px 18px;border:1px solid #dbe4ee!important;border-radius:14px!important;box-shadow:0 8px 26px #1a365d12}
+body.mbu-quiz-active #quiz .mbu-session-head{gap:12px;padding-bottom:12px;margin-bottom:12px}
+body.mbu-quiz-active #quiz .mbu-session-title{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 14px;width:100%;min-width:0}
+body.mbu-quiz-active #quiz #sessionBadge{justify-self:start;max-width:100%;padding:5px 12px;font-size:.82rem}
+body.mbu-quiz-active #quiz #qprog{justify-self:end;margin:0;white-space:nowrap;color:#183b68;font-size:.9rem}
+body.mbu-quiz-active #quiz .mbu-session-title::after{grid-column:1/-1;width:100%;margin:0;height:7px}
+body.mbu-quiz-active #quiz .mbu-session-actions{display:flex;align-items:center;gap:7px}
+body.mbu-quiz-active #quiz .mbu-session-actions .btn{min-height:34px;padding:7px 11px;border:1px solid #c6d4e4;border-radius:8px;background:#fff;color:#1a365d;font-size:.84rem;font-weight:750}
+body.mbu-quiz-active #quiz .mbu-session-actions .btn:hover{background:#edf5ff;border-color:#83a9d8}
+body.mbu-quiz-active #quiz .mbu-session-actions .mbu-return{margin-left:auto}
+body.mbu-quiz-active #quiz .mbu-quiz-stats{margin-bottom:13px;background:#f6f9fd;border-color:#dce7f3}
+body.mbu-quiz-active #quiz .mbu-quiz-stats>div{padding:8px 10px}
+body.mbu-quiz-active #quiz .stem{font-size:1.13rem;line-height:1.43;margin-bottom:7px}
+body.mbu-quiz-active #quiz .type{margin-bottom:6px}
+body.mbu-quiz-active #quiz .mbu-crossout-hint{margin-bottom:9px}
+body.mbu-quiz-active #quiz .options{gap:6px}
+body.mbu-quiz-active #quiz .opt{min-height:43px;border-radius:9px;padding:10px 12px}
+body.mbu-quiz-active #quiz .xo{border-radius:9px}
+body.mbu-quiz-active #quiz .controls{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid #e2e8f0;padding-top:12px;margin-top:12px}
+body.mbu-quiz-active #quiz .controls .row{display:flex;gap:8px;margin-left:auto}
+body.mbu-quiz-active #quiz .controls .btn{min-height:38px;padding:8px 14px;border-radius:8px}
+body.mbu-quiz-active #quiz .mbu-session-actions .btn:disabled{background:#e2e8f0;color:#64748b;border-color:#cbd5e1;cursor:not-allowed}
+body.mbu-quiz-active #quiz .opt:focus-visible,body.mbu-quiz-active #quiz .xo:focus-visible{outline:3px solid #7bb0ef;outline-offset:2px}
+body.mbu-quiz-active #quiz button:focus-visible{outline:3px solid #7bb0ef;outline-offset:2px}
+@media(max-width:650px){
+ body.mbu-quiz-active #quiz{padding:14px 12px}
+ body.mbu-quiz-active #quiz .mbu-session-title{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+ body.mbu-quiz-active #quiz .mbu-session-title .progress{margin:0;text-align:right}
+ body.mbu-quiz-active #quiz .mbu-session-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+ body.mbu-quiz-active #quiz .mbu-session-actions .btn{width:100%;padding:7px 3px;font-size:.75rem}
+ body.mbu-quiz-active #quiz .mbu-session-actions .mbu-return{grid-column:1/-1;margin:0}
+ body.mbu-quiz-active #quiz .mbu-session-title::after{grid-column:1/-1}
+ body.mbu-quiz-active #quiz .mbu-quiz-stats>div{padding:6px 5px;font-size:.79rem}
+ body.mbu-quiz-active #quiz .stem{font-size:1.03rem}
+}
+@media(max-width:380px){
+ body.mbu-quiz-active #quiz .mbu-session-title{grid-template-columns:1fr}
+ body.mbu-quiz-active #quiz #qprog{justify-self:start}
+}
+@media(prefers-reduced-motion:reduce){body.mbu-quiz-active #quiz .btn{transition:none}}
+
+
+/* Final polish: restrained tools, balanced viewport, intentional navigation. */
+body.mbu-quiz-active #quiz .mbu-session-actions .btn{background:#f8fafc;color:#254971;border-color:#cbd7e5;font-weight:700}
+body.mbu-quiz-active #quiz .mbu-session-actions .btn:hover{background:#eaf2fc;border-color:#8fb2dc}
+body.mbu-quiz-active #quiz .mbu-session-actions .btn:focus-visible{outline:3px solid #7bb0ef;outline-offset:2px}
+body.mbu-quiz-active #quiz .mbu-session-actions .mbu-return{background:#fff}
+body.mbu-quiz-active #quiz .controls{gap:12px}
+body.mbu-quiz-active #quiz .controls #studioPrev{margin-right:auto}
+body.mbu-quiz-active #quiz .controls #studioReset{background:#fff;color:#254971;border-color:#cbd7e5}
+body.mbu-quiz-active #quiz .controls #next{min-width:94px}
+@media(min-width:800px) and (min-height:720px){
+ body.mbu-quiz-active>.wrap{min-height:calc(100dvh - 200px);display:flex;flex-direction:column}
+ body.mbu-quiz-active #quiz:not(.hidden){flex:1;display:flex;flex-direction:column;min-height:0}
+ body.mbu-quiz-active #quiz .controls{margin-top:auto}
+}
+@media(max-width:650px){
+ body.mbu-quiz-active #quiz .mbu-session-actions{grid-template-columns:repeat(4,minmax(0,1fr))}
+ body.mbu-quiz-active #quiz .controls{flex-wrap:wrap}
+ body.mbu-quiz-active #quiz .controls #studioPrev{margin-right:auto}
+ body.mbu-quiz-active #quiz .controls #next{min-width:70px}
+}
+
+
+/* Builder layout repair: resume controls must not stretch as a flex-column sibling. */
+#home #exam2QuizBuilder #resumeActiveRow{display:flex;align-items:center;gap:8px;min-height:0;height:auto;padding:8px;margin:0 0 12px}
+#home #exam2QuizBuilder #resumeActiveRow .resume-active-main{display:flex;align-items:center;justify-content:flex-start;flex:1;min-height:42px;margin:0;padding:10px 14px;white-space:normal}
+#home #exam2QuizBuilder #resumeActiveRow .resume-active-end{flex:0 0 auto;align-self:center;min-height:42px;margin:0;padding:9px 15px}
+#home #exam2QuizBuilder .studio-builder-shell{grid-template-columns:minmax(0,1fr) minmax(245px,.54fr);gap:12px}
+#home #exam2QuizBuilder .studio-builder-main,#home #exam2QuizBuilder .studio-builder-options{min-width:0}
+#home #exam2QuizBuilder #topicChecks{max-height:min(39vh,330px);overflow-y:auto;overscroll-behavior:contain}
+#home #exam2QuizBuilder #topicChecks label{min-width:0;overflow-wrap:anywhere}
+#home #exam2QuizBuilder .exam2-topic-mastery{overflow-wrap:normal;line-height:1.35}
+@media(min-width:800px) and (min-height:570px){
+ #home.exam2-viewport-fit .studio-home-body{display:block!important;overflow:hidden}
+ #home.exam2-viewport-fit #exam2QuizBuilder{height:100%;max-height:100%;overflow-y:auto;scrollbar-gutter:stable}
+ #home.exam2-viewport-fit[data-e2-active="quick"] #studioQuickModes,
+ #home.exam2-viewport-fit[data-e2-active="progress"] #exam2Progress{height:100%;max-height:100%;overflow-y:auto}
+ #home.exam2-viewport-fit #exam2QuizBuilder .studio-builder-options{position:sticky;top:0;align-self:start}
+}
+@media(max-width:900px){
+ #home #exam2QuizBuilder .studio-builder-shell{grid-template-columns:1fr}
+ #home #exam2QuizBuilder .studio-builder-options{position:static}
+}
+@media(max-width:550px){
+ #home #exam2QuizBuilder #resumeActiveRow{flex-wrap:wrap}
+ #home #exam2QuizBuilder #resumeActiveRow .resume-active-main{flex-basis:100%}
+ #home #exam2QuizBuilder #resumeActiveRow .resume-active-end{width:100%}
+}
+
+/* Active Studio and Adaptive sessions use bank1-quiz-ui.css for quiz-session chrome. */
+body.mbu-quiz-active #quiz{border:0;border-radius:10px}
+@media(max-width:1050px){
+  .studio-quick-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:900px){
+  .studio-builder-shell,.studio-secondary-grid{grid-template-columns:1fr}
+  .studio-builder-options{position:static}
+  .studio-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:650px){
+  .wrap{padding:10px}
+  body.mbu-quiz-active>.wrap{padding:10px}
+  .panel{padding:16px;border-radius:13px}
+  #home{padding:0}
+  .studio-home-head{padding:18px 16px 14px}
+  .studio-home-body{padding:16px}
+  .studio-quick-grid,.studio-analytics-summary{grid-template-columns:1fr 1fr}
+  .studio-quick-card{min-height:132px}
+  .studio-section__head{align-items:flex-start;flex-direction:column}
+  .topic{grid-template-columns:1fr 52px}
+  .topic .bar{grid-column:1/3}
+}
+@media(max-width:470px){
+  .studio-quick-grid,.studio-analytics-summary{grid-template-columns:1fr}
+  .studio-quick-card{min-height:0}
+}
+@media(prefers-reduced-motion:reduce){.btn{transition:none}}
+
+/* Exam 2 hybrid Studio: compact quick-start and modern focused builder. */
+.exam2-head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.exam2-kicker{font-size:.73rem;font-weight:850;letter-spacing:.09em;color:#386aa4;text-transform:uppercase;margin-bottom:7px}
+.exam2-head h2{font-size:1.45rem;margin:0;color:#142e51}
+.exam2-head p{max-width:620px}
+.exam2-head .btn{min-width:158px;text-decoration:none;text-align:center}
+.exam2-jump{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:12px 24px;border-bottom:1px solid #dfe7f1;background:#fff}
+.exam2-jump a{padding:8px 13px;border:1px solid #dce5ef;border-radius:9px;color:#254971;font-size:.83rem;font-weight:800;text-decoration:none;background:#f8fafc}
+.exam2-jump a:hover,.exam2-jump a:focus-visible{background:#e8f0fb;outline:2px solid transparent}
+#home .studio-home-body{gap:18px;padding:18px 24px 24px}
+#home .studio-section+.studio-section{padding-top:18px}
+#home .studio-quick-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#home .studio-quick-card{min-height:122px;padding:13px;background:#fff}
+#home .studio-quick-card h3{font-size:.92rem}
+#home .studio-quick-card .mut{min-height:30px;font-size:.76rem;margin-bottom:8px}
+#home .studio-quick-card .btn{font-size:.79rem}
+#home .studio-quick-card:first-child{border-color:#acc5e6;background:#f4f8fd}
+#home .studio-builder-shell{grid-template-columns:minmax(0,1.65fr) minmax(265px,.75fr)}
+#home .studio-builder-main,#home .studio-builder-options{background:#fff}
+#home .studio-builder-main{padding:14px 16px}
+#home .studio-builder-options{padding:15px}
+.exam2-topic-search{width:100%;margin:0 0 10px}
+.exam2-topic-status{color:#64748b;font-size:.76rem;margin-bottom:8px}
+#home #topicChecks{max-height:245px;overflow-y:auto;gap:4px}
+#home #topicChecks label{border-radius:8px;padding:8px 9px;background:#f7f9fc;border:1px solid #e6ebf3}
+#home #topicChecks label:hover{background:#eaf2fc}
+#home .studio-adaptive-card{padding:10px}
+#home .studio-builder-options .field{margin-bottom:9px}
+#home .studio-start-btn{background:#1f5cad}
+#home .studio-builder-note{font-size:.74rem}
+.exam2-progress-jump{font-size:.82rem;color:#2563a6;text-decoration:none;font-weight:800}
+@media(max-width:900px){#home .studio-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#home .studio-builder-shell{grid-template-columns:1fr}#home .studio-builder-options{position:static}}
+@media(max-width:550px){.exam2-jump{padding:10px 16px}#home .studio-home-body{padding:14px}#home .studio-quick-grid{grid-template-columns:1fr 1fr}#home .studio-quick-card{min-height:138px;padding:10px}.exam2-head .btn{width:100%}}
+@media(max-width:390px){#home .studio-quick-grid{grid-template-columns:1fr}#home .studio-quick-card{min-height:0}}
+
+/* Hybrid refinement: compact sections, sticky action and resumed-session emphasis. */
+.exam2-presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:2px 0 9px}
+.exam2-presets button{padding:8px 0;background:#f4f8fd;border:1px solid #c9d9ea;border-radius:8px;color:#1a365d;font:inherit;font-weight:800;cursor:pointer}
+.exam2-presets button[aria-pressed="true"]{color:#fff;background:#1a365d;border-color:#1a365d}
+.exam2-unseen{color:#255880;font-size:.82rem;font-weight:750;margin:4px 0 0}
+.exam2-topic-mastery{display:block;font-size:.74rem;font-weight:700;color:#5a718e;margin-left:24px;margin-top:3px}
+
+#home .studio-home-body{gap:12px;padding-top:14px}#home .studio-section+.studio-section{padding-top:14px}
+#home .studio-quick-card{min-height:106px}#home .studio-quick-card .mut{min-height:0}
+#home .studio-builder-options{position:sticky;top:12px;align-self:start}
+#home #topicChecks{max-height:202px}
+#home .exam2-match-count{font-size:.85rem;font-weight:800;color:#183b68;padding:9px 11px;background:#eaf2fc;border:1px solid #c9dcf5;border-radius:9px;margin:8px 0}
+#home .exam2-adaptive-note{display:block;font-size:.75rem;color:#475569;margin:5px 0 10px}
+#home .exam2-adaptive-inactive{opacity:.55}
+#home #resumeActiveRow{border:1px solid #98b8df;border-radius:12px;padding:8px;background:#ecf5ff;box-shadow:0 3px 12px #1c467313}
+#home #resumeActiveRow .resume-active-main{background:#183b68}
+#home #exam2QuizBuilder,#home #exam2Progress{scroll-margin-top:15px}
+@media(max-width:900px){#home .studio-builder-options{position:static}}
+
+/* Desktop: viewport-fit tabbed workspace, scroll only inside its active content. */
+@media(min-width:800px) and (min-height:570px){
+ body:not(.mbu-quiz-active)>.wrap{max-width:1240px;padding:10px 18px 0;overflow:visible}
+ body:not(.mbu-quiz-active) #home:not(.hidden){display:flex;flex-direction:column;min-height:0;margin:0}
+ body:not(.mbu-quiz-active) #home .studio-home-head{flex:none;padding:15px 24px 13px}
+ body:not(.mbu-quiz-active) #home .exam2-jump{flex:none;padding:10px 24px}
+ body:not(.mbu-quiz-active) #home .studio-home-body{display:flex;flex:1;min-height:0;overflow:hidden;padding:12px 24px 16px}
+ body:not(.mbu-quiz-active) #home.exam2-viewport-fit .studio-section{display:none;flex:1;min-width:0;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 5px 0 0;border:0;scrollbar-gutter:stable}
+ body:not(.mbu-quiz-active) #home.exam2-viewport-fit[data-e2-active="builder"] #exam2QuizBuilder,
+ body:not(.mbu-quiz-active) #home.exam2-viewport-fit[data-e2-active="quick"] #studioQuickModes,
+ body:not(.mbu-quiz-active) #home.exam2-viewport-fit[data-e2-active="progress"] #exam2Progress{display:block}
+ body:not(.mbu-quiz-active) #home .studio-builder-options{position:static}
+ body:not(.mbu-quiz-active) #home .studio-builder-shell{align-items:start}
+ body:not(.mbu-quiz-active) #home #topicChecks{max-height:min(34vh,330px)}
+}
+.exam2-workspace-tabs button{border:1px solid #dce5ef;border-radius:9px;background:#f8fafc;color:#254971;font:inherit;font-size:.84rem;font-weight:800;padding:9px 13px;cursor:pointer}
+.exam2-workspace-tabs button[aria-selected="true"]{background:#1a365d;color:white;border-color:#1a365d}
+.exam2-workspace-tabs button:focus-visible{outline:3px solid #83afe4;outline-offset:2px}
+@media(max-width:799px), (max-height:569px){#home .studio-section{display:block!important}#home .studio-home-body{display:grid}#home .exam2-jump{flex-wrap:wrap}}
+
+/* Study Studio desktop app-shell: the document never scrolls; active tab owns overflow. */
+@media(min-width:800px) and (min-height:570px){
+ html:has(body:not(.mbu-quiz-active) #home:not(.hidden)){height:100%;overflow:hidden}
+ body:not(.mbu-quiz-active):has(#home:not(.hidden)){height:100dvh;max-height:100dvh;overflow:hidden}
+ body:not(.mbu-quiz-active):has(#home:not(.hidden))>.wrap{height:auto;max-height:100dvh;padding-bottom:0}
+ body:not(.mbu-quiz-active) #home.exam2-viewport-fit{overflow:hidden;min-height:0}
+ body:not(.mbu-quiz-active) #home.exam2-viewport-fit .studio-home-body{overflow:hidden}
+ body:not(.mbu-quiz-active) #home.exam2-viewport-fit #exam2QuizBuilder,
+ body:not(.mbu-quiz-active) #home.exam2-viewport-fit #studioQuickModes,
+ body:not(.mbu-quiz-active) #home.exam2-viewport-fit #exam2Progress{overscroll-behavior:contain}
+ body:not(.mbu-quiz-active):has(#home.exam2-viewport-fit) footer{display:none}
+}
+
+/* Compact desktop builder: keep the entire settings card and Start Quiz in view. */
+@media (min-width:800px) and (min-height:750px){
+ #home.exam2-viewport-fit .studio-home-head{padding:9px 24px 8px}
+ #home.exam2-viewport-fit .studio-home-head p{margin-top:2px}
+ #home.exam2-viewport-fit .exam2-jump{padding:6px 24px;gap:6px}
+ #home.exam2-viewport-fit .exam2-workspace-tabs button{padding:6px 11px}
+ #home.exam2-viewport-fit .studio-home-body{padding:8px 22px 10px}
+ #home.exam2-viewport-fit #exam2QuizBuilder .studio-section__head{margin-bottom:5px}
+ #home.exam2-viewport-fit #exam2QuizBuilder .studio-section__head p{margin:0}
+ #home.exam2-viewport-fit #buildModeHelp{display:none}
+ #home.exam2-viewport-fit .studio-builder-shell{gap:10px}
+ #home.exam2-viewport-fit .studio-builder-main,
+ #home.exam2-viewport-fit .studio-builder-options{padding:11px 13px}
+ #home.exam2-viewport-fit .studio-builder-options .field{padding:7px 9px;margin-bottom:7px}
+ #home.exam2-viewport-fit .studio-builder-options .studio-option-label{margin-bottom:3px}
+ #home.exam2-viewport-fit .exam2-presets{margin:0 0 6px}
+ #home.exam2-viewport-fit .exam2-presets button{padding:6px 0}
+ #home.exam2-viewport-fit .studio-adaptive-card{padding:8px;margin:1px 0 7px}
+ #home.exam2-viewport-fit .studio-adaptive-card .mut{line-height:1.3}
+ #home.exam2-viewport-fit .studio-adaptive-card>span.mut{display:none}
+ #home.exam2-viewport-fit .exam2-adaptive-note{margin:3px 0 6px}
+ #home.exam2-viewport-fit .studio-start-btn{min-height:39px;padding:7px 12px}
+ #home.exam2-viewport-fit .studio-builder-note{display:none}
+ #home.exam2-viewport-fit #topicChecks{max-height:min(27vh,240px)}
+}
+#fbText{white-space:pre-line}
+</style>
+</head><body><div class="wrap"><h1 id="studioTitle">Final Exam Study Studio</h1><button class="btn out hidden" type="button" id="studioHomeNav">← Study Studio Home</button><section id="home" class="panel" aria-busy="true">
+  <div id="studioLoadPanel" class="studio-load-panel hidden" role="status" aria-live="polite"><div id="studioLoadSummary" class="studio-load-summary"></div><div id="studioLoadSources" class="studio-load-sources"></div></div>
+  <div class="studio-home-head exam2-head"><div><div class="exam2-kicker">Basic Principles · Final Exam · 357 questions</div><h2>Study Studio</h2><p>Choose your topics, start a quiz, or pick up where you left off.</p></div><a class="btn" href="#exam2QuizBuilder">Build a Quiz ↓</a></div><nav class="exam2-jump exam2-workspace-tabs" aria-label="Study Studio sections"><button type="button" data-e2-view="builder" aria-selected="true">Build Quiz</button><button type="button" data-e2-view="quick" aria-selected="false">Quick Study</button><button type="button" data-e2-view="progress" aria-selected="false">Progress &amp; Reports</button><button type="button" onclick="showReports()">Question Reports</button></nav>
+  <div class="studio-home-body">
+    <section class="studio-section" id="studioQuickModes">
+      <div class="studio-section__head"><div><h2>Quick Study</h2><p>Jump directly into a targeted review mode.</p></div></div>
+      <div class="studio-quick-grid"><div class="studio-quick-card"><h3>Start Practice</h3><div class="mut">Create a custom quiz from all 357 questions.</div><a class="btn" href="#exam2QuizBuilder" style="text-align:center;text-decoration:none">Build Quiz</a></div>
+        <div class="studio-quick-card"><h3>Cumulative Missed</h3><div id="missedN" class="mut"></div><button class="btn" onclick="startMode('missed')">Review Missed</button></div>
+        <div class="studio-quick-card"><h3>Flagged</h3><div id="flagN" class="mut"></div><button class="btn" onclick="startMode('flagged')">Review Flagged</button></div>
+        <div class="studio-quick-card"><h3>Smart Review</h3><div class="mut" id="smartN">Prioritizes due, missed, weak, and stale questions.</div><button class="btn" onclick="startMode('smart')">Start Smart Review</button></div>
+        <div class="studio-quick-card"><h3>Due Review</h3><div class="mut" id="dueN">Questions scheduled for spaced review.</div><button class="btn" id="dueBtn" onclick="startMode('due')">Review Due</button></div>
+        
+      </div>
+    </section>
+
+    <section class="studio-section" id="exam2QuizBuilder">
+      <div class="studio-section__head"><div><h2>Build a Quiz</h2><p>Choose exactly what you want to practice, then set the session style.</p></div></div>
+      <div class="studio-builder-tabs hidden"><button class="btn" id="buildSetsBtn" onclick="setBuildMode('sets')">Practice Sets</button><button class="btn out" id="buildTopicsBtn" onclick="setBuildMode('topics')">Topics</button></div>
+      <div class="mut" id="buildModeHelp">Choose topics from the complete 357-question Final Exam pool.</div>
+      <div class="studio-builder-shell">
+        <div class="studio-builder-main">
+          <div class="pickbox hidden" id="sourcePickbox"><h4>All Final Exam Questions</h4><div class="pickactions"><button class="btn out tiny" onclick="setChecks('sourceChecks',true)">Select All</button><button class="btn out tiny" onclick="setChecks('sourceChecks',false)">Clear</button></div><div id="sourceChecks" class="checklist"></div></div>
+          <div class="pickbox" id="topicPickbox"><h4>Topics</h4><input id="exam2TopicSearch" class="field exam2-topic-search" type="search" autocomplete="off" placeholder="Search topics…" aria-label="Search Final Exam topics"><div id="exam2TopicStatus" class="exam2-topic-status" role="status" aria-live="polite">All five topics available</div><div class="pickactions"><button class="btn out tiny" onclick="setChecks('topicChecks',true)">Select All</button><button class="btn out tiny" onclick="setChecks('topicChecks',false)">Clear</button></div><div id="topicChecks" class="checklist"></div><div class="exam2-match-count" id="exam2MatchCount" role="status" aria-live="polite">357 questions available</div><div class="exam2-unseen" id="exam2UnseenCount" role="status" aria-live="polite">Unseen count loads with your questions</div></div>
+        </div>
+        <aside class="studio-builder-options">
+          <label class="studio-option-label" for="count">Question count</label><div class="exam2-presets" aria-label="Quick question counts"><button type="button" data-exam2-count="10">10</button><button type="button" data-exam2-count="25">25</button><button type="button" data-exam2-count="50">50</button><button type="button" data-exam2-count="100">100</button></div>
+          <select id="count" class="field"><option>10</option><option>25</option><option>50</option><option selected>100</option><option>150</option><option>200</option><option value="all">All matching</option></select>
+          <label class="studio-option-label" for="order">Order</label>
+          <select id="order" class="field"><option value="random">Random</option><option value="sequential">Sequential</option></select>
+          <div class="studio-adaptive-card"><label class="checkitem"><input type="checkbox" id="adaptiveToggle" onchange="adaptiveToggleChanged(this)"> <span><b>Adaptive</b> <span class="mut">Samples unseen questions with adaptive difficulty and a balanced content blueprint.</span></span></label><label for="adaptiveScope">Adaptive question pool</label><select id="adaptiveScope" class="field"><option value="all">All courses: Equipment, Basic Principles &amp; Clinical Pharm</option><option value="course">This course: selected sets or topics</option></select><span class="mut">All-course Adaptive includes Equipment, Basic Principles, and Clinical Pharmacology.</span></div>
+          <span class="exam2-adaptive-note" id="exam2AdaptiveNote">Standard quiz: choose topics and question order.</span><button class="btn studio-start-btn" onclick="startMode('custom')">Start Quiz</button>
+          <div class="studio-builder-note">Select topics at left, or leave them empty to use the complete 357-question Final Exam pool.</div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="studio-section" id="exam2Progress">
+      <div class="studio-section__head"><div><h2>Progress</h2><p>Your recent performance and review workload.</p></div></div>
+      <div class="studio-secondary-grid">
+        <div class="studio-analytics-card"><div id="analyticsSummary" class="studio-analytics-summary"></div><div id="analytics"></div></div>
+        <aside class="studio-report-card"><h3>Question Reports</h3><div class="mut" id="reportN"></div><button class="btn out" onclick="showReports()">View Reports</button></aside>
+      </div>
+    </section>
+  </div>
+</section>
+<section id="quiz" class="panel hidden mbu-bank1-ui"><div class="mbu-session-head"><div class="mbu-session-title"><span class="badge" id="sessionBadge">STUDY STUDIO</span><div class="progress" id="qprog"></div></div><div class="mbu-session-actions"><button class="btn out" id="flagBtn" onclick="toggleFlag()">☆ Flag</button><button class="btn out" id="studioNotesBtn" onclick="toggleStudioNotes()">Notes</button><button class="btn out" onclick="reportCurrent()">Report</button><button class="btn out" id="studioNavToggle" onclick="toggleNav()">Navigator</button><button class="btn out mbu-return" onclick="renderHome()">← Study Studio Home</button></div></div><div class="stats mbu-quiz-stats"><div><span>Answered</span><strong id="sessionCompleted">0</strong></div><div><span>Correct</span><strong id="sessionCorrect">0</strong></div><div><span>Missed</span><strong id="sessionMissed">0</strong></div><div><span>Accuracy</span><strong><span id="sessionScore">0</span>%</strong></div><span id="sessionTotal" class="hidden">0</span></div><div id="navigator" class="row hidden" style="flex-wrap:wrap;gap:6px;margin:8px 0 14px;max-height:180px;overflow:auto;padding:3px"></div><div id="studioNotesPanel" class="mbu-notes-panel hidden"><div class="mbu-notes-head"><div><strong>Session Notes</strong><span>Scratchpad for thoughts, formulas, and equations. Stored only in this browser tab.</span></div><button type="button" class="btn out" onclick="toggleStudioNotes(false)">Done</button></div><textarea id="studioNotesText" rows="6" placeholder="Type notes, equations, reminders, or reasoning here…" aria-label="Session notes"></textarea><div class="mbu-notes-foot"><span>Saved in this tab</span><button type="button" class="mbu-text-button" onclick="clearStudioNotes()">Clear notes</button></div></div><div class="type" id="qmeta"></div><div class="stem" id="stem"></div><div class="mbu-crossout-hint">Tip: Right-click an answer to cross it out.</div><div id="qimage" class="image hidden"></div><div class="options" id="opts"></div><div class="row" id="studio-submit-row" style="display:none;margin:4px 0 18px;justify-content:flex-end"><button class="btn" id="submit" onclick="grade()">Submit Answer</button></div><div id="fb" class="explain"><div id="fbText"></div><div id="fbCitation" class="cite"></div></div><div class="controls"><button class="btn out" id="studioPrev" onclick="studioNav(-1)">Previous</button><div class="row"><button class="btn out" id="studioReset" onclick="resetStudioCurrent()">Reset</button><button class="btn" id="next" onclick="nextQ()">Next</button></div></div></section>
+<section id="search" class="panel hidden"><h2>Question Repository Search</h2><input id="searchbox" class="field" style="width:100%" aria-label="Search question repository" placeholder="Search PIP, vaporizer, scavenging…" oninput="doSearch()"><div id="searchresults"></div></section><section id="reports" class="panel hidden"><h2>Saved Question Reports</h2><div class="controls" style="margin-bottom:10px"><button class="btn" id="sendSavedReportsBtn" type="button" onclick="sendSavedReports()">Send Saved Reports</button><button class="btn out" type="button" onclick="renderHome()">← Study Studio Home</button></div><div class="mut" id="savedReportStatus" role="status" aria-live="polite"></div><div id="reportlist"></div></section></div><script>
+/* Only Exam 2 presentation helpers. Quiz state and analytics stay in the shared runtime. */
+function setExam2View(view){
+ const home=document.getElementById('home');if(!home)return;
+ if(!['builder','quick','progress'].includes(view))view='builder';
+ home.dataset.e2Active=view;
+ document.querySelectorAll('[data-e2-view]').forEach(button=>{const selected=button.dataset.e2View===view;button.setAttribute('aria-selected',String(selected));button.setAttribute('aria-pressed',String(selected));});
+}
+function fitExam2Viewport(){
+ const home=document.getElementById('home');if(!home)return;
+ const fit=window.matchMedia('(min-width:800px) and (min-height:570px)').matches&&!document.body.classList.contains('mbu-quiz-active');
+ const bounds=home.getBoundingClientRect();const available=document.documentElement.clientHeight-bounds.top-6;const enabled=fit&&available>=360;home.style.height=enabled?Math.floor(available)+'px':'';home.style.maxHeight=enabled?Math.floor(available)+'px':'';home.classList.toggle('exam2-viewport-fit',enabled);
+}
+document.addEventListener('click',e=>{
+ const tab=e.target.closest('[data-e2-view]');if(tab){setExam2View(tab.dataset.e2View);const home=document.getElementById('home');if(home&&!home.classList.contains('exam2-viewport-fit')){const id={builder:'exam2QuizBuilder',quick:'studioQuickModes',progress:'exam2Progress'}[tab.dataset.e2View];document.getElementById(id)?.scrollIntoView({block:'start',behavior:'smooth'});}return}
+ const link=e.target.closest('a[href="#exam2QuizBuilder"]');if(link){e.preventDefault();setExam2View('builder')}
+});
+window.addEventListener('resize',fitExam2Viewport);window.visualViewport?.addEventListener('resize',fitExam2Viewport);
+if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(fitExam2Viewport);observer.observe(document.body);const nav=document.querySelector('.mbu-global-nav');if(nav)observer.observe(nav)}if(typeof MutationObserver!=='undefined'){new MutationObserver(()=>requestAnimationFrame(fitExam2Viewport)).observe(document.body,{childList:true})}
+/* Normalize session-only labels; never alter the source question bank or session IDs. */
+(function(){
+ const badge=document.getElementById('sessionBadge'),counter=document.getElementById('qprog'),quiz=document.getElementById('quiz');
+ if(!badge||!counter||!quiz)return;
+ let pending=false;
+ function refresh(){
+  pending=false;
+  if(!quiz.classList.contains('hidden')){
+   if(badge.textContent!=='BASIC PRINCIPLES FINAL EXAM')badge.textContent='BASIC PRINCIPLES FINAL EXAM';
+   const raw=counter.textContent||'';
+   const match=raw.match(/(?:Question\s*)?(\d+)\s*(?:of|\/)\s*(\d+)/i);
+   if(match){
+    const label='Question '+match[1]+' of '+match[2];
+    if(counter.textContent!==label)counter.textContent=label;
+    const total=Number(match[2]),current=Number(match[1]);
+    quiz.style.setProperty('--exam2-progress',total>0?Math.min(100,Math.max(0,current/total*100))+'%':'0%');
+   }else{quiz.style.setProperty('--exam2-progress','0%')}
+  }
+ }
+ function schedule(){if(!pending){pending=true;queueMicrotask(refresh)}}
+ new MutationObserver(schedule).observe(badge,{childList:true,characterData:true,subtree:true});
+ new MutationObserver(schedule).observe(counter,{childList:true,characterData:true,subtree:true});
+ new MutationObserver(schedule).observe(quiz,{attributes:true,attributeFilter:['class']});
+ schedule();
+})();
+/* The shared runtime inserts Resume before Quick Study; keep it within the active Builder tab. */
+(function(){
+ const body=document.querySelector('#home .studio-home-body'),builder=document.getElementById('exam2QuizBuilder');
+ if(!body||!builder)return;
+ function placeResume(){
+  const row=document.getElementById('resumeActiveRow');
+  if(row&&row.parentElement!==builder)builder.insertBefore(row,builder.firstChild);
+ }
+ new MutationObserver(placeResume).observe(body,{childList:true});
+ placeResume();
+})();
+setExam2View('builder');requestAnimationFrame(fitExam2Viewport);window.addEventListener('load',fitExam2Viewport);
+
+(function(){
+function updateExam2Ui(){
+ const search=document.getElementById('exam2TopicSearch'),host=document.getElementById('topicChecks'),status=document.getElementById('exam2TopicStatus'),match=document.getElementById('exam2MatchCount'),unseen=document.getElementById('exam2UnseenCount');
+ if(!host)return;
+ const query=(search?.value||'').trim().toLowerCase(),labels=[...host.querySelectorAll('label')],questions=typeof ALL!=='undefined'&&Array.isArray(ALL)?ALL:[];const statsFor=q=>window.MBUStudyIntelligence?.questionStats?.(q.uid,q)||null;
+ const selectedTopics=new Set(labels.filter(label=>label.querySelector('input[type="checkbox"]')?.checked).map(label=>label.querySelector('input').value));
+ let visible=0;
+ for(const label of labels){
+  const input=label.querySelector('input[type="checkbox"]'),topic=input?.value||'',items=questions.filter(q=>q.topic===topic),attempted=items.filter(q=>Number(statsFor(q)?.attempts)>0),correct=items.filter(q=>Number(statsFor(q)?.attempts)>0&&statsFor(q)?.lastCorrect).length;
+  let badge=label.querySelector('.exam2-topic-mastery');
+  if(!badge){badge=document.createElement('small');badge.className='exam2-topic-mastery';label.append(badge)}
+  const mastery=items.length?(attempted.length?Math.round(100*correct/attempted.length)+'% latest-answer accuracy · '+attempted.length+'/'+items.length+' attempted':'Not studied · '+items.length+' questions'):'Loading questions…';if(badge.textContent!==mastery)badge.textContent=mastery;
+  const showing=topic.toLowerCase().includes(query);label.hidden=!showing;label.style.display=showing?'':'none';if(showing)visible++;
+ }
+ const matching=questions.filter(q=>!selectedTopics.size||selectedTopics.has(q.topic)),remaining=matching.filter(q=>!Number(statsFor(q)?.attempts)).length;
+ if(status)status.textContent=query?visible+' of '+labels.length+' topics shown':labels.length+' topics available';
+ if(match)match.textContent=questions.length?matching.length+' questions match '+(selectedTopics.size?'selected topics':'the complete Final Exam pool'):'Loading question pool…';
+ if(unseen)unseen.textContent=questions.length?remaining+' not yet answered of '+matching.length+' matching questions':'Unseen counts load with your questions';
+ const adaptive=!!document.getElementById('adaptiveToggle')?.checked,scope=document.getElementById('adaptiveScope')?.value||'all',cross=adaptive&&scope==='all';
+ const order=document.getElementById('order'),note=document.getElementById('exam2AdaptiveNote'),count=document.getElementById('count');
+ if(order){order.disabled=adaptive;order.title=adaptive?'Adaptive selects question order automatically':''}
+ if(note)note.textContent=cross?'All-course adaptive chooses from every course; Final Exam topic filters and order do not apply.':adaptive?'Final Exam adaptive chooses unseen questions and controls the order automatically.':'Standard quiz: choose topics and question order.';
+ const topic=document.getElementById('topicPickbox');
+ if(topic){topic.classList.toggle('exam2-adaptive-inactive',cross);topic.setAttribute('aria-disabled',String(cross));}
+ if(search)search.disabled=cross;host.querySelectorAll('input[type="checkbox"]').forEach(input=>{input.disabled=cross});
+ document.querySelectorAll('[data-exam2-count]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.exam2Count===count?.value)));
+}
+document.addEventListener('input',e=>{if(e.target.id==='exam2TopicSearch')updateExam2Ui()});
+document.addEventListener('click',e=>{const button=e.target.closest('[data-exam2-count]');if(!button)return;const count=document.getElementById('count');if(count){count.value=button.dataset.exam2Count;count.dispatchEvent(new Event('change',{bubbles:true}))}});
+document.addEventListener('change',e=>{if(['adaptiveToggle','adaptiveScope','count'].includes(e.target.id)||e.target.closest('#topicChecks'))updateExam2Ui()});
+document.addEventListener('click',e=>{if(e.target.closest('#topicPickbox .pickactions'))queueMicrotask(updateExam2Ui)});
+const topicHost=document.getElementById('topicChecks');
+if(topicHost&&typeof MutationObserver!=='undefined'){new MutationObserver(updateExam2Ui).observe(topicHost,{childList:true});}
+updateExam2Ui();
+const home=document.getElementById('home');if(home&&typeof MutationObserver!=='undefined')new MutationObserver(updateExam2Ui).observe(home,{attributes:true,attributeFilter:['aria-busy','class']});
+window.addEventListener('storage',updateExam2Ui);
+document.addEventListener('click',e=>{const link=e.target.closest('a[href^="#exam2"]');if(link){e.preventDefault();setExam2View(link.getAttribute('href')==='#studioQuickModes'?'quick':link.getAttribute('href')==='#exam2Progress'?'progress':'builder');}});
+})();
+</script><script>window.MBU_CONTEXT={courseId:'basic-principles',courseLabel:'Basic Principles',courseUrl:'../',examId:'final',examUrl:'./',manifestUrl:'banks.json'};</script><script>if(location.hostname==='staging.srnastudytool.com'){window.MBU_SOURCE_LIBRARY_STAGING=Object.freeze({enabled:true,apiUrl:'https://source-library-staging.srnastudytool.com'});}</script><script>window.MBU_BOOT={scripts:[...(window.MBU_SOURCE_LIBRARY_STAGING?.enabled?['source-material-staging-storage.js','source-library-staging-ui.js']:[]),{src:'studio-loader.js',waitFor:'MBUStudioPageReady'}]};</script><script src="../../equipment/assets/build-bootstrap.js"></script></body></html>
