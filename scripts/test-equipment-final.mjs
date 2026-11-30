@@ -3,7 +3,7 @@ const root='equipment/final/';const manifest=JSON.parse(fs.readFileSync(root+'ba
 assert.equal(manifest.course.id,'equipment');assert.equal(manifest.exam.id,'final');
 assert.equal(manifest.banks.length,0,'Equipment Final uses unified Study Studio, not fixed banks');assert.equal(manifest.studio?.sourceMode,'unified');assert.equal(manifest.studio?.topicField,'topic');
 assert.equal(manifest.sync.studioStorageKey,'mbu_studio_equipment_final_v1');assert.equal(manifest.uidNamespace,'equipment-final');
-assert.deepEqual(manifest.studioSources.map(s=>s.key),['efb1','efb2'],'Final sources must keep stable keys so learner history stays attached');
+assert.deepEqual(manifest.studioSources.map(s=>s.key),['efb1','efb2','efb3'],'Final sources must keep stable keys so learner history stays attached');
 const nameRx=new RegExp(['Mc','Pherson|El','more|Haley\\s+Frank'].join(''),'i'),ids=new Set();let total=0,images=0;
 for(const src of manifest.studioSources){
  assert.equal(src.format,'canonical');const data=JSON.parse(fs.readFileSync(root+src.data,'utf8'));const questions=data.questions;
@@ -19,12 +19,12 @@ for(const src of manifest.studioSources){
   assert.doesNotMatch(JSON.stringify(q),nameRx,q.id+' instructor name');total++;
  }
 }
-assert.equal(total,500,'Equipment Final must have 500 questions');assert.ok(images>=20,'Image-based questions are expected in the Final bank');
+assert.equal(total,600,'Equipment Final must have 600 questions');assert.ok(images>=20,'Image-based questions are expected in the Final bank');
 const page=fs.readFileSync(root+'bank.html','utf8');assert.match(page,/studio\.html/);assert.doesNotMatch(page,/canonical-bank-page\.js/);
-const studio=fs.readFileSync(root+'studio.html','utf8');assert.match(studio,/examId:'final'/);assert.match(studio,/studio-loader\.js/);assert.match(studio,/build-bootstrap\.js/);assert.doesNotMatch(studio,/examId:'exam-2'|EXAM 2|1,000|348/,'Studio must not carry Exam 2 labels or stale counts');
-const dash=fs.readFileSync(root+'index.html','utf8');assert.match(dash,/exam-dashboard\.js/);assert.match(dash,/studio\.html\?mode=adaptive/);assert.match(dash,/500/);
+const studio=fs.readFileSync(root+'studio.html','utf8');assert.match(studio,/examId:'final'/);assert.match(studio,/studio-loader\.js/);assert.match(studio,/build-bootstrap\.js/);assert.doesNotMatch(studio,/examId:'exam-2'|EXAM 2|1,000|348|500 questions/,'Studio must not carry Exam 2 labels or stale counts');
+const dash=fs.readFileSync(root+'index.html','utf8');assert.match(dash,/exam-dashboard\.js/);assert.match(dash,/studio\.html\?mode=adaptive/);assert.match(dash,/600/);
 const course=fs.readFileSync('equipment/index.html','utf8');assert.match(course,/href="final\/"/,'Course page must link the Final Exam');assert.doesNotMatch(course,/<h2>Final Exam<\/h2>\s*<p>[^<]*<\/p>\s*<span class="btn">Coming Soon/,'Final Exam card must be active');
 assert.ok(fs.readFileSync('equipment/assets/account-statistics.js','utf8').includes("'equipment','final','Equipment Final Exam'"));assert.ok(fs.readFileSync('equipment/assets/admin-panel.js','utf8').includes("'equipment/final'"));assert.ok(fs.readFileSync('equipment/assets/question-search.js','utf8').includes("equipment/final/"));
 assert.ok(fs.readFileSync('equipment/assets/studio-cat-pool.js','utf8').includes("{courseId:'equipment',examId:'final'}"),'Adaptive cross-course pool must include the Final');
-assert.match(fs.readFileSync('equipment/assets/admin-panel.js','utf8'),/\^efb\[12\]-/,'Admin report links must resolve both Final sources');
+assert.match(fs.readFileSync('equipment/assets/admin-panel.js','utf8'),/\^efb\[123\]-/,'Admin report links must resolve both Final sources');
 console.log(`Equipment Final verified: ${total} unique questions (${images} with images), answer keys, citations, unified Studio manifest, CAT pool and registrations.`);
