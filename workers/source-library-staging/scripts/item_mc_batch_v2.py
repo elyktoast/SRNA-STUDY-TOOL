@@ -82,23 +82,60 @@ def _embed_stems(owner, secret, stems):
     return vectors
 
 
+# Repeat attempts on one lecture focus are assigned a different assessed
+# task up front. Without this, later attempts on a narrow learning point
+# converge on the same stem and spend the attempt budget on duplicates.
+QUESTION_ANGLES = (
+    None,
+    "interpret a specific finding, measurement, or monitor reading described in a brief clinical case",
+    "choose the best next clinical action or decision when the case findings change what should be done",
+    "distinguish this concept from a related, commonly confused concept by testing the feature that separates them",
+    "identify a limitation, pitfall, or condition under which the usual expectation does not hold",
+    "apply the underlying mechanism to predict the consequence of a change described in the case",
+)
+
+# Drafts with these statuses can still reach the private bank, so a new
+# draft that repeats one is a real duplicate. Held or rejected drafts are
+# not in the bank; the serialized final acceptance gate compares every
+# candidate with all accepted drafts, including any held draft recovered
+# later, so they need not block a new, distinct attempt.
+_BLOCKING_STATUSES = ("approved_for_bank", "pending_review")
+
+
+class BatchContext(tuple):
+    __slots__ = ()
+
+    def __new__(cls, lookup, prior_stems=(), repeat_index=0):
+        return super().__new__(cls, (lookup, tuple(prior_stems), repeat_index))
+
+    lookup = property(lambda self: self[0])
+    prior_stems = property(lambda self: self[1])
+    repeat_index = property(lambda self: self[2])
+
+    @property
+    def angle(self):
+        if self.repeat_index <= 0:
+            return None
+        return QUESTION_ANGLES[1 + (self.repeat_index - 1) % (len(QUESTION_ANGLES) - 1)]
+
+
 def batch_draft_context(lookup, conn, owner, ids, secret, *, topic):
     if lookup is None:
         raise ValueError("Complete semantic index required for MC batches")
     if not ids:
-        return lookup, ()
+        return BatchContext(lookup)
     with conn.cursor() as cur:
         cur.execute("""
-            select id::text, question_json->>'item_id', question_json->>'stem', topic
+            select id::text, question_json->>'item_id', question_json->>'stem', topic, status
             from source_library_staging.generated_question_drafts_v2
             where owner_uid=%s::uuid and id=any(%s::uuid[])
         """, (owner, ids))
         rows = cur.fetchall()
-    if {row[0] for row in rows} != set(ids) or any(not item_id or not stem for _, item_id, stem, _ in rows):
+    if {row[0] for row in rows} != set(ids) or any(not row[1] or not row[2] for row in rows):
         raise ValueError("Batch draft comparison unavailable")
-    by_id = {draft_id: (stem, saved_topic) for draft_id, _, stem, saved_topic in rows}
+    by_id = {row[0]: (row[2], row[3]) for row in rows}
     # The signed request orders drafts by queue slot. Bound the context sent
-    # to the author, while retaining every draft in the duplicate gate.
+    # to the author. Held drafts still steer the author away from repeats.
     recent_stems = {}
     for draft_id in reversed(ids):
         stem, saved_topic = by_id[draft_id]
@@ -106,13 +143,15 @@ def batch_draft_context(lookup, conn, owner, ids, secret, *, topic):
             recent_stems.setdefault(" ".join(stem.split())[:400], None)
             if len(recent_stems) == 6:
                 break
+    repeat_index = sum(saved_topic == topic for _, saved_topic in by_id.values())
+    blocking = [(row[1], row[2]) for row in rows if row[4] in _BLOCKING_STATUSES]
 
     def compare(item):
         result = lookup(item)
-        prior = [(item_id, stem) for _, item_id, stem, _ in rows if item_id != item["item_id"]]
-        vectors = _embed_stems(owner, secret, [stem for _, stem in prior])
+        prior = [(item_id, stem) for item_id, stem in blocking if item_id != item["item_id"]]
+        vectors = _embed_stems(owner, secret, [stem for _, stem in prior]) if prior else {}
         return {**result, "neighbors": [
             *result["neighbors"],
             *({"item_id": item_id, "embedding": vectors[stem]} for item_id, stem in prior),
         ]}
-    return compare, tuple(recent_stems)
+    return BatchContext(compare, tuple(recent_stems), repeat_index)

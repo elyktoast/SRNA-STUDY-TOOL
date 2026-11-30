@@ -51,7 +51,7 @@ def _call_with_bounded_rate_wait(adapter, payload):
             waited += wait
 
 
-def execute(conn, args, environ=None, *, semantic_lookup=None, prior_topic_stems=()):
+def execute(conn, args, environ=None, *, semantic_lookup=None, prior_topic_stems=(), question_angle=None):
     env = os.environ if environ is None else environ
     if semantic_lookup is not None and not callable(semantic_lookup):
         raise ValueError("Trusted semantic lookup callback required")
@@ -344,6 +344,12 @@ def execute(conn, args, environ=None, *, semantic_lookup=None, prior_topic_stems
                                "evidence. Use only the indexed excerpts to plan a different assessed "
                                "decision, interpretation, or relationship within the selected topic. "
                                "Rewording the same problem or changing incidental details is insufficient.")}
+            if question_angle and payload.get("step") == "concept_card" and payload.get("format") == "MC":
+                payload = {**payload, "instructions": payload["instructions"] + (
+                    " Earlier questions on this focus already exist. For this question, the assessed task is to "
+                    + question_angle + ". Use this task only if the indexed excerpts directly support it; "
+                    "otherwise choose another assessed task the excerpts support that differs from the earlier "
+                    "questions. Never add clinical facts that the excerpts do not state.")}
             value = _call_with_bounded_rate_wait(adapter, payload)
             if authoring_provider == "cloudflare" and payload.get("step") == "concept_card" and payload.get("format") == "MC":
                 concept = value.get("concept_card") if isinstance(value, dict) and set(value) == {"concept_card"} else value

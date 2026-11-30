@@ -183,3 +183,22 @@ it('fills 50 and 100 accepted targets two at a time and keeps every slot distinc
   expect(new Set(batch.items.map(item=>item.id)).size).toBe(count);
  }
 });
+
+it('stops replacing a focus after two duplicate holds and records each slot origin', async () => {
+ const {stub,control} = fixture(25,[]);
+ await control('start',{count:25,confirm:true,goal:'accepted',jobs:[
+  {topic:'saturated focus',format:'MC',textbook_id:'book'},
+  {topic:'provider outage',format:'MC',textbook_id:'book'},
+ ]});
+ for (let i=0;i<8;i++) await runDurableObjectAlarm(stub);
+ await runInDurableObject(stub,async (_instance,state)=>{
+  const batch = await state.storage.get('batch');
+  const saturated = batch.items.filter(item => item.request.topic === 'saturated focus');
+  expect(saturated).toHaveLength(2);
+  expect(saturated.every(item => item.duplicate === true && item.status === 'held')).toBe(true);
+  // One duplicate lowers priority; the second excludes the focus.
+  expect(batch.items.map(item => item.request.topic === 'saturated focus' ? 's' : 'o').join(''))
+   .toBe('sooosooooooooooo');
+  expect(batch.items.slice(2).every(item => Number.isInteger(item.focus))).toBe(true);
+ });
+});

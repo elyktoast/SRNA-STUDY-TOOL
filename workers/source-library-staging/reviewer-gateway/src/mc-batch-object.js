@@ -1,5 +1,5 @@
 import {DurableObject} from 'cloudflare:workers';
-import {acceptedCount, executeSlot, newSlot, prepare, snapshot} from './mc-batch.js';
+import {acceptedCount, executeSlot, newSlot, nextReplacementFocus, prepare, snapshot} from './mc-batch.js';
 
 const recoveryDeadline = 17 * 60_000;
 const recoveryInterval = 60_000;
@@ -68,7 +68,8 @@ function settleSlot(slot,result,recover) {
             retryAfter:slot.providerRetryAfter};
  }
  Object.assign(slot,{status:result.status,...(result.reason ? {reason:result.reason} : {}),
-                      ...(result.draftId ? {draftId:result.draftId,accepted:result.accepted === true} : {})});
+                      ...(result.draftId ? {draftId:result.draftId,accepted:result.accepted === true} : {}),
+                      ...(result.duplicate === true ? {duplicate:true} : {})});
  return result;
 }
 
@@ -145,8 +146,8 @@ export class McBatch extends DurableObject {
     slots = batch.items.filter(item => item.status === 'queued').slice(0,width);
     // Fill available lanes without exceeding the confirmed attempt budget.
     while (batch.goal === 'accepted' && slots.length < width && batch.items.length < batch.attemptLimit) {
-     const index = (batch.items.length - batch.initialJobCount) % batch.initialJobCount;
-     const slot = newSlot(batch.items[index].request);
+     const focus = nextReplacementFocus(batch);
+     const slot = newSlot(batch.items[focus].request,focus);
      batch.items.push(slot);
      slots.push(slot);
     }

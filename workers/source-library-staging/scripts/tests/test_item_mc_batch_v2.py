@@ -52,17 +52,50 @@ class BatchBoundaryTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             batch_draft_context(lambda _: canonical, conn, owner, [draft_id], "fixture", topic="Current")
         cursor.fetchall.return_value = [
-            (draft_id, item_id, "Prior stem", "Current"),
-            (other_id, other_item, "Other stem", "Other"),
+            (draft_id, item_id, "Prior stem", "Current", "approved_for_bank"),
+            (other_id, other_item, "Other stem", "Other", "pending_review"),
         ]
         with patch("item_mc_batch_v2._embed_stems", return_value={"Prior stem": (1, 0), "Other stem": (0, 1)}):
-            lookup, stems = batch_draft_context(
+            context = batch_draft_context(
                 lambda _: canonical, conn, owner, [draft_id, other_id], "fixture", topic="Current")
-            self.assertEqual(stems, ("Prior stem",))
-            self.assertEqual(lookup({"item_id": str(uuid4())})["neighbors"],
+            self.assertEqual(context.prior_stems, ("Prior stem",))
+            self.assertEqual(context.lookup({"item_id": str(uuid4())})["neighbors"],
                              [{"item_id": item_id, "embedding": (1, 0)},
                               {"item_id": other_item, "embedding": (0, 1)}])
         self.assertEqual(cursor.execute.call_args.args[1], (owner, [draft_id, other_id]))
+
+    def test_held_batch_drafts_steer_the_author_but_do_not_block_new_drafts(self):
+        conn = MagicMock()
+        cursor = conn.cursor.return_value.__enter__.return_value
+        owner = str(uuid4())
+        held, rejected, accepted = (str(uuid4()) for _ in range(3))
+        cursor.fetchall.return_value = [
+            (held, "held-item", "Held stem", "Current", "needs_revision"),
+            (rejected, "rejected-item", "Rejected stem", "Current", "rejected"),
+            (accepted, "accepted-item", "Accepted stem", "Other", "approved_for_bank"),
+        ]
+        canonical = {"embedding": [1, 0], "neighbors": [], "search_complete": True, "index_id": "canonical"}
+        with patch("item_mc_batch_v2._embed_stems", return_value={"Accepted stem": (0, 1)}) as embed:
+            context = batch_draft_context(lambda _: canonical, conn, owner,
+                                          [held, rejected, accepted], "fixture", topic="Current")
+            neighbors = context.lookup({"item_id": str(uuid4())})["neighbors"]
+        self.assertEqual(neighbors, [{"item_id": "accepted-item", "embedding": (0, 1)}])
+        self.assertEqual(embed.call_args.args[2], ["Accepted stem"])
+        # Both held drafts share the focus: they still steer the author.
+        self.assertEqual(context.prior_stems, ("Rejected stem", "Held stem"))
+        self.assertEqual(context.repeat_index, 2)
+
+    def test_repeat_attempts_on_one_focus_receive_distinct_assessed_tasks(self):
+        from item_mc_batch_v2 import BatchContext, QUESTION_ANGLES
+        lookup = lambda _: None
+        self.assertIsNone(BatchContext(lookup).angle)
+        angles = [BatchContext(lookup, (), index).angle for index in range(1, len(QUESTION_ANGLES))]
+        self.assertEqual(len(set(angles)), len(QUESTION_ANGLES) - 1)
+        self.assertNotIn(None, angles)
+        self.assertEqual(BatchContext(lookup, (), len(QUESTION_ANGLES)).angle, angles[0])
+        context = batch_draft_context(lookup, MagicMock(), str(uuid4()), [], "fixture", topic="Any")
+        self.assertIs(context.lookup, lookup)
+        self.assertEqual((context.prior_stems, context.angle), ((), None))
 
     def test_cold_batch_coalesces_unique_stems_and_reuses_only_same_owner_cache(self):
         owner = str(uuid4())
