@@ -57,6 +57,19 @@ const lecture_text = [
 ].join('\n');
 const campaign = ["2502b44b-b317-4eb2-b37b-c9603ca780ef", "6fa68271-0cd8-4dd7-8721-9abe24bc02a6", "f498b3d4-d191-40b4-bc55-956c3a85da07"].map((id,index)=>({id,count:[25,50,100][index]}));
 const initial = process.env.START_MCBENCH === 'true';
+if (process.env.CANCEL_MCBENCH === 'true') {
+ const {batch:active}=await manage({action:'status'});
+ if (!campaign.some(entry=>entry.id===active?.id)) {
+  console.log(JSON.stringify({event:'cancel_skipped',reason:'outside_campaign'}));
+  process.exit(0);
+ }
+ const {batch:cancelled}=await manage({action:'cancel',id:active.id});
+ const done=cancelled.items.filter(item=>!['started','queued'].includes(item.status));
+ console.log(JSON.stringify({event:'cancel_requested',id:cancelled.id,status:cancelled.status,
+  accepted:cancelled.acceptedCount,attempts:done.length,in_flight:cancelled.items.filter(i=>i.status==='started').length,
+  observed_at:new Date().toISOString()}));
+ process.exit(0);
+}
 const {batch:previous}=await manage({action:'status'});
 const stage=campaign.findIndex(entry=>entry.id===previous?.id);
 let next;
