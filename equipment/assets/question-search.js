@@ -19,6 +19,7 @@ async function buildIndex(){
     {path:'equipment/exam-2/',course:'Equipment Exam 2'},
     {path:'equipment/final/',course:'Equipment Final Exam'},
     {path:'basic-principles/exam-1/',course:'Basic Principles'},
+    {path:'basic-principles/final/',course:'Basic Principles Final Exam'},
     {path:'pharm/clinical-pharm/',course:'Clinical Pharmacology'}
   ];
   const courseRows=await Promise.all(roots.map(async root=>{

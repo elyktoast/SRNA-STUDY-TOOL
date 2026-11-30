@@ -1,0 +1,140 @@
+{
+  "schema": 3,
+  "course": {
+    "id": "basic-principles",
+    "label": "Basic Principles"
+  },
+  "exam": {
+    "id": "final",
+    "label": "Final Exam"
+  },
+  "canonicalBank": null,
+  "banks": [],
+  "studioSources": [
+    {
+      "key": "bpf-geriatric",
+      "label": "Geriatric Anesthesia",
+      "groupLabel": "Basic Principles Final Exam",
+      "data": "data/geriatric.json",
+      "format": "canonical",
+      "sets": [
+        1
+      ],
+      "setLabels": {
+        "1": "Geriatric Anesthesia"
+      },
+      "count": 81,
+      "sourceTitleContract": "Geriatric Anesthesia"
+    },
+    {
+      "key": "bpf-laparoscopic-robotic",
+      "label": "Laparoscopic and Robotic Surgery",
+      "groupLabel": "Basic Principles Final Exam",
+      "data": "data/laparoscopic-robotic.json",
+      "format": "canonical",
+      "sets": [
+        1
+      ],
+      "setLabels": {
+        "1": "Laparoscopic and Robotic Surgery"
+      },
+      "count": 80,
+      "sourceTitleContract": "Laparoscopic and Robotic Surgery"
+    },
+    {
+      "key": "bpf-ent-eye-laser",
+      "label": "Extracranial, Neck, Eye, and Laser Surgery",
+      "groupLabel": "Basic Principles Final Exam",
+      "data": "data/ent-eye-laser.json",
+      "format": "canonical",
+      "sets": [
+        1
+      ],
+      "setLabels": {
+        "1": "Extracranial, Neck, Eye, and Laser Surgery"
+      },
+      "count": 99,
+      "sourceTitleContract": "Extracranial, Neck, Eye, and Laser Surgery"
+    },
+    {
+      "key": "bpf-fluids-blood",
+      "label": "Fluid Management and Blood Products",
+      "groupLabel": "Basic Principles Final Exam",
+      "data": "data/fluids-blood.json",
+      "format": "canonical",
+      "sets": [
+        1
+      ],
+      "setLabels": {
+        "1": "Fluid Management and Blood Products"
+      },
+      "count": 89,
+      "sourceTitleContract": "Fluid Management and Blood Products"
+    },
+    {
+      "key": "bpf-ortho-podiatry",
+      "label": "Orthopedic and Podiatry",
+      "groupLabel": "Basic Principles Final Exam",
+      "data": "data/ortho-podiatry.json",
+      "format": "canonical",
+      "sets": [
+        1
+      ],
+      "setLabels": {
+        "1": "Orthopedic and Podiatry"
+      },
+      "count": 77,
+      "sourceTitleContract": "Orthopedic and Podiatry"
+    },
+    {
+      "key": "bpf-obesity",
+      "label": "Obesity and Anesthesia",
+      "groupLabel": "Basic Principles Final Exam",
+      "data": "data/obesity.json",
+      "format": "canonical",
+      "sets": [
+        1
+      ],
+      "setLabels": {
+        "1": "Obesity and Anesthesia"
+      },
+      "count": 74,
+      "sourceTitleContract": "Obesity and Anesthesia"
+    }
+  ],
+  "sync": {
+    "schema": 1,
+    "mode": "local-first",
+    "studioStorageKey": "mbu_studio_basic-principles_final_v1",
+    "metadataKey": "mbu_sync_meta_v1",
+    "deviceKey": "mbu_device_id_v1",
+    "adapterApi": "MBUSync.registerAdapter(name, adapter)"
+  },
+  "contentTaxonomy": {
+    "topics": [
+      "Geriatric Anesthesia",
+      "Laparoscopic and Robotic Surgery",
+      "Extracranial, Neck, Eye, and Laser Surgery",
+      "Fluid Management and Blood Products",
+      "Orthopedic and Podiatry",
+      "Obesity and Anesthesia"
+    ],
+    "sourceTitles": [
+      "Geriatric Anesthesia",
+      "Laparoscopic and Robotic Surgery",
+      "Extracranial, Neck, Eye, and Laser Surgery",
+      "Fluid Management and Blood Products",
+      "Orthopedic and Podiatry",
+      "Obesity and Anesthesia"
+    ]
+  },
+  "sessionEnvironment": "basic-principles-final-v1",
+  "defaultBankEngine": "canonical",
+  "bankPage": "bank.html",
+  "uidNamespace": "bpf",
+  "studio": {
+    "sourceMode": "unified",
+    "label": "Basic Principles Final Exam",
+    "emptyTopicsMeansAll": true
+  }
+}
