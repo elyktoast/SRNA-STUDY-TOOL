@@ -82,27 +82,37 @@ def _embed_stems(owner, secret, stems):
     return vectors
 
 
-def with_draft_neighbors(lookup, conn, owner, ids, secret):
+def batch_draft_context(lookup, conn, owner, ids, secret, *, topic):
     if lookup is None:
         raise ValueError("Complete semantic index required for MC batches")
     if not ids:
-        return lookup
+        return lookup, ()
     with conn.cursor() as cur:
         cur.execute("""
-            select id::text, question_json->>'item_id', question_json->>'stem'
+            select id::text, question_json->>'item_id', question_json->>'stem', topic
             from source_library_staging.generated_question_drafts_v2
             where owner_uid=%s::uuid and id=any(%s::uuid[])
         """, (owner, ids))
         rows = cur.fetchall()
-    if {row[0] for row in rows} != set(ids) or any(not item_id or not stem for _, item_id, stem in rows):
+    if {row[0] for row in rows} != set(ids) or any(not item_id or not stem for _, item_id, stem, _ in rows):
         raise ValueError("Batch draft comparison unavailable")
+    by_id = {draft_id: (stem, saved_topic) for draft_id, _, stem, saved_topic in rows}
+    # The signed request orders drafts by queue slot. Bound the context sent
+    # to the author, while retaining every draft in the duplicate gate.
+    recent_stems = {}
+    for draft_id in reversed(ids):
+        stem, saved_topic = by_id[draft_id]
+        if saved_topic == topic:
+            recent_stems.setdefault(" ".join(stem.split())[:400], None)
+            if len(recent_stems) == 6:
+                break
 
     def compare(item):
         result = lookup(item)
-        prior = [(item_id, stem) for _, item_id, stem in rows if item_id != item["item_id"]]
+        prior = [(item_id, stem) for _, item_id, stem, _ in rows if item_id != item["item_id"]]
         vectors = _embed_stems(owner, secret, [stem for _, stem in prior])
         return {**result, "neighbors": [
             *result["neighbors"],
             *({"item_id": item_id, "embedding": vectors[stem]} for item_id, stem in prior),
         ]}
-    return compare
+    return compare, tuple(recent_stems)

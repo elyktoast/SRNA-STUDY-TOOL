@@ -448,12 +448,14 @@ def create_app(*, conn_factory, resolve_admin, environment, semantic_lookup_fact
                 if generation_is_busy():
                     raise GenerationBusy("Staging generation already active")
             with conn_factory() as conn:
+                prior_topic_stems = ()
                 semantic_lookup = (semantic_lookup_factory(conn, owner, args.textbook_id)
                                    if live and not getattr(args, "resume_completed_only", False)
                                    and semantic_lookup_factory is not None else None)
                 if batch_owner is not None and not getattr(args, "resume_completed_only", False):
-                    from item_mc_batch_v2 import with_draft_neighbors
-                    semantic_lookup = with_draft_neighbors(semantic_lookup, conn, owner, previous_drafts, secret)
+                    from item_mc_batch_v2 import batch_draft_context
+                    semantic_lookup, prior_topic_stems = batch_draft_context(
+                        semantic_lookup, conn, owner, previous_drafts, secret, topic=args.topic)
                 if batch_owner is not None and getattr(args, "resume_completed_only", False):
                     result, started_at = lookup_batch_slot(conn, owner_uid=owner,
                         textbook_id=args.textbook_id, item_id=args.item_id)
@@ -466,7 +468,8 @@ def create_app(*, conn_factory, resolve_admin, environment, semantic_lookup_fact
                            for field in ("mode", "domain", "section", "objective")):
                         raise ValueError("Completed batch slot classification mismatch")
                 else:
-                    result = execute(conn, args, environment, semantic_lookup=semantic_lookup)
+                    result = execute(conn, args, environment, semantic_lookup=semantic_lookup,
+                                     prior_topic_stems=prior_topic_stems)
                 if live:
                     # Persist the same generated item in the private, owner-scoped
                     # staging draft bank. This never publishes or approves it.
