@@ -279,6 +279,49 @@ class ExplanationReviewTests(unittest.TestCase):
         self.assertEqual(calls[0]["body"]["max_tokens"],1000)
         self.assertNotIn("key",json.loads(calls[0]["body"]["messages"][1]["content"]))
 
+    def test_reviewer_receives_case_facts_without_key_or_rationale(self):
+        self.item.update({"format":"MC","stem":"A monitor shows two twitches with fade. Which interpretation is best?",
+                          "options":[{"id":k,"text":"Choice "+k} for k in "ABCD"],"key":["B"]})
+        sent=[]
+        review(self.item,self.sources,lambda p:(sent.append(p),self.response)[1])
+        self.assertEqual(sent[0]["case_context"],{"stem":self.item["stem"],"options":self.item["options"]})
+        self.assertNotIn("key",sent[0]["case_context"])
+        self.assertNotIn("rationale",sent[0]["case_context"])
+        # Items without a usable stem keep the previous request shape.
+        del self.item["stem"]
+        sent.clear()
+        review(self.item,self.sources,lambda p:(sent.append(p),self.response)[1])
+        self.assertNotIn("case_context",sent[0])
+
+    def test_adapter_validates_case_context_and_states_its_limits(self):
+        import json
+        from item_ai_provider_v2 import make_adapter
+        from item_source_quote_spans_v2 import prepare
+        calls=[]
+        def transport(**kwargs):
+            calls.append(kwargs)
+            response = copy.deepcopy(self.response)
+            response["supported_groups"][0]["quote_refs"][0]["passage_id"] = "s0"
+            return {"choices":[{"message":{"content":json.dumps(response)}}]}
+        adapter=make_adapter(endpoint="https://provider.example/v1",api_key="test",model="reviewer",
+                             transport=transport,owner_opt_in=True)
+        packet,_=prepare({"source_passages":self.sources})
+        context={"stem":"Case stem.","options":[{"id":"A","text":"One"},{"id":"B","text":"Two"}]}
+        request={"step":"explanation_review","rules_version":"2.0","auto_publish":False,"independent":True,
+                 "fields":[{**f,"passage_ids":["p1"]} for f in fields_for(self.item)],
+                 "source_passages":packet["source_passages"],"case_context":context}
+        for bad in ({**context,"key":["A"]},{"stem":"","options":context["options"]},
+                    {"stem":"x","options":[{"id":"A","text":"One","correct":True},{"id":"B","text":"Two"}]},
+                    "Case stem."):
+            with self.subTest(bad=bad),self.assertRaises(ValueError):
+                adapter({**request,"case_context":bad})
+        self.assertEqual(calls,[])
+        adapter(request)
+        system=calls[0]["body"]["messages"][0]["content"]
+        self.assertIn("restates a finding given in case_context",system)
+        self.assertIn("Absence of a property from the source is never incompatibility",system)
+        self.assertEqual(json.loads(calls[0]["body"]["messages"][1]["content"])["case_context"],context)
+
     def test_foreign_or_original_passage_ids_cannot_bypass_request_aliases(self):
         import json
         from item_ai_provider_v2 import make_adapter

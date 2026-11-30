@@ -64,7 +64,27 @@ def fields_for(item):
     return fields
 
 
-def _batches(fields, size, passages, compact):
+def case_context(item):
+    """The item's own stem and choices: given case facts, never clinical evidence.
+
+    Excludes the key, rationale and citations so the reviewer still judges
+    each explanatory field only against its cited spans.
+    """
+    stem = item.get("stem")
+    options = item.get("options")
+    if (not isinstance(stem, str) or not stem.strip() or len(stem) > 2500
+            or not isinstance(options, list) or not 2 <= len(options) <= 6):
+        return None
+    choices = []
+    for option in options:
+        if (not isinstance(option, dict) or not isinstance(option.get("id"), str)
+                or not isinstance(option.get("text"), str) or not option["text"].strip()):
+            return None
+        choices.append({"id": option["id"], "text": option["text"][:400]})
+    return {"stem": stem, "options": choices}
+
+
+def _batches(fields, size, passages, compact, overhead=0):
     by_sources = {}
     for field in fields:
         by_sources.setdefault(tuple(field["passage_ids"]), []).append(field)
@@ -79,7 +99,7 @@ def _batches(fields, size, passages, compact):
         sources = [passages[pid] for pid in sorted(ids)]
         # The wire also includes a separate quote enum per field. Count each
         # allowed quote reference conservatively when estimating packet size.
-        estimate = len(json.dumps([combined, sources], ensure_ascii=False).encode("utf-8"))
+        estimate = overhead + len(json.dumps([combined, sources], ensure_ascii=False).encode("utf-8"))
         estimate += sum(18 * len(passages[pid]["quote_spans"])
                         for field in combined for pid in field["passage_ids"])
         if batches and len(combined) <= size and estimate <= 5400:
@@ -134,11 +154,14 @@ def review(item, sources, reviewer, *, batch_size=None, compact_scopes=False):
             raise ValueError("Invalid explanatory batch size")
         result = {"supported_groups":[], "unsupported":[]}
         source_by_id = {passage["passage_id"]: passage for passage in packet["source_passages"]}
-        batches = _batches(submitted, size, source_by_id, compact_scopes)
+        context = case_context(item)
+        overhead = len(json.dumps(context, ensure_ascii=False).encode("utf-8")) if context else 0
+        batches = _batches(submitted, size, source_by_id, compact_scopes, overhead)
         def review_part(batch):
             source_ids = {pid for field in batch for pid in field["passage_ids"]}
             return reviewer({"step": "explanation_review", "rules_version": "2.0",
                 "auto_publish": False, "independent": True, "fields": batch,
+                **({"case_context": context} if context else {}),
                 "source_passages": [p for p in packet["source_passages"] if p["passage_id"] in source_ids]})
 
         completed_batches = 0

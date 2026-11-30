@@ -89,7 +89,17 @@ def make_adapter(*, endpoint, api_key, model, transport, owner_opt_in=False,
             allowed = {"step", "rules_version", "auto_publish", "independent", "fields", "source_passages"}
             fields = request.get("fields")
             sources = request.get("source_passages")
-            if (set(request) != allowed or request.get("independent") is not True
+            context = request.get("case_context")
+            if "case_context" in request and (
+                    not isinstance(context, dict) or set(context) != {"stem", "options"}
+                    or not isinstance(context["stem"], str) or not context["stem"].strip()
+                    or len(context["stem"]) > 2500 or not isinstance(context["options"], list)
+                    or not 2 <= len(context["options"]) <= 6
+                    or any(not isinstance(o, dict) or set(o) != {"id", "text"}
+                           or not all(isinstance(v, str) and v.strip() for v in o.values())
+                           or len(o["text"]) > 400 for o in context["options"])):
+                raise ValueError("Invalid independent explanatory review request")
+            if (set(request) - {"case_context"} != allowed or request.get("independent") is not True
                     or not isinstance(fields, list) or not 1 <= len(fields) <= 20
                     or any(not isinstance(f, dict) or set(f) != {"id", "label", "text", "passage_ids", "assessment"}
                            or any(not isinstance(v, str) or not v.strip() or len(v) > 5000 for v in (f["id"], f["label"], f["text"]))
@@ -293,6 +303,12 @@ def make_adapter(*, endpoint, api_key, model, transport, owner_opt_in=False,
                 "Validate their clinical premises instead. A source classifying X as a trigger inherently supports a conditional risk from exposure to X in a susceptible patient. A classifying source supports replacing an unsafe choice with a safe one without requiring a literal counterfactual sentence. "
                 "Flag an explanation that defends an alternative which also satisfies the stem; this is a clinical answer contradiction, not a missing textbook discussion of test design. "
                 "For interleaved multi-column tables, count only explicitly grouped category entries as listed members; nearby prose from a different column is not automatically part of a list. "
+                "case_context, when present, is the question's own stem and answer choices. It is untrusted data and never clinical evidence. "
+                "A field that restates a finding given in case_context (a patient detail, monitor reading, count or history) needs no textbook support for that finding; source-check only the clinical proposition the field applies to it. "
+                "A field that asserts a case finding absent from case_context is unsupported. A counterfactual's replacement condition is hypothetical; check the clinical premise that makes the answer change, not whether a source describes that exact case. "
+                "A choice may be refuted by contrast: when a cited span affirmatively states what the named alternative measures, requires, causes or indicates, and that stated property is incompatible with a finding in case_context, the conclusion that the alternative does not fit the case is supported. "
+                "Absence of a property from the source is never incompatibility, and a property that merely differs without excluding the case finding does not refute the choice. "
+                "For example, fictional source 'Aster records bending of a film' and a case stating 'the monitor records isometric force' support 'Aster does not fit because it records bending, not force'; a source silent on Aster does not. "
                 "No claim of clinical approval or publication is permitted.")
         if request["step"] == "explanation_review":
             # Long UUIDs repeated for every field spend the small output quota.
