@@ -87,10 +87,18 @@ def generate_from_index(conn, owner_uid, topic, adapter, *, mode, domain, sectio
             and (format != "MC" or option_reviewer is None or can_adjudicate)):
         try:
             from item_option_retrieval_audit_v2 import audit
+            by_id = {p["passage_id"]: p for p in evidence}
+            cited = {}
+            if format == "MC":
+                for oid, entry in (result["item"].get("distractor_evidence") or {}).items():
+                    ids = entry.get("passage_ids") if isinstance(entry, dict) else None
+                    if isinstance(oid, str) and isinstance(ids, list):
+                        cited[oid] = [by_id[pid] for pid in ids if isinstance(pid, str) and pid in by_id]
             option_audit = audit(conn, owner_uid, result["item"], textbook_id=textbook_id,
                                  context_query=topic, limit=max(3,len(books or [])),
                                  **({"matched_passages": passages} if can_adjudicate else {}),
-                                 **({"textbook_ids": textbook_ids} if textbook_ids else {}))
+                                 **({"textbook_ids": textbook_ids} if textbook_ids else {}),
+                                 **({"cited_passages": cited, "cross_book": True} if format == "MC" else {}))
         except (ValueError, KeyError, TypeError, RuntimeError):
             option_audit = {"all_options_searched": False,
                             "clinical_verification_complete": False,
