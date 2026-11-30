@@ -56,6 +56,21 @@
         "4": "ECG rhythms and conduction",
         "5": "ECG ischemia, leads and intraoperative monitoring"
       }
+    },
+    {
+      "key": "efb3",
+      "bankId": "bank3",
+      "label": "Equipment Final Exam — Hemodynamic Monitoring",
+      "groupLabel": "Equipment Final Exam",
+      "data": "questions-3.json",
+      "format": "canonical",
+      "count": 100,
+      "sets": [
+        6
+      ],
+      "setLabels": {
+        "6": "Hemodynamic monitoring (BP, arterial line, CVP, PAC, cardiac output)"
+      }
     }
   ],
   "sync": {
@@ -80,7 +95,8 @@
     "topics": [],
     "sourceTitles": [
       "Equipment Final Exam",
-      "Equipment Final Exam — Additional Questions"
+      "Equipment Final Exam — Additional Questions",
+      "Equipment Final Exam — Hemodynamic Monitoring"
     ]
   }
 }
