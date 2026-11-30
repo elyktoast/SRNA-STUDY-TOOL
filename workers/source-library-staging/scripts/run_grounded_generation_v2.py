@@ -51,7 +51,8 @@ def _call_with_bounded_rate_wait(adapter, payload):
             waited += wait
 
 
-def execute(conn, args, environ=None, *, semantic_lookup=None, prior_topic_stems=(), question_angle=None):
+def execute(conn, args, environ=None, *, semantic_lookup=None, prior_topic_stems=(), question_angle=None,
+            hold_duplicates_before_review=False):
     env = os.environ if environ is None else environ
     if semantic_lookup is not None and not callable(semantic_lookup):
         raise ValueError("Trusted semantic lookup callback required")
@@ -379,7 +380,8 @@ def execute(conn, args, environ=None, *, semantic_lookup=None, prior_topic_stems
                                          option_reviewer_model_id=reviewer_model_id if option_requested else None,
                                          explanation_review=explanation_review if explanation_requested else None,
                                          quality_review=quality_review if quality_requested else None,
-                                         review_executor=review_executor)
+                                         review_executor=review_executor,
+                                         hold_duplicates_before_review=hold_duplicates_before_review is True)
         if discovery is not None:
             result["screening"]["source_discovery"] = discovery
         if repair_sources:

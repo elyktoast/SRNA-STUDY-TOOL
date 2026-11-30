@@ -472,7 +472,8 @@ def create_app(*, conn_factory, resolve_admin, environment, semantic_lookup_fact
                 else:
                     result = execute(conn, args, environment, semantic_lookup=semantic_lookup,
                                      prior_topic_stems=prior_topic_stems,
-                                     question_angle=question_angle)
+                                     question_angle=question_angle,
+                                     hold_duplicates_before_review=batch_owner is not None)
                 if live:
                     # Persist the same generated item in the private, owner-scoped
                     # staging draft bank. This never publishes or approves it.

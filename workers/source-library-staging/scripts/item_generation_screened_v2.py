@@ -17,7 +17,15 @@ def generate_and_screen(adapter, *, mode, domain, section, objective, evidence,
                         embedding=None, neighbors=None, blind_reviewer=None,
                         generator_model_id=None, reviewer_model_id=None,
                         checkpoint=None, on_checkpoint=None, rewrite=None,
-                        semantic_lookup=None, review_repair=None, _verified_candidate=None, topic=None, explanation_review=None, quality_review=None, review_executor=None):
+                        semantic_lookup=None, review_repair=None, _verified_candidate=None, topic=None, explanation_review=None, quality_review=None, review_executor=None,
+                        hold_duplicates_before_review=False):
+    """Generate one item and run every screening stage.
+
+    hold_duplicates_before_review is for accepted-target batches: a draft
+    that repeats one which can still reach the bank cannot be accepted, so
+    it is held before any paid review or repair and the queue moves on to a
+    distinct question. Its unrun reviews are recorded as pending.
+    """
     if blind_reviewer is not None and (not callable(blind_reviewer) or not isinstance(generator_model_id, str) or not isinstance(reviewer_model_id, str) or not generator_model_id.strip() or not reviewer_model_id.strip() or generator_model_id.strip() == reviewer_model_id.strip()):
         raise ValueError("Independent reviewer requires distinct verified model identities")
     if semantic_lookup is not None and (not callable(semantic_lookup) or embedding is not None or neighbors is not None):
@@ -95,11 +103,16 @@ def generate_and_screen(adapter, *, mode, domain, section, objective, evidence,
                             generator_model_id=generator_model_id,
                             reviewer_model_id=reviewer_model_id)
 
-    blind_task = review_executor.submit(solve) if review_executor and blind_reviewer else None
-    explanation_task = (review_executor.submit(explanation_review, generated["item"])
-                        if review_executor and explanation_review else None)
-    quality_task = (review_executor.submit(quality_review, generated["item"])
-                    if review_executor and quality_review else None)
+    hold_first = hold_duplicates_before_review is True and semantic_lookup is not None
+    def submit_reviews():
+        return ((review_executor.submit(solve) if review_executor and blind_reviewer else None),
+                (review_executor.submit(explanation_review, generated["item"])
+                 if review_executor and explanation_review else None),
+                (review_executor.submit(quality_review, generated["item"])
+                 if review_executor and quality_review else None))
+    blind_task = explanation_task = quality_task = None
+    if not hold_first:
+        blind_task, explanation_task, quality_task = submit_reviews()
     semantic_lookup_failed = False
     semantic_lookup_reason = None
     if semantic_lookup is not None:
@@ -159,6 +172,26 @@ def generate_and_screen(adapter, *, mode, domain, section, objective, evidence,
     screening["rewrite_revised_issues"] = generated["schema_issues"] if rewrite_attempts else []
     screening["rewrite_attempts_allowed"] = 1 - rewrite_attempts
     next_state = result["status"]
+    if hold_first and screening.get("stages", {}).get("duplicates", {}).get("status") == "flag":
+        skipped = {"status": "pending", "issues": [], "reason": "not_run_after_duplicate",
+                   "can_publish": False, "clinical_truth_verified": False, "human_review_required": True}
+        unrun = [name for name, enabled in (("blind_model", blind_reviewer is not None),
+                                            ("explanation_evidence", explanation_review is not None),
+                                            ("editorial_quality", quality_review is not None),
+                                            ("options_only", quality_review is not None)) if enabled]
+        for name in unrun:
+            screening["stages"][name] = dict(skipped)
+        screening["screening_complete"] = False
+        screening["pending_verifications"] = unrun
+        screening["held_before_review"] = "duplicate"
+        screening["next_state"] = "needs_editorial_review"
+        issues = list(screening["stages"]["duplicates"].get("issues", []))
+        return {"item_id": item_id, "item": generated["item"], "generator_issues": issues,
+                "screening": screening, "next_state": "needs_editorial_review",
+                "requires_human_review": True, "can_publish": False,
+                "database_writes": False, "rewrite_attempts_used": rewrite_attempts}
+    if hold_first:
+        blind_task, explanation_task, quality_task = submit_reviews()
     pending = [name for name in ("schema", "deterministic_text", "math", "evidence",
                                 "duplicates", "blind_model")
                if screening.get("stages", {}).get(name, {}).get("status") == "pending"]
@@ -281,7 +314,7 @@ def generate_and_screen(adapter, *, mode, domain, section, objective, evidence,
                     reviewer_model_id=reviewer_model_id,
                     semantic_lookup=semantic_lookup,
                     _verified_candidate=repaired["item"], topic=topic, explanation_review=explanation_review, quality_review=quality_review,
-                    review_executor=review_executor)
+                    review_executor=review_executor, hold_duplicates_before_review=hold_duplicates_before_review)
                 rerun["rewrite_attempts_used"] = 1
                 rerun["screening"]["rewrite_attempts_used"] = 1
                 rerun["screening"]["rewrite_attempts_allowed"] = 0

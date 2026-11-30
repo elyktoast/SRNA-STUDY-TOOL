@@ -222,6 +222,50 @@ class ScreenedGenerationTests(unittest.TestCase):
 
     @patch("item_generation_screened_v2.intake")
     @patch("item_generation_screened_v2.generate_one")
+    def test_batch_duplicate_is_held_before_any_paid_review_or_repair(self, generate, intake):
+        from concurrent.futures import ThreadPoolExecutor
+        item = {"item_id": "new-1", "stem": "Test"}
+        generate.return_value = {"item": item, "schema_issues": []}
+        def stages(duplicate):
+            return {"draft_reviews": [{"status": "draft", "screening": {"stages": {
+                "duplicates": ({"status": "flag", "issues": [{"rule_id": "R-12.9", "message": "Potential semantic duplicate"}]}
+                               if duplicate else {"status": "pass", "issues": []}),
+                "blind_model": {"status": "pending", "issues": []}}}}]}
+        lookup = lambda candidate: {"embedding": [1.0, 0.0], "neighbors": [], "search_complete": True, "index_id": "i"}
+        called = []
+        def reviewer(name):
+            def run(*args, **kwargs):
+                called.append(name)
+                raise RuntimeError("not reached in this test")
+            return run
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            intake.return_value = stages(True)
+            result = generate_and_screen(None, **ARGS, semantic_lookup=lookup,
+                explanation_review=reviewer("explanation"), quality_review=reviewer("quality"),
+                review_repair=reviewer("repair"), review_executor=pool, hold_duplicates_before_review=True)
+        self.assertEqual(called, [])
+        screening = result["screening"]
+        self.assertEqual(screening["held_before_review"], "duplicate")
+        for name in ("explanation_evidence", "editorial_quality", "options_only"):
+            self.assertEqual(screening["stages"][name]["status"], "pending")
+            self.assertEqual(screening["stages"][name]["reason"], "not_run_after_duplicate")
+        self.assertEqual(screening["pending_verifications"], ["explanation_evidence", "editorial_quality", "options_only"])
+        self.assertEqual(result["generator_issues"][0]["rule_id"], "R-12.9")
+        self.assertFalse(result["can_publish"])
+        # A distinct draft runs every review, and without the flag a
+        # duplicate keeps the existing complete screening.
+        for duplicate, hold in ((False, True), (True, False)):
+            called.clear()
+            intake.return_value = stages(duplicate)
+            with ThreadPoolExecutor(max_workers=3) as pool:
+                result = generate_and_screen(None, **ARGS, semantic_lookup=lookup,
+                    explanation_review=reviewer("explanation"), quality_review=reviewer("quality"),
+                    review_executor=pool, hold_duplicates_before_review=hold)
+            self.assertEqual(sorted(called), ["explanation", "quality"])
+            self.assertNotIn("held_before_review", result["screening"])
+
+    @patch("item_generation_screened_v2.intake")
+    @patch("item_generation_screened_v2.generate_one")
     def test_semantic_lookup_failure_remains_pending(self, generate, intake):
         generate.return_value = {"item": {"item_id": "new-1"}, "schema_issues": []}
         intake.return_value = {"draft_reviews": [{
