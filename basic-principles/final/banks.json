@@ -23,7 +23,7 @@
       "setLabels": {
         "1": "Geriatric Anesthesia"
       },
-      "count": 60,
+      "count": 81,
       "sourceTitleContract": "Geriatric Anesthesia"
     },
     {
@@ -38,7 +38,7 @@
       "setLabels": {
         "1": "Laparoscopic and Robotic Surgery"
       },
-      "count": 57,
+      "count": 80,
       "sourceTitleContract": "Laparoscopic and Robotic Surgery"
     },
     {
@@ -53,7 +53,7 @@
       "setLabels": {
         "1": "Extracranial, Neck, Eye, and Laser Surgery"
       },
-      "count": 76,
+      "count": 99,
       "sourceTitleContract": "Extracranial, Neck, Eye, and Laser Surgery"
     },
     {
@@ -68,7 +68,7 @@
       "setLabels": {
         "1": "Fluid Management and Blood Products"
       },
-      "count": 63,
+      "count": 89,
       "sourceTitleContract": "Fluid Management and Blood Products"
     },
     {
@@ -83,7 +83,7 @@
       "setLabels": {
         "1": "Orthopedic and Podiatry"
       },
-      "count": 52,
+      "count": 77,
       "sourceTitleContract": "Orthopedic and Podiatry"
     },
     {
@@ -98,7 +98,7 @@
       "setLabels": {
         "1": "Obesity and Anesthesia"
       },
-      "count": 49,
+      "count": 74,
       "sourceTitleContract": "Obesity and Anesthesia"
     }
   ],
