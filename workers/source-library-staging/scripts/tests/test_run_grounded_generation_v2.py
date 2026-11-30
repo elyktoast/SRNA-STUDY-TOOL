@@ -321,8 +321,18 @@ class GenerationCliTests(unittest.TestCase):
             "generator_issues": [], "screening": {"can_publish": False}}
         lookup = lambda item: {"embedding": [1.0, 0.0], "neighbors": [],
                                "search_complete": True, "index_id": "test"}
-        execute(object(), args, env, semantic_lookup=lookup)
+        execute(object(), args, env, semantic_lookup=lookup, prior_topic_stems=("Prior question?",))
         self.assertIs(generate.call_args.kwargs["semantic_lookup"], lookup)
+        author = generate.call_args.args[3]
+        prompt = {"step": "concept_card", "format": "MC", "instructions": "Use indexed evidence."}
+        author(prompt)
+        sent = adapter.return_value.call_args.args[0]
+        self.assertEqual(sent["prior_topic_stems"], ["Prior question?"])
+        self.assertIn("different assessed", sent["instructions"])
+        self.assertNotIn("prior_topic_stems", prompt)
+        draft_prompt = {**prompt, "step": "item_draft"}
+        author(draft_prompt)
+        self.assertEqual(adapter.return_value.call_args.args[0], draft_prompt)
 
     @patch("run_grounded_generation_v2.generate_from_index")
     @patch("run_grounded_generation_v2.make_adapter")

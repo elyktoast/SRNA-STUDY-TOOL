@@ -10,7 +10,7 @@ from unittest.mock import MagicMock, patch
 from uuid import uuid4
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from item_mc_batch_v2 import _embed_stems, authenticate, prior_ids, with_draft_neighbors
+from item_mc_batch_v2 import _embed_stems, authenticate, batch_draft_context, prior_ids
 
 
 class BatchBoundaryTests(unittest.TestCase):
@@ -46,17 +46,23 @@ class BatchBoundaryTests(unittest.TestCase):
     def test_batch_draft_neighbors_require_complete_owner_scoped_lookup(self):
         conn = MagicMock()
         cursor = conn.cursor.return_value.__enter__.return_value
-        owner, draft_id, item_id = (str(uuid4()) for _ in range(3))
+        owner, draft_id, item_id, other_id, other_item = (str(uuid4()) for _ in range(5))
         canonical = {"embedding": [1, 0], "neighbors": [], "search_complete": True, "index_id": "canonical"}
         cursor.fetchall.return_value = []
         with self.assertRaises(ValueError):
-            with_draft_neighbors(lambda _: canonical, conn, owner, [draft_id], "fixture")
-        cursor.fetchall.return_value = [(draft_id, item_id, "Prior stem")]
-        with patch("item_mc_batch_v2._embed_stems", return_value={"Prior stem": (1, 0)}):
-            lookup = with_draft_neighbors(lambda _: canonical, conn, owner, [draft_id], "fixture")
+            batch_draft_context(lambda _: canonical, conn, owner, [draft_id], "fixture", topic="Current")
+        cursor.fetchall.return_value = [
+            (draft_id, item_id, "Prior stem", "Current"),
+            (other_id, other_item, "Other stem", "Other"),
+        ]
+        with patch("item_mc_batch_v2._embed_stems", return_value={"Prior stem": (1, 0), "Other stem": (0, 1)}):
+            lookup, stems = batch_draft_context(
+                lambda _: canonical, conn, owner, [draft_id, other_id], "fixture", topic="Current")
+            self.assertEqual(stems, ("Prior stem",))
             self.assertEqual(lookup({"item_id": str(uuid4())})["neighbors"],
-                             [{"item_id": item_id, "embedding": (1, 0)}])
-        self.assertEqual(cursor.execute.call_args.args[1], (owner, [draft_id]))
+                             [{"item_id": item_id, "embedding": (1, 0)},
+                              {"item_id": other_item, "embedding": (0, 1)}])
+        self.assertEqual(cursor.execute.call_args.args[1], (owner, [draft_id, other_id]))
 
     def test_cold_batch_coalesces_unique_stems_and_reuses_only_same_owner_cache(self):
         owner = str(uuid4())
