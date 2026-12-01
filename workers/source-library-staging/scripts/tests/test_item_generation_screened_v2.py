@@ -414,3 +414,41 @@ class ScreenedGenerationTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MalformedTextTests(unittest.TestCase):
+    def test_foreign_script_and_truncated_choices_are_flagged(self):
+        from item_text_checks import malformed_text_issues
+        base = {"format": "MC", "stem": "A case. Which finding?", "key": ["A"],
+                "options": [{"id": k, "text": "Complete parallel phrase " + k} for k in "ABCD"]}
+        self.assertEqual(malformed_text_issues(base), [])
+        greek = {**base, "options": [{"id": "A", "text": "Alpha-1 (α1) receptor blockade"}] + base["options"][1:]}
+        self.assertEqual(malformed_text_issues(greek), [])
+        mixed = {**base, "options": [{"id": "A", "text": "Presynaptic 受体 blockade"}] + base["options"][1:]}
+        self.assertEqual([i["rule_id"] for i in malformed_text_issues(mixed)], ["R-15.2"])
+        for ending in ("Blockade of the", "Increased release of", "Fade during tetanus,"):
+            cut = {**base, "options": [{"id": "A", "text": ending}] + base["options"][1:]}
+            with self.subTest(ending=ending):
+                self.assertIn("mid-phrase", malformed_text_issues(cut)[0]["message"])
+
+    @patch("item_generation_screened_v2.attempt_once")
+    @patch("item_generation_screened_v2.generate_one")
+    def test_malformed_choice_spends_the_rewrite_before_paid_review(self, generate, attempt):
+        item = {"format": "MC", "stem": "A case. Which?", "key": ["A"],
+                "options": [{"id": "A", "text": "Blockade of the"}] + [{"id": k, "text": "Option " + k} for k in "BCD"]}
+        generate.return_value = {"item": item, "schema_issues": []}
+        attempt.return_value = {"issues": [{"rule_id": "R-15.2"}], "rewrite_attempts": 1, "item": item}
+        result = generate_and_screen(None, **ARGS, rewrite=lambda request: item)
+        self.assertEqual(attempt.call_count, 1)
+        self.assertIn("R-15.2", [i["rule_id"] for i in attempt.call_args.args[1]])
+        self.assertFalse(result["can_publish"])
+
+    @patch("item_generation_screened_v2.attempt_once")
+    @patch("item_generation_screened_v2.generate_one")
+    def test_any_deterministic_text_flag_is_repaired_before_paid_review(self, generate, attempt):
+        item = {"format": "MC", "stem": "A case. Which?", "key": ["A"],
+                "options": [{"id": "A", "text": "Give drug X to increase tone"}] + [{"id": k, "text": "Give drug " + k} for k in "BCD"]}
+        generate.return_value = {"item": item, "schema_issues": []}
+        attempt.return_value = {"issues": [{"rule_id": "R-6.9"}], "rewrite_attempts": 1, "item": item}
+        generate_and_screen(None, **ARGS, rewrite=lambda request: item)
+        self.assertIn("R-6.9", [i["rule_id"] for i in attempt.call_args.args[1]])
