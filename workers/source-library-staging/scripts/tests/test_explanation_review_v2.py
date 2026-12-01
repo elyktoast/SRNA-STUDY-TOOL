@@ -340,6 +340,25 @@ class ExplanationReviewTests(unittest.TestCase):
         self.assertEqual(result["unsupported"],[{"field_id":fields[0]["id"],"reason":UNCITED_SUPPORT}])
         self.assertEqual(result["supported_groups"][0]["field_ids"],[fields[1]["id"]])
 
+    def test_fragment_span_is_ignored_and_a_field_with_only_fragments_is_flagged(self):
+        from item_source_quote_spans_v2 import prepare
+        _, lookup = prepare({"source_passages": self.sources})
+        spans = {sid: q for sid, q in lookup["p1"].items()}
+        good = next(sid for sid, q in spans.items() if 6 <= len(q) <= 300)
+        with patch("item_source_quote_spans_v2.prepare", wraps=prepare) as wrapped:
+            def fake_prepare(packet):
+                result, table = prepare(packet)
+                table["p1"]["tiny"] = "TOF"
+                return result, table
+            wrapped.side_effect = fake_prepare
+            mixed = {"supported_groups":[{"field_ids":self.ids,"quote_refs":[
+                {"passage_id":"p1","span_id":"tiny"},{"passage_id":"p1","span_id":good}]}],"unsupported":[]}
+            self.assertEqual(review(self.item,self.sources,lambda p:mixed)["status"],"pass")
+            only = {"supported_groups":[{"field_ids":self.ids,"quote_refs":[{"passage_id":"p1","span_id":"tiny"}]}],"unsupported":[]}
+            report = review(self.item,self.sources,lambda p:only)
+        self.assertEqual(report["status"],"flag")
+        self.assertIn("too short or too long", report["issues"][0]["message"])
+
     def test_adapter_rejects_choice_modes_without_case_context(self):
         import json
         from item_ai_provider_v2 import make_adapter

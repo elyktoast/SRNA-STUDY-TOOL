@@ -432,23 +432,16 @@ class MalformedTextTests(unittest.TestCase):
                 self.assertIn("mid-phrase", malformed_text_issues(cut)[0]["message"])
 
     @patch("item_generation_screened_v2.attempt_once")
+    @patch("item_generation_screened_v2.intake")
     @patch("item_generation_screened_v2.generate_one")
-    def test_malformed_choice_spends_the_rewrite_before_paid_review(self, generate, attempt):
+    def test_text_flags_alone_keep_the_rewrite_for_after_review(self, generate, intake, attempt):
         item = {"format": "MC", "stem": "A case. Which?", "key": ["A"],
                 "options": [{"id": "A", "text": "Blockade of the"}] + [{"id": k, "text": "Option " + k} for k in "BCD"]}
         generate.return_value = {"item": item, "schema_issues": []}
+        intake.return_value = {"draft_reviews": [{"status": "draft", "screening": {"stages": {
+            "deterministic_text": {"status": "flag", "issues": [{"rule_id": "R-15.2", "message": "x"}]}}}}]}
         attempt.return_value = {"issues": [{"rule_id": "R-15.2"}], "rewrite_attempts": 1, "item": item}
-        result = generate_and_screen(None, **ARGS, rewrite=lambda request: item)
+        generate_and_screen(None, **ARGS, rewrite=lambda request: item, review_repair=lambda request: item)
+        # Exactly one rewrite, spent after screening with the text flag included.
         self.assertEqual(attempt.call_count, 1)
         self.assertIn("R-15.2", [i["rule_id"] for i in attempt.call_args.args[1]])
-        self.assertFalse(result["can_publish"])
-
-    @patch("item_generation_screened_v2.attempt_once")
-    @patch("item_generation_screened_v2.generate_one")
-    def test_any_deterministic_text_flag_is_repaired_before_paid_review(self, generate, attempt):
-        item = {"format": "MC", "stem": "A case. Which?", "key": ["A"],
-                "options": [{"id": "A", "text": "Give drug X to increase tone"}] + [{"id": k, "text": "Give drug " + k} for k in "BCD"]}
-        generate.return_value = {"item": item, "schema_issues": []}
-        attempt.return_value = {"issues": [{"rule_id": "R-6.9"}], "rewrite_attempts": 1, "item": item}
-        generate_and_screen(None, **ARGS, rewrite=lambda request: item)
-        self.assertIn("R-6.9", [i["rule_id"] for i in attempt.call_args.args[1]])
