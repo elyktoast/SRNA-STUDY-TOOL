@@ -185,7 +185,7 @@ async function relayGroq(request,env){
    const properties=conceptFormat.json_schema.schema.properties;
    properties.choice_plan={type:'object',properties:{response_variables:{type:'array',minItems:1,maxItems:2,items:{type:'string',maxLength:80},description:'One clinical response/category for ordinary single-best-answer choices, or two related clinical components for a genuinely paired concept. Never force an unrelated second variable or use generic type, direction, or value axes.'},stem_condition:{type:'string',maxLength:200},alternate_condition:{type:'string',maxLength:200},lead_in:{type:'string',maxLength:200},
     key:{type:'array',items:{type:'string',enum:['A','B','C','D']}},alternate_key:{type:'array',items:{type:'string',enum:['A','B','C','D']}},
-    options:{type:'array',items:{type:'object',properties:{id:{type:'string',enum:['A','B','C','D']},states:{type:'array',minItems:1,maxItems:2,items:{type:'string',maxLength:80}}},required:['id','states'],additionalProperties:false}}},
+    options:{type:'array',items:{type:'object',properties:{id:{type:'string',enum:['A','B','C','D']},states:{type:'array',minItems:1,maxItems:2,items:{type:'string',maxLength:140}}},required:['id','states'],additionalProperties:false}}},
     required:['response_variables','stem_condition','alternate_condition','lead_in','key','alternate_key','options','option_grounding'],additionalProperties:false};
    const passageIds=(step.evidence||[]).map(p=>p.passage_id);
    if(typeof step.objective==='string')properties.objective={type:'string',enum:[step.objective]};

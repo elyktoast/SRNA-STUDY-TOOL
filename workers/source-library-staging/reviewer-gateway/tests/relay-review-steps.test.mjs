@@ -471,6 +471,8 @@ test('MC planning has a private distinct-response plan while generic concept car
   assert.deepEqual(s.properties.choice_plan.required,['response_variables','stem_condition','alternate_condition','lead_in','key','alternate_key','options','option_grounding']);
   assert.equal(s.properties.choice_plan.properties.options.items.additionalProperties,false);
   assert.deepEqual(s.properties.choice_plan.properties.options.items.required,['id','states']);
+  // Choice text is the state; an 80-character cap cut clinical choices mid-word.
+  assert.equal(s.properties.choice_plan.properties.options.items.properties.states.items.maxLength,140);
   return Response.json({choices:[{message:{content:'{}'},finish_reason:'stop'}]});
  };
  try{assert.equal((await gateway.fetch(request('concept_card','openai/gpt-oss-120b',{format:'MC'}),{...env,AI_GENERATOR_MODEL:'openai/gpt-oss-120b'})).status,200);}
