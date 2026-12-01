@@ -173,8 +173,9 @@ def review(item, sources, reviewer, *, batch_size=None, compact_scopes=False):
                 **({"case_context": context} if context else {}),
                 "source_passages": [p for p in packet["source_passages"] if p["passage_id"] in source_ids]})
 
+        from item_ai_provider_v2 import UNCITED_SUPPORT
         completed_batches = 0
-        rate_split_used = malformed_split_used = False
+        rate_split_used = malformed_split_used = uncited_retry_used = False
         work = list(batches)
         while work:
             batch = work.pop(0)
@@ -215,6 +216,18 @@ def review(item, sources, reviewer, *, batch_size=None, compact_scopes=False):
             returned = [fid for g in part["supported_groups"] for fid in g["field_ids"]] + [f["field_id"] for f in part["unsupported"]]
             if len(returned) != len(batch_ids) or set(returned) != batch_ids:
                 raise ValueError("Every explanatory field must be reviewed")
+            uncited = [f for f in part["unsupported"] if isinstance(f, dict) and f.get("reason") == UNCITED_SUPPORT]
+            if uncited and not uncited_retry_used:
+                # Those fields received no valid judgment. Ask once more for
+                # them alone; every returned judgment above is kept.
+                uncited_retry_used = True
+                ids = {f["field_id"] for f in uncited}
+                part = {**part, "unsupported": [f for f in part["unsupported"] if f not in uncited]}
+                work.insert(0, [field for field in batch if field["id"] in ids])
+            elif uncited:
+                part = {**part, "unsupported": [
+                    {**f, "reason": "Reviewer asserted support without citing a source span"}
+                    if f in uncited else f for f in part["unsupported"]]}
             result["supported_groups"].extend(
                 {**group, "field_ids": [alias for fid in group["field_ids"] for alias in represented[fid]]}
                 for group in part["supported_groups"])

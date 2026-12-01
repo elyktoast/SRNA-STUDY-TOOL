@@ -43,7 +43,7 @@ def prior_ids(values):
 
 _vector_cache = OrderedDict()
 _vector_cache_lock = Lock()
-_VECTOR_CACHE_LIMIT = 256
+_VECTOR_CACHE_LIMIT = 2048
 
 
 def _embed_stems(owner, secret, stems):
@@ -122,29 +122,43 @@ class BatchContext(tuple):
 def batch_draft_context(lookup, conn, owner, ids, secret, *, topic):
     if lookup is None:
         raise ValueError("Complete semantic index required for MC batches")
-    if not ids:
-        return BatchContext(lookup)
     with conn.cursor() as cur:
+        rows = []
+        if ids:
+            cur.execute("""
+                select id::text, question_json->>'item_id', question_json->>'stem', topic, status
+                from source_library_staging.generated_question_drafts_v2
+                where owner_uid=%s::uuid and id=any(%s::uuid[])
+            """, (owner, ids))
+            rows = cur.fetchall()
+        # Questions accepted by earlier batches are in the private bank. The
+        # final acceptance gate compares with all of them, so screen and
+        # steer against them before paying for reviews.
         cur.execute("""
             select id::text, question_json->>'item_id', question_json->>'stem', topic, status
             from source_library_staging.generated_question_drafts_v2
-            where owner_uid=%s::uuid and id=any(%s::uuid[])
+            where owner_uid=%s::uuid and status='approved_for_bank' and question_format='MC'
+              and not (id=any(%s::uuid[]))
+            order by created_at
         """, (owner, ids))
-        rows = cur.fetchall()
-    if {row[0] for row in rows} != set(ids) or any(not row[1] or not row[2] for row in rows):
+        bank = cur.fetchall()
+    if {row[0] for row in rows} != set(ids) or any(not row[1] or not row[2] for row in rows + bank):
         raise ValueError("Batch draft comparison unavailable")
+    if not rows and not bank:
+        return BatchContext(lookup)
     by_id = {row[0]: (row[2], row[3]) for row in rows}
     # The signed request orders drafts by queue slot. Bound the context sent
     # to the author. Held drafts still steer the author away from repeats.
     recent_stems = {}
-    for draft_id in reversed(ids):
-        stem, saved_topic = by_id[draft_id]
+    ordered = [by_id[draft_id] for draft_id in reversed(ids)] + [(row[2], row[3]) for row in reversed(bank)]
+    for stem, saved_topic in ordered:
         if saved_topic == topic:
             recent_stems.setdefault(" ".join(stem.split())[:400], None)
             if len(recent_stems) == 6:
                 break
-    repeat_index = sum(saved_topic == topic for _, saved_topic in by_id.values())
-    blocking = [(row[1], row[2]) for row in rows if row[4] in _BLOCKING_STATUSES]
+    repeat_index = (sum(saved_topic == topic for _, saved_topic in by_id.values())
+                    + sum(row[3] == topic for row in bank))
+    blocking = [(row[1], row[2]) for row in rows + bank if row[4] in _BLOCKING_STATUSES]
 
     def compare(item):
         result = lookup(item)
