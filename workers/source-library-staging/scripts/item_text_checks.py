@@ -5,6 +5,27 @@ ABSOLUTES = re.compile(r"\b(always|never|only|sole|all|none|completely)\b", re.I
 WORDS = re.compile(r"[A-Za-z0-9]+")
 
 
+FOREIGN_SCRIPT = re.compile(r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af\u0400-\u04ff]")
+DANGLING_END = re.compile(r"(?:\b(?:a|an|the|of|to|and|or|with|from|by|for|in|on|at|that|which|than|as|into|between|during)|[,;:(\-])\s*$")
+
+
+def malformed_text_issues(item):
+    """Generation glitches that no reviewer needs to pay to discover."""
+    issues = []
+    options = item.get("options") if isinstance(item.get("options"), list) else []
+    texts = [item.get("stem", "")] + [o.get("text", "") for o in options if isinstance(o, dict)]
+    rationale = item.get("rationale") if isinstance(item.get("rationale"), dict) else {}
+    texts += [v for v in rationale.values() if isinstance(v, str)]
+    texts += [v for v in (rationale.get("distractor_breakdown") or {}).values() if isinstance(v, str)]
+    if any(isinstance(t, str) and FOREIGN_SCRIPT.search(t) for t in texts):
+        issues.append({"rule_id": "R-15.2", "field": "content",
+                       "message": "Authored text contains characters from another script; write every field in English"})
+    if any(isinstance(o, dict) and isinstance(o.get("text"), str) and DANGLING_END.search(o["text"]) for o in options):
+        issues.append({"rule_id": "R-15.2", "field": "options",
+                       "message": "An answer choice ends mid-phrase; complete every choice as a full parallel phrase"})
+    return issues
+
+
 def check(item, source_texts=()):
     from item_board_quality_v2 import canonical_counterfactual, counterfactual_parts, counterfactual_edit_issues, obsolete_issues
     issues = obsolete_issues(item)
@@ -13,6 +34,7 @@ def check(item, source_texts=()):
     options = item.get("options", [])
     if not isinstance(options, list) or not all(isinstance(o, dict) and isinstance(o.get("text"), str) for o in options):
         return [{"rule_id": "R-15", "message": "Options malformed"}]
+    issues.extend(malformed_text_issues(item))
     if re.search(r"\b(?:described|stated|mentioned|shown)\s+in\s+(?:the\s+)?(?:source|passage|excerpt|textbook)\b|\baccording to (?:the )?(?:source|passage|excerpt|textbook)\b",
                  str(item.get("stem", "")), re.I):
         issues.append({"rule_id":"R-4.2", "field":"stem", "message":"Question must stand alone without referring the learner to an unspecified source passage"})

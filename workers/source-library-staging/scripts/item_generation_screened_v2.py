@@ -41,6 +41,12 @@ def generate_and_screen(adapter, *, mode, domain, section, objective, evidence,
     # Collect inexpensive editorial issues before spending the only rewrite on
     # a schema/source defect; otherwise an already-visible length cue could be
     # discovered only after that budget has been exhausted.
+    if rewrite is not None and _verified_candidate is None and format in ("MC", "MS"):
+        # Script glitches and truncated choices are cheap to detect; spend the
+        # single rewrite on them before any paid review.
+        from item_text_checks import malformed_text_issues
+        generated["schema_issues"] = generated["schema_issues"] + [
+            issue for issue in malformed_text_issues(generated["item"]) if issue not in generated["schema_issues"]]
     if rewrite is not None and generated["schema_issues"]:
         from item_text_checks import check as check_text
         editorial = check_text(generated["item"], source_texts=[p["excerpt"] for p in evidence])
