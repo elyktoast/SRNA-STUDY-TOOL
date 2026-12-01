@@ -162,7 +162,7 @@ const outlines = [
   {lecture_text:airway,domain:'III',section:'H',objective:'III.H.4'},{lecture_text:intravenous,domain:'I',section:'C',objective:'I.C.3'},
   {lecture_text:neuraxial,domain:'III',section:'I',objective:'III.I.4'}],
 ];
-const campaign = ["e084c254-8bd4-4f7e-981a-32d94af71994", "983c5234-e2bb-4e71-8e55-e9111a4286c8", "307dc844-325b-44e9-a8be-ca5591deea1a"].map((id,index)=>({id,count:[25,50,100][index]}));
+const campaign = ["2bf83054-bf2f-420f-8a97-2037b3503c73", "954b02d8-2d61-41c2-b564-66cf99443f59", "664051be-9cda-476a-bd82-e5db64ae35ea"].map((id,index)=>({id,count:[25,50,100][index]}));
 const initial = process.env.START_MCBENCH === 'true';
 if (process.env.CANCEL_MCBENCH === 'true') {
  const {batch:active}=await manage({action:'status'});
