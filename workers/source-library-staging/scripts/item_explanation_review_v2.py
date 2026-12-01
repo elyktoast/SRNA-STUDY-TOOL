@@ -139,11 +139,12 @@ _UNSUPPORTED_PREFIX = "Explanatory claim lacks affirmative indexed support: "
 
 
 def _reusable_verdicts(item, fields, prior):
-    """Completed judgments for fields a repair left exactly unchanged.
+    """Completed supporting verdicts for fields a repair left exactly unchanged.
 
-    A field keeps its earlier verdict, supported or not, only when its text,
-    assessment mode and cited passages match, and the item's case (stem and
-    choices) is identical. Re-judging it would resample a completed review.
+    A field keeps an earlier supported verdict only when its text, assessment
+    mode and cited passages match and the item's case (stem and choices) is
+    identical: the reviewer would see the same input. Fields that were flagged
+    are reviewed again with the rest of the repaired item, as before.
     """
     if not isinstance(prior, tuple) or len(prior) != 2:
         return {}
@@ -159,11 +160,9 @@ def _reusable_verdicts(item, fields, prior):
     signature = lambda f: (f["label"], f["text"], f["assessment"], tuple(f["passage_ids"]))
     before = {f["label"]: signature(f) for f in previous}
     unchanged = {f["label"] for f in fields if before.get(f["label"]) == signature(f)}
+    flagged = {issue.get("field") for issue in prior_report.get("issues") or [] if isinstance(issue, dict)}
+    unchanged -= flagged
     verdicts = {}
-    for issue in prior_report.get("issues") or []:
-        if (isinstance(issue, dict) and issue.get("field") in unchanged
-                and isinstance(issue.get("message"), str) and issue["message"].startswith(_UNSUPPORTED_PREFIX)):
-            verdicts.setdefault(issue["field"], {"issues": []})["issues"].append(issue)
     for group in prior_report.get("source_support") or []:
         quotes = group.get("quotes") if isinstance(group, dict) else None
         if not isinstance(quotes, list) or not quotes:
