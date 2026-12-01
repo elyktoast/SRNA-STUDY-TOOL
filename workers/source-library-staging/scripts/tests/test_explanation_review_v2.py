@@ -389,11 +389,12 @@ class ExplanationReviewTests(unittest.TestCase):
         self.assertEqual(rerun["status"],"pass")
         self.assertIn("rationale.core_concept",rerun["reused_fields"])
         self.assertNotIn("rationale.trap",rerun["reused_fields"])
-        # An unchanged flagged field keeps its flag instead of being resampled.
+        # A previously flagged field is reviewed again with the repaired item,
+        # even when unchanged; only supported verdicts are inherited.
         unchanged=review(copy.deepcopy(item),self.sources,again,prior=(item,report))
-        self.assertEqual(unchanged["status"],"flag")
-        self.assertEqual([i["field"] for i in unchanged["issues"]],["rationale.trap"])
-        self.assertEqual(len(second),1)
+        self.assertEqual(second[-1],["rationale.trap"])
+        self.assertEqual(unchanged["status"],"pass")
+        self.assertEqual(len(second),2)
 
     def test_changed_case_or_unfinished_prior_reviews_every_field(self):
         item=self._case_item()
