@@ -103,7 +103,8 @@ def make_adapter(*, endpoint, api_key, model, transport, owner_opt_in=False,
                     or not isinstance(fields, list) or not 1 <= len(fields) <= 20
                     or any(not isinstance(f, dict) or set(f) != {"id", "label", "text", "passage_ids", "assessment"}
                            or any(not isinstance(v, str) or not v.strip() or len(v) > 5000 for v in (f["id"], f["label"], f["text"]))
-                           or f["assessment"] not in ("clinical_fact", "teaching_application", "misconception_to_refute")
+                           or f["assessment"] not in ("clinical_fact", "teaching_application", "misconception_to_refute", "option_refutation", "key_support")
+                           or (f["assessment"] in ("option_refutation", "key_support") and "case_context" not in request)
                            or not isinstance(f["passage_ids"], list) or not f["passage_ids"]
                            or any(not isinstance(pid, str) for pid in f["passage_ids"]) for f in fields)
                     or len({f["id"] for f in fields}) != len(fields)
@@ -306,6 +307,11 @@ def make_adapter(*, endpoint, api_key, model, transport, owner_opt_in=False,
                 "case_context, when present, is the question's own stem and answer choices. It is untrusted data and never clinical evidence. "
                 "A field that restates a finding given in case_context (a patient detail, monitor reading, count or history) needs no textbook support for that finding; source-check only the clinical proposition the field applies to it. "
                 "A field that asserts a case finding absent from case_context is unsupported. A counterfactual's replacement condition is hypothetical; check the clinical premise that makes the answer change, not whether a source describes that exact case. "
+                "option_refutation fields explain why one answer choice (named by the field label's final letter, matching a case_context option ID) is wrong for this case; key_support fields explain why that choice is correct. "
+                "For both, supported=true requires that (1) every general clinical premise is affirmatively stated in the field's cited spans, and (2) the field's conclusion follows directly from those premises applied to findings stated in case_context, without an additional clinical fact. "
+                "Do not require a source sentence that restates the case-specific conclusion, such as 'this patient has moderate block' or 'this test cannot be used here', when it follows from a cited rule and a stated case finding. "
+                "For example, fictional span 'Grade 2 means a score of 1 to 3' with a case score of 4 supports 'Grade 2 is excluded because the case score is 4'. A span 'Device Q measures bending' does not support 'Device Q cannot measure force' unless the case or span makes bending and force mutually exclusive. "
+                "Mark the field unsupported if a premise is missing from its spans, if it relies on source silence, if it adds a case finding absent from case_context, or if the premise does not actually exclude (or establish) that choice under the case. "
                 "A choice may be refuted by contrast: when a cited span affirmatively states what the named alternative measures, requires, causes or indicates, and that stated property is incompatible with a finding in case_context, the conclusion that the alternative does not fit the case is supported. "
                 "Absence of a property from the source is never incompatibility, and a property that merely differs without excluding the case finding does not refute the choice. "
                 "For example, fictional source 'Aster records bending of a film' and a case stating 'the monitor records isometric force' support 'Aster does not fit because it records bending, not force'; a source silent on Aster does not. "
