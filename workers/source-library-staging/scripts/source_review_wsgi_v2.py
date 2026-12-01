@@ -102,13 +102,21 @@ def database_failure_rule(exc):
 
 
 
+# A pooled connection can be closed upstream while the service waits on a
+# model call. Without keepalives the next read waits forever and holds a
+# batch lane. These make a dead connection fail within about a minute.
+DB_CONNECT_OPTIONS = {"connect_timeout": 8, "sslmode": "require", "keepalives": 1,
+                      "keepalives_idle": 30, "keepalives_interval": 10, "keepalives_count": 3,
+                      "tcp_user_timeout": 60000}
+
+
 def build_app():
     validate_staging_configuration(os.environ)
     import boto3
     import psycopg
     # Connections are per-process. The single-worker staging configuration
     # keeps the privileged connection lifecycle explicit.
-    conn = psycopg.connect(os.environ["STAGING_DATABASE_URL"], autocommit=True, connect_timeout=8, sslmode="require")
+    conn = psycopg.connect(os.environ["STAGING_DATABASE_URL"], autocommit=True, **DB_CONNECT_OPTIONS)
     r2 = boto3.client("s3",
         endpoint_url="https://" + os.environ["STAGING_R2_ACCOUNT_ID"] + ".r2.cloudflarestorage.com",
         aws_access_key_id=os.environ["STAGING_R2_ACCESS_KEY_ID"],
@@ -146,8 +154,7 @@ def build_app():
             embed=lambda stem: _embed_stems(owner, secret, [stem])[stem])
 
     generation = generation_app(
-        conn_factory=lambda: psycopg.connect(os.environ["STAGING_DATABASE_URL"],
-            connect_timeout=8, sslmode="require"),
+        conn_factory=lambda: psycopg.connect(os.environ["STAGING_DATABASE_URL"], **DB_CONNECT_OPTIONS),
         resolve_admin=lambda token: runtime._reviewer(token).uid,
         environment=os.environ, readiness_factory=index_readiness,
         semantic_lookup_factory=semantic_lookup_factory)
