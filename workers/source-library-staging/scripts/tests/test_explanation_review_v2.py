@@ -293,6 +293,32 @@ class ExplanationReviewTests(unittest.TestCase):
         review(self.item,self.sources,lambda p:(sent.append(p),self.response)[1])
         self.assertNotIn("case_context",sent[0])
 
+    def test_choice_explanations_use_choice_modes_only_with_case_context(self):
+        self.item["rationale"]["distractor_breakdown"]["B"]="Classification statement"
+        labels=lambda: {f["label"]:f["assessment"] for f in fields_for(self.item)}
+        self.assertEqual(labels()["rationale.distractor_breakdown.A"],"clinical_fact")
+        self.item.update({"format":"MC","stem":"Case with a stated finding?","key":["B"],
+                          "options":[{"id":k,"text":"Choice "+k} for k in "ABCD"]})
+        modes=labels()
+        self.assertEqual(modes["rationale.distractor_breakdown.A"],"option_refutation")
+        self.assertEqual(modes["rationale.distractor_breakdown.B"],"key_support")
+        self.assertEqual(modes["concept_card.mechanism"],"clinical_fact")
+        self.assertEqual(modes["rationale.trap"],"teaching_application")
+
+    def test_adapter_rejects_choice_modes_without_case_context(self):
+        import json
+        from item_ai_provider_v2 import make_adapter
+        from item_source_quote_spans_v2 import prepare
+        calls=[]
+        adapter=make_adapter(endpoint="https://provider.example/v1",api_key="test",model="reviewer",
+                             transport=lambda **kw:calls.append(kw),owner_opt_in=True)
+        packet,_=prepare({"source_passages":self.sources})
+        field={**fields_for(self.item)[0],"passage_ids":["p1"],"assessment":"option_refutation"}
+        with self.assertRaises(ValueError):
+            adapter({"step":"explanation_review","rules_version":"2.0","auto_publish":False,"independent":True,
+                     "fields":[field],"source_passages":packet["source_passages"]})
+        self.assertEqual(calls,[])
+
     def test_adapter_validates_case_context_and_states_its_limits(self):
         import json
         from item_ai_provider_v2 import make_adapter
@@ -320,6 +346,7 @@ class ExplanationReviewTests(unittest.TestCase):
         system=calls[0]["body"]["messages"][0]["content"]
         self.assertIn("restates a finding given in case_context",system)
         self.assertIn("Absence of a property from the source is never incompatibility",system)
+        self.assertIn("option_refutation fields explain why one answer choice",system)
         self.assertEqual(json.loads(calls[0]["body"]["messages"][1]["content"])["case_context"],context)
 
     def test_foreign_or_original_passage_ids_cannot_bypass_request_aliases(self):

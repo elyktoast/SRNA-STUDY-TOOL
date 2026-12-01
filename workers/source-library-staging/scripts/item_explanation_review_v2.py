@@ -57,9 +57,18 @@ def fields_for(item):
         if not isinstance(text, str) or not text.strip():
             raise ValueError("Complete option evidence explanations required")
         fields.append({"id": "e" + str(len(fields)), "label": "distractor_evidence." + oid, "text": text})
+    # Per-choice explanations apply a sourced rule to the item's own case.
+    # They get a choice-specific mode only when the reviewer also receives
+    # that case (case_context); otherwise they stay plain clinical facts.
+    key = item.get("key")
+    choice_modes = item.get("format") == "MC" and case_context(item) is not None and (
+        isinstance(key, list) and len(key) == 1 and isinstance(key[0], str))
     for field in fields:
-        field["assessment"] = ("misconception_to_refute" if field["label"] == "concept_card.misconception"
-            else "teaching_application" if field["label"] in ("concept_card.relevance", "concept_card.counterfactual", "rationale.trap")
+        label = field["label"]
+        choice = label.rsplit(".", 1)[-1] if label.startswith(("rationale.distractor_breakdown.", "distractor_evidence.")) else None
+        field["assessment"] = ("misconception_to_refute" if label == "concept_card.misconception"
+            else "teaching_application" if label in ("concept_card.relevance", "concept_card.counterfactual", "rationale.trap")
+            else ("key_support" if choice in key else "option_refutation") if choice_modes and choice
             else "clinical_fact")
     return fields
 
