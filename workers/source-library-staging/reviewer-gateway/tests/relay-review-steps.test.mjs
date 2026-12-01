@@ -979,3 +979,42 @@ test('truncated evidence review reports a distinct bounded recovery signal',asyn
   assert.equal((await response.json()).rule,'PROVIDER_OUTPUT_TRUNCATED');
  }finally{globalThis.fetch=original;}
 });
+
+test('editorial review falls back to its own model on Workers AI with its own cooldown',async()=>{
+ const original=globalThis.fetch;
+ const calls=[];
+ const editorial='qwen/qwen3.8-27b';
+ const config={...fallbackEnv,AI_EDITORIAL_REVIEWER_MODEL:editorial};
+ globalThis.fetch=async(url,options)=>{
+  const body=JSON.parse(options.body);
+  calls.push({host:new URL(url).hostname,body});
+  if(calls.length===1)return Response.json({error:{message:'Tokens per day (TPD) exhausted'}},{status:429});
+  return Response.json({choices:[{message:{content:'{"ok":true}'},finish_reason:'stop'}]});
+ };
+ try{
+  for(let i=0;i<2;i++){
+   const response=await gateway.fetch(request('editorial_review',editorial),config);
+   assert.equal(response.status,200);
+  }
+  assert.deepEqual(calls.map(c=>c.host),['api.groq.com','api.cloudflare.com','api.cloudflare.com']);
+  for(const call of calls.slice(1)){
+   assert.equal(call.body.model,'@cf/'+editorial);
+   assert.deepEqual(call.body.response_format,{type:'json_object'});
+   assert.deepEqual(call.body.chat_template_kwargs,{enable_thinking:false});
+   assert.equal('reasoning_effort' in call.body,false);
+  }
+  // The editorial cooldown does not reroute the other reviewer model.
+  calls.length=0;
+  globalThis.fetch=async(url)=>{calls.push({host:new URL(url).hostname});
+   return Response.json({choices:[{message:{content:'{"key":["B"]}'},finish_reason:'stop'}]});};
+  assert.equal((await gateway.fetch(request('options_only_review',reviewer),config)).status,200);
+  assert.deepEqual(calls.map(c=>c.host),['api.groq.com']);
+  // Another editorial model has no fallback.
+  calls.length=0;
+  globalThis.fetch=async(url)=>{calls.push({host:new URL(url).hostname});
+   return Response.json({error:{message:'Tokens per day (TPD) exhausted'}},{status:429});};
+  const other={...fallbackEnv,AI_EDITORIAL_REVIEWER_MODEL:'other-editor'};
+  assert.equal((await gateway.fetch(request('editorial_review','other-editor'),other)).status,502);
+  assert.deepEqual(calls.map(c=>c.host),['api.groq.com']);
+ }finally{globalThis.fetch=original;}
+});
