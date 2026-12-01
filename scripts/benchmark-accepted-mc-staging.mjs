@@ -136,7 +136,7 @@ const outlines = [
   {lecture_text:inhalation,domain:'I',section:'C',objective:'I.C.2'},{lecture_text:localAnesthetics,domain:'I',section:'C',objective:'I.C.5'},
   {lecture_text:airway,domain:'III',section:'H',objective:'III.H.4'}],
 ];
-const campaign = ["da0e759e-4857-488b-a1f1-51f240f66b7c", "f30cdb15-0b54-45d2-a869-831c2ddda4d0", "09b22b07-1c00-4112-9114-ef8e71005b63"].map((id,index)=>({id,count:[25,50,100][index]}));
+const campaign = ["0e686dc2-4922-4540-9f21-4dd66c07743f", "593e785c-a169-4c94-8156-f01d3023e083", "587601ba-8787-4200-b48f-3a987dbac0c9"].map((id,index)=>({id,count:[25,50,100][index]}));
 const initial = process.env.START_MCBENCH === 'true';
 if (process.env.CANCEL_MCBENCH === 'true') {
  const {batch:active}=await manage({action:'status'});
