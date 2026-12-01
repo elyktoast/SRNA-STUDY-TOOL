@@ -55,7 +55,72 @@ const lecture_text = [
  '# Quantitative Monitoring: Compressomyography',
  '• Compare the measurement principle with other quantitative methods',
 ].join('\n');
-const campaign = ["c87bff72-c22f-483c-b9a5-7c1572884553", "f9aa60b2-dc08-40a1-92b2-ca0f97bde329", "be88fe3f-af5e-4c69-b6f8-e4a535bbdd06"].map((id,index)=>({id,count:[25,50,100][index]}));
+// Later stages need more distinct teaching points than one 10-point lecture
+// holds, and every stage must avoid questions accepted by earlier stages.
+// Each outline is planned with its own NCE classification.
+const pharmacology = [
+ '# Neuromuscular junction physiology',
+ '• Acetylcholine release, nicotinic receptor activation, and end-plate depolarization',
+ '• Extrajunctional receptor upregulation after denervation, burns, or immobilization',
+ '# Succinylcholine',
+ '• Mechanism of depolarizing blockade and fasciculations',
+ '• Hyperkalemia risk and contraindications',
+ '• Plasma cholinesterase deficiency and prolonged blockade',
+ '• Phase II block after repeated or prolonged administration',
+ '# Nondepolarizing neuromuscular blocking agents',
+ '• Competitive antagonism at the nicotinic receptor',
+ '• Aminosteroid versus benzylisoquinolinium structure and side effects',
+ '• Cisatracurium Hofmann elimination in renal and hepatic failure',
+ '• Vecuronium and pancuronium elimination and active metabolites',
+ '• Histamine release with benzylisoquinolinium compounds',
+ '# Factors that alter neuromuscular blockade',
+ '• Volatile anesthetic, aminoglycoside, and magnesium potentiation',
+ '• Hypothermia, acidosis, and electrolyte disturbances',
+ '• Myasthenia gravis and Lambert-Eaton syndrome sensitivity',
+ '# Reversal of neuromuscular blockade',
+ '• Neostigmine mechanism and its ceiling effect',
+ '• Anticholinergic pairing with glycopyrrolate or atropine',
+ '• Sugammadex encapsulation of rocuronium and vecuronium',
+ '• Sugammadex interaction with hormonal contraceptives',
+ '• Matching reversal choice to depth of blockade',
+].join('\n');
+const inhalation = [
+ '# Inhalation anesthetic uptake and distribution',
+ '• Blood-gas partition coefficient and speed of induction',
+ '• Alveolar ventilation, cardiac output, and the rise of alveolar concentration',
+ '• Second gas and concentration effects',
+ '# Minimum alveolar concentration',
+ '• Factors that increase or decrease MAC',
+ '# Organ system effects of volatile anesthetics',
+ '• Cardiovascular effects of sevoflurane, desflurane, and isoflurane',
+ '• Respiratory depression and bronchodilation',
+ '• Cerebral blood flow and intracranial pressure',
+ '# Nitrous oxide',
+ '• Expansion of closed gas spaces',
+ '• Diffusion hypoxia',
+ '# Volatile agent degradation and toxicity',
+ '• Compound A and carbon monoxide production with carbon dioxide absorbents',
+].join('\n');
+const localAnesthetics = [
+ '# Local anesthetic mechanism',
+ '• Sodium channel blockade and differential nerve fiber sensitivity',
+ '• pKa, lipid solubility, and protein binding effects on onset, potency, and duration',
+ '# Ester and amide local anesthetics',
+ '• Metabolism and allergy differences',
+ '# Local anesthetic systemic toxicity',
+ '• Central nervous system and cardiovascular toxicity progression',
+ '• Lipid emulsion treatment',
+ '# Local anesthetic adjuncts',
+ '• Epinephrine effects on duration and systemic absorption',
+ '• Sodium bicarbonate effect on onset',
+].join('\n');
+const outlines = [
+ [{lecture_text,domain:'II',section:'C',objective:'II.C.4'}],
+ [{lecture_text,domain:'II',section:'C',objective:'II.C.4'},{lecture_text:pharmacology,domain:'I',section:'C',objective:'I.C.4'}],
+ [{lecture_text,domain:'II',section:'C',objective:'II.C.4'},{lecture_text:pharmacology,domain:'I',section:'C',objective:'I.C.4'},
+  {lecture_text:inhalation,domain:'I',section:'C',objective:'I.C.2'},{lecture_text:localAnesthetics,domain:'I',section:'C',objective:'I.C.5'}],
+];
+const campaign = ["da0e759e-4857-488b-a1f1-51f240f66b7c", "f30cdb15-0b54-45d2-a869-831c2ddda4d0", "09b22b07-1c00-4112-9114-ef8e71005b63"].map((id,index)=>({id,count:[25,50,100][index]}));
 const initial = process.env.START_MCBENCH === 'true';
 if (process.env.CANCEL_MCBENCH === 'true') {
  const {batch:active}=await manage({action:'status'});
@@ -90,11 +155,22 @@ if(stage===-1){
     previous.acceptedCount!==previous.requested || stage===2)process.exit(0);
  next=campaign[stage+1];
 }
-const plan=await call('/generation/lecture-plan',{
- lecture_text,textbook_id:'all',count:next.count,mode:'NCE',format:'MC',domain:'II',section:'C',objective:'II.C.4',
-});
-assert.equal(plan.paid_calls_requested,false);
-const jobs=plan.jobs.map(job=>job.body);
+const stageIndex=campaign.indexOf(next);
+const plans=[];
+for(const outline of outlines[stageIndex]){
+ const plan=await call('/generation/lecture-plan',{
+  lecture_text:outline.lecture_text,textbook_id:'all',count:next.count,mode:'NCE',format:'MC',
+  domain:outline.domain,section:outline.section,objective:outline.objective,
+ });
+ assert.equal(plan.paid_calls_requested,false);
+ plans.push(plan.jobs.map(job=>job.body));
+}
+// Interleave outlines so early attempts cover every lecture.
+const jobs=[];
+for(let index=0;jobs.length<next.count&&plans.some(list=>index<list.length);index++){
+ for(const list of plans)if(index<list.length&&jobs.length<next.count)jobs.push(list[index]);
+}
+console.log(JSON.stringify({event:'planned',stage:next.count,per_outline:plans.map(list=>list.length),jobs:jobs.length}));
 assert.ok(new Set(jobs.map(job=>job.topic)).size>=4,'Too few grounded lecture topics for safe benchmark');
 const preflight=await call('/generation/preflight',jobs[0]);
 assert.equal(preflight.authoring_contract,'2026-11-30-v49');
