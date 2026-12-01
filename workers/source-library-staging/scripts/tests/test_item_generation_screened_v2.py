@@ -445,3 +445,31 @@ class MalformedTextTests(unittest.TestCase):
         # Exactly one rewrite, spent after screening with the text flag included.
         self.assertEqual(attempt.call_count, 1)
         self.assertIn("R-15.2", [i["rule_id"] for i in attempt.call_args.args[1]])
+
+
+class RepairReuseTests(unittest.TestCase):
+    @patch("item_generation_screened_v2.attempt_once")
+    @patch("item_generation_screened_v2.intake")
+    @patch("item_generation_screened_v2.generate_one")
+    def test_repair_rerun_sends_the_first_explanation_report_as_prior(self, generate, intake, attempt):
+        item = {"format": "MC", "stem": "Case?", "key": ["A"], "options": []}
+        revised = {**item, "stem": "Case?", "rationale": {"trap": "edited"}}
+        generate.return_value = {"item": item, "schema_issues": []}
+        intake.return_value = {"draft_reviews": [{"status": "draft", "screening": {"stages": {}}}]}
+        attempt.return_value = {"issues": [], "rewrite_attempts": 1, "item": revised}
+        flagged = {"status": "flag", "issues": [{"rule_id": "R-2.4", "field": "rationale.trap", "message": "x"}],
+                   "can_publish": False, "clinical_truth_verified": False, "human_review_required": True}
+        calls = []
+        def explanation(candidate, prior=None):
+            calls.append((candidate, prior))
+            return flagged
+        explanation.accepts_prior = True
+        generate_and_screen(None, **ARGS, explanation_review=explanation, review_repair=lambda r: revised)
+        self.assertEqual(len(calls), 2)
+        self.assertIsNone(calls[0][1])
+        self.assertEqual(calls[1], (revised, (item, flagged)))
+        # Callables without the marker keep the single-argument contract.
+        calls.clear()
+        plain = lambda candidate: (calls.append(candidate), flagged)[1]
+        generate_and_screen(None, **ARGS, explanation_review=plain, review_repair=lambda r: revised)
+        self.assertEqual(calls, [item, revised])

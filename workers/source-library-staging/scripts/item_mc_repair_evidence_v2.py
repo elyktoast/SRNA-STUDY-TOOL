@@ -33,12 +33,27 @@ def supplement(conn, args, item, issues):
     for option in item.get("options", []):
         if option.get("id") not in flagged or not isinstance(option.get("text"), str):
             continue
+        from item_option_retrieval_audit_v2 import _content_fallback, _stem_anchor
+        stem = item.get("stem") if isinstance(item.get("stem"), str) else ""
+        # A long choice rarely matches every word; fall back to its most
+        # specific words, anchored to the stem first.
+        queries = list(dict.fromkeys(q for q in (option["text"],
+                       _content_fallback(option["text"], _stem_anchor(stem, option["text"])),
+                       _content_fallback(option["text"])) if q))
         by_book = []
         for book in books:
-            packet = build_evidence(conn, args.owner_uid, option["text"], textbook_id=book, limit=2,
-                                    section_id=args.section_id, include_subsections=args.include_subsections,
-                                    page_start=args.page_start, page_end=args.page_end)
-            by_book.append([p for p in packet["sources"] if p["textbook_id"] == book])
+            found = []
+            for query in queries:
+                try:
+                    packet = build_evidence(conn, args.owner_uid, query, textbook_id=book, limit=2,
+                                            section_id=args.section_id, include_subsections=args.include_subsections,
+                                            page_start=args.page_start, page_end=args.page_end)
+                except ValueError:
+                    continue
+                found = [p for p in packet["sources"] if p["textbook_id"] == book]
+                if found:
+                    break
+            by_book.append(found)
         groups.append([group[index] for index in range(2) for group in by_book if index < len(group)])
     result = []
     # Give each flagged option a chance at one new passage before taking a second.

@@ -24,6 +24,36 @@ FIELDS = {"topic", "mode", "domain", "section", "objective", "format",
 REQUIRED = {"topic", "mode", "domain", "section", "objective", "item_id"}
 
 
+
+def follow_up_missing_option_review(conn, owner, saved, environment, secret):
+    """Finish a batch draft's only unfinished check once, in its own slot.
+
+    Applies only when every other check passed and the option review returned
+    no judgment (an unavailable or invalid response). A completed judgment is
+    never requested again. Failures leave the draft held and eligible for a
+    later manual recovery.
+    """
+    import logging
+    from item_draft_storage_v2 import get_draft
+    from item_saved_option_review_v2 import complete_option_review, eligible
+    from item_batch_acceptance_v2 import accept_recovered_draft
+    draft = get_draft(conn, owner_uid=owner, draft_id=saved["draft_id"])
+    if not eligible(draft):
+        return saved
+    try:
+        outcome = complete_option_review(conn, owner_uid=owner, draft_id=saved["draft_id"],
+                                         expected_updated_at=draft["updated_at"], environment=environment)
+    except Exception as exc:
+        conn.rollback()
+        logging.getLogger("generation").warning(
+            "staging_option_follow_up_unavailable exception_type=%s", type(exc).__name__)
+        return saved
+    if outcome.get("automated_checks_passed") is not True:
+        conn.commit()
+        return saved
+    conn.commit()
+    return accept_recovered_draft(conn, owner_uid=owner, draft_id=saved["draft_id"], secret=secret)
+
 def create_app(*, conn_factory, resolve_admin, environment, semantic_lookup_factory=None, readiness_factory=None):
     if readiness_factory is not None and not callable(readiness_factory):
         raise ValueError("Trusted readiness factory required")
@@ -491,6 +521,9 @@ def create_app(*, conn_factory, resolve_admin, environment, semantic_lookup_fact
                             duplicate_check=bank_duplicate_checker(conn, owner, secret))
                         if saved["status"] == "pending_review" and getattr(args, "resume_completed_only", False):
                             saved = accept_recovered_draft(conn, owner_uid=owner, draft_id=saved["draft_id"], secret=secret)
+                    if (batch_owner is not None and saved["status"] == "needs_revision"
+                            and not getattr(args, "resume_completed_only", False)):
+                        saved = follow_up_missing_option_review(conn, owner, saved, environment, secret)
                     if batch_owner is not None and saved["status"] == "approved_for_bank":
                         result["screening"] = get_draft(conn, owner_uid=owner,
                             draft_id=saved["draft_id"])["screening"]
