@@ -305,6 +305,13 @@ def generate_and_screen(adapter, *, mode, domain, section, objective, evidence,
             repaired = attempt_once(generated["item"], failed, review_repair, verify,
                                     counterfactual_proof=proof, trusted_passages=evidence)
             if not repaired["issues"] and repaired["rewrite_attempts"] == 1:
+                rerun_explanation = explanation_review
+                if (getattr(explanation_review, "accepts_prior", False) and isinstance(explanation_report, dict)
+                        and explanation_report.get("status") in ("pass", "flag")):
+                    # Completed judgments of fields the repair left unchanged are
+                    # kept; only edited fields are reviewed again.
+                    prior = (generated["item"], explanation_report)
+                    rerun_explanation = lambda candidate: explanation_review(candidate, prior=prior)
                 rerun = generate_and_screen(
                     adapter, mode=mode, domain=domain, section=section,
                     objective=objective, evidence=evidence, format=format,
@@ -316,7 +323,7 @@ def generate_and_screen(adapter, *, mode, domain, section, objective, evidence,
                     generator_model_id=generator_model_id,
                     reviewer_model_id=reviewer_model_id,
                     semantic_lookup=semantic_lookup,
-                    _verified_candidate=repaired["item"], topic=topic, explanation_review=explanation_review, quality_review=quality_review,
+                    _verified_candidate=repaired["item"], topic=topic, explanation_review=rerun_explanation, quality_review=quality_review,
                     review_executor=review_executor, hold_duplicates_before_review=hold_duplicates_before_review)
                 rerun["rewrite_attempts_used"] = 1
                 rerun["screening"]["rewrite_attempts_used"] = 1

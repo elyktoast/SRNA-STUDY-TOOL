@@ -271,12 +271,14 @@ def execute(conn, args, environ=None, *, semantic_lookup=None, prior_topic_stems
                 raise ValueError("Independent source conflict state required")
             # Adapt the unambiguous provider field to the existing evaluator contract.
             return [{**j, "contradiction_found": j["source_conflict_found"]} for j in judgments]
-        def explanation_review(item):
+        def explanation_review(item, prior=None):
             from item_explanation_review_v2 import review
             report = review(item, evidence["sources"],
                             lambda payload: _call_with_bounded_rate_wait(reviewer_adapter, payload), batch_size=6,
-                            compact_scopes=args.format == "MC" and reviewer_model_id == "openai/gpt-oss-120b")
+                            compact_scopes=args.format == "MC" and reviewer_model_id == "openai/gpt-oss-120b",
+                            prior=prior)
             return {**report, "generator_model_id": generator_id, "reviewer_model_id": reviewer_model_id}
+        explanation_review.accepts_prior = True
         def quality_review(item):
             from item_board_quality_v2 import editorial, options_only
             editorial_adapter = make_adapter(endpoint=endpoint, api_key=env.get("AI_PROVIDER_API_KEY", ""),

@@ -101,8 +101,14 @@ def complete_option_review(conn, *, owner_uid, draft_id, expected_updated_at, en
     books = [primary] + sorted({x['textbook_id'] for x in refs if isinstance(x,dict) and isinstance(x.get('textbook_id'),str)} - {primary})
     budget = max(3,len(books))
     passages = {}
+    cited_rows = {x['passage_id']: x for x in draft['evidence']
+                  if isinstance(x, dict) and isinstance(x.get('passage_id'), str)
+                  and isinstance(x.get('excerpt'), str) and x['excerpt'].strip()}
+    cited = {oid: [cited_rows[pid] for pid in entry.get('passage_ids', []) if pid in cited_rows]
+             for oid, entry in (item.get('distractor_evidence') or {}).items() if isinstance(entry, dict)}
     retrieval = audit(conn, owner, item, textbook_id=primary, textbook_ids=books,
-                      context_query=draft['topic'], limit=budget, matched_passages=passages)
+                      context_query=draft['topic'], limit=budget, matched_passages=passages,
+                      **({'cited_passages': cited} if any(cited.values()) else {}))
     factory = reviewer_factory or (lambda: configured_reviewer(environment))
     calls = []
     def reviewer(payload):

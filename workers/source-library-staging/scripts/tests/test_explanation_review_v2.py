@@ -359,6 +359,56 @@ class ExplanationReviewTests(unittest.TestCase):
         self.assertEqual(report["status"],"flag")
         self.assertIn("too short or too long", report["issues"][0]["message"])
 
+    def _case_item(self):
+        self.item.update({"format":"MC","stem":"Case with a stated finding?","key":["B"],
+                          "options":[{"id":k,"text":"Choice "+k} for k in "ABCD"]})
+        self.item["rationale"]["distractor_breakdown"]["B"]="Classification statement"
+        return self.item
+
+    def test_repair_rerun_reuses_completed_verdicts_for_unchanged_fields(self):
+        item=self._case_item()
+        first_calls=[]
+        def first(payload):
+            first_calls.append([f["label"] for f in payload["fields"]])
+            ids=[f["id"] for f in payload["fields"]]
+            flagged=[f["id"] for f in payload["fields"] if f["label"]=="rationale.trap"]
+            return {"supported_groups":[{"field_ids":[i for i in ids if i not in flagged],
+                    "quote_refs":[{"passage_id":"p1","span_id":"q1"}]}],
+                    "unsupported":[{"field_id":i,"reason":"Premise absent"} for i in flagged]}
+        report=review(item,self.sources,first)
+        self.assertEqual(report["status"],"flag")
+        repaired=copy.deepcopy(item)
+        repaired["rationale"]["trap"]="Revised classification statement"
+        second=[]
+        def again(payload):
+            second.append([f["label"] for f in payload["fields"]])
+            return {"supported_groups":[{"field_ids":[f["id"] for f in payload["fields"]],
+                    "quote_refs":[{"passage_id":"p1","span_id":"q1"}]}],"unsupported":[]}
+        rerun=review(repaired,self.sources,again,prior=(item,report))
+        self.assertEqual(second,[["rationale.trap"]])
+        self.assertEqual(rerun["status"],"pass")
+        self.assertIn("rationale.core_concept",rerun["reused_fields"])
+        self.assertNotIn("rationale.trap",rerun["reused_fields"])
+        # An unchanged flagged field keeps its flag instead of being resampled.
+        unchanged=review(copy.deepcopy(item),self.sources,again,prior=(item,report))
+        self.assertEqual(unchanged["status"],"flag")
+        self.assertEqual([i["field"] for i in unchanged["issues"]],["rationale.trap"])
+        self.assertEqual(len(second),1)
+
+    def test_changed_case_or_unfinished_prior_reviews_every_field(self):
+        item=self._case_item()
+        ok=lambda payload:{"supported_groups":[{"field_ids":[f["id"] for f in payload["fields"]],
+                           "quote_refs":[{"passage_id":"p1","span_id":"q1"}]}],"unsupported":[]}
+        report=review(item,self.sources,ok)
+        changed=copy.deepcopy(item); changed["stem"]="A different case?"
+        sent=[]
+        review(changed,self.sources,lambda p:(sent.append(len(p["fields"])),ok(p))[1],prior=(item,report))
+        self.assertGreater(sum(sent),1)
+        sent.clear()
+        review(copy.deepcopy(item),self.sources,lambda p:(sent.append(len(p["fields"])),ok(p))[1],
+               prior=(item,{**report,"status":"pending"}))
+        self.assertGreater(sum(sent),1)
+
     def test_adapter_rejects_choice_modes_without_case_context(self):
         import json
         from item_ai_provider_v2 import make_adapter
