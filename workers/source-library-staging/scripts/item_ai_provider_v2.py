@@ -6,6 +6,7 @@ and source excerpts must never be logged. Does not write to any database.
 import json
 from urllib.parse import urlsplit
 
+UNCITED_SUPPORT = "__support_asserted_without_citation__"
 ALLOWED_STEPS = {"retrieval_plan", "concept_card", "item_draft", "rationale", "rewrite", "blind_review", "option_review", "explanation_review", "editorial_review", "options_only_review"}
 
 class ProviderError(RuntimeError):
@@ -469,9 +470,12 @@ def make_adapter(*, endpoint, api_key, model, transport, owner_opt_in=False,
                     supported, refs, reason = judgment["supported"], judgment["quote_refs"], judgment["reason"]
                     if supported is not None and type(supported) is not bool:
                         raise ValueError("Invalid explanatory judgments")
+                    if supported is True and (not isinstance(refs,list) or not 1 <= len(refs) <= 8):
+                        # Support asserted without a usable citation is not a
+                        # judgment. The caller re-asks only these fields once.
+                        expanded["unsupported"].append({"field_id":fid,"reason":UNCITED_SUPPORT})
+                        continue
                     if supported is True:
-                        if not isinstance(refs,list) or not 1 <= len(refs) <= 8:
-                            raise ValueError("Missing source support")
                         restored=[]
                         for ref in refs:
                             if not isinstance(ref,str) or ref.count(":") != 1:

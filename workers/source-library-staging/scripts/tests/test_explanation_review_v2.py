@@ -305,6 +305,41 @@ class ExplanationReviewTests(unittest.TestCase):
         self.assertEqual(modes["concept_card.mechanism"],"clinical_fact")
         self.assertEqual(modes["rationale.trap"],"teaching_application")
 
+    def test_uncited_support_is_reasked_once_then_held_without_resampling_others(self):
+        from item_ai_provider_v2 import UNCITED_SUPPORT
+        calls=[]
+        def reviewer(payload, persist):
+            ids=[f["id"] for f in payload["fields"]]
+            calls.append(ids)
+            first, rest = ids[0], ids[1:]
+            groups=[{"field_ids":rest,"quote_refs":[{"passage_id":"p1","span_id":"q1"}]}] if rest else []
+            return {"supported_groups":groups,"unsupported":[{"field_id":first,"reason":UNCITED_SUPPORT}]} if persist or len(calls)==1 \
+                else {"supported_groups":[{"field_ids":ids,"quote_refs":[{"passage_id":"p1","span_id":"q1"}]}],"unsupported":[]}
+        report=review(self.item,self.sources,lambda p:reviewer(p,False))
+        self.assertEqual(report["status"],"pass")
+        self.assertEqual(calls[1],[calls[0][0]])
+        self.assertEqual(len(calls),2)
+        calls.clear()
+        report=review(self.item,self.sources,lambda p:reviewer(p,True))
+        self.assertEqual(len(calls),2)
+        self.assertEqual(report["status"],"flag")
+        self.assertIn("without citing a source span",report["issues"][0]["message"])
+
+    def test_adapter_marks_support_without_citation_for_a_single_reask(self):
+        import json
+        from item_ai_provider_v2 import make_adapter, UNCITED_SUPPORT
+        from item_source_quote_spans_v2 import prepare
+        packet,_=prepare({"source_passages":self.sources})
+        fields=[{**f,"passage_ids":["p1"]} for f in fields_for(self.item)][:2]
+        response={"judgments":{fields[0]["id"]:{"supported":True,"quote_refs":None,"reason":"ok"},
+                               fields[1]["id"]:{"supported":True,"quote_refs":["s0:q1"],"reason":"ok"}}}
+        adapter=make_adapter(endpoint="https://provider.example/v1",api_key="test",model="reviewer",
+            transport=lambda **kw:{"choices":[{"message":{"content":json.dumps(response)}}]},owner_opt_in=True)
+        result=adapter({"step":"explanation_review","rules_version":"2.0","auto_publish":False,"independent":True,
+                        "fields":fields,"source_passages":packet["source_passages"]})
+        self.assertEqual(result["unsupported"],[{"field_id":fields[0]["id"],"reason":UNCITED_SUPPORT}])
+        self.assertEqual(result["supported_groups"][0]["field_ids"],[fields[1]["id"]])
+
     def test_adapter_rejects_choice_modes_without_case_context(self):
         import json
         from item_ai_provider_v2 import make_adapter
