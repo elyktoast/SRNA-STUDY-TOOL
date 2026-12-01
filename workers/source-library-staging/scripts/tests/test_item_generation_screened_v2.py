@@ -442,3 +442,13 @@ class MalformedTextTests(unittest.TestCase):
         self.assertEqual(attempt.call_count, 1)
         self.assertIn("R-15.2", [i["rule_id"] for i in attempt.call_args.args[1]])
         self.assertFalse(result["can_publish"])
+
+    @patch("item_generation_screened_v2.attempt_once")
+    @patch("item_generation_screened_v2.generate_one")
+    def test_any_deterministic_text_flag_is_repaired_before_paid_review(self, generate, attempt):
+        item = {"format": "MC", "stem": "A case. Which?", "key": ["A"],
+                "options": [{"id": "A", "text": "Give drug X to increase tone"}] + [{"id": k, "text": "Give drug " + k} for k in "BCD"]}
+        generate.return_value = {"item": item, "schema_issues": []}
+        attempt.return_value = {"issues": [{"rule_id": "R-6.9"}], "rewrite_attempts": 1, "item": item}
+        generate_and_screen(None, **ARGS, rewrite=lambda request: item)
+        self.assertIn("R-6.9", [i["rule_id"] for i in attempt.call_args.args[1]])
