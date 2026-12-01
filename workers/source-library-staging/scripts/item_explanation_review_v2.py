@@ -258,9 +258,18 @@ def review(item, sources, reviewer, *, batch_size=None, compact_scopes=False):
                 if not isinstance(pid, str) or not isinstance(sid, str) or pid not in lookup or sid not in lookup[pid]:
                     raise ValueError("Unknown source span")
                 quote = lookup[pid][sid]
-                if not 6 <= len(quote) <= 300:
-                    raise ValueError("Source quote outside bounds")
-                quotes.append({"passage_id": pid, "quote": quote})
+                # A fragment such as a short table cell cannot carry a claim.
+                # Ignore it; the field still needs at least one usable quote.
+                if 6 <= len(quote) <= 300:
+                    quotes.append({"passage_id": pid, "quote": quote})
+            if not quotes:
+                for fid in ids:
+                    if not isinstance(fid, str) or fid not in expected or fid in seen:
+                        raise ValueError("Missing, repeated or unknown explanatory field")
+                    seen.add(fid)
+                    issues.append({"rule_id": "R-2.4", "field": expected[fid],
+                                   "message": "Explanatory claim lacks affirmative indexed support: cited spans are too short or too long to quote"})
+                continue
             for fid in ids:
                 if not isinstance(fid, str) or fid not in expected or fid in seen:
                     raise ValueError("Missing, repeated or unknown explanatory field")
