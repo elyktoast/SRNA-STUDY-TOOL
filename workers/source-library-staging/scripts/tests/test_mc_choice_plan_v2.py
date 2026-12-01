@@ -18,6 +18,19 @@ def plan():
 
 
 class ChoicePlanTests(unittest.TestCase):
+    def test_full_clinical_choices_fit_but_unbounded_text_is_rejected(self):
+        from item_mc_choice_plan_v2 import CHOICE_STATE_MAX
+        self.assertEqual(CHOICE_STATE_MAX, 140)
+        single = plan()
+        single["response_variables"] = ["Effect"]
+        lengths = {"A": 85, "B": 110, "C": 120, "D": 135}
+        for option in single["options"]:
+            option["states"] = [(option["id"] + " clinical choice text ").ljust(lengths[option["id"]], "x")]
+        validate(single)
+        single["options"][0]["states"] = ["y" * (CHOICE_STATE_MAX + 1)]
+        with self.assertRaisesRegex(ValueError, "exceed text bounds"):
+            validate(single)
+
     def test_grounding_diagnostics_identify_structural_failure_without_repairing_it(self):
         cases = (
             ({'source_refs':[], 'explanation':'A source-linked distinction'}, 'reference count invalid'),
