@@ -55,7 +55,7 @@ const lecture_text = [
  '# Quantitative Monitoring: Compressomyography',
  '• Compare the measurement principle with other quantitative methods',
 ].join('\n');
-const campaign = ["2502b44b-b317-4eb2-b37b-c9603ca780ef", "6fa68271-0cd8-4dd7-8721-9abe24bc02a6", "f498b3d4-d191-40b4-bc55-956c3a85da07"].map((id,index)=>({id,count:[25,50,100][index]}));
+const campaign = ["c87bff72-c22f-483c-b9a5-7c1572884553", "f9aa60b2-dc08-40a1-92b2-ca0f97bde329", "be88fe3f-af5e-4c69-b6f8-e4a535bbdd06"].map((id,index)=>({id,count:[25,50,100][index]}));
 const initial = process.env.START_MCBENCH === 'true';
 if (process.env.CANCEL_MCBENCH === 'true') {
  const {batch:active}=await manage({action:'status'});
