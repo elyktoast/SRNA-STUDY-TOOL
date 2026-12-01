@@ -128,15 +128,41 @@ const airway = [
  '• Rapid sequence induction and cricoid pressure',
  '• Preoxygenation and apneic oxygenation',
 ].join('\n');
+const intravenous = [
+ '# Intravenous induction agents',
+ '• Propofol mechanism, hemodynamic effects, and injection pain',
+ '• Etomidate hemodynamic stability and adrenal suppression',
+ '• Ketamine NMDA antagonism, sympathetic stimulation, and emergence phenomena',
+ '• Methohexital and seizure threshold',
+ '# Benzodiazepines',
+ '• Midazolam GABA-A modulation and flumazenil reversal',
+ '# Dexmedetomidine',
+ '• Alpha-2 agonism, sedation without respiratory depression, and bradycardia',
+].join('\n');
+const neuraxial = [
+ '# Spinal anesthesia',
+ '• Baricity, patient position, and block spread',
+ '• Hypotension and bradycardia from sympathectomy',
+ '• Post-dural puncture headache and epidural blood patch',
+ '# Epidural anesthesia',
+ '• Test dose and detection of intravascular or intrathecal placement',
+ '• Differences in onset and block density compared with spinal anesthesia',
+ '# Neuraxial complications',
+ '• Epidural hematoma risk with anticoagulation',
+ '• High or total spinal block recognition',
+].join('\n');
 const outlines = [
- [{lecture_text,domain:'II',section:'C',objective:'II.C.4'},{lecture_text:pharmacology,domain:'I',section:'C',objective:'I.C.4'}],
  [{lecture_text,domain:'II',section:'C',objective:'II.C.4'},{lecture_text:pharmacology,domain:'I',section:'C',objective:'I.C.4'},
   {lecture_text:inhalation,domain:'I',section:'C',objective:'I.C.2'}],
  [{lecture_text,domain:'II',section:'C',objective:'II.C.4'},{lecture_text:pharmacology,domain:'I',section:'C',objective:'I.C.4'},
   {lecture_text:inhalation,domain:'I',section:'C',objective:'I.C.2'},{lecture_text:localAnesthetics,domain:'I',section:'C',objective:'I.C.5'},
   {lecture_text:airway,domain:'III',section:'H',objective:'III.H.4'}],
+ [{lecture_text,domain:'II',section:'C',objective:'II.C.4'},{lecture_text:pharmacology,domain:'I',section:'C',objective:'I.C.4'},
+  {lecture_text:inhalation,domain:'I',section:'C',objective:'I.C.2'},{lecture_text:localAnesthetics,domain:'I',section:'C',objective:'I.C.5'},
+  {lecture_text:airway,domain:'III',section:'H',objective:'III.H.4'},{lecture_text:intravenous,domain:'I',section:'C',objective:'I.C.3'},
+  {lecture_text:neuraxial,domain:'III',section:'I',objective:'III.I.4'}],
 ];
-const campaign = ["e9bd9564-1575-4aec-84d4-aade4cd3c69f", "bb77ac3c-fcd1-4daf-8a81-25ff2293abc6", "3c951a26-f65d-4e2a-bbc5-a05642299f4f"].map((id,index)=>({id,count:[25,50,100][index]}));
+const campaign = ["f92ab5bb-4f03-41dd-997b-0956e3ae7aae", "af347a7d-3275-474e-acf7-c97dcdb1c980", "0f72c36d-f617-4dc0-87ff-c28dfe4dfe26"].map((id,index)=>({id,count:[25,50,100][index]}));
 const initial = process.env.START_MCBENCH === 'true';
 if (process.env.CANCEL_MCBENCH === 'true') {
  const {batch:active}=await manage({action:'status'});
