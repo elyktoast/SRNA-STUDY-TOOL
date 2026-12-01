@@ -276,7 +276,7 @@ class ExplanationReviewTests(unittest.TestCase):
         self.assertEqual(sent["source_passages"][0]["passage_id"], "s0")
         self.assertTrue(all(f["passage_ids"] == ["s0"] for f in sent["fields"]))
         self.assertEqual(request["source_passages"][0]["passage_id"], "p1")
-        self.assertEqual(calls[0]["body"]["max_tokens"],1000)
+        self.assertEqual(calls[0]["body"]["max_tokens"],1600)
         self.assertNotIn("key",json.loads(calls[0]["body"]["messages"][1]["content"]))
 
     def test_reviewer_receives_case_facts_without_key_or_rationale(self):
