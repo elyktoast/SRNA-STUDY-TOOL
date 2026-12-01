@@ -5,6 +5,7 @@ import {batchRoute, isBatchPath} from './mc-batch.js';
 export const SEMANTIC_MODEL='@cf/baai/bge-m3';
 const fallbackReviewer='openai/gpt-oss-120b';
 const fallbackReviewSteps=new Set(['blind_review','options_only_review','option_review','explanation_review']);
+const editorialFallbackModels=new Set(['qwen/qwen3.8-27b']);
 // This is a routing hint per Worker isolate. Never cache judgments or source material.
 const reviewerCooldowns=new WeakMap();
 export async function semanticEmbeddings(payload,env){
@@ -290,25 +291,32 @@ async function relayGroq(request,env){
   const groqBody=groqOss||groqQwen?JSON.stringify({...payload,response_format:reviewFormat,...(groqOss?{reasoning_effort:payload.model===env.AI_GENERATOR_MODEL&&['concept_card','item_draft','rationale','rewrite'].includes(step.step)?'medium':'low'}:{}),...(groqQwen&&step.step==='options_only_review'?{reasoning_effort:'none',reasoning_format:'hidden'}:{})}):(tagged?JSON.stringify(payload):bytes);
   const cloudflareFormat=step.step==='retrieval_plan'?reviewFormat:cloudflareGlm?rationaleFormat:cloudflareAuthoring&&rationaleFormat.type==='json_schema'?{type:'json_schema',json_schema:rationaleFormat.json_schema.schema}:{type:'json_object'};
   const providerBody=provider==='gemini'?JSON.stringify({contents:[{parts:[{text:input}]}],generationConfig:{temperature:0.2,maxOutputTokens:payload.max_tokens,responseMimeType:'application/json',thinkingConfig:{thinkingBudget:0}}}):provider==='cloudflare'?JSON.stringify({messages:payload.messages,max_tokens:payload.max_tokens,temperature:0.2,...((qwenJson||cloudflareAuthoring)?{response_format:cloudflareFormat}:{}),...(cloudflareOss?{reasoning_effort:'medium'}:cloudflareGlm?{reasoning_effort:'low'}:{}),...(qwenJson?{chat_template_kwargs:{enable_thinking:false}}:{})}):groqBody;
-  const useReviewerFallback=provider==='groq'&&!candidateCalibration&&payload.model===fallbackReviewer
-   &&fallbackReviewSteps.has(step.step)&&env.AI_REVIEWER_RATE_LIMIT_FALLBACK==='true'
+  // The same reviewer model on Workers AI answers when Groq rejects a request
+  // for rate limits. The editorial reviewer keeps its own distinct model.
+  const editorialFallback=step.step==='editorial_review'&&payload.model===env.AI_EDITORIAL_REVIEWER_MODEL
+   &&editorialFallbackModels.has(payload.model);
+  const useReviewerFallback=provider==='groq'&&!candidateCalibration
+   &&((payload.model===fallbackReviewer&&fallbackReviewSteps.has(step.step))||editorialFallback)
+   &&env.AI_REVIEWER_RATE_LIMIT_FALLBACK==='true'
    &&env.AI_CLOUDFLARE_ACCOUNT_ID&&env.AI_CLOUDFLARE_API_TOKEN;
+  const cooldowns=reviewerCooldowns.get(env)||new Map();
   const fallbackRequest=()=>{
    // Cloudflare's constrained decoder can stall on nullable citation fields.
    // The trusted backend still requires every judgment and validates its quote scope.
-   const format=['option_review','explanation_review'].includes(step.step)?{type:'json_object'}:reviewFormat;
+   const format=['option_review','explanation_review','editorial_review'].includes(step.step)?{type:'json_object'}:reviewFormat;
    provider='cloudflare-review';
-   activeProvider='cloudflare';activeModel='@cf/'+fallbackReviewer;
+   activeProvider='cloudflare';activeModel='@cf/'+payload.model;
+   const thinking=editorialFallback?{chat_template_kwargs:{enable_thinking:false}}:{reasoning_effort:'low'};
    return fetch('https://api.cloudflare.com/client/v4/accounts/'+encodeURIComponent(env.AI_CLOUDFLARE_ACCOUNT_ID)+'/ai/v1/chat/completions',{
     method:'POST',redirect:'manual',signal:controller.signal,
     headers:{Authorization:'Bearer '+env.AI_CLOUDFLARE_API_TOKEN,'Content-Type':'application/json'},
     body:JSON.stringify({model:activeModel,messages:payload.messages,max_tokens:payload.max_tokens,
-     temperature:payload.temperature,reasoning_effort:'low',response_format:format}),
+     temperature:payload.temperature,...thinking,response_format:format}),
    });
   };
   let upstream;
   let fallbackCooldown;
-  if(useReviewerFallback&&(reviewerCooldowns.get(env)||0)>Date.now()){
+  if(useReviewerFallback&&(cooldowns.get(payload.model)||0)>Date.now()){
    upstream=await fallbackRequest();
   }else if(provider==='gemini'){
    // No ListModels calls on the generation hot path. Model IDs must be verified
@@ -369,7 +377,7 @@ async function relayGroq(request,env){
     return respond(502,null,JSON.stringify({error:'provider_failed',rule:evidenceTruncated?'PROVIDER_OUTPUT_TRUNCATED':'PROVIDER_UPSTREAM',provider_status:providerStatus,reason}));
    }
    if(provider==='cloudflare-review'){
-    if(fallbackCooldown)reviewerCooldowns.set(env,Date.now()+fallbackCooldown);
+    if(fallbackCooldown){cooldowns.set(payload.model,Date.now()+fallbackCooldown);reviewerCooldowns.set(env,cooldowns);}
     return respond(200,null,JSON.stringify({choices:[{message:{content:choice.message.content}}]}));
    }
    return new Response(result,{status:200,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
