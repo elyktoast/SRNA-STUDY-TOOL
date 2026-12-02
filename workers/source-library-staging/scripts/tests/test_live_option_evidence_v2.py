@@ -31,6 +31,18 @@ class LiveOptionEvidenceTests(unittest.TestCase):
         self.assertEqual(result['screening']['stages']['human_review']['status'],'pending')
         self.assertFalse(result['can_publish']); self.assertFalse(report['clinical_truth_verified'])
         self.assertEqual(result['screening']['independent_option_adjudication']['judgments'],self.judgments)
+    def test_uncheckable_quote_fragment_is_ignored_but_a_misquote_still_holds(self):
+        def with_quotes(quotes):
+            return [dict(self.judgments[0], quotes=quotes), self.judgments[1]]
+        # A table-cell fragment such as "= 0" is too short to verify and is ignored.
+        report,_=self.review(with_quotes(['Volatile agents are triggering.', '= 0']))
+        self.assertEqual(report['status'],'reviewed')
+        # A checkable quotation that is not verbatim still holds the draft.
+        report,_=self.review(with_quotes(['Volatile agents are triggering.', 'Volatile agents always trigger.']))
+        self.assertEqual(report['status'],'pending')
+        # At least one checkable quotation is required.
+        report,_=self.review(with_quotes(['= 0']))
+        self.assertEqual(report['status'],'pending')
     def test_paired_key_needs_both_components_but_refutation_can_use_one(self):
         self.item={'format':'MC','stem':'Which pair follows the event?',
                    'options':[{'id':'A','text':'Component X: unchanged; Component Y: decreased'},

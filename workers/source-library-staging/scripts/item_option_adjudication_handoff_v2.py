@@ -71,10 +71,16 @@ def run(item, retrieval, reviewer, *, source_passages, generator_model_id, revie
                                              "message": "Independent review relies on source silence"})
                 quotes = judgment.get("quotes")
                 refs = judgment.get("passage_ids", [])
-                if (not isinstance(quotes, list) or not 1 <= len(quotes) <= 8
-                        or any(not isinstance(quote, str) or not 6 <= len(quote) <= 300
-                               or not any(pid in indexed and quote in indexed[pid]["excerpt"] for pid in refs)
-                               for quote in quotes)):
+                # A fragment shorter than 6 or longer than 300 characters (for
+                # example a table cell such as "= 0") cannot be checked as a
+                # quotation and is ignored. Every quotation that can be checked
+                # must be verbatim, and at least one must remain.
+                checkable = ([quote for quote in quotes if isinstance(quote, str) and 6 <= len(quote) <= 300]
+                             if isinstance(quotes, list) else [])
+                if (not isinstance(quotes, list) or not 1 <= len(quotes) <= 8 or not checkable
+                        or any(not isinstance(quote, str) for quote in quotes)
+                        or any(not any(pid in indexed and quote in indexed[pid]["excerpt"] for pid in refs)
+                               for quote in checkable)):
                     report["issues"].append({"rule_id": "R-12.4", "option_id": judgment.get("option_id"),
                                              "message": "Independent reviewer quote is not verbatim indexed evidence"})
                 if components and judgment.get("verdict") == "supports_key" and isinstance(quotes, list):

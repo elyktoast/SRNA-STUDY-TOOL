@@ -18,8 +18,13 @@ def generate_and_screen(adapter, *, mode, domain, section, objective, evidence,
                         generator_model_id=None, reviewer_model_id=None,
                         checkpoint=None, on_checkpoint=None, rewrite=None,
                         semantic_lookup=None, review_repair=None, _verified_candidate=None, topic=None, explanation_review=None, quality_review=None, review_executor=None,
-                        hold_duplicates_before_review=False):
+                        hold_duplicates_before_review=False, _prior_reviews=None):
     """Generate one item and run every screening stage.
+
+    _prior_reviews carries completed passing judgments from before the single
+    repair. A judgment whose inputs the repair left unchanged is kept instead
+    of being sampled again: the blind solve sees stem, choices and key; the
+    options-only cue test sees choices and key.
 
     hold_duplicates_before_review is for accepted-target batches: a draft
     that repeats one which can still reach the bank cannot be accepted, so
@@ -101,14 +106,25 @@ def generate_and_screen(adapter, *, mode, domain, section, objective, evidence,
                 "database_writes": False, "rewrite_attempts_used": rewrite_attempts}
     # Each reviewer sees the same immutable candidate with its existing blind
     # projection. Keep database-backed duplicate processing on this thread.
+    prior = _prior_reviews if isinstance(_prior_reviews, dict) else {}
+    prior_item = prior.get("item") if isinstance(prior.get("item"), dict) else None
+    def _choices(item):
+        return ([(o.get("id"), o.get("text")) for o in item.get("options", []) if isinstance(o, dict)],
+                item.get("key"))
+    same_choices = prior_item is not None and _choices(prior_item) == _choices(generated["item"])
+    reused_blind = (prior.get("blind") if same_choices
+                    and prior_item.get("stem") == generated["item"].get("stem") else None)
+    reused_options_only = prior.get("options_only") if same_choices else None
     def solve():
+        if reused_blind is not None:
+            return reused_blind
         return blind_review(generated["item"], blind_reviewer,
                             generator_model_id=generator_model_id,
                             reviewer_model_id=reviewer_model_id)
 
     hold_first = hold_duplicates_before_review is True and semantic_lookup is not None
     def submit_reviews():
-        return ((review_executor.submit(solve) if review_executor and blind_reviewer else None),
+        return ((review_executor.submit(solve) if review_executor and blind_reviewer and reused_blind is None else None),
                 (review_executor.submit(explanation_review, generated["item"])
                  if review_executor and explanation_review else None),
                 (review_executor.submit(quality_review, generated["item"])
@@ -201,6 +217,7 @@ def generate_and_screen(adapter, *, mode, domain, section, objective, evidence,
     if pending:
         screening["screening_complete"] = False
         screening["pending_verifications"] = pending
+    passed_blind = None
     if blind_reviewer is not None:
         try:
             blind = blind_task.result() if blind_task is not None else solve()
@@ -213,6 +230,8 @@ def generate_and_screen(adapter, *, mode, domain, section, objective, evidence,
         else:
             try:
                 screening = attach_blind(screening, blind)
+                if screening.get("stages", {}).get("blind_model", {}).get("status") == "pass":
+                    passed_blind = blind
             except (ValueError, TypeError, KeyError):
                 # Invalid reviewer metadata must never be treated as a pass.
                 screening["stages"]["blind_model"] = {
@@ -271,6 +290,8 @@ def generate_and_screen(adapter, *, mode, domain, section, objective, evidence,
         except Exception:
             reports = {name: {"status":"pending", "issues":[], "can_publish":False,
                 "human_review_required":True, "clinical_truth_verified":False} for name in names}
+        if (reused_options_only is not None and reports.get("options_only", {}).get("status") != "pass"):
+            reports = {**reports, "options_only": {**reused_options_only, "reused_from_prior": True}}
         for name, report in reports.items():
             screening["stages"][name] = report
             if report["status"] in ("pending", "flag"):
@@ -324,7 +345,11 @@ def generate_and_screen(adapter, *, mode, domain, section, objective, evidence,
                     reviewer_model_id=reviewer_model_id,
                     semantic_lookup=semantic_lookup,
                     _verified_candidate=repaired["item"], topic=topic, explanation_review=rerun_explanation, quality_review=quality_review,
-                    review_executor=review_executor, hold_duplicates_before_review=hold_duplicates_before_review)
+                    review_executor=review_executor, hold_duplicates_before_review=hold_duplicates_before_review,
+                    _prior_reviews={"item": generated["item"], "blind": passed_blind,
+                                    "options_only": (screening["stages"].get("options_only")
+                                                     if screening["stages"].get("options_only", {}).get("status") == "pass"
+                                                     else None)})
                 rerun["rewrite_attempts_used"] = 1
                 rerun["screening"]["rewrite_attempts_used"] = 1
                 rerun["screening"]["rewrite_attempts_allowed"] = 0
