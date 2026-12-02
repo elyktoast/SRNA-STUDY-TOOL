@@ -321,6 +321,11 @@ def generate_and_screen(adapter, *, mode, domain, section, objective, evidence,
                 problems.extend(answer_evidence_check(candidate, evidence)
                                 if format in ("MC", "MS")
                                 else special_evidence_check(candidate, evidence))
+                # The full re-screen would flag these deterministic text issues
+                # anyway; finding them here avoids paying for its reviews.
+                from item_text_checks import check as check_text
+                problems.extend(issue for issue in check_text(candidate, source_texts=[p["excerpt"] for p in evidence])
+                                if issue not in problems)
                 return problems
             proof = screening.get("stages", {}).get("editorial_quality", {}).get("counterfactual_verification")
             repaired = attempt_once(generated["item"], failed, review_repair, verify,
