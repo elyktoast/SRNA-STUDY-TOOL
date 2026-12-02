@@ -1020,3 +1020,20 @@ test('editorial review falls back to its own model on Workers AI with its own co
   assert.deepEqual(calls.map(c=>c.host),['api.groq.com']);
  }finally{globalThis.fetch=original;}
 });
+
+test('the blind solve reasons at medium on Groq and on the Cloudflare fallback; other reviews stay low',async()=>{
+ const original=globalThis.fetch;
+ const calls=[];
+ globalThis.fetch=async(url,options)=>{
+  calls.push({host:new URL(url).hostname,body:JSON.parse(options.body)});
+  if(calls.length===3)return Response.json({error:{message:'Tokens per day (TPD) exhausted'}},{status:429});
+  return Response.json({choices:[{message:{content:'{"key":["B"]}'},finish_reason:'stop'}]});
+ };
+ try{
+  for(const step of ['blind_review','options_only_review','blind_review']){
+   assert.equal((await gateway.fetch(request(step,reviewer),{...fallbackEnv})).status,200);
+  }
+  assert.deepEqual(calls.map(c=>[c.host,c.body.reasoning_effort]),
+   [['api.groq.com','medium'],['api.groq.com','low'],['api.groq.com','medium'],['api.cloudflare.com','medium']]);
+ }finally{globalThis.fetch=original;}
+});
