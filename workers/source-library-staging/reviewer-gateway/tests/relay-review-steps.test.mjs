@@ -544,7 +544,7 @@ test('Cloudflare authoring cannot disguise a different underlying generator mode
 });
 
 for(const authoring of ['zai-org/glm-5.3','deepseek-ai/deepseek-v4.1-flash-1017'])
-test(`Cloudflare ${authoring} uses the json_schema format and bounded low reasoning without changing review delivery`,async()=>{
+test(`Cloudflare ${authoring} uses the json_schema format and bounded reasoning without changing review delivery`,async()=>{
  const old=globalThis.fetch;
  const cfg={...env,AI_REVIEWER_MODEL:'qwen/qwen3.8-27b',AI_GENERATOR_MODEL:authoring,AI_AUTHORING_PROVIDER:'cloudflare',
   AI_CLOUDFLARE_ACCOUNT_ID:'account',AI_CLOUDFLARE_API_TOKEN:'cf-secret',AI_CLOUDFLARE_MODEL:'@cf/'+authoring};
@@ -555,7 +555,7 @@ test(`Cloudflare ${authoring} uses the json_schema format and bounded low reason
     if(step==='blind_review')assert.equal(url,'https://api.groq.com/openai/v1/chat/completions');
     else {
      assert.ok(url.endsWith('/ai/run/@cf/'+authoring));
-     assert.equal(body.reasoning_effort,'low');assert.equal(body.max_tokens,1024);
+     assert.equal(body.reasoning_effort,authoring.startsWith('deepseek-ai/')?'none':'low');assert.equal(body.max_tokens,1024);
      if(step==='concept_card'){
       assert.equal(body.response_format.type,'json_schema');
       assert.equal(body.response_format.json_schema.name,'srna_concept_card_v2');
