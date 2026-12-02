@@ -13,12 +13,12 @@ test('Basic Principles course page links the active Final Exam',async({page})=>{
  await expect(page.locator('a[href="studio.html?mode=adaptive"]')).toBeVisible();
 });
 
-test('Basic Principles Final Study Studio loads all 500 questions and grades a custom quiz',async({page})=>{
+test('Basic Principles Final Study Studio loads all 600 questions and grades a custom quiz',async({page})=>{
  const errors=collectPageErrors(page);
  await page.setViewportSize({width:1440,height:900});
  await seedSignedIn(page);await page.goto(path+'/studio.html');await waitForStudio(page);
  const loaded=await page.evaluate(()=>({total:ALL_BY_UID.size,ctx:window.MBU_CONTEXT.examId,course:window.MBU_CONTEXT.courseId,uids:[...ALL_BY_UID.keys()].every(uid=>/^bpf-/.test(uid)),images:[...ALL_BY_UID.values()].filter(q=>q.img).length}));
- expect(loaded).toEqual({total:500,ctx:'final',course:'basic-principles',uids:true,images:17});
+ expect(loaded).toEqual({total:600,ctx:'final',course:'basic-principles',uids:true,images:24});
  await expect(page.locator('#studioTitle')).toHaveText('Final Exam Study Studio');
  await expect(page.locator('#topicChecks input[type="checkbox"]').first()).toBeVisible();
  await page.locator('[data-exam2-count="10"]').click();
