@@ -215,7 +215,7 @@ for(let index=0;jobs.length<next.count&&plans.some(list=>index<list.length);inde
 console.log(JSON.stringify({event:'planned',stage:next.count,per_outline:plans.map(list=>list.length),jobs:jobs.length}));
 assert.ok(new Set(jobs.map(job=>job.topic)).size>=4,'Too few grounded lecture topics for safe benchmark');
 const preflight=await call('/generation/preflight',jobs[0]);
-assert.equal(preflight.authoring_contract,'2026-11-30-v49');
+assert.equal(preflight.authoring_contract,'2026-12-01-v50');
 assert.ok(preflight.passage_count>0);
 const startedAt=new Date().toISOString();
 const {batch}=await manage({action:'start',id:next.id,count:next.count,jobs,goal:'accepted',confirm:true});
