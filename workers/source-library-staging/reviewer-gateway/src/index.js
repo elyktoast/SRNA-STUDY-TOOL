@@ -173,7 +173,9 @@ async function relayGroq(request,env){
   const groqOss=provider==='groq'&&/^openai\/gpt-oss-(?:120b|20b)$/.test(payload.model);
   const groqQwen=provider==='groq'&&payload.model==='qwen/qwen3.8-27b';
   const cloudflareOss=cloudflareAuthoring&&/^openai\/gpt-oss-(?:120b|20b)$/.test(payload.model);
-  const cloudflareGlm=cloudflareAuthoring&&payload.model==='zai-org/glm-5.3';
+  // Structured-output authoring models on Workers AI. Both take the plain
+  // OpenAI json_schema response format and low reasoning effort.
+  const cloudflareGlm=cloudflareAuthoring&&['zai-org/glm-5.3','deepseek-ai/deepseek-v4.1-flash-1017'].includes(payload.model);
   const schemaOss=groqOss||cloudflareOss||cloudflareGlm;
   // Constrain the existing six-field planning object; this does not grade facts.
   const conceptFormat=schemaOss&&payload.model===env.AI_GENERATOR_MODEL&&step.step==='concept_card'

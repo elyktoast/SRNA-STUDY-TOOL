@@ -543,17 +543,18 @@ test('Cloudflare authoring cannot disguise a different underlying generator mode
  }finally{globalThis.fetch=old;}
 });
 
-test('Cloudflare GLM uses its wrapped schema and bounded low reasoning without changing review delivery',async()=>{
+for(const authoring of ['zai-org/glm-5.3','deepseek-ai/deepseek-v4.1-flash-1017'])
+test(`Cloudflare ${authoring} uses the json_schema format and bounded low reasoning without changing review delivery`,async()=>{
  const old=globalThis.fetch;
- const cfg={...env,AI_REVIEWER_MODEL:'qwen/qwen3.8-27b',AI_GENERATOR_MODEL:'zai-org/glm-5.3',AI_AUTHORING_PROVIDER:'cloudflare',
-  AI_CLOUDFLARE_ACCOUNT_ID:'account',AI_CLOUDFLARE_API_TOKEN:'cf-secret',AI_CLOUDFLARE_MODEL:'@cf/zai-org/glm-5.3'};
+ const cfg={...env,AI_REVIEWER_MODEL:'qwen/qwen3.8-27b',AI_GENERATOR_MODEL:authoring,AI_AUTHORING_PROVIDER:'cloudflare',
+  AI_CLOUDFLARE_ACCOUNT_ID:'account',AI_CLOUDFLARE_API_TOKEN:'cf-secret',AI_CLOUDFLARE_MODEL:'@cf/'+authoring};
  try{
   for(const step of ['concept_card','item_draft','rationale','rewrite','blind_review']){
    globalThis.fetch=async(url,options)=>{
     const body=JSON.parse(options.body);
     if(step==='blind_review')assert.equal(url,'https://api.groq.com/openai/v1/chat/completions');
     else {
-     assert.ok(url.endsWith('/ai/run/@cf/zai-org/glm-5.3'));
+     assert.ok(url.endsWith('/ai/run/@cf/'+authoring));
      assert.equal(body.reasoning_effort,'low');assert.equal(body.max_tokens,1024);
      if(step==='concept_card'){
       assert.equal(body.response_format.type,'json_schema');
@@ -564,7 +565,7 @@ test('Cloudflare GLM uses its wrapped schema and bounded low reasoning without c
     return Response.json(step==='blind_review'?{choices:[{message:{content:'{}'},finish_reason:'stop'}]}:
      {success:true,result:{choices:[{message:{content:'{}'},finish_reason:'stop'}]}});
    };
-   assert.equal((await gateway.fetch(request(step,step==='blind_review'?'qwen/qwen3.8-27b':'zai-org/glm-5.3',{format:'MC'}),cfg)).status,200);
+   assert.equal((await gateway.fetch(request(step,step==='blind_review'?'qwen/qwen3.8-27b':authoring,{format:'MC'}),cfg)).status,200);
   }
  }finally{globalThis.fetch=old;}
 });
