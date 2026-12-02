@@ -3,7 +3,7 @@ const root='basic-principles/final/';const manifest=JSON.parse(fs.readFileSync(r
 assert.equal(manifest.course.id,'basic-principles');assert.equal(manifest.exam.id,'final');
 assert.equal(manifest.banks.length,0,'Basic Principles Final uses unified Study Studio, not fixed banks');assert.equal(manifest.studio?.sourceMode,'unified');assert.equal(manifest.studio?.emptyTopicsMeansAll,true,'Custom quizzes with no topic picked must use the whole Final');
 assert.equal(manifest.sync.studioStorageKey,'mbu_studio_basic-principles_final_v1');assert.equal(manifest.uidNamespace,'bpf');
-const keys=['bpf-geriatric','bpf-laparoscopic-robotic','bpf-ent-eye-laser','bpf-fluids-blood','bpf-ortho-podiatry','bpf-obesity'];
+const keys=['bpf-geriatric','bpf-laparoscopic-robotic','bpf-ent-eye-laser','bpf-fluids-blood','bpf-ortho-podiatry','bpf-obesity','bpf-immune'];
 assert.deepEqual(manifest.studioSources.map(s=>s.key),keys,'Final sources must keep stable keys so learner history stays attached');
 assert.deepEqual(manifest.contentTaxonomy.sourceTitles,manifest.studioSources.map(s=>s.sourceTitleContract));
 const nameRx=new RegExp(['Mc','Pherson|El','more|Haley\\s+Frank|Ac','ord|\\bTi','ce\\b|Dr\\.? St','one|Wal','lace'].join(''),'i'),ids=new Set();let total=0,images=0;
@@ -22,11 +22,11 @@ for(const src of manifest.studioSources){
   assert.doesNotMatch(JSON.stringify(q),nameRx,q.id+' instructor name');total++;
  }
 }
-assert.equal(total,500,'Basic Principles Final must have 500 questions');assert.ok(images>=15,'Image-based questions are expected in the Final bank');
+assert.equal(total,600,'Basic Principles Final must have 600 questions');assert.ok(images>=15,'Image-based questions are expected in the Final bank');
 const answerSpread=[0,0,0,0];for(const src of manifest.studioSources)for(const q of JSON.parse(fs.readFileSync(root+src.data,'utf8')).questions)answerSpread[q.answer[0]]++;assert.ok(Math.min(...answerSpread)>=60,'Answer keys must be spread across positions');
 const page=fs.readFileSync(root+'bank.html','utf8');assert.match(page,/studio\.html/);assert.doesNotMatch(page,/canonical-bank-page\.js/);
-const studio=fs.readFileSync(root+'studio.html','utf8');assert.match(studio,/courseId:'basic-principles'/);assert.match(studio,/examId:'final'/);assert.match(studio,/studio-loader\.js/);assert.match(studio,/\.\.\/\.\.\/equipment\/assets\/build-bootstrap\.js/);assert.doesNotMatch(studio,/EQUIPMENT FINAL|Equipment Final|examId:'exam-2'|EXAM 2|357 questions|348/,'Studio must not carry Equipment labels or stale counts');
-const dash=fs.readFileSync(root+'index.html','utf8');assert.match(dash,/exam-dashboard\.js/);assert.match(dash,/studio\.html\?mode=adaptive/);assert.match(dash,/500/);assert.match(dash,/examId:'final'/);assert.doesNotMatch(dash,/Equipment Final/);
+const studio=fs.readFileSync(root+'studio.html','utf8');assert.match(studio,/courseId:'basic-principles'/);assert.match(studio,/examId:'final'/);assert.match(studio,/studio-loader\.js/);assert.match(studio,/\.\.\/\.\.\/equipment\/assets\/build-bootstrap\.js/);assert.doesNotMatch(studio,/EQUIPMENT FINAL|Equipment Final|examId:'exam-2'|EXAM 2|357 questions|348|500-question/,'Studio must not carry Equipment labels or stale counts');
+const dash=fs.readFileSync(root+'index.html','utf8');assert.match(dash,/exam-dashboard\.js/);assert.match(dash,/studio\.html\?mode=adaptive/);assert.match(dash,/600/);assert.match(dash,/examId:'final'/);assert.doesNotMatch(dash,/Equipment Final/);
 const course=fs.readFileSync('basic-principles/index.html','utf8');assert.match(course,/href="final\/"/,'Course page must link the Final Exam');assert.doesNotMatch(course,/<h2>Final Exam<\/h2>\s*<p>[^<]*<\/p>\s*<span class="btn">Coming Soon/,'Final Exam card must be active');
 assert.ok(fs.readFileSync('equipment/assets/account-statistics.js','utf8').includes("'basic-principles','final','Basic Principles Final Exam'"));assert.ok(fs.readFileSync('equipment/assets/admin-panel.js','utf8').includes("'basic-principles/final'"));assert.ok(fs.readFileSync('equipment/assets/question-search.js','utf8').includes("basic-principles/final/"));
 assert.ok(fs.readFileSync('equipment/assets/studio-cat-pool.js','utf8').includes("{courseId:'basic-principles',examId:'final'}"),'Adaptive cross-course pool must include the Basic Principles Final');
