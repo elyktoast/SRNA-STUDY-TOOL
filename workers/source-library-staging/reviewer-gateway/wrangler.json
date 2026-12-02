@@ -7,7 +7,7 @@
     "SUPABASE_URL": "https://xqyasyambwdyhsjkftqu.supabase.co",
     "AI_HYBRID_ENABLED": "false",
     "AI_GENERATION_CHECKPOINTS_ENABLED": "true",
-    "AI_CLOUDFLARE_MODEL": "@cf/zai-org/glm-5.3",
+    "AI_CLOUDFLARE_MODEL": "@cf/deepseek-ai/deepseek-v4.1-flash-1017",
     "AI_REWRITE_OPT_IN": "true",
     "AI_SOURCE_DISCOVERY_OPT_IN": "true",
     "AI_BLIND_REVIEW_OPT_IN": "true",

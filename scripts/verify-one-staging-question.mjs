@@ -88,9 +88,9 @@ assert.equal(preflight.review_readiness?.independent_option_review,'configured')
 assert.equal(preflight.review_readiness?.explanation_review,'configured');
 assert.equal(preflight.review_readiness?.board_quality_review,'configured');
 assert.equal(preflight.quality_contract,'2026-11-10-v2');
-assert.equal(preflight.authoring_contract,'2026-12-02-v53');
+assert.equal(preflight.authoring_contract,'2026-12-02-v54');
 assert.equal(preflight.authoring_provider,'cloudflare');
-assert.equal(preflight.authoring_delivery_model,'@cf/zai-org/glm-5.3');
+assert.equal(preflight.authoring_delivery_model,'@cf/deepseek-ai/deepseek-v4.1-flash-1017');
 if(!paid){console.log('Read-only generator acceptance passed; no model calls or draft writes');process.exit(0);}
 const semanticReady=await call('/generation/index-readiness');
 assert.equal(semanticReady.ready,true,'Complete canonical semantic index required before paid acceptance');

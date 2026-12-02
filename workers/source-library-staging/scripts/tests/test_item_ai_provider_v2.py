@@ -19,7 +19,7 @@ class ProviderTests(unittest.TestCase):
             adapter({**REQUEST,'step':'rewrite','max_rewrites':1,'requires_human_review':True,
                      'item':{'format':format},'issues':[{'rule_id':'R-5.3'}]})
             self.assertEqual(captured[-1]['max_tokens'],expected)
-        for step,expected in (('concept_card',8192),('item_draft',3500),('rationale',2400)):
+        for step,expected in (('concept_card',6144),('item_draft',3500),('rationale',2400)):
             adapter({**REQUEST,'step':step})
             self.assertEqual(captured[-1]['max_tokens'],expected)
 
