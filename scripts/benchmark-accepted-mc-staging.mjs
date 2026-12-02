@@ -162,7 +162,7 @@ const outlines = [
   {lecture_text:airway,domain:'III',section:'H',objective:'III.H.4'},{lecture_text:intravenous,domain:'I',section:'C',objective:'I.C.3'},
   {lecture_text:neuraxial,domain:'III',section:'I',objective:'III.I.4'}],
 ];
-const campaign = ["49eaf699-5de6-495c-861b-a1ed1d498e2e", "e20c8834-8d0f-4ba8-a2e6-d2f54702f829", "0e17c5fe-ce9d-4978-9b89-2105f9b835f7"].map((id,index)=>({id,count:[25,50,100][index]}));
+const campaign = ["736e9de4-34ba-4d50-8e22-5de7456b8606", "067c358d-1f2b-4f70-a585-fc48d47910bd", "93ec9f04-e6a0-47f4-a2cb-c1987f1ef6cc"].map((id,index)=>({id,count:[25,50,100][index]}));
 const initial = process.env.START_MCBENCH === 'true';
 if (process.env.CANCEL_MCBENCH === 'true') {
  const {batch:active}=await manage({action:'status'});
@@ -215,7 +215,7 @@ for(let index=0;jobs.length<next.count&&plans.some(list=>index<list.length);inde
 console.log(JSON.stringify({event:'planned',stage:next.count,per_outline:plans.map(list=>list.length),jobs:jobs.length}));
 assert.ok(new Set(jobs.map(job=>job.topic)).size>=4,'Too few grounded lecture topics for safe benchmark');
 const preflight=await call('/generation/preflight',jobs[0]);
-assert.equal(preflight.authoring_contract,'2026-12-01-v50');
+assert.equal(preflight.authoring_contract,'2026-12-02-v51');
 assert.ok(preflight.passage_count>0);
 const startedAt=new Date().toISOString();
 const {batch}=await manage({action:'start',id:next.id,count:next.count,jobs,goal:'accepted',confirm:true});
