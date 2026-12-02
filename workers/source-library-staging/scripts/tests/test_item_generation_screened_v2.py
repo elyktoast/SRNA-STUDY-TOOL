@@ -518,3 +518,22 @@ class RepairReuseTests(unittest.TestCase):
                 stages = result["screening"]["stages"]
                 self.assertEqual(stages["options_only"]["status"], expect_cue)
                 self.assertEqual(stages["blind_model"]["status"], "pass" if revised is explained else "flag")
+
+    @patch("item_generation_screened_v2.answer_evidence_check", return_value=[])
+    @patch("item_generation_screened_v2.reconcile", return_value=[])
+    @patch("item_generation_screened_v2.validate_complete_item", return_value=[])
+    @patch("item_generation_screened_v2.attempt_once")
+    @patch("item_generation_screened_v2.intake")
+    @patch("item_generation_screened_v2.generate_one")
+    def test_repair_check_includes_deterministic_text_rules(self, generate, intake, attempt, *_):
+        item = {"format": "MC", "stem": "A case. Which?", "key": ["A"],
+                "options": [{"id": k, "text": "Plausible choice " + k} for k in "ABCD"]}
+        generate.return_value = {"item": item, "schema_issues": []}
+        intake.return_value = {"draft_reviews": [{"status": "draft", "screening": {"stages": {
+            "editorial_quality": {"status": "flag", "issues": [{"rule_id": "R-5.3", "message": "x"}]}}}}]}
+        attempt.return_value = {"issues": [{"rule_id": "R-6.10"}], "rewrite_attempts": 1, "item": item}
+        generate_and_screen(None, **ARGS, review_repair=lambda request: item)
+        verify = attempt.call_args.args[3]
+        self.assertEqual(verify(item), [])
+        absolute = {**item, "options": item["options"][:3] + [{"id": "D", "text": "Used only when absent"}]}
+        self.assertIn("R-6.10", [issue["rule_id"] for issue in verify(absolute)])
