@@ -543,7 +543,7 @@ test('Cloudflare authoring cannot disguise a different underlying generator mode
  }finally{globalThis.fetch=old;}
 });
 
-test('Cloudflare GLM uses its wrapped schema and bounded low reasoning without changing review delivery',async()=>{
+test('Cloudflare GLM plans the concept card with high reasoning, drafts with low, and keeps review delivery',async()=>{
  const old=globalThis.fetch;
  const cfg={...env,AI_REVIEWER_MODEL:'qwen/qwen3.8-27b',AI_GENERATOR_MODEL:'zai-org/glm-5.3',AI_AUTHORING_PROVIDER:'cloudflare',
   AI_CLOUDFLARE_ACCOUNT_ID:'account',AI_CLOUDFLARE_API_TOKEN:'cf-secret',AI_CLOUDFLARE_MODEL:'@cf/zai-org/glm-5.3'};
@@ -554,7 +554,7 @@ test('Cloudflare GLM uses its wrapped schema and bounded low reasoning without c
     if(step==='blind_review')assert.equal(url,'https://api.groq.com/openai/v1/chat/completions');
     else {
      assert.ok(url.endsWith('/ai/run/@cf/zai-org/glm-5.3'));
-     assert.equal(body.reasoning_effort,'low');assert.equal(body.max_tokens,1024);
+     assert.equal(body.reasoning_effort,step==='concept_card'?'high':'low');assert.equal(body.max_tokens,1024);
      if(step==='concept_card'){
       assert.equal(body.response_format.type,'json_schema');
       assert.equal(body.response_format.json_schema.name,'srna_concept_card_v2');
