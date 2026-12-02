@@ -340,6 +340,24 @@ class ExplanationReviewTests(unittest.TestCase):
         self.assertEqual(result["unsupported"],[{"field_id":fields[0]["id"],"reason":UNCITED_SUPPORT}])
         self.assertEqual(result["supported_groups"][0]["field_ids"],[fields[1]["id"]])
 
+    def test_adapter_treats_a_malformed_citation_like_missing_support(self):
+        import json
+        from item_ai_provider_v2 import make_adapter, UNCITED_SUPPORT
+        from item_source_quote_spans_v2 import prepare
+        packet,_=prepare({"source_passages":self.sources})
+        fields=[{**f,"passage_ids":["p1"]} for f in fields_for(self.item)][:3]
+        response={"judgments":{fields[0]["id"]:{"supported":True,"quote_refs":["s0-q1"],"reason":"ok"},
+                               fields[1]["id"]:{"supported":True,"quote_refs":["s9:q1"],"reason":"ok"},
+                               fields[2]["id"]:{"supported":True,"quote_refs":["s0:q1"],"reason":"ok"}}}
+        adapter=make_adapter(endpoint="https://provider.example/v1",api_key="test",model="reviewer",
+            transport=lambda **kw:{"choices":[{"message":{"content":json.dumps(response)}}]},owner_opt_in=True)
+        result=adapter({"step":"explanation_review","rules_version":"2.0","auto_publish":False,"independent":True,
+                        "fields":fields,"source_passages":packet["source_passages"]})
+        # Only the two fields with unusable citations are asked again.
+        self.assertEqual(result["unsupported"],[{"field_id":fields[0]["id"],"reason":UNCITED_SUPPORT},
+                                                {"field_id":fields[1]["id"],"reason":UNCITED_SUPPORT}])
+        self.assertEqual(result["supported_groups"][0]["field_ids"],[fields[2]["id"]])
+
     def test_fragment_span_is_ignored_and_a_field_with_only_fragments_is_flagged(self):
         from item_source_quote_spans_v2 import prepare
         _, lookup = prepare({"source_passages": self.sources})
