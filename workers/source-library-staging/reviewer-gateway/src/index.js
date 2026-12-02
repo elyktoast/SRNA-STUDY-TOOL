@@ -288,9 +288,9 @@ async function relayGroq(request,env){
     schema:{type:'object',properties:{judgments:{type:'object',properties,required:fields.map(f=>f.id),additionalProperties:false}},
      required:['judgments'],additionalProperties:false}}};
   }
-  const groqBody=groqOss||groqQwen?JSON.stringify({...payload,response_format:reviewFormat,...(groqOss?{reasoning_effort:payload.model===env.AI_GENERATOR_MODEL&&['concept_card','item_draft','rationale','rewrite'].includes(step.step)?'medium':'low'}:{}),...(groqQwen&&step.step==='options_only_review'?{reasoning_effort:'none',reasoning_format:'hidden'}:{})}):(tagged?JSON.stringify(payload):bytes);
+  const groqBody=groqOss||groqQwen?JSON.stringify({...payload,response_format:reviewFormat,...(groqOss?{reasoning_effort:(payload.model===env.AI_GENERATOR_MODEL&&['concept_card','item_draft','rationale','rewrite'].includes(step.step))||step.step==='blind_review'?'medium':'low'}:{}),...(groqQwen&&step.step==='options_only_review'?{reasoning_effort:'none',reasoning_format:'hidden'}:{})}):(tagged?JSON.stringify(payload):bytes);
   const cloudflareFormat=step.step==='retrieval_plan'?reviewFormat:cloudflareGlm?rationaleFormat:cloudflareAuthoring&&rationaleFormat.type==='json_schema'?{type:'json_schema',json_schema:rationaleFormat.json_schema.schema}:{type:'json_object'};
-  const providerBody=provider==='gemini'?JSON.stringify({contents:[{parts:[{text:input}]}],generationConfig:{temperature:0.2,maxOutputTokens:payload.max_tokens,responseMimeType:'application/json',thinkingConfig:{thinkingBudget:0}}}):provider==='cloudflare'?JSON.stringify({messages:payload.messages,max_tokens:payload.max_tokens,temperature:0.2,...((qwenJson||cloudflareAuthoring)?{response_format:cloudflareFormat}:{}),...(cloudflareOss?{reasoning_effort:'medium'}:cloudflareGlm?{reasoning_effort:step.step==='concept_card'?'medium':'low'}:{}),...(qwenJson?{chat_template_kwargs:{enable_thinking:false}}:{})}):groqBody;
+  const providerBody=provider==='gemini'?JSON.stringify({contents:[{parts:[{text:input}]}],generationConfig:{temperature:0.2,maxOutputTokens:payload.max_tokens,responseMimeType:'application/json',thinkingConfig:{thinkingBudget:0}}}):provider==='cloudflare'?JSON.stringify({messages:payload.messages,max_tokens:payload.max_tokens,temperature:0.2,...((qwenJson||cloudflareAuthoring)?{response_format:cloudflareFormat}:{}),...(cloudflareOss?{reasoning_effort:'medium'}:cloudflareGlm?{reasoning_effort:'low'}:{}),...(qwenJson?{chat_template_kwargs:{enable_thinking:false}}:{})}):groqBody;
   // The same reviewer model on Workers AI answers when Groq rejects a request
   // for rate limits. The editorial reviewer keeps its own distinct model.
   const editorialFallback=step.step==='editorial_review'&&payload.model===env.AI_EDITORIAL_REVIEWER_MODEL
@@ -306,7 +306,9 @@ async function relayGroq(request,env){
    const format=['option_review','explanation_review','editorial_review'].includes(step.step)?{type:'json_object'}:reviewFormat;
    provider='cloudflare-review';
    activeProvider='cloudflare';activeModel='@cf/'+payload.model;
-   const thinking=editorialFallback?{chat_template_kwargs:{enable_thinking:false}}:{reasoning_effort:'low'};
+   // The blind solve (original and counterfactual stems) reasons at medium:
+   // at low it used a median of about 90 output tokens per answer.
+   const thinking=editorialFallback?{chat_template_kwargs:{enable_thinking:false}}:{reasoning_effort:step.step==='blind_review'?'medium':'low'};
    return fetch('https://api.cloudflare.com/client/v4/accounts/'+encodeURIComponent(env.AI_CLOUDFLARE_ACCOUNT_ID)+'/ai/v1/chat/completions',{
     method:'POST',redirect:'manual',signal:controller.signal,
     headers:{Authorization:'Bearer '+env.AI_CLOUDFLARE_API_TOKEN,'Content-Type':'application/json'},

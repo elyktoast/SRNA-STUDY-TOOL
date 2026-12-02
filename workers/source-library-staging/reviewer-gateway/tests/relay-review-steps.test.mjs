@@ -543,7 +543,7 @@ test('Cloudflare authoring cannot disguise a different underlying generator mode
  }finally{globalThis.fetch=old;}
 });
 
-test('Cloudflare GLM plans the concept card with medium reasoning, drafts with low, and keeps review delivery',async()=>{
+test('Cloudflare GLM uses its wrapped schema and bounded low reasoning without changing review delivery',async()=>{
  const old=globalThis.fetch;
  const cfg={...env,AI_REVIEWER_MODEL:'qwen/qwen3.8-27b',AI_GENERATOR_MODEL:'zai-org/glm-5.3',AI_AUTHORING_PROVIDER:'cloudflare',
   AI_CLOUDFLARE_ACCOUNT_ID:'account',AI_CLOUDFLARE_API_TOKEN:'cf-secret',AI_CLOUDFLARE_MODEL:'@cf/zai-org/glm-5.3'};
@@ -554,7 +554,7 @@ test('Cloudflare GLM plans the concept card with medium reasoning, drafts with l
     if(step==='blind_review')assert.equal(url,'https://api.groq.com/openai/v1/chat/completions');
     else {
      assert.ok(url.endsWith('/ai/run/@cf/zai-org/glm-5.3'));
-     assert.equal(body.reasoning_effort,step==='concept_card'?'medium':'low');assert.equal(body.max_tokens,1024);
+     assert.equal(body.reasoning_effort,'low');assert.equal(body.max_tokens,1024);
      if(step==='concept_card'){
       assert.equal(body.response_format.type,'json_schema');
       assert.equal(body.response_format.json_schema.name,'srna_concept_card_v2');
@@ -1018,5 +1018,22 @@ test('editorial review falls back to its own model on Workers AI with its own co
   const other={...fallbackEnv,AI_EDITORIAL_REVIEWER_MODEL:'other-editor'};
   assert.equal((await gateway.fetch(request('editorial_review','other-editor'),other)).status,502);
   assert.deepEqual(calls.map(c=>c.host),['api.groq.com']);
+ }finally{globalThis.fetch=original;}
+});
+
+test('the blind solve reasons at medium on Groq and on the Cloudflare fallback; other reviews stay low',async()=>{
+ const original=globalThis.fetch;
+ const calls=[];
+ globalThis.fetch=async(url,options)=>{
+  calls.push({host:new URL(url).hostname,body:JSON.parse(options.body)});
+  if(calls.length===3)return Response.json({error:{message:'Tokens per day (TPD) exhausted'}},{status:429});
+  return Response.json({choices:[{message:{content:'{"key":["B"]}'},finish_reason:'stop'}]});
+ };
+ try{
+  for(const step of ['blind_review','options_only_review','blind_review']){
+   assert.equal((await gateway.fetch(request(step,reviewer),{...fallbackEnv})).status,200);
+  }
+  assert.deepEqual(calls.map(c=>[c.host,c.body.reasoning_effort]),
+   [['api.groq.com','medium'],['api.groq.com','low'],['api.groq.com','medium'],['api.cloudflare.com','medium']]);
  }finally{globalThis.fetch=original;}
 });
