@@ -194,7 +194,7 @@ def make_adapter(*, endpoint, api_key, model, transport, owner_opt_in=False,
         rewrite_cap = 6144 if request["step"] == "rewrite" and request["item"].get("format") == "MC" else 3500
         # Live runs: ~10% of concept cards and ~7% of fallback explanation reviews
         # stopped at their output ceiling, which loses the attempt or the review.
-        step_caps = {"retrieval_plan": 512, "concept_card": 6144, "item_draft": 3500, "rationale": 2400, "rewrite": rewrite_cap, "blind_review": 1000, "option_review": 1000, "explanation_review": 1600, "editorial_review": 1800, "options_only_review": 512}
+        step_caps = {"retrieval_plan": 512, "concept_card": 8192, "item_draft": 3500, "rationale": 2400, "rewrite": rewrite_cap, "blind_review": 1000, "option_review": 1000, "explanation_review": 1600, "editorial_review": 1800, "options_only_review": 512}
         output_budget = min(max_output_tokens, step_caps[request["step"]])
         if request["step"] == "editorial_review" and model == "qwen/qwen3.8-27b":
             output_budget = min(output_budget, 1000)
@@ -481,14 +481,20 @@ def make_adapter(*, endpoint, api_key, model, transport, owner_opt_in=False,
                     if supported is True:
                         restored=[]
                         for ref in refs:
-                            if not isinstance(ref,str) or ref.count(":") != 1:
-                                raise ValueError("Invalid source span")
-                            pid,sid=ref.split(":")
+                            pid,sid=(ref.split(":") if isinstance(ref,str) and ref.count(":") == 1 else (None,None))
                             passage=next((p for p in compact["source_passages"] if p["passage_id"]==pid),None)
                             if (pid not in fields[fid]["passage_ids"] or passage is None
                                     or sid not in {q["id"] for q in passage["quote_spans"]}):
-                                raise ValueError("Support not cited for this explanatory field")
+                                restored=None
+                                break
                             restored.append({"passage_id":pid,"span_id":sid})
+                        if restored is None:
+                            # A malformed or out-of-scope citation is not a
+                            # judgment for this field. Like uncited support, only
+                            # this field is asked again once; the other fields'
+                            # judgments are kept.
+                            expanded["unsupported"].append({"field_id":fid,"reason":UNCITED_SUPPORT})
+                            continue
                         expanded["supported_groups"].append({"field_ids":[fid],"quote_refs":restored})
                     else:
                         if not isinstance(reason,str) or not reason.strip() or len(reason)>400:

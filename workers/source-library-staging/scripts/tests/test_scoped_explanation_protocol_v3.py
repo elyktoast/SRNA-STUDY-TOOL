@@ -28,14 +28,11 @@ class ScopedExplanationTests(unittest.TestCase):
         self.assertEqual(result['supported_groups'],[{'field_ids':['e0'],
             'quote_refs':[{'passage_id':'one','span_id':'q1'}]}])
         self.assertEqual(result['unsupported'],[{'field_id':'e1','reason':'Insufficient evidence'}])
-        for refs in (['s1:q1'], ['s0:invented'], ['one:q1']):
-            broken=deepcopy(response);broken['judgments']['e0']['quote_refs']=refs
-            with self.subTest(refs=refs),self.assertRaises(ValueError):
-                self.adapter(broken)(self.request())
-        # Support with no citation is never a pass: it comes back marked for
-        # one re-ask of that field alone.
+        # Support with no usable citation (missing, another field's passage,
+        # an invented span or an unaliased ID) is never a pass: it comes back
+        # marked for one re-ask of that field alone.
         from item_ai_provider_v2 import UNCITED_SUPPORT
-        for refs in (None, []):
+        for refs in (None, [], ['s1:q1'], ['s0:invented'], ['one:q1']):
             broken=deepcopy(response);broken['judgments']['e0']['quote_refs']=refs
             with self.subTest(refs=refs):
                 result=self.adapter(broken)(self.request())
