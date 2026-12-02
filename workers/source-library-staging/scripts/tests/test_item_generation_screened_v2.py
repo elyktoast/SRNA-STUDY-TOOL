@@ -473,3 +473,48 @@ class RepairReuseTests(unittest.TestCase):
         plain = lambda candidate: (calls.append(candidate), flagged)[1]
         generate_and_screen(None, **ARGS, explanation_review=plain, review_repair=lambda r: revised)
         self.assertEqual(calls, [item, revised])
+
+    @patch("item_generation_screened_v2.attach_blind")
+    @patch("item_generation_screened_v2.blind_review")
+    @patch("item_generation_screened_v2.attempt_once")
+    @patch("item_generation_screened_v2.intake")
+    @patch("item_generation_screened_v2.generate_one")
+    def test_repair_keeps_passing_blind_and_cue_judgments_on_unchanged_choices(
+            self, generate, intake, attempt, blind, attach):
+        options = [{"id": k, "text": "Choice " + k} for k in "ABCD"]
+        item = {"format": "MC", "stem": "Case?", "key": ["A"], "options": options}
+        explained = {**item, "rationale": {"trap": "edited"}}
+        recast = {**item, "options": [{"id": "A", "text": "Choice A"}] + [
+            {"id": k, "text": "New " + k} for k in "BCD"]}
+        flag = {"status": "flag", "issues": [{"rule_id": "R-2.4", "field": "rationale.trap", "message": "x"}],
+                "can_publish": False, "clinical_truth_verified": False, "human_review_required": True}
+        ok = {"status": "pass", "issues": [], "can_publish": False,
+              "clinical_truth_verified": False, "human_review_required": True}
+        cue = {"status": "flag", "issues": [{"rule_id": "R-12.2", "message": "cue"}],
+               "can_publish": False, "clinical_truth_verified": False, "human_review_required": True}
+
+        def screening(*args, **kwargs):
+            return {"draft_reviews": [{"status": "draft", "screening": {"stages": {
+                "blind_model": {"status": "pending", "issues": []}}}}]}
+        def attached(screen, blind_result):
+            stages = {**screen["stages"], "blind_model": blind_result}
+            return {**screen, "stages": stages, "next_state": "draft"}
+        intake.side_effect = screening
+        attach.side_effect = attached
+        blind.side_effect = [ok, flag]
+        for revised, expect_blind_calls, expect_cue in ((explained, 1, "pass"), (recast, 2, "flag")):
+            with self.subTest(changed_choices=revised is recast):
+                blind.reset_mock()
+                blind.side_effect = [ok, {**flag, "issues": [{"rule_id": "R-12.1", "message": "x"}]}]
+                generate.return_value = {"item": item, "schema_issues": []}
+                attempt.return_value = {"issues": [], "rewrite_attempts": 1, "item": revised}
+                quality = iter([{"editorial_quality": flag, "options_only": ok},
+                                {"editorial_quality": ok, "options_only": cue}])
+                result = generate_and_screen(
+                    None, **ARGS, blind_reviewer=lambda request: {}, generator_model_id="g",
+                    reviewer_model_id="r", quality_review=lambda candidate: next(quality),
+                    review_repair=lambda request: revised)
+                self.assertEqual(blind.call_count, expect_blind_calls)
+                stages = result["screening"]["stages"]
+                self.assertEqual(stages["options_only"]["status"], expect_cue)
+                self.assertEqual(stages["blind_model"]["status"], "pass" if revised is explained else "flag")
