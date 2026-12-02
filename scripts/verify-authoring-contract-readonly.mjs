@@ -35,6 +35,6 @@ assert.equal(preflight.dry_run,true);assert.equal(preflight.database_writes,fals
 assert.equal(preflight.can_publish,false);
 assert.equal(preflight.authoring_contract,'2026-12-02-v54');
 assert.equal(preflight.authoring_provider,'cloudflare');
-assert.equal(preflight.authoring_delivery_model,'@cf/deepseek-ai/deepseek-v4.1-flash-1017');
+assert.equal(preflight.authoring_delivery_model,'@cf/zai-org/glm-5.3');
 assert.equal(preflight.quality_contract,'2026-11-10-v2');
 console.log('Authenticated runtime authoring contract verified without AI calls');
