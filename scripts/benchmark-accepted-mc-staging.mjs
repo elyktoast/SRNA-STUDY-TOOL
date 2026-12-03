@@ -152,8 +152,11 @@ const neuraxial = [
  '• High or total spinal block recognition',
 ].join('\n');
 const outlines = [
+ // Stage 25 uses the same five outlines as stage 50: on three narrow
+ // outlines the last attempts of a 25-question run were mostly duplicates.
  [{lecture_text,domain:'II',section:'C',objective:'II.C.4'},{lecture_text:pharmacology,domain:'I',section:'C',objective:'I.C.4'},
-  {lecture_text:inhalation,domain:'I',section:'C',objective:'I.C.2'}],
+  {lecture_text:inhalation,domain:'I',section:'C',objective:'I.C.2'},{lecture_text:localAnesthetics,domain:'I',section:'C',objective:'I.C.5'},
+  {lecture_text:airway,domain:'III',section:'H',objective:'III.H.4'}],
  [{lecture_text,domain:'II',section:'C',objective:'II.C.4'},{lecture_text:pharmacology,domain:'I',section:'C',objective:'I.C.4'},
   {lecture_text:inhalation,domain:'I',section:'C',objective:'I.C.2'},{lecture_text:localAnesthetics,domain:'I',section:'C',objective:'I.C.5'},
   {lecture_text:airway,domain:'III',section:'H',objective:'III.H.4'}],
@@ -162,7 +165,7 @@ const outlines = [
   {lecture_text:airway,domain:'III',section:'H',objective:'III.H.4'},{lecture_text:intravenous,domain:'I',section:'C',objective:'I.C.3'},
   {lecture_text:neuraxial,domain:'III',section:'I',objective:'III.I.4'}],
 ];
-const campaign = ["0fc1aece-9278-43cb-b4d0-a1a0fe65416e", "39c5ad4b-8f56-4845-81c3-42fd25d08f2d", "3ecf30dc-621d-40c3-9a66-cf509efa21b0"].map((id,index)=>({id,count:[25,50,100][index]}));
+const campaign = ["69c84ca5-7252-49f2-8152-f687ce1362f5", "87064c5d-2419-42a0-bffd-32b90ea4b82f", "0558e6b9-cc33-4640-b90b-e80d46957e60"].map((id,index)=>({id,count:[25,50,100][index]}));
 const initial = process.env.START_MCBENCH === 'true';
 if (process.env.CANCEL_MCBENCH === 'true') {
  const {batch:active}=await manage({action:'status'});
