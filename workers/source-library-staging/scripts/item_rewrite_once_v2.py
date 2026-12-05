@@ -16,7 +16,8 @@ def _blind_content(item, stem=None):
     return normalized(item.get("stem") if stem is None else stem), choices
 
 
-def attempt_once(original, issues, rewrite, validate, *, counterfactual_proof=None, trusted_passages=None):
+def attempt_once(original, issues, rewrite, validate, *, counterfactual_proof=None, trusted_passages=None,
+                 explanation_only=False):
     if not isinstance(original, dict) or not isinstance(issues, list):
         raise ValueError("Original draft and diagnostic list required")
     if not callable(rewrite) or not callable(validate):
@@ -98,6 +99,13 @@ def attempt_once(original, issues, rewrite, validate, *, counterfactual_proof=No
             " The changed-stem blind solve failed. Repair the actual alternate clinical case or its shared question/options "
             "using affirmative source support. Editing only a rationale or the proposed expected answer leaves the failed "
             "blind question unchanged and will be rejected before another solve. Never guess a new answer label to match a reviewer.")
+    if explanation_only:
+        request["repair_instructions"] += (
+            " EXPLANATION-ONLY REPAIR: every other check already passed. The stem, every option text, the key, "
+            "concept_card.misconception, concept_card.counterfactual and rationale.trap are LOCKED: return them exactly "
+            "unchanged and do not replace any option. Edit only the flagged explanation fields, their passage_ids and "
+            "the matching item evidence entries. Where no supplied passage supports a flagged sentence, delete that "
+            "sentence instead of rewording it.")
     if protected_alternate is not None:
         request["protected_alternate_case"] = deepcopy(protected_alternate)
         request["repair_instructions"] += (

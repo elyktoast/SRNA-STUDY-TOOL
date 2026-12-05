@@ -537,3 +537,60 @@ class RepairReuseTests(unittest.TestCase):
         self.assertEqual(verify(item), [])
         absolute = {**item, "options": item["options"][:3] + [{"id": "D", "text": "Used only when absent"}]}
         self.assertIn("R-6.10", [issue["rule_id"] for issue in verify(absolute)])
+
+    @patch("item_generation_screened_v2.attach_blind")
+    @patch("item_generation_screened_v2.blind_review")
+    @patch("item_generation_screened_v2.attempt_once")
+    @patch("item_generation_screened_v2.intake")
+    @patch("item_generation_screened_v2.generate_one")
+    def test_explanation_only_follow_up_keeps_locked_judgments(self, generate, intake, attempt, blind, attach):
+        options = [{"id": k, "text": "Choice " + k} for k in "ABCD"]
+        card = {"misconception": "m", "counterfactual": "c"}
+        item = {"format": "MC", "stem": "Case?", "key": ["A"], "options": options,
+                "concept_card": card, "rationale": {"trap": "Option B", "why_key_wins": "w0"}}
+        repaired = {**item, "rationale": {**item["rationale"], "why_key_wins": "w1"}}
+        explained = {**item, "rationale": {**item["rationale"], "why_key_wins": "w2"}}
+        moved = {**explained, "options": options[:3] + [{"id": "D", "text": "New D"}]}
+        def report(status, field=None):
+            issues = [{"rule_id": "R-2.4", "field": field, "message": "x"}] if status == "flag" else []
+            return {"status": status, "issues": issues, "can_publish": False,
+                    "clinical_truth_verified": False, "human_review_required": True}
+        ok = report("pass")
+        intake.side_effect = lambda *a, **k: {"draft_reviews": [{"status": "draft", "screening": {"stages": {
+            "blind_model": {"status": "pending", "issues": []}}}}]}
+        attach.side_effect = lambda screen, b: {**screen, "stages": {**screen["stages"], "blind_model": b},
+                                                "next_state": "draft"}
+        for follow_up, accepted in ((explained, True), (moved, False)):
+            with self.subTest(locked_fields_kept=accepted):
+                blind.reset_mock(); blind.side_effect = [ok, ok, ok]
+                generate.return_value = {"item": item, "schema_issues": []}
+                attempt.side_effect = [{"issues": [], "rewrite_attempts": 1, "item": repaired},
+                                       {"issues": [], "rewrite_attempts": 1, "item": follow_up}]
+                quality_calls = []
+                def quality(candidate):
+                    quality_calls.append(candidate)
+                    return {"editorial_quality": report("flag", "objective") if len(quality_calls) == 1 else ok,
+                            "options_only": ok}
+                seen = []
+                def explanation(candidate, prior=None):
+                    seen.append(candidate)
+                    return report("flag", "rationale.why_key_wins") if len(seen) < 3 else ok
+                explanation.accepts_prior = True
+                result = generate_and_screen(None, **ARGS, blind_reviewer=lambda r: {}, generator_model_id="g",
+                                             reviewer_model_id="r", quality_review=quality,
+                                             explanation_review=explanation, review_repair=lambda r: follow_up)
+                self.assertEqual(attempt.call_count if accepted else 2, 2)
+                self.assertTrue(attempt.call_args.kwargs.get("explanation_only"))
+                attempt.reset_mock()
+                if accepted:
+                    stages = result["screening"]["stages"]
+                    self.assertEqual(result["item"], explained)
+                    self.assertEqual(stages["explanation_evidence"]["status"], "pass")
+                    self.assertEqual(stages["editorial_quality"].get("reused_from_prior"), True)
+                    self.assertEqual(blind.call_count, 1)          # one solve; both repairs kept the question
+                    self.assertEqual(len(quality_calls), 2)        # no third editorial sample
+                    self.assertEqual(result["screening"]["explanation_repair"]["used"], 1)
+                    self.assertEqual(result["screening"]["rewrite_attempts_used"], 1)
+                else:
+                    self.assertEqual(result["item"], repaired)
+                    self.assertEqual(result["screening"]["stages"]["explanation_evidence"]["status"], "flag")
