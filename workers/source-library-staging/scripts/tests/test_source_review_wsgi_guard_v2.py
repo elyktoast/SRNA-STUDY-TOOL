@@ -65,3 +65,21 @@ class StagingConfigurationTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DatabaseConnectionOptionTests(unittest.TestCase):
+    def test_every_service_connection_detects_a_dead_socket(self):
+        options = next(n for n in tree.body if isinstance(n, ast.Assign)
+                       and any(getattr(t, "id", None) == "DB_CONNECT_OPTIONS" for t in n.targets))
+        values = ast.literal_eval(options.value)
+        self.assertEqual(values["keepalives"], 1)
+        self.assertLessEqual(values["keepalives_idle"] + values["keepalives_interval"] * values["keepalives_count"], 90)
+        self.assertLessEqual(values["tcp_user_timeout"], 90000)
+        self.assertEqual(values["sslmode"], "require")
+        build = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "build_app")
+        connects = [c for c in ast.walk(build) if isinstance(c, ast.Call)
+                    and getattr(c.func, "attr", None) == "connect" and getattr(c.func.value, "id", None) == "psycopg"]
+        self.assertEqual(len(connects), 2)
+        for call in connects:
+            self.assertTrue(any(k.arg is None and getattr(k.value, "id", None) == "DB_CONNECT_OPTIONS"
+                                for k in call.keywords))

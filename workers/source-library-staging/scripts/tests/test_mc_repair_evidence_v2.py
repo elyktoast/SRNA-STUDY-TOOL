@@ -27,6 +27,19 @@ class RepairEvidenceTests(unittest.TestCase):
                             for call in search.call_args_list))
 
     @patch("item_mc_repair_evidence_v2.build_evidence")
+    def test_unmatched_long_choice_retries_with_its_specific_words(self, search):
+        self.item["stem"] = "Evoked electromyography records which signal?"
+        self.item["options"][1]["text"] = "Mechanical force of muscle contraction at the hand"
+        def packet(conn, owner, query, **scope):
+            hit = query == "Mechanical contraction electromyography"
+            return {"sources": [{"passage_id": "found-" + scope["textbook_id"], "textbook_id": scope["textbook_id"]}] if hit else []}
+        search.side_effect = packet
+        result = supplement(object(), self.args, self.item, [{"rule_id": "R-2.4", "field": "distractor_evidence.B"}])
+        self.assertEqual([p["passage_id"] for p in result], ["found-book1", "found-book2"])
+        self.assertEqual([c.args[2] for c in search.call_args_list[:2]],
+                         ["Mechanical force of muscle contraction at the hand", "Mechanical contraction electromyography"])
+
+    @patch("item_mc_repair_evidence_v2.build_evidence")
     def test_preserves_physical_scope_and_ignores_foreign_duplicate_or_existing_passages(self, search):
         self.args.textbook_ids = None
         self.args.section_id = "section"

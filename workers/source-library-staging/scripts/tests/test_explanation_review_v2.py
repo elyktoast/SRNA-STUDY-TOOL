@@ -101,6 +101,41 @@ class ExplanationReviewTests(unittest.TestCase):
         self.assertCountEqual(accepted, self.ids)
         self.assertEqual(report["batch_count"], 3)
 
+    def test_truncated_review_is_split_and_invalid_single_field_is_held(self):
+        from item_ai_https_transport_v2 import TransportError
+        sizes = []
+        def reviewer(payload):
+            ids = [field["id"] for field in payload["fields"]]
+            sizes.append(len(ids))
+            if len(sizes) == 1:
+                raise TransportError("PROVIDER_OUTPUT_TRUNCATED")
+            return {"supported_groups": [{"field_ids": ids, "quote_refs": [
+                {"passage_id": "p1", "span_id": "q0"}]}], "unsupported": []}
+        report = review(self.item, self.sources, reviewer, batch_size=6, compact_scopes=True)
+        self.assertEqual(report["status"], "pass")
+        self.assertEqual(sizes[:3], [6, 3, 3])
+        def truncated(payload):
+            raise TransportError("PROVIDER_OUTPUT_TRUNCATED")
+        report = review(self.item, self.sources, truncated, batch_size=1, compact_scopes=True)
+        self.assertEqual(report["status"], "pending")
+        self.assertEqual(report["provider_rule"], "PROVIDER_OUTPUT_TRUNCATED")
+
+    def test_missing_quote_rechecks_only_failed_group_and_keeps_citations(self):
+        accepted = []
+        failed = []
+        def reviewer(payload):
+            ids = [field["id"] for field in payload["fields"]]
+            if len(ids) > 3 and not failed:
+                failed.extend(ids)
+                raise ValueError("Missing source support")
+            accepted.extend(ids)
+            return {"supported_groups": [{"field_ids": ids, "quote_refs": [
+                {"passage_id": "p1", "span_id": "q0"}]}], "unsupported": []}
+        report = review(self.item, self.sources, reviewer, batch_size=6, compact_scopes=True)
+        self.assertEqual(report["status"], "pass")
+        self.assertCountEqual(accepted, self.ids)
+        self.assertTrue(failed)
+
     def setUp(self):
         self.item = {"evidence":[{"passage_id":"p1"}],
                      "concept_card":{k:"Classification statement" for k in ("mechanism","relevance","misconception","counterfactual")},
@@ -241,8 +276,201 @@ class ExplanationReviewTests(unittest.TestCase):
         self.assertEqual(sent["source_passages"][0]["passage_id"], "s0")
         self.assertTrue(all(f["passage_ids"] == ["s0"] for f in sent["fields"]))
         self.assertEqual(request["source_passages"][0]["passage_id"], "p1")
-        self.assertEqual(calls[0]["body"]["max_tokens"],1000)
+        self.assertEqual(calls[0]["body"]["max_tokens"],1600)
         self.assertNotIn("key",json.loads(calls[0]["body"]["messages"][1]["content"]))
+
+    def test_reviewer_receives_case_facts_without_key_or_rationale(self):
+        self.item.update({"format":"MC","stem":"A monitor shows two twitches with fade. Which interpretation is best?",
+                          "options":[{"id":k,"text":"Choice "+k} for k in "ABCD"],"key":["B"]})
+        sent=[]
+        review(self.item,self.sources,lambda p:(sent.append(p),self.response)[1])
+        self.assertEqual(sent[0]["case_context"],{"stem":self.item["stem"],"options":self.item["options"]})
+        self.assertNotIn("key",sent[0]["case_context"])
+        self.assertNotIn("rationale",sent[0]["case_context"])
+        # Items without a usable stem keep the previous request shape.
+        del self.item["stem"]
+        sent.clear()
+        review(self.item,self.sources,lambda p:(sent.append(p),self.response)[1])
+        self.assertNotIn("case_context",sent[0])
+
+    def test_choice_explanations_use_choice_modes_only_with_case_context(self):
+        self.item["rationale"]["distractor_breakdown"]["B"]="Classification statement"
+        labels=lambda: {f["label"]:f["assessment"] for f in fields_for(self.item)}
+        self.assertEqual(labels()["rationale.distractor_breakdown.A"],"clinical_fact")
+        self.item.update({"format":"MC","stem":"Case with a stated finding?","key":["B"],
+                          "options":[{"id":k,"text":"Choice "+k} for k in "ABCD"]})
+        modes=labels()
+        self.assertEqual(modes["rationale.distractor_breakdown.A"],"option_refutation")
+        self.assertEqual(modes["rationale.distractor_breakdown.B"],"key_support")
+        self.assertEqual(modes["concept_card.mechanism"],"clinical_fact")
+        self.assertEqual(modes["rationale.trap"],"teaching_application")
+
+    def test_uncited_support_is_reasked_once_then_held_without_resampling_others(self):
+        from item_ai_provider_v2 import UNCITED_SUPPORT
+        calls=[]
+        def reviewer(payload, persist):
+            ids=[f["id"] for f in payload["fields"]]
+            calls.append(ids)
+            first, rest = ids[0], ids[1:]
+            groups=[{"field_ids":rest,"quote_refs":[{"passage_id":"p1","span_id":"q1"}]}] if rest else []
+            return {"supported_groups":groups,"unsupported":[{"field_id":first,"reason":UNCITED_SUPPORT}]} if persist or len(calls)==1 \
+                else {"supported_groups":[{"field_ids":ids,"quote_refs":[{"passage_id":"p1","span_id":"q1"}]}],"unsupported":[]}
+        report=review(self.item,self.sources,lambda p:reviewer(p,False))
+        self.assertEqual(report["status"],"pass")
+        self.assertEqual(calls[1],[calls[0][0]])
+        self.assertEqual(len(calls),2)
+        calls.clear()
+        report=review(self.item,self.sources,lambda p:reviewer(p,True))
+        self.assertEqual(len(calls),2)
+        self.assertEqual(report["status"],"flag")
+        self.assertIn("without citing a source span",report["issues"][0]["message"])
+
+    def test_adapter_marks_support_without_citation_for_a_single_reask(self):
+        import json
+        from item_ai_provider_v2 import make_adapter, UNCITED_SUPPORT
+        from item_source_quote_spans_v2 import prepare
+        packet,_=prepare({"source_passages":self.sources})
+        fields=[{**f,"passage_ids":["p1"]} for f in fields_for(self.item)][:2]
+        response={"judgments":{fields[0]["id"]:{"supported":True,"quote_refs":None,"reason":"ok"},
+                               fields[1]["id"]:{"supported":True,"quote_refs":["s0:q1"],"reason":"ok"}}}
+        adapter=make_adapter(endpoint="https://provider.example/v1",api_key="test",model="reviewer",
+            transport=lambda **kw:{"choices":[{"message":{"content":json.dumps(response)}}]},owner_opt_in=True)
+        result=adapter({"step":"explanation_review","rules_version":"2.0","auto_publish":False,"independent":True,
+                        "fields":fields,"source_passages":packet["source_passages"]})
+        self.assertEqual(result["unsupported"],[{"field_id":fields[0]["id"],"reason":UNCITED_SUPPORT}])
+        self.assertEqual(result["supported_groups"][0]["field_ids"],[fields[1]["id"]])
+
+    def test_adapter_treats_a_malformed_citation_like_missing_support(self):
+        import json
+        from item_ai_provider_v2 import make_adapter, UNCITED_SUPPORT
+        from item_source_quote_spans_v2 import prepare
+        packet,_=prepare({"source_passages":self.sources})
+        fields=[{**f,"passage_ids":["p1"]} for f in fields_for(self.item)][:3]
+        response={"judgments":{fields[0]["id"]:{"supported":True,"quote_refs":["s0-q1"],"reason":"ok"},
+                               fields[1]["id"]:{"supported":True,"quote_refs":["s9:q1"],"reason":"ok"},
+                               fields[2]["id"]:{"supported":True,"quote_refs":["s0:q1"],"reason":"ok"}}}
+        adapter=make_adapter(endpoint="https://provider.example/v1",api_key="test",model="reviewer",
+            transport=lambda **kw:{"choices":[{"message":{"content":json.dumps(response)}}]},owner_opt_in=True)
+        result=adapter({"step":"explanation_review","rules_version":"2.0","auto_publish":False,"independent":True,
+                        "fields":fields,"source_passages":packet["source_passages"]})
+        # Only the two fields with unusable citations are asked again.
+        self.assertEqual(result["unsupported"],[{"field_id":fields[0]["id"],"reason":UNCITED_SUPPORT},
+                                                {"field_id":fields[1]["id"],"reason":UNCITED_SUPPORT}])
+        self.assertEqual(result["supported_groups"][0]["field_ids"],[fields[2]["id"]])
+
+    def test_fragment_span_is_ignored_and_a_field_with_only_fragments_is_flagged(self):
+        from item_source_quote_spans_v2 import prepare
+        _, lookup = prepare({"source_passages": self.sources})
+        spans = {sid: q for sid, q in lookup["p1"].items()}
+        good = next(sid for sid, q in spans.items() if 6 <= len(q) <= 300)
+        with patch("item_source_quote_spans_v2.prepare", wraps=prepare) as wrapped:
+            def fake_prepare(packet):
+                result, table = prepare(packet)
+                table["p1"]["tiny"] = "TOF"
+                return result, table
+            wrapped.side_effect = fake_prepare
+            mixed = {"supported_groups":[{"field_ids":self.ids,"quote_refs":[
+                {"passage_id":"p1","span_id":"tiny"},{"passage_id":"p1","span_id":good}]}],"unsupported":[]}
+            self.assertEqual(review(self.item,self.sources,lambda p:mixed)["status"],"pass")
+            only = {"supported_groups":[{"field_ids":self.ids,"quote_refs":[{"passage_id":"p1","span_id":"tiny"}]}],"unsupported":[]}
+            report = review(self.item,self.sources,lambda p:only)
+        self.assertEqual(report["status"],"flag")
+        self.assertIn("too short or too long", report["issues"][0]["message"])
+
+    def _case_item(self):
+        self.item.update({"format":"MC","stem":"Case with a stated finding?","key":["B"],
+                          "options":[{"id":k,"text":"Choice "+k} for k in "ABCD"]})
+        self.item["rationale"]["distractor_breakdown"]["B"]="Classification statement"
+        return self.item
+
+    def test_repair_rerun_reuses_completed_verdicts_for_unchanged_fields(self):
+        item=self._case_item()
+        first_calls=[]
+        def first(payload):
+            first_calls.append([f["label"] for f in payload["fields"]])
+            ids=[f["id"] for f in payload["fields"]]
+            flagged=[f["id"] for f in payload["fields"] if f["label"]=="rationale.trap"]
+            return {"supported_groups":[{"field_ids":[i for i in ids if i not in flagged],
+                    "quote_refs":[{"passage_id":"p1","span_id":"q1"}]}],
+                    "unsupported":[{"field_id":i,"reason":"Premise absent"} for i in flagged]}
+        report=review(item,self.sources,first)
+        self.assertEqual(report["status"],"flag")
+        repaired=copy.deepcopy(item)
+        repaired["rationale"]["trap"]="Revised classification statement"
+        second=[]
+        def again(payload):
+            second.append([f["label"] for f in payload["fields"]])
+            return {"supported_groups":[{"field_ids":[f["id"] for f in payload["fields"]],
+                    "quote_refs":[{"passage_id":"p1","span_id":"q1"}]}],"unsupported":[]}
+        rerun=review(repaired,self.sources,again,prior=(item,report))
+        self.assertEqual(second,[["rationale.trap"]])
+        self.assertEqual(rerun["status"],"pass")
+        self.assertIn("rationale.core_concept",rerun["reused_fields"])
+        self.assertNotIn("rationale.trap",rerun["reused_fields"])
+        # A previously flagged field is reviewed again with the repaired item,
+        # even when unchanged; only supported verdicts are inherited.
+        unchanged=review(copy.deepcopy(item),self.sources,again,prior=(item,report))
+        self.assertEqual(second[-1],["rationale.trap"])
+        self.assertEqual(unchanged["status"],"pass")
+        self.assertEqual(len(second),2)
+
+    def test_changed_case_or_unfinished_prior_reviews_every_field(self):
+        item=self._case_item()
+        ok=lambda payload:{"supported_groups":[{"field_ids":[f["id"] for f in payload["fields"]],
+                           "quote_refs":[{"passage_id":"p1","span_id":"q1"}]}],"unsupported":[]}
+        report=review(item,self.sources,ok)
+        changed=copy.deepcopy(item); changed["stem"]="A different case?"
+        sent=[]
+        review(changed,self.sources,lambda p:(sent.append(len(p["fields"])),ok(p))[1],prior=(item,report))
+        self.assertGreater(sum(sent),1)
+        sent.clear()
+        review(copy.deepcopy(item),self.sources,lambda p:(sent.append(len(p["fields"])),ok(p))[1],
+               prior=(item,{**report,"status":"pending"}))
+        self.assertGreater(sum(sent),1)
+
+    def test_adapter_rejects_choice_modes_without_case_context(self):
+        import json
+        from item_ai_provider_v2 import make_adapter
+        from item_source_quote_spans_v2 import prepare
+        calls=[]
+        adapter=make_adapter(endpoint="https://provider.example/v1",api_key="test",model="reviewer",
+                             transport=lambda **kw:calls.append(kw),owner_opt_in=True)
+        packet,_=prepare({"source_passages":self.sources})
+        field={**fields_for(self.item)[0],"passage_ids":["p1"],"assessment":"option_refutation"}
+        with self.assertRaises(ValueError):
+            adapter({"step":"explanation_review","rules_version":"2.0","auto_publish":False,"independent":True,
+                     "fields":[field],"source_passages":packet["source_passages"]})
+        self.assertEqual(calls,[])
+
+    def test_adapter_validates_case_context_and_states_its_limits(self):
+        import json
+        from item_ai_provider_v2 import make_adapter
+        from item_source_quote_spans_v2 import prepare
+        calls=[]
+        def transport(**kwargs):
+            calls.append(kwargs)
+            response = copy.deepcopy(self.response)
+            response["supported_groups"][0]["quote_refs"][0]["passage_id"] = "s0"
+            return {"choices":[{"message":{"content":json.dumps(response)}}]}
+        adapter=make_adapter(endpoint="https://provider.example/v1",api_key="test",model="reviewer",
+                             transport=transport,owner_opt_in=True)
+        packet,_=prepare({"source_passages":self.sources})
+        context={"stem":"Case stem.","options":[{"id":"A","text":"One"},{"id":"B","text":"Two"}]}
+        request={"step":"explanation_review","rules_version":"2.0","auto_publish":False,"independent":True,
+                 "fields":[{**f,"passage_ids":["p1"]} for f in fields_for(self.item)],
+                 "source_passages":packet["source_passages"],"case_context":context}
+        for bad in ({**context,"key":["A"]},{"stem":"","options":context["options"]},
+                    {"stem":"x","options":[{"id":"A","text":"One","correct":True},{"id":"B","text":"Two"}]},
+                    "Case stem."):
+            with self.subTest(bad=bad),self.assertRaises(ValueError):
+                adapter({**request,"case_context":bad})
+        self.assertEqual(calls,[])
+        adapter(request)
+        system=calls[0]["body"]["messages"][0]["content"]
+        self.assertIn("restates a finding given in case_context",system)
+        self.assertIn("Absence of a property from the source is never incompatibility",system)
+        self.assertIn("option_refutation fields explain why one answer choice",system)
+        self.assertEqual(json.loads(calls[0]["body"]["messages"][1]["content"])["case_context"],context)
 
     def test_foreign_or_original_passage_ids_cannot_bypass_request_aliases(self):
         import json

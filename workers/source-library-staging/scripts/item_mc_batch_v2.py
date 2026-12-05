@@ -33,7 +33,7 @@ def authenticate(environ, action, secret, conn_factory):
 
 
 def prior_ids(values):
-    if not isinstance(values, list) or len(values) > 99:
+    if not isinstance(values, list) or len(values) > 199:
         raise ValueError("Invalid prior drafts")
     ids = [str(UUID(value)) for value in values]
     if len(ids) != len(set(ids)):
@@ -43,7 +43,7 @@ def prior_ids(values):
 
 _vector_cache = OrderedDict()
 _vector_cache_lock = Lock()
-_VECTOR_CACHE_LIMIT = 256
+_VECTOR_CACHE_LIMIT = 2048
 
 
 def _embed_stems(owner, secret, stems):
@@ -82,27 +82,90 @@ def _embed_stems(owner, secret, stems):
     return vectors
 
 
-def with_draft_neighbors(lookup, conn, owner, ids, secret):
+# Repeat attempts on one lecture focus are assigned a different assessed
+# task up front. Without this, later attempts on a narrow learning point
+# converge on the same stem and spend the attempt budget on duplicates.
+QUESTION_ANGLES = (
+    None,
+    "interpret a specific finding, measurement, or monitor reading described in a brief clinical case",
+    "choose the best next clinical action or decision when the case findings change what should be done",
+    "distinguish this concept from a related, commonly confused concept by testing the feature that separates them",
+    "identify a limitation, pitfall, or condition under which the usual expectation does not hold",
+    "apply the underlying mechanism to predict the consequence of a change described in the case",
+)
+
+# Drafts with these statuses can still reach the private bank, so a new
+# draft that repeats one is a real duplicate. Held or rejected drafts are
+# not in the bank; the serialized final acceptance gate compares every
+# candidate with all accepted drafts, including any held draft recovered
+# later, so they need not block a new, distinct attempt.
+_BLOCKING_STATUSES = ("approved_for_bank", "pending_review")
+
+
+class BatchContext(tuple):
+    __slots__ = ()
+
+    def __new__(cls, lookup, prior_stems=(), repeat_index=0):
+        return super().__new__(cls, (lookup, tuple(prior_stems), repeat_index))
+
+    lookup = property(lambda self: self[0])
+    prior_stems = property(lambda self: self[1])
+    repeat_index = property(lambda self: self[2])
+
+    @property
+    def angle(self):
+        if self.repeat_index <= 0:
+            return None
+        return QUESTION_ANGLES[1 + (self.repeat_index - 1) % (len(QUESTION_ANGLES) - 1)]
+
+
+def batch_draft_context(lookup, conn, owner, ids, secret, *, topic):
     if lookup is None:
         raise ValueError("Complete semantic index required for MC batches")
-    if not ids:
-        return lookup
     with conn.cursor() as cur:
+        rows = []
+        if ids:
+            cur.execute("""
+                select id::text, question_json->>'item_id', question_json->>'stem', topic, status
+                from source_library_staging.generated_question_drafts_v2
+                where owner_uid=%s::uuid and id=any(%s::uuid[])
+            """, (owner, ids))
+            rows = cur.fetchall()
+        # Questions accepted by earlier batches are in the private bank. The
+        # final acceptance gate compares with all of them, so screen and
+        # steer against them before paying for reviews.
         cur.execute("""
-            select id::text, question_json->>'item_id', question_json->>'stem'
+            select id::text, question_json->>'item_id', question_json->>'stem', topic, status
             from source_library_staging.generated_question_drafts_v2
-            where owner_uid=%s::uuid and id=any(%s::uuid[])
+            where owner_uid=%s::uuid and status='approved_for_bank' and question_format='MC'
+              and not (id=any(%s::uuid[]))
+            order by created_at
         """, (owner, ids))
-        rows = cur.fetchall()
-    if {row[0] for row in rows} != set(ids) or any(not item_id or not stem for _, item_id, stem in rows):
+        bank = cur.fetchall()
+    if {row[0] for row in rows} != set(ids) or any(not row[1] or not row[2] for row in rows + bank):
         raise ValueError("Batch draft comparison unavailable")
+    if not rows and not bank:
+        return BatchContext(lookup)
+    by_id = {row[0]: (row[2], row[3]) for row in rows}
+    # The signed request orders drafts by queue slot. Bound the context sent
+    # to the author. Held drafts still steer the author away from repeats.
+    recent_stems = {}
+    ordered = [by_id[draft_id] for draft_id in reversed(ids)] + [(row[2], row[3]) for row in reversed(bank)]
+    for stem, saved_topic in ordered:
+        if saved_topic == topic:
+            recent_stems.setdefault(" ".join(stem.split())[:400], None)
+            if len(recent_stems) == 6:
+                break
+    repeat_index = (sum(saved_topic == topic for _, saved_topic in by_id.values())
+                    + sum(row[3] == topic for row in bank))
+    blocking = [(row[1], row[2]) for row in rows + bank if row[4] in _BLOCKING_STATUSES]
 
     def compare(item):
         result = lookup(item)
-        prior = [(item_id, stem) for _, item_id, stem in rows if item_id != item["item_id"]]
-        vectors = _embed_stems(owner, secret, [stem for _, stem in prior])
+        prior = [(item_id, stem) for item_id, stem in blocking if item_id != item["item_id"]]
+        vectors = _embed_stems(owner, secret, [stem for _, stem in prior]) if prior else {}
         return {**result, "neighbors": [
             *result["neighbors"],
             *({"item_id": item_id, "embedding": vectors[stem]} for item_id, stem in prior),
         ]}
-    return compare
+    return BatchContext(compare, tuple(recent_stems), repeat_index)

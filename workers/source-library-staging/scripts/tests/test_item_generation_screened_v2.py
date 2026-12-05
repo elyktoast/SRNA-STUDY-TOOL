@@ -222,6 +222,50 @@ class ScreenedGenerationTests(unittest.TestCase):
 
     @patch("item_generation_screened_v2.intake")
     @patch("item_generation_screened_v2.generate_one")
+    def test_batch_duplicate_is_held_before_any_paid_review_or_repair(self, generate, intake):
+        from concurrent.futures import ThreadPoolExecutor
+        item = {"item_id": "new-1", "stem": "Test"}
+        generate.return_value = {"item": item, "schema_issues": []}
+        def stages(duplicate):
+            return {"draft_reviews": [{"status": "draft", "screening": {"stages": {
+                "duplicates": ({"status": "flag", "issues": [{"rule_id": "R-12.9", "message": "Potential semantic duplicate"}]}
+                               if duplicate else {"status": "pass", "issues": []}),
+                "blind_model": {"status": "pending", "issues": []}}}}]}
+        lookup = lambda candidate: {"embedding": [1.0, 0.0], "neighbors": [], "search_complete": True, "index_id": "i"}
+        called = []
+        def reviewer(name):
+            def run(*args, **kwargs):
+                called.append(name)
+                raise RuntimeError("not reached in this test")
+            return run
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            intake.return_value = stages(True)
+            result = generate_and_screen(None, **ARGS, semantic_lookup=lookup,
+                explanation_review=reviewer("explanation"), quality_review=reviewer("quality"),
+                review_repair=reviewer("repair"), review_executor=pool, hold_duplicates_before_review=True)
+        self.assertEqual(called, [])
+        screening = result["screening"]
+        self.assertEqual(screening["held_before_review"], "duplicate")
+        for name in ("explanation_evidence", "editorial_quality", "options_only"):
+            self.assertEqual(screening["stages"][name]["status"], "pending")
+            self.assertEqual(screening["stages"][name]["reason"], "not_run_after_duplicate")
+        self.assertEqual(screening["pending_verifications"], ["explanation_evidence", "editorial_quality", "options_only"])
+        self.assertEqual(result["generator_issues"][0]["rule_id"], "R-12.9")
+        self.assertFalse(result["can_publish"])
+        # A distinct draft runs every review, and without the flag a
+        # duplicate keeps the existing complete screening.
+        for duplicate, hold in ((False, True), (True, False)):
+            called.clear()
+            intake.return_value = stages(duplicate)
+            with ThreadPoolExecutor(max_workers=3) as pool:
+                result = generate_and_screen(None, **ARGS, semantic_lookup=lookup,
+                    explanation_review=reviewer("explanation"), quality_review=reviewer("quality"),
+                    review_executor=pool, hold_duplicates_before_review=hold)
+            self.assertEqual(sorted(called), ["explanation", "quality"])
+            self.assertNotIn("held_before_review", result["screening"])
+
+    @patch("item_generation_screened_v2.intake")
+    @patch("item_generation_screened_v2.generate_one")
     def test_semantic_lookup_failure_remains_pending(self, generate, intake):
         generate.return_value = {"item": {"item_id": "new-1"}, "schema_issues": []}
         intake.return_value = {"draft_reviews": [{
@@ -370,3 +414,183 @@ class ScreenedGenerationTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MalformedTextTests(unittest.TestCase):
+    def test_foreign_script_and_truncated_choices_are_flagged(self):
+        from item_text_checks import malformed_text_issues
+        base = {"format": "MC", "stem": "A case. Which finding?", "key": ["A"],
+                "options": [{"id": k, "text": "Complete parallel phrase " + k} for k in "ABCD"]}
+        self.assertEqual(malformed_text_issues(base), [])
+        greek = {**base, "options": [{"id": "A", "text": "Alpha-1 (α1) receptor blockade"}] + base["options"][1:]}
+        self.assertEqual(malformed_text_issues(greek), [])
+        mixed = {**base, "options": [{"id": "A", "text": "Presynaptic 受体 blockade"}] + base["options"][1:]}
+        self.assertEqual([i["rule_id"] for i in malformed_text_issues(mixed)], ["R-15.2"])
+        for ending in ("Blockade of the", "Increased release of", "Fade during tetanus,"):
+            cut = {**base, "options": [{"id": "A", "text": ending}] + base["options"][1:]}
+            with self.subTest(ending=ending):
+                self.assertIn("mid-phrase", malformed_text_issues(cut)[0]["message"])
+
+    @patch("item_generation_screened_v2.attempt_once")
+    @patch("item_generation_screened_v2.intake")
+    @patch("item_generation_screened_v2.generate_one")
+    def test_text_flags_alone_keep_the_rewrite_for_after_review(self, generate, intake, attempt):
+        item = {"format": "MC", "stem": "A case. Which?", "key": ["A"],
+                "options": [{"id": "A", "text": "Blockade of the"}] + [{"id": k, "text": "Option " + k} for k in "BCD"]}
+        generate.return_value = {"item": item, "schema_issues": []}
+        intake.return_value = {"draft_reviews": [{"status": "draft", "screening": {"stages": {
+            "deterministic_text": {"status": "flag", "issues": [{"rule_id": "R-15.2", "message": "x"}]}}}}]}
+        attempt.return_value = {"issues": [{"rule_id": "R-15.2"}], "rewrite_attempts": 1, "item": item}
+        generate_and_screen(None, **ARGS, rewrite=lambda request: item, review_repair=lambda request: item)
+        # Exactly one rewrite, spent after screening with the text flag included.
+        self.assertEqual(attempt.call_count, 1)
+        self.assertIn("R-15.2", [i["rule_id"] for i in attempt.call_args.args[1]])
+
+
+class RepairReuseTests(unittest.TestCase):
+    @patch("item_generation_screened_v2.attempt_once")
+    @patch("item_generation_screened_v2.intake")
+    @patch("item_generation_screened_v2.generate_one")
+    def test_repair_rerun_sends_the_first_explanation_report_as_prior(self, generate, intake, attempt):
+        item = {"format": "MC", "stem": "Case?", "key": ["A"], "options": []}
+        revised = {**item, "stem": "Case?", "rationale": {"trap": "edited"}}
+        generate.return_value = {"item": item, "schema_issues": []}
+        intake.return_value = {"draft_reviews": [{"status": "draft", "screening": {"stages": {}}}]}
+        attempt.return_value = {"issues": [], "rewrite_attempts": 1, "item": revised}
+        flagged = {"status": "flag", "issues": [{"rule_id": "R-2.4", "field": "rationale.trap", "message": "x"}],
+                   "can_publish": False, "clinical_truth_verified": False, "human_review_required": True}
+        calls = []
+        def explanation(candidate, prior=None):
+            calls.append((candidate, prior))
+            return flagged
+        explanation.accepts_prior = True
+        generate_and_screen(None, **ARGS, explanation_review=explanation, review_repair=lambda r: revised)
+        self.assertEqual(len(calls), 2)
+        self.assertIsNone(calls[0][1])
+        self.assertEqual(calls[1], (revised, (item, flagged)))
+        # Callables without the marker keep the single-argument contract.
+        calls.clear()
+        plain = lambda candidate: (calls.append(candidate), flagged)[1]
+        generate_and_screen(None, **ARGS, explanation_review=plain, review_repair=lambda r: revised)
+        self.assertEqual(calls, [item, revised])
+
+    @patch("item_generation_screened_v2.attach_blind")
+    @patch("item_generation_screened_v2.blind_review")
+    @patch("item_generation_screened_v2.attempt_once")
+    @patch("item_generation_screened_v2.intake")
+    @patch("item_generation_screened_v2.generate_one")
+    def test_repair_keeps_passing_blind_and_cue_judgments_on_unchanged_choices(
+            self, generate, intake, attempt, blind, attach):
+        options = [{"id": k, "text": "Choice " + k} for k in "ABCD"]
+        item = {"format": "MC", "stem": "Case?", "key": ["A"], "options": options}
+        explained = {**item, "rationale": {"trap": "edited"}}
+        recast = {**item, "options": [{"id": "A", "text": "Choice A"}] + [
+            {"id": k, "text": "New " + k} for k in "BCD"]}
+        flag = {"status": "flag", "issues": [{"rule_id": "R-2.4", "field": "rationale.trap", "message": "x"}],
+                "can_publish": False, "clinical_truth_verified": False, "human_review_required": True}
+        ok = {"status": "pass", "issues": [], "can_publish": False,
+              "clinical_truth_verified": False, "human_review_required": True}
+        cue = {"status": "flag", "issues": [{"rule_id": "R-12.2", "message": "cue"}],
+               "can_publish": False, "clinical_truth_verified": False, "human_review_required": True}
+
+        def screening(*args, **kwargs):
+            return {"draft_reviews": [{"status": "draft", "screening": {"stages": {
+                "blind_model": {"status": "pending", "issues": []}}}}]}
+        def attached(screen, blind_result):
+            stages = {**screen["stages"], "blind_model": blind_result}
+            return {**screen, "stages": stages, "next_state": "draft"}
+        intake.side_effect = screening
+        attach.side_effect = attached
+        blind.side_effect = [ok, flag]
+        for revised, expect_blind_calls, expect_cue in ((explained, 1, "pass"), (recast, 2, "flag")):
+            with self.subTest(changed_choices=revised is recast):
+                blind.reset_mock()
+                blind.side_effect = [ok, {**flag, "issues": [{"rule_id": "R-12.1", "message": "x"}]}]
+                generate.return_value = {"item": item, "schema_issues": []}
+                attempt.return_value = {"issues": [], "rewrite_attempts": 1, "item": revised}
+                quality = iter([{"editorial_quality": flag, "options_only": ok},
+                                {"editorial_quality": ok, "options_only": cue}])
+                result = generate_and_screen(
+                    None, **ARGS, blind_reviewer=lambda request: {}, generator_model_id="g",
+                    reviewer_model_id="r", quality_review=lambda candidate: next(quality),
+                    review_repair=lambda request: revised)
+                self.assertEqual(blind.call_count, expect_blind_calls)
+                stages = result["screening"]["stages"]
+                self.assertEqual(stages["options_only"]["status"], expect_cue)
+                self.assertEqual(stages["blind_model"]["status"], "pass" if revised is explained else "flag")
+
+    @patch("item_generation_screened_v2.answer_evidence_check", return_value=[])
+    @patch("item_generation_screened_v2.reconcile", return_value=[])
+    @patch("item_generation_screened_v2.validate_complete_item", return_value=[])
+    @patch("item_generation_screened_v2.attempt_once")
+    @patch("item_generation_screened_v2.intake")
+    @patch("item_generation_screened_v2.generate_one")
+    def test_repair_check_includes_deterministic_text_rules(self, generate, intake, attempt, *_):
+        item = {"format": "MC", "stem": "A case. Which?", "key": ["A"],
+                "options": [{"id": k, "text": "Plausible choice " + k} for k in "ABCD"]}
+        generate.return_value = {"item": item, "schema_issues": []}
+        intake.return_value = {"draft_reviews": [{"status": "draft", "screening": {"stages": {
+            "editorial_quality": {"status": "flag", "issues": [{"rule_id": "R-5.3", "message": "x"}]}}}}]}
+        attempt.return_value = {"issues": [{"rule_id": "R-6.10"}], "rewrite_attempts": 1, "item": item}
+        generate_and_screen(None, **ARGS, review_repair=lambda request: item)
+        verify = attempt.call_args.args[3]
+        self.assertEqual(verify(item), [])
+        absolute = {**item, "options": item["options"][:3] + [{"id": "D", "text": "Used only when absent"}]}
+        self.assertIn("R-6.10", [issue["rule_id"] for issue in verify(absolute)])
+
+    @patch("item_generation_screened_v2.attach_blind")
+    @patch("item_generation_screened_v2.blind_review")
+    @patch("item_generation_screened_v2.attempt_once")
+    @patch("item_generation_screened_v2.intake")
+    @patch("item_generation_screened_v2.generate_one")
+    def test_explanation_only_follow_up_keeps_locked_judgments(self, generate, intake, attempt, blind, attach):
+        options = [{"id": k, "text": "Choice " + k} for k in "ABCD"]
+        card = {"misconception": "m", "counterfactual": "c"}
+        item = {"format": "MC", "stem": "Case?", "key": ["A"], "options": options,
+                "concept_card": card, "rationale": {"trap": "Option B", "why_key_wins": "w0"}}
+        repaired = {**item, "rationale": {**item["rationale"], "why_key_wins": "w1"}}
+        explained = {**item, "rationale": {**item["rationale"], "why_key_wins": "w2"}}
+        moved = {**explained, "options": options[:3] + [{"id": "D", "text": "New D"}]}
+        def report(status, field=None):
+            issues = [{"rule_id": "R-2.4", "field": field, "message": "x"}] if status == "flag" else []
+            return {"status": status, "issues": issues, "can_publish": False,
+                    "clinical_truth_verified": False, "human_review_required": True}
+        ok = report("pass")
+        intake.side_effect = lambda *a, **k: {"draft_reviews": [{"status": "draft", "screening": {"stages": {
+            "blind_model": {"status": "pending", "issues": []}}}}]}
+        attach.side_effect = lambda screen, b: {**screen, "stages": {**screen["stages"], "blind_model": b},
+                                                "next_state": "draft"}
+        for follow_up, accepted in ((explained, True), (moved, False)):
+            with self.subTest(locked_fields_kept=accepted):
+                blind.reset_mock(); blind.side_effect = [ok, ok, ok]
+                generate.return_value = {"item": item, "schema_issues": []}
+                attempt.side_effect = [{"issues": [], "rewrite_attempts": 1, "item": repaired},
+                                       {"issues": [], "rewrite_attempts": 1, "item": follow_up}]
+                quality_calls = []
+                def quality(candidate):
+                    quality_calls.append(candidate)
+                    return {"editorial_quality": report("flag", "objective") if len(quality_calls) == 1 else ok,
+                            "options_only": ok}
+                seen = []
+                def explanation(candidate, prior=None):
+                    seen.append(candidate)
+                    return report("flag", "rationale.why_key_wins") if len(seen) < 3 else ok
+                explanation.accepts_prior = True
+                result = generate_and_screen(None, **ARGS, blind_reviewer=lambda r: {}, generator_model_id="g",
+                                             reviewer_model_id="r", quality_review=quality,
+                                             explanation_review=explanation, review_repair=lambda r: follow_up)
+                self.assertEqual(attempt.call_count if accepted else 2, 2)
+                self.assertTrue(attempt.call_args.kwargs.get("explanation_only"))
+                attempt.reset_mock()
+                if accepted:
+                    stages = result["screening"]["stages"]
+                    self.assertEqual(result["item"], explained)
+                    self.assertEqual(stages["explanation_evidence"]["status"], "pass")
+                    self.assertEqual(stages["editorial_quality"].get("reused_from_prior"), True)
+                    self.assertEqual(blind.call_count, 1)          # one solve; both repairs kept the question
+                    self.assertEqual(len(quality_calls), 2)        # no third editorial sample
+                    self.assertEqual(result["screening"]["explanation_repair"]["used"], 1)
+                    self.assertEqual(result["screening"]["rewrite_attempts_used"], 1)
+                else:
+                    self.assertEqual(result["item"], repaired)
+                    self.assertEqual(result["screening"]["stages"]["explanation_evidence"]["status"], "flag")

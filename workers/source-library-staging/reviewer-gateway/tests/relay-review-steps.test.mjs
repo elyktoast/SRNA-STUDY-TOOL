@@ -471,6 +471,8 @@ test('MC planning has a private distinct-response plan while generic concept car
   assert.deepEqual(s.properties.choice_plan.required,['response_variables','stem_condition','alternate_condition','lead_in','key','alternate_key','options','option_grounding']);
   assert.equal(s.properties.choice_plan.properties.options.items.additionalProperties,false);
   assert.deepEqual(s.properties.choice_plan.properties.options.items.required,['id','states']);
+  // Choice text is the state; an 80-character cap cut clinical choices mid-word.
+  assert.equal(s.properties.choice_plan.properties.options.items.properties.states.items.maxLength,140);
   return Response.json({choices:[{message:{content:'{}'},finish_reason:'stop'}]});
  };
  try{assert.equal((await gateway.fetch(request('concept_card','openai/gpt-oss-120b',{format:'MC'}),{...env,AI_GENERATOR_MODEL:'openai/gpt-oss-120b'})).status,200);}
@@ -541,18 +543,19 @@ test('Cloudflare authoring cannot disguise a different underlying generator mode
  }finally{globalThis.fetch=old;}
 });
 
-test('Cloudflare GLM uses its wrapped schema and bounded low reasoning without changing review delivery',async()=>{
+for(const authoring of ['zai-org/glm-5.3','deepseek-ai/deepseek-v4.1-flash-1017'])
+test(`Cloudflare ${authoring} uses the json_schema format and bounded reasoning without changing review delivery`,async()=>{
  const old=globalThis.fetch;
- const cfg={...env,AI_REVIEWER_MODEL:'qwen/qwen3.8-27b',AI_GENERATOR_MODEL:'zai-org/glm-5.3',AI_AUTHORING_PROVIDER:'cloudflare',
-  AI_CLOUDFLARE_ACCOUNT_ID:'account',AI_CLOUDFLARE_API_TOKEN:'cf-secret',AI_CLOUDFLARE_MODEL:'@cf/zai-org/glm-5.3'};
+ const cfg={...env,AI_REVIEWER_MODEL:'qwen/qwen3.8-27b',AI_GENERATOR_MODEL:authoring,AI_AUTHORING_PROVIDER:'cloudflare',
+  AI_CLOUDFLARE_ACCOUNT_ID:'account',AI_CLOUDFLARE_API_TOKEN:'cf-secret',AI_CLOUDFLARE_MODEL:'@cf/'+authoring};
  try{
   for(const step of ['concept_card','item_draft','rationale','rewrite','blind_review']){
    globalThis.fetch=async(url,options)=>{
     const body=JSON.parse(options.body);
     if(step==='blind_review')assert.equal(url,'https://api.groq.com/openai/v1/chat/completions');
     else {
-     assert.ok(url.endsWith('/ai/run/@cf/zai-org/glm-5.3'));
-     assert.equal(body.reasoning_effort,'low');assert.equal(body.max_tokens,1024);
+     assert.ok(url.endsWith('/ai/run/@cf/'+authoring));
+     assert.equal(body.reasoning_effort,authoring.startsWith('deepseek-ai/')?'none':'low');assert.equal(body.max_tokens,1024);
      if(step==='concept_card'){
       assert.equal(body.response_format.type,'json_schema');
       assert.equal(body.response_format.json_schema.name,'srna_concept_card_v2');
@@ -562,7 +565,7 @@ test('Cloudflare GLM uses its wrapped schema and bounded low reasoning without c
     return Response.json(step==='blind_review'?{choices:[{message:{content:'{}'},finish_reason:'stop'}]}:
      {success:true,result:{choices:[{message:{content:'{}'},finish_reason:'stop'}]}});
    };
-   assert.equal((await gateway.fetch(request(step,step==='blind_review'?'qwen/qwen3.8-27b':'zai-org/glm-5.3',{format:'MC'}),cfg)).status,200);
+   assert.equal((await gateway.fetch(request(step,step==='blind_review'?'qwen/qwen3.8-27b':authoring,{format:'MC'}),cfg)).status,200);
   }
  }finally{globalThis.fetch=old;}
 });
@@ -886,4 +889,152 @@ test('Groq size rejection is distinguishable and per-option fallback keeps all c
   assert.equal((await gateway.fetch(request('option_review',model,targeted),cfg)).status,200);
   assert.equal((await gateway.fetch(request('option_review',model,{...targeted,target_option:'C'}),cfg)).status,400);
  }finally{globalThis.fetch=old;}
+});
+
+const reviewer = 'openai/gpt-oss-120b';
+const fallbackEnv = {...env, AI_REVIEWER_MODEL:reviewer, AI_EXPLANATION_REVIEW_OPT_IN:'true',
+ AI_REVIEWER_RATE_LIMIT_FALLBACK:'true', AI_CLOUDFLARE_ACCOUNT_ID:'test-account',
+ AI_CLOUDFLARE_API_TOKEN:'test-cf-token'};
+
+test('daily reviewer quota uses the same model, blinded payload and schema on Cloudflare',async()=>{
+ const original=globalThis.fetch;
+ const calls=[];
+ const config={...fallbackEnv};
+ globalThis.fetch=async(url,options)=>{
+  const body=JSON.parse(options.body);
+  calls.push({url,body});
+  if(calls.length===1)return Response.json({error:{message:'Tokens per day (TPD) exhausted'}},{status:429});
+  return Response.json({choices:[{message:{content:'{"key":["B"]}'},finish_reason:'stop'}]});
+ };
+ try{
+  for(let i=0;i<2;i++){
+   const response=await gateway.fetch(request('options_only_review',reviewer),config);
+   assert.equal(response.status,200);
+   assert.deepEqual(await response.json(),{choices:[{message:{content:'{"key":["B"]}'}}]});
+  }
+  assert.equal(calls.length,3);
+  assert.equal(new URL(calls[0].url).hostname,'api.groq.com');
+  for(const call of calls.slice(1)){
+   assert.equal(call.url,'https://api.cloudflare.com/client/v4/accounts/test-account/ai/v1/chat/completions');
+   assert.deepEqual(call.body,{...calls[0].body,model:'@cf/'+reviewer});
+  }
+ }finally{globalThis.fetch=original;}
+});
+
+test('an invalid fallback stays closed and does not start a routing cooldown',async()=>{
+ const original=globalThis.fetch;
+ const calls=[];
+ globalThis.fetch=async(url)=>{
+  calls.push(new URL(url).hostname);
+  return calls.at(-1)==='api.groq.com'
+   ? Response.json({error:{message:'Tokens per day (TPD) exhausted'}},{status:429})
+   : Response.json({choices:[{message:{content:'{"key":'},finish_reason:'length'}]});
+ };
+ const config={...fallbackEnv};
+ try{
+  for(let i=0;i<2;i++){
+   const response=await gateway.fetch(request('blind_review',reviewer),config);
+   assert.equal(response.status,502);
+   assert.equal((await response.json()).reason,'provider_incomplete');
+  }
+  assert.deepEqual(calls,['api.groq.com','api.cloudflare.com','api.groq.com','api.cloudflare.com']);
+ }finally{globalThis.fetch=original;}
+});
+
+test('the reviewer fallback never repeats successful, ambiguous or disabled calls',async()=>{
+ const original=globalThis.fetch;
+ try{
+  for(const [status,config] of [[200,fallbackEnv],[503,fallbackEnv],[429,{...fallbackEnv,AI_REVIEWER_RATE_LIMIT_FALLBACK:'false'}]]){
+   const calls=[];
+   globalThis.fetch=async(url)=>{
+    calls.push(new URL(url).hostname);
+    return Response.json({choices:[{message:{content:'{}'},finish_reason:'stop'}]},{status});
+   };
+   const response=await gateway.fetch(request('blind_review',reviewer),config);
+   assert.equal(response.status,status===200?200:502);
+   assert.deepEqual(calls,['api.groq.com']);
+  }
+ }finally{globalThis.fetch=original;}
+});
+
+test('fallback evidence reviews keep the source scope and use portable JSON output',async()=>{
+ const original=globalThis.fetch;
+ const calls=[];
+ globalThis.fetch=async(_url,options)=>{
+  calls.push(JSON.parse(options.body));
+  return calls.length===1?new Response(null,{status:429}):
+   Response.json({choices:[{message:{content:'{"judgments":{"e0":{"supported":true,"quote_refs":["s0:q0"],"reason":""}}}'},finish_reason:'stop'}]});
+ };
+ try{
+  const response=await gateway.fetch(request('explanation_review',reviewer),{...fallbackEnv});
+  assert.equal(response.status,200);
+  assert.equal(calls[0].response_format.type,'json_schema');
+  assert.deepEqual(calls[1],{...calls[0],model:'@cf/'+reviewer,response_format:{type:'json_object'}});
+ }finally{globalThis.fetch=original;}
+});
+
+test('truncated evidence review reports a distinct bounded recovery signal',async()=>{
+ const original=globalThis.fetch;
+ globalThis.fetch=async()=>Response.json({choices:[{message:{content:'{"judgments":'},finish_reason:'length'}]});
+ try{
+  const response=await gateway.fetch(request('explanation_review',reviewer),fallbackEnv);
+  assert.equal(response.status,502);
+  assert.equal((await response.json()).rule,'PROVIDER_OUTPUT_TRUNCATED');
+ }finally{globalThis.fetch=original;}
+});
+
+test('editorial review falls back to its own model on Workers AI with its own cooldown',async()=>{
+ const original=globalThis.fetch;
+ const calls=[];
+ const editorial='qwen/qwen3.8-27b';
+ const config={...fallbackEnv,AI_EDITORIAL_REVIEWER_MODEL:editorial};
+ globalThis.fetch=async(url,options)=>{
+  const body=JSON.parse(options.body);
+  calls.push({host:new URL(url).hostname,body});
+  if(calls.length===1)return Response.json({error:{message:'Tokens per day (TPD) exhausted'}},{status:429});
+  return Response.json({choices:[{message:{content:'{"ok":true}'},finish_reason:'stop'}]});
+ };
+ try{
+  for(let i=0;i<2;i++){
+   const response=await gateway.fetch(request('editorial_review',editorial),config);
+   assert.equal(response.status,200);
+  }
+  assert.deepEqual(calls.map(c=>c.host),['api.groq.com','api.cloudflare.com','api.cloudflare.com']);
+  for(const call of calls.slice(1)){
+   assert.equal(call.body.model,'@cf/'+editorial);
+   assert.deepEqual(call.body.response_format,{type:'json_object'});
+   assert.deepEqual(call.body.chat_template_kwargs,{enable_thinking:false});
+   assert.equal('reasoning_effort' in call.body,false);
+  }
+  // The editorial cooldown does not reroute the other reviewer model.
+  calls.length=0;
+  globalThis.fetch=async(url)=>{calls.push({host:new URL(url).hostname});
+   return Response.json({choices:[{message:{content:'{"key":["B"]}'},finish_reason:'stop'}]});};
+  assert.equal((await gateway.fetch(request('options_only_review',reviewer),config)).status,200);
+  assert.deepEqual(calls.map(c=>c.host),['api.groq.com']);
+  // Another editorial model has no fallback.
+  calls.length=0;
+  globalThis.fetch=async(url)=>{calls.push({host:new URL(url).hostname});
+   return Response.json({error:{message:'Tokens per day (TPD) exhausted'}},{status:429});};
+  const other={...fallbackEnv,AI_EDITORIAL_REVIEWER_MODEL:'other-editor'};
+  assert.equal((await gateway.fetch(request('editorial_review','other-editor'),other)).status,502);
+  assert.deepEqual(calls.map(c=>c.host),['api.groq.com']);
+ }finally{globalThis.fetch=original;}
+});
+
+test('the blind solve reasons at medium on Groq and on the Cloudflare fallback; other reviews stay low',async()=>{
+ const original=globalThis.fetch;
+ const calls=[];
+ globalThis.fetch=async(url,options)=>{
+  calls.push({host:new URL(url).hostname,body:JSON.parse(options.body)});
+  if(calls.length===3)return Response.json({error:{message:'Tokens per day (TPD) exhausted'}},{status:429});
+  return Response.json({choices:[{message:{content:'{"key":["B"]}'},finish_reason:'stop'}]});
+ };
+ try{
+  for(const step of ['blind_review','options_only_review','blind_review']){
+   assert.equal((await gateway.fetch(request(step,reviewer),{...fallbackEnv})).status,200);
+  }
+  assert.deepEqual(calls.map(c=>[c.host,c.body.reasoning_effort]),
+   [['api.groq.com','medium'],['api.groq.com','low'],['api.groq.com','medium'],['api.cloudflare.com','medium']]);
+ }finally{globalThis.fetch=original;}
 });

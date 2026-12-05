@@ -125,3 +125,80 @@ it('restores the alarm for a persisted legacy pause on the first status read', a
  await runDurableObjectAlarm(stub);
  expect((await control('status')).batch.status).toBe('complete');
 });
+
+it('replaces held attempts and stops only after accepting the target', async () => {
+ const {stub,control} = fixture(25,[]);
+ const jobs = [...Array(24).fill('topic'), 'provider outage'].map(topic=>({topic,format:'MC',textbook_id:'book'}));
+ const {batch:started} = await control('start',{count:25,confirm:true,goal:'accepted',jobs});
+ expect(started).toMatchObject({acceptedCount:0,attemptLimit:100});
+ for (let i=0;i<12;i++) await runDurableObjectAlarm(stub);
+ const {batch:partial} = await control('status');
+ expect(partial).toMatchObject({status:'running',acceptedCount:24});
+ await evictDurableObject(stub);
+ await runDurableObjectAlarm(stub);
+ await runDurableObjectAlarm(stub);
+ const {batch} = await control('status');
+ expect(batch).toMatchObject({status:'complete',reason:'target_reached',acceptedCount:25});
+ expect(batch.items).toHaveLength(26);
+ expect(batch.items[25].id).not.toBe(started.items[0].id);
+ expect(batch.items[25]).toMatchObject({accepted:true,topic:'topic'});
+ expect(await runDurableObjectAlarm(stub)).toBe(false);
+});
+
+it('reports a shortfall at the attempt cap and cancels time-expired work before admission', async () => {
+ const {stub,control} = fixture(25,[]);
+ const jobs = [{topic:'provider outage',format:'MC',textbook_id:'book'}];
+ await control('start',{count:25,confirm:true,goal:'accepted',jobs});
+ for (let i=0;i<100;i++) await runDurableObjectAlarm(stub);
+ const {batch:capped} = await control('status');
+ expect(capped).toMatchObject({status:'complete',reason:'attempt_budget_exhausted',acceptedCount:0,attemptLimit:100});
+ expect(capped.items).toHaveLength(100);
+ expect(capped.items.every(item=>item.status==='held')).toBe(true);
+ const id = crypto.randomUUID();
+ await control('start',{id,count:25,confirm:true,goal:'accepted',jobs});
+ await runInDurableObject(stub,async (_instance,state)=>{
+  const batch = await state.storage.get('batch');
+  batch.deadlineAt = Date.now()-1000;
+  await state.storage.put('batch',batch);
+ });
+ await runDurableObjectAlarm(stub);
+ const {batch:expired} = await control('status');
+ expect(expired).toMatchObject({status:'complete',reason:'time_budget_exhausted',acceptedCount:0});
+ expect(expired.items[0].status).toBe('queued');
+});
+
+it('fills 50 and 100 accepted targets two at a time and keeps every slot distinct', async () => {
+ for(const count of [50,100]){
+  const {stub,control}=fixture(count,[]);
+  await control('start',{count,confirm:true,goal:'accepted',jobs:[
+   {topic:'supported topic',format:'MC',textbook_id:'book'},
+  ]});
+  await runDurableObjectAlarm(stub);
+  const {batch:wave}=await control('status');
+  expect(wave.acceptedCount).toBe(2);
+  await evictDurableObject(stub);
+  for(let index=1;index<count/2;index++)await runDurableObjectAlarm(stub);
+  const {batch}=await control('status');
+  expect(batch).toMatchObject({status:'complete',reason:'target_reached',acceptedCount:count});
+  expect(new Set(batch.items.map(item=>item.id)).size).toBe(count);
+ }
+});
+
+it('stops replacing a focus after two duplicate holds and records each slot origin', async () => {
+ const {stub,control} = fixture(25,[]);
+ await control('start',{count:25,confirm:true,goal:'accepted',jobs:[
+  {topic:'saturated focus',format:'MC',textbook_id:'book'},
+  {topic:'provider outage',format:'MC',textbook_id:'book'},
+ ]});
+ for (let i=0;i<8;i++) await runDurableObjectAlarm(stub);
+ await runInDurableObject(stub,async (_instance,state)=>{
+  const batch = await state.storage.get('batch');
+  const saturated = batch.items.filter(item => item.request.topic === 'saturated focus');
+  expect(saturated).toHaveLength(2);
+  expect(saturated.every(item => item.duplicate === true && item.status === 'held')).toBe(true);
+  // One duplicate lowers priority; the second excludes the focus.
+  expect(batch.items.map(item => item.request.topic === 'saturated focus' ? 's' : 'o').join(''))
+   .toBe('sooosooooooooooo');
+  expect(batch.items.slice(2).every(item => Number.isInteger(item.focus))).toBe(true);
+ });
+});
