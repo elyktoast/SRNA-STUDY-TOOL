@@ -87,7 +87,7 @@ export class McBatch extends DurableObject {
     if (!items) return {error:'invalid_batch'};
     const next = {id:data.id, owner, requested:data.count, status:'running',items};
     if (data.goal === 'accepted') {
-     Object.assign(next,{goal:'accepted',attemptLimit:data.count * 3,deadlineAt:Date.now() + targetWindow,
+     Object.assign(next,{goal:'accepted',attemptLimit:data.count * 4,deadlineAt:Date.now() + targetWindow,
                          initialJobCount:items.length});
     }
     await schedule(txn,next,1000);
