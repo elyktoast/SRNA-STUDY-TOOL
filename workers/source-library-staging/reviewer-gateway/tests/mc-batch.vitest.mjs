@@ -130,7 +130,7 @@ it('replaces held attempts and stops only after accepting the target', async () 
  const {stub,control} = fixture(25,[]);
  const jobs = [...Array(24).fill('topic'), 'provider outage'].map(topic=>({topic,format:'MC',textbook_id:'book'}));
  const {batch:started} = await control('start',{count:25,confirm:true,goal:'accepted',jobs});
- expect(started).toMatchObject({acceptedCount:0,attemptLimit:75});
+ expect(started).toMatchObject({acceptedCount:0,attemptLimit:100});
  for (let i=0;i<12;i++) await runDurableObjectAlarm(stub);
  const {batch:partial} = await control('status');
  expect(partial).toMatchObject({status:'running',acceptedCount:24});
@@ -149,10 +149,10 @@ it('reports a shortfall at the attempt cap and cancels time-expired work before 
  const {stub,control} = fixture(25,[]);
  const jobs = [{topic:'provider outage',format:'MC',textbook_id:'book'}];
  await control('start',{count:25,confirm:true,goal:'accepted',jobs});
- for (let i=0;i<75;i++) await runDurableObjectAlarm(stub);
+ for (let i=0;i<100;i++) await runDurableObjectAlarm(stub);
  const {batch:capped} = await control('status');
- expect(capped).toMatchObject({status:'complete',reason:'attempt_budget_exhausted',acceptedCount:0,attemptLimit:75});
- expect(capped.items).toHaveLength(75);
+ expect(capped).toMatchObject({status:'complete',reason:'attempt_budget_exhausted',acceptedCount:0,attemptLimit:100});
+ expect(capped.items).toHaveLength(100);
  expect(capped.items.every(item=>item.status==='held')).toBe(true);
  const id = crypto.randomUUID();
  await control('start',{id,count:25,confirm:true,goal:'accepted',jobs});
