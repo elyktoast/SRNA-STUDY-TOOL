@@ -14,6 +14,10 @@ CRITERIA = {
     "trap": ("R-9", "rationale.trap"),
     "reasoning": ("R-1.3", "reasoning_level"),
     "distractors": ("R-6.1", "options"),
+    # Goals step 5: the stem must not point to the key, and the closest wrong
+    # choice must lose for a specific reason the stem establishes.
+    "stem_giveaway": ("R-4.4", "stem"),
+    "runner_up": ("R-6.2", "options"),
 }
 
 

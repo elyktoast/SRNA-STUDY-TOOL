@@ -132,7 +132,9 @@ def batch_draft_context(lookup, conn, owner, ids, secret, *, topic):
         rows = []
         if ids:
             cur.execute("""
-                select id::text, question_json->>'item_id', question_json->>'stem', topic, status
+                select id::text, question_json->>'item_id', question_json->>'stem', topic, status,
+                   (select string_agg(o->>'text', ' | ') from jsonb_array_elements(question_json->'options') o
+                     where question_json->'key' ? (o->>'id'))
                 from source_library_staging.generated_question_drafts_v2
                 where owner_uid=%s::uuid and id=any(%s::uuid[])
             """, (owner, ids))
@@ -141,7 +143,9 @@ def batch_draft_context(lookup, conn, owner, ids, secret, *, topic):
         # final acceptance gate compares with all of them, so screen and
         # steer against them before paying for reviews.
         cur.execute("""
-            select id::text, question_json->>'item_id', question_json->>'stem', topic, status
+            select id::text, question_json->>'item_id', question_json->>'stem', topic, status,
+                   (select string_agg(o->>'text', ' | ') from jsonb_array_elements(question_json->'options') o
+                     where question_json->'key' ? (o->>'id'))
             from source_library_staging.generated_question_drafts_v2
             where owner_uid=%s::uuid and status='approved_for_bank' and question_format='MC'
               and not (id=any(%s::uuid[]))
@@ -165,6 +169,7 @@ def batch_draft_context(lookup, conn, owner, ids, secret, *, topic):
     repeat_index = (sum(saved_topic == topic for _, saved_topic in by_id.values())
                     + sum(row[3] == topic for row in bank))
     blocking = [(row[1], row[2]) for row in rows + bank if row[4] in _BLOCKING_STATUSES]
+    answers = {row[1]: row[5] for row in rows + bank if len(row) > 5}
 
     def compare(item):
         result = lookup(item)
@@ -172,6 +177,8 @@ def batch_draft_context(lookup, conn, owner, ids, secret, *, topic):
         vectors = _embed_stems(owner, secret, [stem for _, stem in prior]) if prior else {}
         return {**result, "neighbors": [
             *result["neighbors"],
-            *({"item_id": item_id, "embedding": vectors[stem]} for item_id, stem in prior),
+            *({"item_id": item_id, "embedding": vectors[stem],
+               **({"answer_text": answers[item_id]} if answers.get(item_id) else {})}
+              for item_id, stem in prior),
         ]}
     return BatchContext(compare, tuple(recent_stems), repeat_index)

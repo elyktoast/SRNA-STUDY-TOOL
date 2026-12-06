@@ -4,7 +4,7 @@ No paid model calls, no database writes, no approvals. Model and reviewer
 responses are independently supplied and cannot be self-attested by item JSON.
 """
 from item_validation_pipeline import screen as structural_screen
-from item_semantic_duplicates import screen as semantic_screen
+from item_semantic_duplicates import screen as semantic_screen, item_answer_text
 from item_blind_review_scoring import compare as compare_blind
 
 
@@ -22,14 +22,17 @@ def screen(item, *, known_stems=(), source_texts=(), passages=None,
             stages["duplicates"] = {"status": "pending", "issues": []}
     if embedding is not None and neighbors is not None:
         try:
-            matches = semantic_screen(embedding, neighbors)
+            matches = semantic_screen(embedding, neighbors, candidate_answer=item_answer_text(item))
         except (ValueError, KeyError, TypeError, OverflowError) as exc:
             stages["duplicates"] = {"status": "fail", "issues": [
                 {"rule_id": "R-12.9", "message": "Embedding screening invalid: " + str(exc)}]}
         else:
             if matches:
+                repeated = all(m.get("same_answer") for m in matches)
                 stages["duplicates"] = {"status": "flag", "issues": [
-                    {"rule_id": "R-12.9", "message": "Potential semantic duplicate", "matches": matches}]}
+                    {"rule_id": "R-12.9", "message": ("Repeats a banked question's answer and reasoning"
+                                                      if repeated else "Potential semantic duplicate"),
+                     "matches": matches}]}
             elif stages["duplicates"]["status"] == "pass":
                 stages["duplicates"] = {"status": "pass", "issues": []}
     # A blind response is only trustworthy when produced by an independently
