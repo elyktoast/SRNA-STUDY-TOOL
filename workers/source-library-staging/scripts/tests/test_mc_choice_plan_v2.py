@@ -313,7 +313,7 @@ class ChoicePlanTests(unittest.TestCase):
             calls.append(request['step']);return copy.deepcopy(concept)
         with self.assertRaisesRegex(ValueError,'span not in source'):
             generate_one(adapter,**ARGS,on_checkpoint=lambda *args:checkpoints.append(args))
-        self.assertEqual(calls,['concept_card']);self.assertEqual(checkpoints,[])
+        self.assertEqual(calls,['concept_card','concept_card']);self.assertEqual(checkpoints,[])
         calls.clear()
         with self.assertRaisesRegex(ValueError,'span not in source'):
             generate_one(adapter,**ARGS,checkpoint={'concept_card':concept})

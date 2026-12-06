@@ -64,9 +64,10 @@ export function newSlot(request, focus) {
 }
 
 // A focus whose drafts were flagged as duplicates twice has likely run out of
-// distinct questions. Prefer focuses with fewer attempts and duplicate flags,
-// in the original round-robin order when they tie. If every focus is
-// saturated, keep using all of them rather than stopping early.
+// distinct questions. Prefer focuses whose objective is producing accepted
+// questions, then fewer attempts and duplicate flags, in the original
+// round-robin order when they tie. If every focus is saturated, keep using
+// all of them rather than stopping early.
 export const saturatedDuplicates = 2;
 export function nextReplacementFocus(batch) {
  const count = batch.initialJobCount;
@@ -77,12 +78,39 @@ export function nextReplacementFocus(batch) {
   attempts[focus]++;
   if (item.duplicate === true) duplicates[focus]++;
  });
+ // Acceptance by blueprint objective (or topic) among finished attempts in
+ // this batch. Replacement attempts go first to the objectives that are
+ // producing accepted questions; a held draft, duplicates included, lowers
+ // its objective's share. The +1/+2 prior keeps untried objectives in play.
+ const area = focus => {
+  const request = batch.items[focus]?.request || {};
+  return typeof request.objective === 'string' ? request.objective : request.topic;
+ };
+ const tally = new Map();
+ batch.items.forEach((item,index) => {
+  // A draft held only because a reviewer was unavailable says nothing about
+  // the objective.
+  if ((item.status !== 'ready' && item.status !== 'held') || item.reason === 'review_provider_unavailable') return;
+  const focus = Number.isInteger(item.focus) ? item.focus : index;
+  if (focus < 0 || focus >= count) return;
+  const entry = tally.get(area(focus)) || {accepted:0,finished:0};
+  entry.finished++;
+  if (item.accepted === true) entry.accepted++;
+  tally.set(area(focus),entry);
+ });
+ const share = focus => {
+  const entry = tally.get(area(focus)) || {accepted:0,finished:0};
+  return (entry.accepted + 1) / (entry.finished + 2);
+ };
  const start = (batch.items.length - count) % count;
  const order = Array.from({length:count},(_,offset) => (start + offset) % count);
  const open = order.filter(focus => duplicates[focus] < saturatedDuplicates);
  const choices = open.length ? open : order;
- return choices.reduce((best,focus) =>
-  attempts[focus] + duplicates[focus] < attempts[best] + duplicates[best] ? focus : best);
+ return choices.reduce((best,focus) => {
+  const difference = share(focus) - share(best);
+  if (Math.abs(difference) > 1e-9) return difference > 0 ? focus : best;
+  return attempts[focus] + duplicates[focus] < attempts[best] + duplicates[best] ? focus : best;
+ });
 }
 
 export function snapshot(batch) {

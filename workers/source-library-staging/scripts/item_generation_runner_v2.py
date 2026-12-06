@@ -184,33 +184,50 @@ def generate_one(adapter, *, mode, domain, section, objective, evidence,
     if on_checkpoint is not None and not callable(on_checkpoint):
         raise ValueError("Checkpoint writer must be callable")
     checkpoint = checkpoint or {}
-    concept = checkpoint.get("concept_card") if "concept_card" in checkpoint else _response(adapter, build_step("concept_card", **args, format=format))
-    # Some JSON-mode providers wrap the requested object under its step name.
-    # Unwrap only the exact one-key envelope; never invent missing fields or IDs.
-    if isinstance(concept, dict) and set(concept) == {"concept_card"} and isinstance(concept["concept_card"], dict):
-        concept = concept["concept_card"]
-    if not isinstance(concept, dict):
-        raise ValueError("Concept card incomplete; draft generation blocked")
-    concept = dict(concept)
-    choice_plan = concept.pop("choice_plan", None)
-    if choice_plan is not None:
-        from item_mc_choice_plan_v2 import validate as validate_plan
-        if format != "MC":
-            raise ValueError("Concept card choice plan is MC-only")
-        choice_plan = validate_plan(choice_plan, evidence)
-    if any(not isinstance(concept.get(field), str) or not concept[field].strip()
-           for field in CONCEPT_FIELDS if field != "evidence_ids") or not concept.get("evidence_ids"):
-        raise ValueError("Concept card incomplete; draft generation blocked")
-    if not isinstance(concept["evidence_ids"], list) or len(concept["evidence_ids"]) != len(set(map(str, concept["evidence_ids"]))):
-        raise ValueError("Concept card must reference unique passage IDs")
-    if concept["objective"].strip() != objective.strip():
-        raise ValueError("Concept card objective differs from selected blueprint objective")
-    allowed_ids = {p["passage_id"] for p in evidence}
-    ids = concept["evidence_ids"]
-    if not isinstance(ids, list) or not ids or not all(
-        isinstance(pid, str) and pid in allowed_ids for pid in ids
-    ):
-        raise ValueError("Concept card references unknown passages")
+    def _validated_concept(concept):
+        # Some JSON-mode providers wrap the requested object under its step name.
+        # Unwrap only the exact one-key envelope; never invent missing fields or IDs.
+        if isinstance(concept, dict) and set(concept) == {"concept_card"} and isinstance(concept["concept_card"], dict):
+            concept = concept["concept_card"]
+        if not isinstance(concept, dict):
+            raise ValueError("Concept card incomplete; draft generation blocked")
+        concept = dict(concept)
+        choice_plan = concept.pop("choice_plan", None)
+        if choice_plan is not None:
+            from item_mc_choice_plan_v2 import validate as validate_plan
+            if format != "MC":
+                raise ValueError("Concept card choice plan is MC-only")
+            choice_plan = validate_plan(choice_plan, evidence)
+        if any(not isinstance(concept.get(field), str) or not concept[field].strip()
+               for field in CONCEPT_FIELDS if field != "evidence_ids") or not concept.get("evidence_ids"):
+            raise ValueError("Concept card incomplete; draft generation blocked")
+        if not isinstance(concept["evidence_ids"], list) or len(concept["evidence_ids"]) != len(set(map(str, concept["evidence_ids"]))):
+            raise ValueError("Concept card must reference unique passage IDs")
+        if concept["objective"].strip() != objective.strip():
+            raise ValueError("Concept card objective differs from selected blueprint objective")
+        allowed_ids = {p["passage_id"] for p in evidence}
+        ids = concept["evidence_ids"]
+        if not isinstance(ids, list) or not ids or not all(
+            isinstance(pid, str) and pid in allowed_ids for pid in ids
+        ):
+            raise ValueError("Concept card references unknown passages")
+        return concept, choice_plan
+
+    if "concept_card" in checkpoint:
+        concept, choice_plan = _validated_concept(checkpoint.get("concept_card"))
+    else:
+        request = build_step("concept_card", **args, format=format)
+        try:
+            concept, choice_plan = _validated_concept(_response(adapter, request))
+        except ValueError as exc:
+            # A concept card that fails its own server-side validation is asked
+            # for once more, with the validation message as feedback. No
+            # question exists yet, so no review judgment is being resampled.
+            retry = dict(request)
+            if isinstance(retry.get("instructions"), str):
+                retry["instructions"] += (" A previous concept card for this request was rejected by server "
+                                          "validation: " + str(exc)[:200] + ". Return a corrected concept card.")
+            concept, choice_plan = _validated_concept(_response(adapter, retry))
     if "concept_card" not in checkpoint and on_checkpoint is not None:
         on_checkpoint("concept_card", {**concept, **({"choice_plan":choice_plan} if choice_plan is not None else {})})
     draft = checkpoint.get("draft") if "draft" in checkpoint else _response(adapter, build_step("item_draft", **args,
