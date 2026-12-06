@@ -2,6 +2,10 @@ name: Screen externally written staging questions
 on:
   workflow_dispatch:
     inputs:
+      submission_file:
+        description: Optional file under workers/source-library-staging/submissions to queue first
+        type: string
+        default: ''
       max_submissions:
         description: Most queued submissions to screen in this run
         type: string
@@ -21,6 +25,19 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - uses: actions/setup-python@v5
+        if: ${{ inputs.submission_file != '' }}
+        with:
+          python-version: '3.12'
+      - name: Queue the submission file
+        if: ${{ inputs.submission_file != '' }}
+        env:
+          STAGING_DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+          SUBMISSION_FILE: ${{ inputs.submission_file }}
+        run: |
+          case "$SUBMISSION_FILE" in */*|*..*|'') echo 'Give a file name only'; exit 1;; esac
+          python -m pip install --disable-pip-version-check 'psycopg[binary]>=3.2,<4'
+          python workers/source-library-staging/scripts/load_external_submissions_v2.py "workers/source-library-staging/submissions/$SUBMISSION_FILE"
       - name: Screen queued submissions through every check
         env:
           STAGING_TEST_ADMIN_EMAIL: ${{ secrets.STAGING_TEST_ADMIN_EMAIL }}

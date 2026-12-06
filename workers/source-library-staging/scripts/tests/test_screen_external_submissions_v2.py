@@ -148,3 +148,29 @@ class ScreenPendingTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LoadSubmissionFileTests(unittest.TestCase):
+    def test_file_rows_are_labelled_and_reloads_skip_queued_labels(self):
+        import json, os, tempfile
+        import load_external_submissions_v2 as loader
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "batch-a.json")
+            with open(path, "w") as h:
+                json.dump([{"topic": "T", "item": ITEM}], h)
+            records = loader.rows(path, "claude-chat")
+        self.assertEqual(records[0][2], "batch-a Q1")
+        conn = Conn()
+        conn.cursor = lambda: type("C", (Cursor,), {"rowcount": 0})(conn)
+        self.assertEqual(loader.load(conn, records), 0)
+        self.assertIn("where not exists", conn.sql[0][0])
+
+    def test_non_mc_entries_are_rejected(self):
+        import json, os, tempfile
+        import load_external_submissions_v2 as loader
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "bad.json")
+            with open(path, "w") as h:
+                json.dump([{"topic": "T", "item": {"format": "SA"}}], h)
+            with self.assertRaises(ValueError):
+                loader.rows(path, "claude-chat")
