@@ -113,7 +113,24 @@
    "self_check": {},
    "status": "draft",
    "audit": [],
-   "stats": {}
+   "stats": {},
+   "calculation": {
+    "steps": {
+     "operation": "divide",
+     "operands": [
+      {
+       "operation": "multiply",
+       "operands": [
+        6,
+        760
+       ]
+      },
+      630
+     ]
+    },
+    "unit": "%",
+    "tolerance": 0.05
+   }
   }
  },
  {
@@ -1890,7 +1907,7 @@
     "B"
    ],
    "rationale": {
-    "core_concept": "Zeroing and leveling are separate steps. A transducer below the heart reads high, about 7.4 mm Hg per 10 cm (lecture), which matches 10 mm Hg per 13.6 cm H2O.",
+    "core_concept": "Zeroing and leveling are separate steps. A transducer below the heart reads high by the height difference, converted at 10 mm Hg per 13.6 cm H2O.",
     "why_key_wins": "The transducer now sits 20 cm below the heart, so the reading rises. 10 mm Hg = 13.6 cm H2O, so 20 cm is about 15 mm Hg.",
     "trap": "Option D: Zeroing to atmosphere does not fix a height change; a sudden rise after moving the table is a hydrostatic error.",
     "distractor_breakdown": {
@@ -1944,7 +1961,24 @@
    "self_check": {},
    "status": "draft",
    "audit": [],
-   "stats": {}
+   "stats": {},
+   "calculation": {
+    "steps": {
+     "operation": "divide",
+     "operands": [
+      {
+       "operation": "multiply",
+       "operands": [
+        20,
+        10
+       ]
+      },
+      13.6
+     ]
+    },
+    "unit": "mm Hg",
+    "tolerance": 0.5
+   }
   }
  },
  {
@@ -2230,7 +2264,7 @@
      "A": "Variation below the threshold favors a vasopressor; 18% is above it.",
      "B": "PPV is measured during mechanical ventilation; that is when it predicts fluid responsiveness.",
      "C": "Respiratory variation above 12% to 15% generally indicates fluid responsiveness when the chest is closed and tidal volume is adequate.",
-     "D": "Normal respiratory variation is below about 10% to 12% (lecture) or 12% to 15% (textbook); 18% exceeds both."
+     "D": "Variation above 12% to 15% indicates fluid responsiveness, so 18% is not a normal finding."
     }
    },
    "evidence": [
@@ -2265,7 +2299,7 @@
      "passage_ids": [
       "4dd86102-37e5-469b-9d84-1a41f908eb25"
      ],
-     "explanation": "Normal respiratory variation is below about 10% to 12% (lecture) or 12% to 15% (textbook); 18% exceeds both."
+     "explanation": "Variation above 12% to 15% indicates fluid responsiveness, so 18% is not a normal finding."
     }
    },
    "numbers_verified_against_page_image": false,

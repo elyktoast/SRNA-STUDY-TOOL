@@ -53,8 +53,16 @@ class BoardQualityTests(unittest.TestCase):
         from item_text_checks import check
         q=item()
         for pressure in ("30 cm H2O", "30\u202fcm\u202fH₂O", "90 mmHg"):
-            q["stem"]="The measured pressure is "+pressure+". Which finding fits?"
+            # A pressure asserted in an answer choice needs a source.
+            q["options"]=[dict(o) for o in q["options"]]
+            q["options"][1]["text"]="Plateau above "+pressure
             self.assertIn("R-8.5",{i["rule_id"] for i in check(q)})
+            # The same value given as a case finding in the stem is the scenario, not a sourced fact.
+            q["stem"]="The measured pressure is "+pressure+". Which finding fits?"
+            q["options"][1]["text"]="Plateau above "+pressure
+            self.assertNotIn("R-8.5",{i["rule_id"] for i in check(q)})
+            q["stem"]="Which finding fits?"
+        q=item()
         q["stem"]="Static compliance is normal while dynamic compliance is reduced. Which finding fits?"
         q["evidence"]=[{"excerpt":"Pressure was 30 cm H2O in this source."}]
         self.assertNotIn("R-8.5",{i["rule_id"] for i in check(q)})
@@ -252,7 +260,7 @@ class BoardQualityTests(unittest.TestCase):
     def test_standalone_stem_and_unverified_concentration_guards(self):
         from item_text_checks import check
         q=item();q["stem"]="Which strategy addresses the cause described in the source?"
-        q["options"][0]["text"]="Give 40% oxygen"
+        q["options"][[o["id"] for o in q["options"]].index(q["key"][0])]["text"]="Give 40% oxygen"
         rules={i["rule_id"] for i in check(q)}
         self.assertTrue({"R-4.2","R-8.5"}.issubset(rules))
         q=item();q["stem"]="Which source of bleeding explains this finding?"

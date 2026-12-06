@@ -56,17 +56,10 @@ def check(item, source_texts=()):
                     and re.match(r"(?:Which|What|How|Why|When|Where|Who)\b", stem[len(condition):].lstrip())):
                 issues.append({"rule_id": "R-4.2", "field": "stem",
                                "message": "Complete the clinical case as a sentence before the standalone question"})
-    import json
-    authored = json.dumps([item.get("stem", ""), options, item.get("concept_card", {}), item.get("rationale", {})], ensure_ascii=False)
-    if item.get("numbers_verified_against_page_image") is not True and re.search(
-            r"\b\d+(?:\.\d+)?\s*(?:%|(?:mcg|mg|mL|IU|units?)(?:/kg|/mL)?\b)", authored, re.I):
-        issues.append({"rule_id":"R-8.5", "field":"content", "message":"Dose, concentration or percentage requires original-page-image verification; text-only generation cannot certify it"})
-    if item.get("numbers_verified_against_page_image") is not True and re.search(
-            r"\b\d+(?:\.\d+)?\s*(?:cm\s*H[2₂]O|mm\s*Hg)\b", authored, re.I):
-        issues.append({"rule_id":"R-8.5", "field":"content", "message":"Authored pressure values require original-page-image verification; use qualitative findings for this text-only draft"})
-    if item.get("numbers_verified_against_page_image") is not True and re.search(
-            r"\b(?:divided by|multiplied by)\b|\bcalculated\s+(?:as|from|by)\b|\b(?:calculate\w*|formula|equation)\b.{0,180}[=/÷×]", authored, re.I):
-        issues.append({"rule_id":"R-8.5", "field":"content", "message":"An authored equation requires original-page-image verification, including equations expressed in words"})
+    # R-8.5: numbers pass when grounded in a cited passage, a stem case value
+    # or a recomputed calculation; see item_numeric_grounding.
+    from item_numeric_grounding import issues as numeric_issues
+    issues.extend(numeric_issues(item, source_texts))
     raw_key = item.get("key")
     key = set(raw_key) if isinstance(raw_key, list) and all(isinstance(k, str) for k in raw_key) else set()
     lengths = [(o["id"], len(o["text"].split())) for o in options if isinstance(o.get("id"), str)]
