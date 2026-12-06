@@ -10,6 +10,10 @@ on:
         description: Most queued submissions to screen in this run
         type: string
         default: '25'
+  # A push to the goals branch whose message carries the marker screens the
+  # named file without waiting for this workflow to reach the default branch.
+  push:
+    branches: [goals/generator-goals]
 permissions:
   contents: read
 concurrency:
@@ -17,6 +21,9 @@ concurrency:
   cancel-in-progress: false
 jobs:
   screen:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[screen-external-questions]')
+    env:
+      SUBMISSION_FILE_NAME: ${{ inputs.submission_file || (github.event_name == 'push' && 'equipment-final-claude-20.json') || '' }}
     runs-on: ubuntu-latest
     environment: source-library-staging
     timeout-minutes: 300
@@ -26,14 +33,14 @@ jobs:
         with:
           node-version: '22'
       - uses: actions/setup-python@v5
-        if: ${{ inputs.submission_file != '' }}
+        if: ${{ env.SUBMISSION_FILE_NAME != '' }}
         with:
           python-version: '3.12'
       - name: Queue the submission file
-        if: ${{ inputs.submission_file != '' }}
+        if: ${{ env.SUBMISSION_FILE_NAME != '' }}
         env:
           STAGING_DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
-          SUBMISSION_FILE: ${{ inputs.submission_file }}
+          SUBMISSION_FILE: ${{ env.SUBMISSION_FILE_NAME }}
         run: |
           case "$SUBMISSION_FILE" in */*|*..*|'') echo 'Give a file name only'; exit 1;; esac
           python -m pip install --disable-pip-version-check 'psycopg[binary]>=3.2,<4'
@@ -44,5 +51,5 @@ jobs:
           STAGING_TEST_ADMIN_PASSWORD: ${{ secrets.STAGING_TEST_ADMIN_PASSWORD }}
           SRNA_STAGING_REVIEWER_ACCESS_TOKEN: ${{ secrets.STAGING_REVIEWER_ACCESS_TOKEN }}
           STAGING_SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_ANON_KEY }}
-          SRNA_EXTERNAL_SCREEN_MAX: ${{ inputs.max_submissions }}
+          SRNA_EXTERNAL_SCREEN_MAX: ${{ inputs.max_submissions || '25' }}
         run: node scripts/screen-external-submissions.mjs
