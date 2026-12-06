@@ -18,7 +18,7 @@ from item_ai_https_transport_v2 import make_transport
 from item_ai_provider_v2 import make_adapter
 from item_grounded_pipeline_v2 import generate_from_index
 from item_generation_checkpoint_store_v2 import fingerprint, load, record, complete, recover_completed
-from item_generation_attempt_v2 import attempt, reserve_rewrite, finish
+from item_generation_attempt_v2 import attempt, reserve_rewrite, reserve_explanation_repair, finish
 
 
 _review_permits = BoundedSemaphore(3)
@@ -327,13 +327,14 @@ def execute(conn, args, environ=None, *, semantic_lookup=None, prior_topic_stems
                     if len(offered - references) >= 4:
                         break
             compact = copy.deepcopy(request)
+            explanation_only = compact.pop("explanation_only", False) is True
             for citation in compact.get("item", {}).get("evidence", []):
                 if isinstance(citation, dict):
                     citation.pop("excerpt", None)
             payload = {**compact, "trusted_evidence": trusted, "step": "rewrite",
                        "rules_version": "2.0", "auto_publish": False}
             if checkpoint_enabled:
-                reserve_rewrite(conn, **attempt_key)
+                (reserve_explanation_repair if explanation_only else reserve_rewrite)(conn, **attempt_key)
             candidate = _call_with_bounded_rate_wait(adapter, payload)
             hydrated = _hydrate_indexed_citations(candidate, evidence["sources"])
             from item_mc_choice_plan_v2 import with_case_sources

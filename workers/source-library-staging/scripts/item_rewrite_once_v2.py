@@ -100,6 +100,7 @@ def attempt_once(original, issues, rewrite, validate, *, counterfactual_proof=No
             "using affirmative source support. Editing only a rationale or the proposed expected answer leaves the failed "
             "blind question unchanged and will be rejected before another solve. Never guess a new answer label to match a reviewer.")
     if explanation_only:
+        request["explanation_only"] = True
         request["repair_instructions"] += (
             " EXPLANATION-ONLY REPAIR: every other check already passed. The stem, every option text, the key, "
             "concept_card.misconception, concept_card.counterfactual and rationale.trap are LOCKED: return them exactly "
