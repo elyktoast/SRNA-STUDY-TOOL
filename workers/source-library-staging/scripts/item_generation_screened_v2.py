@@ -18,7 +18,7 @@ def generate_and_screen(adapter, *, mode, domain, section, objective, evidence,
                         generator_model_id=None, reviewer_model_id=None,
                         checkpoint=None, on_checkpoint=None, rewrite=None,
                         semantic_lookup=None, review_repair=None, _verified_candidate=None, topic=None, explanation_review=None, quality_review=None, review_executor=None,
-                        hold_duplicates_before_review=False, _prior_reviews=None):
+                        hold_duplicates_before_review=False, _prior_reviews=None, _blind_sink=None):
     """Generate one item and run every screening stage.
 
     _prior_reviews carries completed passing judgments from before the single
@@ -115,6 +115,19 @@ def generate_and_screen(adapter, *, mode, domain, section, objective, evidence,
     reused_blind = (prior.get("blind") if same_choices
                     and prior_item.get("stem") == generated["item"].get("stem") else None)
     reused_options_only = prior.get("options_only") if same_choices else None
+    def _editorial_inputs(item):
+        card, rationale = item.get("concept_card") or {}, item.get("rationale") or {}
+        return (item.get("stem"), _choices(item), item.get("reasoning_level"),
+                item.get("domain"), item.get("section"), item.get("objective"),
+                card.get("misconception"), card.get("counterfactual"), rationale.get("trap"))
+    # The editorial review (with its counterfactual test) sees only these
+    # fields, so a pass on identical inputs is kept rather than sampled again.
+    reused_editorial = (prior.get("editorial") if prior_item is not None
+                        and _editorial_inputs(prior_item) == _editorial_inputs(generated["item"]) else None)
+    if quality_review is not None and reused_editorial is not None and reused_options_only is not None:
+        kept = {"editorial_quality": {**reused_editorial, "reused_from_prior": True},
+                "options_only": {**reused_options_only, "reused_from_prior": True}}
+        quality_review = lambda candidate: kept
     def solve():
         if reused_blind is not None:
             return reused_blind
@@ -232,6 +245,8 @@ def generate_and_screen(adapter, *, mode, domain, section, objective, evidence,
                 screening = attach_blind(screening, blind)
                 if screening.get("stages", {}).get("blind_model", {}).get("status") == "pass":
                     passed_blind = blind
+                    if isinstance(_blind_sink, list):
+                        _blind_sink.append(blind)
             except (ValueError, TypeError, KeyError):
                 # Invalid reviewer metadata must never be treated as a pass.
                 screening["stages"]["blind_model"] = {
@@ -305,6 +320,71 @@ def generate_and_screen(adapter, *, mode, domain, section, objective, evidence,
     # A failed independent or deterministic screening may trigger one bounded
     # repair. Never retry on missing verification (pending) or provider outages.
     # Re-run the COMPLETE screening after repair; old passes cannot be inherited.
+    def _explanation_follow_up(result, raw_blind):
+        """One explanation-only repair after the repaired question passed every
+        other check.
+
+        Applies when the re-screened draft's only flagged stage is the
+        explanation evidence review and every flagged field is explanatory text
+        that no other reviewer reads. The stem, choices, key, misconception,
+        counterfactual and trap are locked, so the blind solve, options-only
+        test and editorial review keep their completed passes. Only the edited
+        explanation fields are reviewed again, and the full screening is run on
+        the result, so every check still has to pass.
+        """
+        stages = result.get("screening", {}).get("stages", {})
+        report = stages.get("explanation_evidence")
+        open_ok = {"human_review", "independent_option_evidence", "explanation_evidence"}
+        if (review_repair is None or raw_blind is None or not getattr(explanation_review, "accepts_prior", False)
+                or not isinstance(report, dict) or report.get("status") != "flag"
+                or any(not isinstance(stage, dict) or stage.get("status") not in (
+                           ("pass", "not_applicable", "pending") if name == "duplicates" else ("pass", "not_applicable"))
+                       for name, stage in stages.items() if name not in open_ok)):
+            return result
+        editable = ("concept_card.mechanism", "concept_card.relevance", "rationale.core_concept",
+                    "rationale.why_key_wins", "rationale.distractor_breakdown.", "distractor_evidence.")
+        issues = [issue for issue in report.get("issues", []) if isinstance(issue, dict)]
+        if not issues or any(not isinstance(issue.get("field"), str)
+                             or not any(issue["field"] == f or (f.endswith(".") and issue["field"].startswith(f))
+                                        for f in editable) for issue in issues):
+            return result
+        current = result["item"]
+        def locked(candidate):
+            return (_editorial_inputs(candidate) == _editorial_inputs(current)
+                    and candidate.get("format") == current.get("format"))
+        def verify_text_only(candidate):
+            problems = verify(candidate)
+            if not locked(candidate):
+                problems.append({"rule_id": "R-2.4", "field": "content",
+                                 "message": "Explanation repair changed a locked question field"})
+            return problems
+        try:
+            again = attempt_once(current, issues, review_repair, verify_text_only, trusted_passages=evidence,
+                                 explanation_only=True)
+        except Exception:
+            return result
+        if again.get("issues") or again.get("rewrite_attempts") != 1 or not locked(again.get("item") or {}):
+            return result
+        prior_explanation = (current, report)
+        final = generate_and_screen(
+            adapter, mode=mode, domain=domain, section=section, objective=objective,
+            evidence=evidence, format=format, item_id=item_id, known_stems=known_stems,
+            calculation=calculation, embedding=None, neighbors=None, blind_reviewer=blind_reviewer,
+            generator_model_id=generator_model_id, reviewer_model_id=reviewer_model_id,
+            semantic_lookup=semantic_lookup, _verified_candidate=again["item"], topic=topic,
+            explanation_review=lambda candidate: explanation_review(candidate, prior=prior_explanation),
+            quality_review=quality_review, review_executor=review_executor,
+            hold_duplicates_before_review=hold_duplicates_before_review,
+            _prior_reviews={"item": current, "blind": raw_blind,
+                            "options_only": stages.get("options_only"),
+                            "editorial": stages.get("editorial_quality")})
+        for key in ("rewrite_attempts_used", "rewrite_attempts_allowed", "rewrite_original_issues"):
+            if key in result["screening"]:
+                final["screening"][key] = result["screening"][key]
+        final["rewrite_attempts_used"] = result.get("rewrite_attempts_used", 1)
+        final["screening"]["explanation_repair"] = {"used": 1, "original_issues": issues}
+        return final
+
     if review_repair is not None and _verified_candidate is None and not rewrite_attempts:
         failed = []
         for stage_name, stage in screening.get("stages", {}).items():
@@ -338,6 +418,7 @@ def generate_and_screen(adapter, *, mode, domain, section, objective, evidence,
                     # kept; only edited fields are reviewed again.
                     prior = (generated["item"], explanation_report)
                     rerun_explanation = lambda candidate: explanation_review(candidate, prior=prior)
+                rerun_blind = []
                 rerun = generate_and_screen(
                     adapter, mode=mode, domain=domain, section=section,
                     objective=objective, evidence=evidence, format=format,
@@ -351,6 +432,7 @@ def generate_and_screen(adapter, *, mode, domain, section, objective, evidence,
                     semantic_lookup=semantic_lookup,
                     _verified_candidate=repaired["item"], topic=topic, explanation_review=rerun_explanation, quality_review=quality_review,
                     review_executor=review_executor, hold_duplicates_before_review=hold_duplicates_before_review,
+                    _blind_sink=rerun_blind,
                     _prior_reviews={"item": generated["item"], "blind": passed_blind,
                                     "options_only": (screening["stages"].get("options_only")
                                                      if screening["stages"].get("options_only", {}).get("status") == "pass"
@@ -359,7 +441,7 @@ def generate_and_screen(adapter, *, mode, domain, section, objective, evidence,
                 rerun["screening"]["rewrite_attempts_used"] = 1
                 rerun["screening"]["rewrite_attempts_allowed"] = 0
                 rerun["screening"]["rewrite_original_issues"] = failed
-                return rerun
+                return _explanation_follow_up(rerun, rerun_blind[-1] if rerun_blind else None)
             screening["rewrite_attempts_used"] = 1
             screening["rewrite_attempts_allowed"] = 0
             screening["rewrite_original_issues"] = failed
