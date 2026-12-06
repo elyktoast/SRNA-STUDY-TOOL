@@ -64,3 +64,20 @@ test('legacy slots without a focus count toward their initial job by position', 
  // The legacy slot at position 2 is outside the initial range and ignored.
  assert.equal(nextReplacementFocus(state),1);
 });
+
+test('replacement attempts go to the objectives that are producing accepted questions', () => {
+ const outline = (topic,objective) => ({topic,objective,format:'MC',textbook_id:'book'});
+ const items = [newSlot(outline('monitor','II.C.4')),newSlot(outline('block','I.C.4')),newSlot(outline('spinal','III.I.4'))];
+ items[0] = {...items[0],status:'held',duplicate:true};
+ items[1] = {...items[1],status:'held'};
+ items[2] = {...items[2],status:'ready',accepted:true};
+ const state = {initialJobCount:3,items};
+ assert.equal(nextReplacementFocus(state),2);
+ // Two held drafts there bring it below an objective with no finished attempts yet.
+ state.items.push({...newSlot(items[2].request,2),status:'held'},{...newSlot(items[2].request,2),status:'held'});
+ state.items.push(newSlot(outline('airway','III.H.4')));
+ state.initialJobCount = 3;
+ assert.equal(nextReplacementFocus(state),2);
+ state.items.push({...newSlot(items[2].request,2),status:'held'});
+ assert.notEqual(nextReplacementFocus(state),2);
+});
