@@ -174,3 +174,13 @@ class LoadSubmissionFileTests(unittest.TestCase):
                 json.dump([{"topic": "T", "item": {"format": "SA"}}], h)
             with self.assertRaises(ValueError):
                 loader.rows(path, "claude-chat")
+
+
+class RoutingTests(unittest.TestCase):
+    def test_container_dispatcher_routes_the_new_generation_paths(self):
+        import os
+        here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        with open(os.path.join(here, "source_review_wsgi_v2.py"), encoding="utf-8") as h:
+            source = h.read()
+        for path in ("/generation/screen-external", "/generation/blueprint-plan"):
+            self.assertIn('"' + path + '"', source)
