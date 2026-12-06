@@ -609,6 +609,9 @@ def create_app(*, conn_factory, resolve_admin, environment, semantic_lookup_fact
                 "Concept card lead-in repeats a clinical condition": "PLAN_LEAD_IN_CONDITION",
                 "Rationale incomplete: counterfactual differs from planned case": "RATIONALE_PLAN_MISMATCH",
             }.get(message)
+            import logging
+            logging.getLogger("generation").warning(
+                "staging_generation_rejected endpoint=%s rule=%s", "one" if path == "/generation/one" else "preflight", rule)
             return respond("422 Unprocessable Entity", {"error": "generation_or_evidence_unavailable", "rule": rule,
                 "validation_contract": "2026-11-10-v1",
                 **({"validation_detail": detail} if detail is not None else {})})
