@@ -78,6 +78,22 @@ def reserve_rewrite(conn, *, owner_uid, textbook_id, item_id, request_hash, evid
         raise GenerationAlreadyStarted('Rewrite already reserved or attempt unavailable')
 
 
+def reserve_explanation_repair(conn, *, owner_uid, textbook_id, item_id, request_hash, evidence_hash):
+    """Claim the one explanation-only repair, available only after the rewrite."""
+    owner, book, item, request, evidence = _identity(owner_uid, textbook_id, item_id, request_hash, evidence_hash)
+    with conn.cursor() as cur:
+        cur.execute('''update source_library_staging.generation_attempts_v2
+            set explanation_repair_reserved=true,explanation_repair_reserved_at=now()
+            where owner_uid=%s::uuid and textbook_id=%s::uuid and item_id=%s::uuid
+              and request_hash=%s and evidence_hash=%s and state='started'
+              and rewrite_reserved=true and explanation_repair_reserved=false returning item_id''',
+            (owner, book, item, request, evidence))
+        claimed = cur.fetchone()
+    conn.commit()  # Ambiguous provider failures still consume the repair.
+    if claimed is None:
+        raise GenerationAlreadyStarted('Explanation repair already reserved or attempt unavailable')
+
+
 def finish(conn, *, owner_uid, item_id):
     with conn.cursor() as cur:
         cur.execute('''update source_library_staging.generation_attempts_v2

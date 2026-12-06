@@ -560,8 +560,10 @@ class RepairReuseTests(unittest.TestCase):
             "blind_model": {"status": "pending", "issues": []}}}}]}
         attach.side_effect = lambda screen, b: {**screen, "stages": {**screen["stages"], "blind_model": b},
                                                 "next_state": "draft"}
-        for follow_up, accepted in ((explained, True), (moved, False)):
-            with self.subTest(locked_fields_kept=accepted):
+        from concurrent.futures import ThreadPoolExecutor
+        for executor, follow_up, accepted in ((None, explained, True), (None, moved, False),
+                                              (ThreadPoolExecutor(4), explained, True)):
+            with self.subTest(locked_fields_kept=accepted, executor=executor is not None):
                 blind.reset_mock(); blind.side_effect = [ok, ok, ok]
                 generate.return_value = {"item": item, "schema_issues": []}
                 attempt.side_effect = [{"issues": [], "rewrite_attempts": 1, "item": repaired},
@@ -578,7 +580,8 @@ class RepairReuseTests(unittest.TestCase):
                 explanation.accepts_prior = True
                 result = generate_and_screen(None, **ARGS, blind_reviewer=lambda r: {}, generator_model_id="g",
                                              reviewer_model_id="r", quality_review=quality,
-                                             explanation_review=explanation, review_repair=lambda r: follow_up)
+                                             explanation_review=explanation, review_repair=lambda r: follow_up,
+                                             review_executor=executor)
                 self.assertEqual(attempt.call_count if accepted else 2, 2)
                 self.assertTrue(attempt.call_args.kwargs.get("explanation_only"))
                 attempt.reset_mock()
