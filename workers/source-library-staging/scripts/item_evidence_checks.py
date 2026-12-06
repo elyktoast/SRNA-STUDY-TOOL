@@ -3,6 +3,7 @@
 Passages are trusted backend data supplied by caller, never inferred from citations.
 """
 from item_source_reconciliation_v2 import _format_normalized
+from reference_matter import is_reference_excerpt
 
 
 def check(item, passages):
@@ -27,4 +28,7 @@ def check(item, passages):
         excerpt = entry.get("excerpt")
         if not isinstance(excerpt, str) or not excerpt.strip() or _format_normalized(excerpt) not in _format_normalized(source.get("text", "")):
             issues.append({"rule_id": "R-2.5", "message": "Evidence excerpt not found verbatim in passage"})
+        elif is_reference_excerpt(excerpt):
+            # A bibliography entry names a paper; it does not teach the fact.
+            issues.append({"rule_id": "R-2.5", "message": "Evidence excerpt is reference-list text, not teaching content"})
     return issues
