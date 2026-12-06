@@ -40,8 +40,12 @@ def screen(item, *, known_stems=(), source_texts=(), passages=None,
     if blind_response is not None:
         issues = compare_blind(item, blind_response)
         stages["blind_model"] = {"status": "fail" if issues else "pass", "issues": issues}
-    # No caller-supplied data can mark the human review stage passed.
-    stages["human_review"] = {"status": "pending", "issues": []}
+    # No caller-supplied data can mark the human review stage passed. Bank
+    # acceptance never waits on it (goals step 7: the independent audit takes
+    # its place); it remains only as the gate for any future public publishing.
+    stages["human_review"] = {"status": "pending", "issues": [],
+                              "required_for": "public_publishing_only",
+                              "bank_acceptance_check": "independent_audit"}
     if stages["evidence"]["status"] == "fail":
         result["next_state"] = "needs_source_review"
     elif any(stages[name]["status"] in ("fail", "flag")

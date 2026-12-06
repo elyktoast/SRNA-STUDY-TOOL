@@ -293,8 +293,17 @@ def execute(conn, args, environ=None, *, semantic_lookup=None, prior_topic_stems
                 weak_adapter = make_adapter(endpoint=endpoint, api_key=env.get("AI_PROVIDER_API_KEY", ""),
                     model=weak_model, transport=transport, owner_opt_in=True, staging=True)
                 weak_solver = lambda payload: _call_with_bounded_rate_wait(weak_adapter, payload)
+            # Goals step 7: an independent auditor from another company grades the item.
+            auditor = None
+            audit_model = env.get("AI_AUDITOR_MODEL", "")
+            if (env.get("AI_AUDIT_OPT_IN") == "true" and audit_model
+                    and audit_model not in (generator_id, reviewer_model_id, editorial_model)):
+                audit_adapter = make_adapter(endpoint=endpoint, api_key=env.get("AI_PROVIDER_API_KEY", ""),
+                    model=audit_model, transport=transport, owner_opt_in=True, staging=True)
+                auditor = lambda payload: _call_with_bounded_rate_wait(audit_adapter, payload)
             reports = {"editorial_quality": editorial(item, lambda payload: _call_with_bounded_rate_wait(editorial_adapter, payload),
-                    counterfactual_reviewer=blind_reviewer, selected_topic=args.topic, weak_solver=weak_solver),
+                    counterfactual_reviewer=blind_reviewer, selected_topic=args.topic, weak_solver=weak_solver,
+                    auditor=auditor),
                        "options_only": options_only(item, lambda payload: _call_with_bounded_rate_wait(reviewer_adapter, payload),
                                                     parallel=parallel_reviews)}
             return {name: {**report, "generator_model_id": generator_id,

@@ -42,6 +42,8 @@ export async function startReviewer(env){
      if(env.AI_EXPLANATION_REVIEW_OPT_IN==='true')envVars.AI_EXPLANATION_REVIEW_OPT_IN='true';
      envVars.AI_REVIEWER_MODEL=env.AI_REVIEWER_MODEL;
      if(typeof env.AI_EDITORIAL_REVIEWER_MODEL==='string'&&env.AI_EDITORIAL_REVIEWER_MODEL.trim()&&env.AI_EDITORIAL_REVIEWER_MODEL!==env.AI_GENERATOR_MODEL)envVars.AI_EDITORIAL_REVIEWER_MODEL=env.AI_EDITORIAL_REVIEWER_MODEL;
+     // Goals step 7: the independent auditor model.
+     if(env.AI_AUDIT_OPT_IN==='true'&&typeof env.AI_AUDITOR_MODEL==='string'&&env.AI_AUDITOR_MODEL.trim()&&env.AI_AUDITOR_MODEL!==env.AI_GENERATOR_MODEL){envVars.AI_AUDIT_OPT_IN='true';envVars.AI_AUDITOR_MODEL=env.AI_AUDITOR_MODEL;}
      // Goals step 6: a separate small model answers application questions at a glance.
      if(env.AI_WEAK_SOLVER_OPT_IN==='true'&&typeof env.AI_WEAK_SOLVER_MODEL==='string'&&env.AI_WEAK_SOLVER_MODEL.trim()&&env.AI_WEAK_SOLVER_MODEL!==env.AI_GENERATOR_MODEL){envVars.AI_WEAK_SOLVER_OPT_IN='true';envVars.AI_WEAK_SOLVER_MODEL=env.AI_WEAK_SOLVER_MODEL;}
     }

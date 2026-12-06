@@ -168,7 +168,8 @@ def batch_draft_context(lookup, conn, owner, ids, secret, *, topic):
                 select id::text, question_json->>'item_id', question_json->>'stem', topic, status,
                    (select string_agg(o->>'text', ' | ') from jsonb_array_elements(question_json->'options') o
                      where question_json->'key' ? (o->>'id')),
-                   question_json->>'reasoning_level'
+                   coalesce(screening_json->'stages'->'editorial_quality'->'audit'->>'reasoning_level',
+                            question_json->>'reasoning_level')
                 from source_library_staging.generated_question_drafts_v2
                 where owner_uid=%s::uuid and id=any(%s::uuid[])
             """, (owner, ids))
@@ -180,7 +181,8 @@ def batch_draft_context(lookup, conn, owner, ids, secret, *, topic):
             select id::text, question_json->>'item_id', question_json->>'stem', topic, status,
                    (select string_agg(o->>'text', ' | ') from jsonb_array_elements(question_json->'options') o
                      where question_json->'key' ? (o->>'id')),
-                   question_json->>'reasoning_level'
+                   coalesce(screening_json->'stages'->'editorial_quality'->'audit'->>'reasoning_level',
+                            question_json->>'reasoning_level')
             from source_library_staging.generated_question_drafts_v2
             where owner_uid=%s::uuid and status='approved_for_bank' and question_format='MC'
               and not (id=any(%s::uuid[]))

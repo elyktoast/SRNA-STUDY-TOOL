@@ -106,3 +106,32 @@ class QuestionTaskPlanTests(unittest.TestCase):
         from item_mc_batch_v2 import plan_question_task, APPLICATION_TASKS
         tasks = {plan_question_task(["application"] * 0, n)[1] for n in range(len(APPLICATION_TASKS))}
         self.assertEqual(len(tasks), len(APPLICATION_TASKS))
+
+
+class AuditTests(unittest.TestCase):
+    def auditor(self, flags=None, level="application", difficulty=7):
+        from item_board_quality_v2 import AUDIT_CRITERIA
+        flags = flags or {}
+        def review(request):
+            assert request["step"] == "audit_review" and request["key"] == ["B"]
+            return {"checks": {k: ("flag" if k in flags else "pass") for k in AUDIT_CRITERIA},
+                    "findings": [{"criterion": k, "reason": v} for k, v in flags.items()],
+                    "reasoning_level": level, "difficulty": difficulty}
+        return review
+
+    def test_clean_audit_records_independent_label(self):
+        result = editorial(item(), reviewer_with({}), auditor=self.auditor(level="recall", difficulty=4))
+        self.assertEqual(result["audit"]["status"], "pass")
+        self.assertEqual((result["audit"]["reasoning_level"], result["audit"]["difficulty"]), ("recall", 4))
+
+    def test_audit_flags_hold_the_item(self):
+        result = editorial(item(), reviewer_with({}), auditor=self.auditor({"no_throwaway": "Choice D is unrelated."}))
+        self.assertEqual(result["status"], "flag")
+        self.assertIn("R-20.3", [i["rule_id"] for i in result["issues"]])
+
+    def test_unfinished_audit_never_passes(self):
+        def broken(request):
+            raise RuntimeError("down")
+        result = editorial(item(), reviewer_with({}), auditor=broken)
+        self.assertNotEqual(result["status"], "pass")
+        self.assertEqual(result["audit"]["status"], "pending")

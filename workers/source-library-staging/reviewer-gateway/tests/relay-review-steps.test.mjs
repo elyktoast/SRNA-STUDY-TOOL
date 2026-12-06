@@ -1077,3 +1077,23 @@ test('weak solver is a separate opt-in model that returns one key',async()=>{
   assert.equal((await gateway.fetch(request('weak_solve',reviewer,weakStep),config)).status,400);
  }finally{globalThis.fetch=original;}
 });
+
+test('the independent auditor runs on Workers AI with its own model',async()=>{
+ const original=globalThis.fetch;
+ const calls=[];
+ globalThis.fetch=async(url,options)=>{calls.push({host:new URL(url).hostname,path:new URL(url).pathname,body:JSON.parse(options.body)});
+  return Response.json({choices:[{message:{content:'{"checks":{}}'},finish_reason:'stop'}]});};
+ const auditor='deepseek-ai/deepseek-v4.1-flash-1017';
+ const config={...fallbackEnv,AI_AUDIT_OPT_IN:'true',AI_AUDITOR_MODEL:auditor};
+ const auditStep={independent:true};
+ try{
+  assert.equal((await gateway.fetch(request('audit_review',auditor,auditStep),config)).status,200);
+  assert.equal(calls[0].host,'api.cloudflare.com');
+  assert.match(calls[0].path,/\/ai\/v1\/chat\/completions$/);
+  assert.equal(calls[0].body.model,'@cf/'+auditor);
+  assert.equal(calls[0].body.reasoning_effort,'none');
+  // Off unless opted in; never the reviewer model.
+  assert.equal((await gateway.fetch(request('audit_review',auditor,auditStep),fallbackEnv)).status,400);
+  assert.equal((await gateway.fetch(request('audit_review',reviewer,auditStep),{...config,AI_AUDITOR_MODEL:reviewer})).status,400);
+ }finally{globalThis.fetch=original;}
+});

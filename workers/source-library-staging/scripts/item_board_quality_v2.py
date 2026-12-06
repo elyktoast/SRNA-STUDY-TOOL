@@ -181,6 +181,55 @@ def classification_mismatch_issues(item):
     return []
 
 
+# Goals step 7: the independent auditor applies the master-rules distractor
+# audit (sections 32 and 35) and labels reasoning level and difficulty itself.
+AUDIT_CRITERIA = {
+    "topic_locked": ("R-20.1", "options"),
+    "narrow_concept": ("R-20.2", "options"),
+    "no_throwaway": ("R-20.3", "options"),
+    "needs_knowledge": ("R-20.4", "options"),
+    "parallel": ("R-20.5", "options"),
+    "specificity": ("R-20.6", "options"),
+    "single_best": ("R-20.7", "options"),
+}
+
+
+def audit(item, auditor):
+    """Independent audit. Returns a report whose status is pass, flag, skipped or pending."""
+    if auditor is None or item.get("format") != "MC":
+        return {"status": "skipped", "issues": []}
+    try:
+        options = [{"id": o["id"], "text": o["text"]} for o in item["options"]]
+        mapping = item.get("distractor_evidence") or {}
+        explanations = {o["id"]: str((mapping.get(o["id"]) or {}).get("explanation") or "") for o in options}
+        response = auditor({"step": "audit_review", "rules_version": "2.0", "auto_publish": False,
+                            "independent": True, "format": "MC", "stem": item["stem"], "options": options,
+                            "key": list(item["key"]), "option_explanations": explanations})
+        if (not isinstance(response, dict)
+                or set(response) != {"checks", "findings", "reasoning_level", "difficulty"}
+                or not isinstance(response["checks"], dict) or set(response["checks"]) != set(AUDIT_CRITERIA)
+                or any(v not in ("pass", "flag") for v in response["checks"].values())
+                or response["reasoning_level"] not in ("recall", "application", "analysis")
+                or type(response["difficulty"]) is not int or not 1 <= response["difficulty"] <= 10
+                or not isinstance(response["findings"], list)):
+            raise ValueError("Incomplete independent audit")
+        findings = {}
+        for f in response["findings"]:
+            if (not isinstance(f, dict) or set(f) != {"criterion", "reason"} or f["criterion"] not in AUDIT_CRITERIA
+                    or f["criterion"] in findings or not isinstance(f["reason"], str) or not 1 <= len(f["reason"]) <= 300):
+                raise ValueError("Invalid audit finding")
+            findings[f["criterion"]] = f["reason"]
+        if set(findings) != {k for k, v in response["checks"].items() if v == "flag"}:
+            raise ValueError("Audit finding coverage mismatch")
+    except Exception as exc:
+        rule = getattr(exc, "rule", "REVIEW_RESPONSE_INVALID")
+        return {"status": "pending", "issues": [], "provider_rule": rule}
+    issues = [{"rule_id": AUDIT_CRITERIA[k][0], "field": AUDIT_CRITERIA[k][1], "message": "Audit: " + v}
+              for k, v in findings.items()]
+    return {"status": "flag" if issues else "pass", "issues": issues, "checks": dict(response["checks"]),
+            "reasoning_level": response["reasoning_level"], "difficulty": response["difficulty"]}
+
+
 def weak_solve_issues(item, weak_solver):
     """Goals step 6: a small model answering at a glance should miss an application question.
 
@@ -206,7 +255,24 @@ def weak_solve_issues(item, weak_solver):
     return [], {"status": "pass", "answered_correctly": False}
 
 
-def editorial(item, reviewer, *, counterfactual_reviewer=None, selected_topic=None, weak_solver=None):
+def editorial(item, reviewer, *, counterfactual_reviewer=None, selected_topic=None, weak_solver=None, auditor=None):
+    report = _editorial(item, reviewer, counterfactual_reviewer=counterfactual_reviewer,
+                        selected_topic=selected_topic, weak_solver=weak_solver)
+    if auditor is None:
+        return report
+    result = audit(item, auditor)
+    report = {**report, "audit": result}
+    if result["status"] == "flag":
+        report["issues"] = report["issues"] + result["issues"]
+        report["status"] = "flag"
+    elif result["status"] == "pending" and report["status"] == "pass":
+        # An unfinished audit never counts as a pass.
+        report["status"] = "pending"
+        report.setdefault("provider_rule", result.get("provider_rule"))
+    return report
+
+
+def _editorial(item, reviewer, *, counterfactual_reviewer=None, selected_topic=None, weak_solver=None):
     pending = {"status": "pending", "issues": [], "can_publish": False,
                "human_review_required": True, "clinical_truth_verified": False}
     weak_issues, weak_report = weak_solve_issues(item, weak_solver)
@@ -348,7 +414,7 @@ def stamp_checks(item, screening):
     stage_rules = {"schema": ["R-15"], "deterministic_text": ["R-6.8", "R-6.10", "R-2.8", "R-8.4"],
         "blind_model": ["R-12.1"], "explanation_evidence": ["R-2.4"],
         "independent_option_evidence": ["R-2.1", "R-2.4"], "duplicates": ["R-12.9"],
-        "editorial_quality": [v[0] for v in CRITERIA.values()] + ["R-1.4"], "options_only": ["R-12.2"]}
+        "editorial_quality": [v[0] for v in CRITERIA.values()] + ["R-1.4"] + [v[0] for v in AUDIT_CRITERIA.values()], "options_only": ["R-12.2"]}
     statuses = {}
     for name, rules in stage_rules.items():
         stage = screening.get("stages", {}).get(name, {})

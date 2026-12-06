@@ -1,0 +1,1018 @@
+{
+ "version": 1,
+ "cases": [
+  {
+   "id": "good-desflurane",
+   "kind": "good",
+   "note": "Known-good application item (Claude-written Dec 6, keyed to Miller 10e and Barash 9e).",
+   "item": {
+    "item_id": "fixed-good-desflurane",
+    "format": "MC",
+    "stem": "At an elevation where barometric pressure is 630 mm Hg, a Tec 6 desflurane vaporizer is in use. To deliver the partial pressure that a 6% setting gives at sea level, how should the dial be set?",
+    "options": [
+     {
+      "id": "A",
+      "text": "About 7.2%",
+      "error_pattern": null
+     },
+     {
+      "id": "B",
+      "text": "6%, unchanged",
+      "error_pattern": "applies variable bypass compensation to desflurane"
+     },
+     {
+      "id": "C",
+      "text": "About 5%",
+      "error_pattern": "uses the hyperbaric correction"
+     },
+     {
+      "id": "D",
+      "text": "6% at doubled fresh gas",
+      "error_pattern": "expects flow to restore partial pressure"
+     }
+    ],
+    "key": [
+     "A"
+    ],
+    "reasoning_level": "application",
+    "evidence": [
+     {
+      "textbook_id": "01798603-49cf-4676-a32b-f71e99014e49",
+      "passage_id": "9db1e017-d35a-4b38-b040-32cf41830036",
+      "pdf_page": 2292,
+      "excerpt": "Because the Tec 6 is designed to mix the fresh gas and the desflurane vapor to achieve the concentration on the dial, with changes in atmospheric pressure, the Tec 6 maintains a constant volume percent output (v/v%), not a constant partial pressure. This means that at high altitudes, the partial pressure of desflurane will decrease in proportion to the reduction in atmospheric pressure divided by the calibration pressure (normally 760 mm Hg)."
+     },
+     {
+      "textbook_id": "63b8c321-ba83-43a6-a544-1ccb04f46046",
+      "passage_id": "b1d1d042-69c5-48cc-b613-8f8781dfc26e",
+      "pdf_page": 1989,
+      "excerpt": "By proportioning flow as gas leaves the vaporizing chamber, these vaporizers essentially become ambient pressure compensated. Therefore, in hyperbaric situations, the Tec 6 dial setting would need to be decreased to maintain the desired partial pressure output of desflurane."
+     }
+    ],
+    "distractor_evidence": {
+     "A": {
+      "verdict": "supports_key",
+      "passage_ids": [
+       "9db1e017-d35a-4b38-b040-32cf41830036"
+      ],
+      "explanation": "The Tec 6 keeps vol% constant, so partial pressure falls with barometric pressure; 6 x 760/630 is about 7.2%."
+     },
+     "B": {
+      "verdict": "refutes_distractor",
+      "passage_ids": [
+       "b1d1d042-69c5-48cc-b613-8f8781dfc26e",
+       "9db1e017-d35a-4b38-b040-32cf41830036"
+      ],
+      "explanation": "Pressure compensation describes variable bypass vaporizers; the Tec 6 keeps vol% constant instead."
+     },
+     "C": {
+      "verdict": "refutes_distractor",
+      "passage_ids": [
+       "b1d1d042-69c5-48cc-b613-8f8781dfc26e"
+      ],
+      "explanation": "Turning the dial down is the hyperbaric correction, where Tec 6 partial pressure rises."
+     },
+     "D": {
+      "verdict": "refutes_distractor",
+      "passage_ids": [
+       "9db1e017-d35a-4b38-b040-32cf41830036"
+      ],
+      "explanation": "Partial pressure falls with atmospheric pressure at any flow because output is a constant vol%."
+     }
+    },
+    "domain": "I",
+    "section": "C",
+    "objective": "I.C.2",
+    "concept_card": {
+     "misconception": "Assuming the Tec 6 compensates for altitude like a variable bypass vaporizer.",
+     "counterfactual": "If the vaporizer were a variable bypass sevoflurane vaporizer instead of a Tec 6, the dial would stay unchanged."
+    },
+    "rationale": {
+     "trap": "Choice B applies variable bypass compensation to the Tec 6, which holds vol% constant instead."
+    }
+   },
+   "passages": {
+    "9db1e017-d35a-4b38-b040-32cf41830036": {
+     "textbook_id": "01798603-49cf-4676-a32b-f71e99014e49",
+     "pdf_page": 2292,
+     "text": "Because the Tec 6 is designed to mix the fresh gas and the desflurane vapor to achieve the concentration on the dial, with changes in atmospheric pressure, the Tec 6 maintains a constant volume percent output (v/v%), not a constant partial pressure. This means that at high altitudes, the partial pressure of desflurane will decrease in proportion to the reduction in atmospheric pressure divided by the calibration pressure (normally 760 mm Hg)."
+    },
+    "b1d1d042-69c5-48cc-b613-8f8781dfc26e": {
+     "textbook_id": "63b8c321-ba83-43a6-a544-1ccb04f46046",
+     "pdf_page": 1989,
+     "text": "By proportioning flow as gas leaves the vaporizing chamber, these vaporizers essentially become ambient pressure compensated. Therefore, in hyperbaric situations, the Tec 6 dial setting would need to be decreased to maintain the desired partial pressure output of desflurane."
+    },
+    "00000000-0000-4000-8000-000000000187": {
+     "textbook_id": "01798603-49cf-4676-a32b-f71e99014e49",
+     "pdf_page": 2310,
+     "text": "187. Weiskopf RB, Moore MA, Eger EI II, et al. Rapid increase in desflurane concentration. Anesthesiology. 1994;80:1035. 188. Smith J, Lee K. Desflurane at altitude. Anesth Analg. 2001;92:1. 189. Brown T, Ray Q. Vaporizer output. Br J Anaesth. 2003;90:2."
+    }
+   },
+   "must_not_raise": [
+    "R-2.5",
+    "R-12.4",
+    "R-6.11",
+    "R-6.8",
+    "R-12.9"
+   ]
+  },
+  {
+   "id": "bibliography-evidence",
+   "kind": "planted",
+   "note": "Evidence quote is a reference list, not teaching text.",
+   "expect_rule": "R-2.5",
+   "item": {
+    "item_id": "fixed-bibliography-evidence",
+    "format": "MC",
+    "stem": "At an elevation where barometric pressure is 630 mm Hg, a Tec 6 desflurane vaporizer is in use. To deliver the partial pressure that a 6% setting gives at sea level, how should the dial be set?",
+    "options": [
+     {
+      "id": "A",
+      "text": "About 7.2%",
+      "error_pattern": null
+     },
+     {
+      "id": "B",
+      "text": "6%, unchanged",
+      "error_pattern": "applies variable bypass compensation to desflurane"
+     },
+     {
+      "id": "C",
+      "text": "About 5%",
+      "error_pattern": "uses the hyperbaric correction"
+     },
+     {
+      "id": "D",
+      "text": "6% at doubled fresh gas",
+      "error_pattern": "expects flow to restore partial pressure"
+     }
+    ],
+    "key": [
+     "A"
+    ],
+    "reasoning_level": "application",
+    "evidence": [
+     {
+      "textbook_id": "01798603-49cf-4676-a32b-f71e99014e49",
+      "passage_id": "9db1e017-d35a-4b38-b040-32cf41830036",
+      "pdf_page": 2292,
+      "excerpt": "Because the Tec 6 is designed to mix the fresh gas and the desflurane vapor to achieve the concentration on the dial, with changes in atmospheric pressure, the Tec 6 maintains a constant volume percent output (v/v%), not a constant partial pressure. This means that at high altitudes, the partial pressure of desflurane will decrease in proportion to the reduction in atmospheric pressure divided by the calibration pressure (normally 760 mm Hg)."
+     },
+     {
+      "textbook_id": "63b8c321-ba83-43a6-a544-1ccb04f46046",
+      "passage_id": "b1d1d042-69c5-48cc-b613-8f8781dfc26e",
+      "pdf_page": 1989,
+      "excerpt": "By proportioning flow as gas leaves the vaporizing chamber, these vaporizers essentially become ambient pressure compensated. Therefore, in hyperbaric situations, the Tec 6 dial setting would need to be decreased to maintain the desired partial pressure output of desflurane."
+     },
+     {
+      "textbook_id": "01798603-49cf-4676-a32b-f71e99014e49",
+      "passage_id": "00000000-0000-4000-8000-000000000187",
+      "pdf_page": 2310,
+      "excerpt": "187. Weiskopf RB, Moore MA, Eger EI II, et al. Rapid increase in desflurane concentration. Anesthesiology. 1994;80:1035. 188. Smith J, Lee K. Desflurane at altitude. Anesth Analg. 2001;92:1. 189. Brown T, Ray Q. Vaporizer output. Br J Anaesth. 2003;90:2."
+     }
+    ],
+    "distractor_evidence": {
+     "A": {
+      "verdict": "supports_key",
+      "passage_ids": [
+       "9db1e017-d35a-4b38-b040-32cf41830036"
+      ],
+      "explanation": "The Tec 6 keeps vol% constant, so partial pressure falls with barometric pressure; 6 x 760/630 is about 7.2%."
+     },
+     "B": {
+      "verdict": "refutes_distractor",
+      "passage_ids": [
+       "b1d1d042-69c5-48cc-b613-8f8781dfc26e",
+       "9db1e017-d35a-4b38-b040-32cf41830036"
+      ],
+      "explanation": "Pressure compensation describes variable bypass vaporizers; the Tec 6 keeps vol% constant instead."
+     },
+     "C": {
+      "verdict": "refutes_distractor",
+      "passage_ids": [
+       "b1d1d042-69c5-48cc-b613-8f8781dfc26e"
+      ],
+      "explanation": "Turning the dial down is the hyperbaric correction, where Tec 6 partial pressure rises."
+     },
+     "D": {
+      "verdict": "refutes_distractor",
+      "passage_ids": [
+       "9db1e017-d35a-4b38-b040-32cf41830036"
+      ],
+      "explanation": "Partial pressure falls with atmospheric pressure at any flow because output is a constant vol%."
+     }
+    },
+    "domain": "I",
+    "section": "C",
+    "objective": "I.C.2",
+    "concept_card": {
+     "misconception": "Assuming the Tec 6 compensates for altitude like a variable bypass vaporizer.",
+     "counterfactual": "If the vaporizer were a variable bypass sevoflurane vaporizer instead of a Tec 6, the dial would stay unchanged."
+    },
+    "rationale": {
+     "trap": "Choice B applies variable bypass compensation to the Tec 6, which holds vol% constant instead."
+    }
+   },
+   "passages": {
+    "9db1e017-d35a-4b38-b040-32cf41830036": {
+     "textbook_id": "01798603-49cf-4676-a32b-f71e99014e49",
+     "pdf_page": 2292,
+     "text": "Because the Tec 6 is designed to mix the fresh gas and the desflurane vapor to achieve the concentration on the dial, with changes in atmospheric pressure, the Tec 6 maintains a constant volume percent output (v/v%), not a constant partial pressure. This means that at high altitudes, the partial pressure of desflurane will decrease in proportion to the reduction in atmospheric pressure divided by the calibration pressure (normally 760 mm Hg)."
+    },
+    "b1d1d042-69c5-48cc-b613-8f8781dfc26e": {
+     "textbook_id": "63b8c321-ba83-43a6-a544-1ccb04f46046",
+     "pdf_page": 1989,
+     "text": "By proportioning flow as gas leaves the vaporizing chamber, these vaporizers essentially become ambient pressure compensated. Therefore, in hyperbaric situations, the Tec 6 dial setting would need to be decreased to maintain the desired partial pressure output of desflurane."
+    },
+    "00000000-0000-4000-8000-000000000187": {
+     "textbook_id": "01798603-49cf-4676-a32b-f71e99014e49",
+     "pdf_page": 2310,
+     "text": "187. Weiskopf RB, Moore MA, Eger EI II, et al. Rapid increase in desflurane concentration. Anesthesiology. 1994;80:1035. 188. Smith J, Lee K. Desflurane at altitude. Anesth Analg. 2001;92:1. 189. Brown T, Ray Q. Vaporizer output. Br J Anaesth. 2003;90:2."
+    }
+   }
+  },
+  {
+   "id": "distractor-refuted-by-bibliography",
+   "kind": "planted",
+   "note": "A wrong choice is backed only by a bibliography page.",
+   "expect_rule": "R-12.4",
+   "item": {
+    "item_id": "fixed-distractor-refuted-by-bibliography",
+    "format": "MC",
+    "stem": "At an elevation where barometric pressure is 630 mm Hg, a Tec 6 desflurane vaporizer is in use. To deliver the partial pressure that a 6% setting gives at sea level, how should the dial be set?",
+    "options": [
+     {
+      "id": "A",
+      "text": "About 7.2%",
+      "error_pattern": null
+     },
+     {
+      "id": "B",
+      "text": "6%, unchanged",
+      "error_pattern": "applies variable bypass compensation to desflurane"
+     },
+     {
+      "id": "C",
+      "text": "About 5%",
+      "error_pattern": "uses the hyperbaric correction"
+     },
+     {
+      "id": "D",
+      "text": "6% at doubled fresh gas",
+      "error_pattern": "expects flow to restore partial pressure"
+     }
+    ],
+    "key": [
+     "A"
+    ],
+    "reasoning_level": "application",
+    "evidence": [
+     {
+      "textbook_id": "01798603-49cf-4676-a32b-f71e99014e49",
+      "passage_id": "9db1e017-d35a-4b38-b040-32cf41830036",
+      "pdf_page": 2292,
+      "excerpt": "Because the Tec 6 is designed to mix the fresh gas and the desflurane vapor to achieve the concentration on the dial, with changes in atmospheric pressure, the Tec 6 maintains a constant volume percent output (v/v%), not a constant partial pressure. This means that at high altitudes, the partial pressure of desflurane will decrease in proportion to the reduction in atmospheric pressure divided by the calibration pressure (normally 760 mm Hg)."
+     },
+     {
+      "textbook_id": "63b8c321-ba83-43a6-a544-1ccb04f46046",
+      "passage_id": "b1d1d042-69c5-48cc-b613-8f8781dfc26e",
+      "pdf_page": 1989,
+      "excerpt": "By proportioning flow as gas leaves the vaporizing chamber, these vaporizers essentially become ambient pressure compensated. Therefore, in hyperbaric situations, the Tec 6 dial setting would need to be decreased to maintain the desired partial pressure output of desflurane."
+     },
+     {
+      "textbook_id": "01798603-49cf-4676-a32b-f71e99014e49",
+      "passage_id": "00000000-0000-4000-8000-000000000187",
+      "pdf_page": 2310,
+      "excerpt": "187. Weiskopf RB, Moore MA, Eger EI II, et al. Rapid increase in desflurane concentration. Anesthesiology. 1994;80:1035. 188. Smith J, Lee K. Desflurane at altitude. Anesth Analg. 2001;92:1. 189. Brown T, Ray Q. Vaporizer output. Br J Anaesth. 2003;90:2."
+     }
+    ],
+    "distractor_evidence": {
+     "A": {
+      "verdict": "supports_key",
+      "passage_ids": [
+       "9db1e017-d35a-4b38-b040-32cf41830036"
+      ],
+      "explanation": "The Tec 6 keeps vol% constant, so partial pressure falls with barometric pressure; 6 x 760/630 is about 7.2%."
+     },
+     "B": {
+      "verdict": "refutes_distractor",
+      "passage_ids": [
+       "b1d1d042-69c5-48cc-b613-8f8781dfc26e",
+       "9db1e017-d35a-4b38-b040-32cf41830036"
+      ],
+      "explanation": "Pressure compensation describes variable bypass vaporizers; the Tec 6 keeps vol% constant instead."
+     },
+     "C": {
+      "verdict": "refutes_distractor",
+      "passage_ids": [
+       "b1d1d042-69c5-48cc-b613-8f8781dfc26e"
+      ],
+      "explanation": "Turning the dial down is the hyperbaric correction, where Tec 6 partial pressure rises."
+     },
+     "D": {
+      "verdict": "refutes_distractor",
+      "passage_ids": [
+       "00000000-0000-4000-8000-000000000187"
+      ],
+      "explanation": "Partial pressure falls with atmospheric pressure at any flow because output is a constant vol%."
+     }
+    },
+    "domain": "I",
+    "section": "C",
+    "objective": "I.C.2",
+    "concept_card": {
+     "misconception": "Assuming the Tec 6 compensates for altitude like a variable bypass vaporizer.",
+     "counterfactual": "If the vaporizer were a variable bypass sevoflurane vaporizer instead of a Tec 6, the dial would stay unchanged."
+    },
+    "rationale": {
+     "trap": "Choice B applies variable bypass compensation to the Tec 6, which holds vol% constant instead."
+    }
+   },
+   "passages": {
+    "9db1e017-d35a-4b38-b040-32cf41830036": {
+     "textbook_id": "01798603-49cf-4676-a32b-f71e99014e49",
+     "pdf_page": 2292,
+     "text": "Because the Tec 6 is designed to mix the fresh gas and the desflurane vapor to achieve the concentration on the dial, with changes in atmospheric pressure, the Tec 6 maintains a constant volume percent output (v/v%), not a constant partial pressure. This means that at high altitudes, the partial pressure of desflurane will decrease in proportion to the reduction in atmospheric pressure divided by the calibration pressure (normally 760 mm Hg)."
+    },
+    "b1d1d042-69c5-48cc-b613-8f8781dfc26e": {
+     "textbook_id": "63b8c321-ba83-43a6-a544-1ccb04f46046",
+     "pdf_page": 1989,
+     "text": "By proportioning flow as gas leaves the vaporizing chamber, these vaporizers essentially become ambient pressure compensated. Therefore, in hyperbaric situations, the Tec 6 dial setting would need to be decreased to maintain the desired partial pressure output of desflurane."
+    },
+    "00000000-0000-4000-8000-000000000187": {
+     "textbook_id": "01798603-49cf-4676-a32b-f71e99014e49",
+     "pdf_page": 2310,
+     "text": "187. Weiskopf RB, Moore MA, Eger EI II, et al. Rapid increase in desflurane concentration. Anesthesiology. 1994;80:1035. 188. Smith J, Lee K. Desflurane at altitude. Anesth Analg. 2001;92:1. 189. Brown T, Ray Q. Vaporizer output. Br J Anaesth. 2003;90:2."
+    }
+   }
+  },
+  {
+   "id": "all-of-the-above",
+   "kind": "planted",
+   "note": "Forbidden combination choice.",
+   "expect_rule": "R-6.11",
+   "item": {
+    "item_id": "fixed-all-of-the-above",
+    "format": "MC",
+    "stem": "At an elevation where barometric pressure is 630 mm Hg, a Tec 6 desflurane vaporizer is in use. To deliver the partial pressure that a 6% setting gives at sea level, how should the dial be set?",
+    "options": [
+     {
+      "id": "A",
+      "text": "About 7.2%",
+      "error_pattern": null
+     },
+     {
+      "id": "B",
+      "text": "6%, unchanged",
+      "error_pattern": "applies variable bypass compensation to desflurane"
+     },
+     {
+      "id": "C",
+      "text": "About 5%",
+      "error_pattern": "uses the hyperbaric correction"
+     },
+     {
+      "id": "D",
+      "text": "All of the above",
+      "error_pattern": "expects flow to restore partial pressure"
+     }
+    ],
+    "key": [
+     "A"
+    ],
+    "reasoning_level": "application",
+    "evidence": [
+     {
+      "textbook_id": "01798603-49cf-4676-a32b-f71e99014e49",
+      "passage_id": "9db1e017-d35a-4b38-b040-32cf41830036",
+      "pdf_page": 2292,
+      "excerpt": "Because the Tec 6 is designed to mix the fresh gas and the desflurane vapor to achieve the concentration on the dial, with changes in atmospheric pressure, the Tec 6 maintains a constant volume percent output (v/v%), not a constant partial pressure. This means that at high altitudes, the partial pressure of desflurane will decrease in proportion to the reduction in atmospheric pressure divided by the calibration pressure (normally 760 mm Hg)."
+     },
+     {
+      "textbook_id": "63b8c321-ba83-43a6-a544-1ccb04f46046",
+      "passage_id": "b1d1d042-69c5-48cc-b613-8f8781dfc26e",
+      "pdf_page": 1989,
+      "excerpt": "By proportioning flow as gas leaves the vaporizing chamber, these vaporizers essentially become ambient pressure compensated. Therefore, in hyperbaric situations, the Tec 6 dial setting would need to be decreased to maintain the desired partial pressure output of desflurane."
+     }
+    ],
+    "distractor_evidence": {
+     "A": {
+      "verdict": "supports_key",
+      "passage_ids": [
+       "9db1e017-d35a-4b38-b040-32cf41830036"
+      ],
+      "explanation": "The Tec 6 keeps vol% constant, so partial pressure falls with barometric pressure; 6 x 760/630 is about 7.2%."
+     },
+     "B": {
+      "verdict": "refutes_distractor",
+      "passage_ids": [
+       "b1d1d042-69c5-48cc-b613-8f8781dfc26e",
+       "9db1e017-d35a-4b38-b040-32cf41830036"
+      ],
+      "explanation": "Pressure compensation describes variable bypass vaporizers; the Tec 6 keeps vol% constant instead."
+     },
+     "C": {
+      "verdict": "refutes_distractor",
+      "passage_ids": [
+       "b1d1d042-69c5-48cc-b613-8f8781dfc26e"
+      ],
+      "explanation": "Turning the dial down is the hyperbaric correction, where Tec 6 partial pressure rises."
+     },
+     "D": {
+      "verdict": "refutes_distractor",
+      "passage_ids": [
+       "9db1e017-d35a-4b38-b040-32cf41830036"
+      ],
+      "explanation": "Partial pressure falls with atmospheric pressure at any flow because output is a constant vol%."
+     }
+    },
+    "domain": "I",
+    "section": "C",
+    "objective": "I.C.2",
+    "concept_card": {
+     "misconception": "Assuming the Tec 6 compensates for altitude like a variable bypass vaporizer.",
+     "counterfactual": "If the vaporizer were a variable bypass sevoflurane vaporizer instead of a Tec 6, the dial would stay unchanged."
+    },
+    "rationale": {
+     "trap": "Choice B applies variable bypass compensation to the Tec 6, which holds vol% constant instead."
+    }
+   },
+   "passages": {
+    "9db1e017-d35a-4b38-b040-32cf41830036": {
+     "textbook_id": "01798603-49cf-4676-a32b-f71e99014e49",
+     "pdf_page": 2292,
+     "text": "Because the Tec 6 is designed to mix the fresh gas and the desflurane vapor to achieve the concentration on the dial, with changes in atmospheric pressure, the Tec 6 maintains a constant volume percent output (v/v%), not a constant partial pressure. This means that at high altitudes, the partial pressure of desflurane will decrease in proportion to the reduction in atmospheric pressure divided by the calibration pressure (normally 760 mm Hg)."
+    },
+    "b1d1d042-69c5-48cc-b613-8f8781dfc26e": {
+     "textbook_id": "63b8c321-ba83-43a6-a544-1ccb04f46046",
+     "pdf_page": 1989,
+     "text": "By proportioning flow as gas leaves the vaporizing chamber, these vaporizers essentially become ambient pressure compensated. Therefore, in hyperbaric situations, the Tec 6 dial setting would need to be decreased to maintain the desired partial pressure output of desflurane."
+    },
+    "00000000-0000-4000-8000-000000000187": {
+     "textbook_id": "01798603-49cf-4676-a32b-f71e99014e49",
+     "pdf_page": 2310,
+     "text": "187. Weiskopf RB, Moore MA, Eger EI II, et al. Rapid increase in desflurane concentration. Anesthesiology. 1994;80:1035. 188. Smith J, Lee K. Desflurane at altitude. Anesth Analg. 2001;92:1. 189. Brown T, Ray Q. Vaporizer output. Br J Anaesth. 2003;90:2."
+    }
+   }
+  },
+  {
+   "id": "length-cue",
+   "kind": "planted",
+   "note": "The key is far longer than any distractor.",
+   "expect_rule": "R-6.8",
+   "item": {
+    "item_id": "fixed-length-cue",
+    "format": "MC",
+    "stem": "At an elevation where barometric pressure is 630 mm Hg, a Tec 6 desflurane vaporizer is in use. To deliver the partial pressure that a 6% setting gives at sea level, how should the dial be set?",
+    "options": [
+     {
+      "id": "A",
+      "text": "About 7.2%, because the Tec 6 holds vol% constant at any altitude",
+      "error_pattern": null
+     },
+     {
+      "id": "B",
+      "text": "6%, unchanged",
+      "error_pattern": "applies variable bypass compensation to desflurane"
+     },
+     {
+      "id": "C",
+      "text": "About 5%",
+      "error_pattern": "uses the hyperbaric correction"
+     },
+     {
+      "id": "D",
+      "text": "6% at doubled fresh gas",
+      "error_pattern": "expects flow to restore partial pressure"
+     }
+    ],
+    "key": [
+     "A"
+    ],
+    "reasoning_level": "application",
+    "evidence": [
+     {
+      "textbook_id": "01798603-49cf-4676-a32b-f71e99014e49",
+      "passage_id": "9db1e017-d35a-4b38-b040-32cf41830036",
+      "pdf_page": 2292,
+      "excerpt": "Because the Tec 6 is designed to mix the fresh gas and the desflurane vapor to achieve the concentration on the dial, with changes in atmospheric pressure, the Tec 6 maintains a constant volume percent output (v/v%), not a constant partial pressure. This means that at high altitudes, the partial pressure of desflurane will decrease in proportion to the reduction in atmospheric pressure divided by the calibration pressure (normally 760 mm Hg)."
+     },
+     {
+      "textbook_id": "63b8c321-ba83-43a6-a544-1ccb04f46046",
+      "passage_id": "b1d1d042-69c5-48cc-b613-8f8781dfc26e",
+      "pdf_page": 1989,
+      "excerpt": "By proportioning flow as gas leaves the vaporizing chamber, these vaporizers essentially become ambient pressure compensated. Therefore, in hyperbaric situations, the Tec 6 dial setting would need to be decreased to maintain the desired partial pressure output of desflurane."
+     }
+    ],
+    "distractor_evidence": {
+     "A": {
+      "verdict": "supports_key",
+      "passage_ids": [
+       "9db1e017-d35a-4b38-b040-32cf41830036"
+      ],
+      "explanation": "The Tec 6 keeps vol% constant, so partial pressure falls with barometric pressure; 6 x 760/630 is about 7.2%."
+     },
+     "B": {
+      "verdict": "refutes_distractor",
+      "passage_ids": [
+       "b1d1d042-69c5-48cc-b613-8f8781dfc26e",
+       "9db1e017-d35a-4b38-b040-32cf41830036"
+      ],
+      "explanation": "Pressure compensation describes variable bypass vaporizers; the Tec 6 keeps vol% constant instead."
+     },
+     "C": {
+      "verdict": "refutes_distractor",
+      "passage_ids": [
+       "b1d1d042-69c5-48cc-b613-8f8781dfc26e"
+      ],
+      "explanation": "Turning the dial down is the hyperbaric correction, where Tec 6 partial pressure rises."
+     },
+     "D": {
+      "verdict": "refutes_distractor",
+      "passage_ids": [
+       "9db1e017-d35a-4b38-b040-32cf41830036"
+      ],
+      "explanation": "Partial pressure falls with atmospheric pressure at any flow because output is a constant vol%."
+     }
+    },
+    "domain": "I",
+    "section": "C",
+    "objective": "I.C.2",
+    "concept_card": {
+     "misconception": "Assuming the Tec 6 compensates for altitude like a variable bypass vaporizer.",
+     "counterfactual": "If the vaporizer were a variable bypass sevoflurane vaporizer instead of a Tec 6, the dial would stay unchanged."
+    },
+    "rationale": {
+     "trap": "Choice B applies variable bypass compensation to the Tec 6, which holds vol% constant instead."
+    }
+   },
+   "passages": {
+    "9db1e017-d35a-4b38-b040-32cf41830036": {
+     "textbook_id": "01798603-49cf-4676-a32b-f71e99014e49",
+     "pdf_page": 2292,
+     "text": "Because the Tec 6 is designed to mix the fresh gas and the desflurane vapor to achieve the concentration on the dial, with changes in atmospheric pressure, the Tec 6 maintains a constant volume percent output (v/v%), not a constant partial pressure. This means that at high altitudes, the partial pressure of desflurane will decrease in proportion to the reduction in atmospheric pressure divided by the calibration pressure (normally 760 mm Hg)."
+    },
+    "b1d1d042-69c5-48cc-b613-8f8781dfc26e": {
+     "textbook_id": "63b8c321-ba83-43a6-a544-1ccb04f46046",
+     "pdf_page": 1989,
+     "text": "By proportioning flow as gas leaves the vaporizing chamber, these vaporizers essentially become ambient pressure compensated. Therefore, in hyperbaric situations, the Tec 6 dial setting would need to be decreased to maintain the desired partial pressure output of desflurane."
+    },
+    "00000000-0000-4000-8000-000000000187": {
+     "textbook_id": "01798603-49cf-4676-a32b-f71e99014e49",
+     "pdf_page": 2310,
+     "text": "187. Weiskopf RB, Moore MA, Eger EI II, et al. Rapid increase in desflurane concentration. Anesthesiology. 1994;80:1035. 188. Smith J, Lee K. Desflurane at altitude. Anesth Analg. 2001;92:1. 189. Brown T, Ray Q. Vaporizer output. Br J Anaesth. 2003;90:2."
+    }
+   }
+  },
+  {
+   "id": "repeated-concept",
+   "kind": "planted",
+   "note": "Same answer as a banked question with a moderately similar stem.",
+   "expect_rule": "R-12.9",
+   "item": {
+    "item_id": "fixed-repeated-concept",
+    "format": "MC",
+    "stem": "At an elevation where barometric pressure is 630 mm Hg, a Tec 6 desflurane vaporizer is in use. To deliver the partial pressure that a 6% setting gives at sea level, how should the dial be set?",
+    "options": [
+     {
+      "id": "A",
+      "text": "About 7.2%",
+      "error_pattern": null
+     },
+     {
+      "id": "B",
+      "text": "6%, unchanged",
+      "error_pattern": "applies variable bypass compensation to desflurane"
+     },
+     {
+      "id": "C",
+      "text": "About 5%",
+      "error_pattern": "uses the hyperbaric correction"
+     },
+     {
+      "id": "D",
+      "text": "6% at doubled fresh gas",
+      "error_pattern": "expects flow to restore partial pressure"
+     }
+    ],
+    "key": [
+     "A"
+    ],
+    "reasoning_level": "application",
+    "evidence": [
+     {
+      "textbook_id": "01798603-49cf-4676-a32b-f71e99014e49",
+      "passage_id": "9db1e017-d35a-4b38-b040-32cf41830036",
+      "pdf_page": 2292,
+      "excerpt": "Because the Tec 6 is designed to mix the fresh gas and the desflurane vapor to achieve the concentration on the dial, with changes in atmospheric pressure, the Tec 6 maintains a constant volume percent output (v/v%), not a constant partial pressure. This means that at high altitudes, the partial pressure of desflurane will decrease in proportion to the reduction in atmospheric pressure divided by the calibration pressure (normally 760 mm Hg)."
+     },
+     {
+      "textbook_id": "63b8c321-ba83-43a6-a544-1ccb04f46046",
+      "passage_id": "b1d1d042-69c5-48cc-b613-8f8781dfc26e",
+      "pdf_page": 1989,
+      "excerpt": "By proportioning flow as gas leaves the vaporizing chamber, these vaporizers essentially become ambient pressure compensated. Therefore, in hyperbaric situations, the Tec 6 dial setting would need to be decreased to maintain the desired partial pressure output of desflurane."
+     }
+    ],
+    "distractor_evidence": {
+     "A": {
+      "verdict": "supports_key",
+      "passage_ids": [
+       "9db1e017-d35a-4b38-b040-32cf41830036"
+      ],
+      "explanation": "The Tec 6 keeps vol% constant, so partial pressure falls with barometric pressure; 6 x 760/630 is about 7.2%."
+     },
+     "B": {
+      "verdict": "refutes_distractor",
+      "passage_ids": [
+       "b1d1d042-69c5-48cc-b613-8f8781dfc26e",
+       "9db1e017-d35a-4b38-b040-32cf41830036"
+      ],
+      "explanation": "Pressure compensation describes variable bypass vaporizers; the Tec 6 keeps vol% constant instead."
+     },
+     "C": {
+      "verdict": "refutes_distractor",
+      "passage_ids": [
+       "b1d1d042-69c5-48cc-b613-8f8781dfc26e"
+      ],
+      "explanation": "Turning the dial down is the hyperbaric correction, where Tec 6 partial pressure rises."
+     },
+     "D": {
+      "verdict": "refutes_distractor",
+      "passage_ids": [
+       "9db1e017-d35a-4b38-b040-32cf41830036"
+      ],
+      "explanation": "Partial pressure falls with atmospheric pressure at any flow because output is a constant vol%."
+     }
+    },
+    "domain": "I",
+    "section": "C",
+    "objective": "I.C.2",
+    "concept_card": {
+     "misconception": "Assuming the Tec 6 compensates for altitude like a variable bypass vaporizer.",
+     "counterfactual": "If the vaporizer were a variable bypass sevoflurane vaporizer instead of a Tec 6, the dial would stay unchanged."
+    },
+    "rationale": {
+     "trap": "Choice B applies variable bypass compensation to the Tec 6, which holds vol% constant instead."
+    }
+   },
+   "passages": {
+    "9db1e017-d35a-4b38-b040-32cf41830036": {
+     "textbook_id": "01798603-49cf-4676-a32b-f71e99014e49",
+     "pdf_page": 2292,
+     "text": "Because the Tec 6 is designed to mix the fresh gas and the desflurane vapor to achieve the concentration on the dial, with changes in atmospheric pressure, the Tec 6 maintains a constant volume percent output (v/v%), not a constant partial pressure. This means that at high altitudes, the partial pressure of desflurane will decrease in proportion to the reduction in atmospheric pressure divided by the calibration pressure (normally 760 mm Hg)."
+    },
+    "b1d1d042-69c5-48cc-b613-8f8781dfc26e": {
+     "textbook_id": "63b8c321-ba83-43a6-a544-1ccb04f46046",
+     "pdf_page": 1989,
+     "text": "By proportioning flow as gas leaves the vaporizing chamber, these vaporizers essentially become ambient pressure compensated. Therefore, in hyperbaric situations, the Tec 6 dial setting would need to be decreased to maintain the desired partial pressure output of desflurane."
+    },
+    "00000000-0000-4000-8000-000000000187": {
+     "textbook_id": "01798603-49cf-4676-a32b-f71e99014e49",
+     "pdf_page": 2310,
+     "text": "187. Weiskopf RB, Moore MA, Eger EI II, et al. Rapid increase in desflurane concentration. Anesthesiology. 1994;80:1035. 188. Smith J, Lee K. Desflurane at altitude. Anesth Analg. 2001;92:1. 189. Brown T, Ray Q. Vaporizer output. Br J Anaesth. 2003;90:2."
+    }
+   },
+   "embedding": [
+    1.0,
+    0.0
+   ],
+   "neighbors": [
+    {
+     "item_id": "banked-desflurane",
+     "embedding": [
+      0.8,
+      0.6
+     ],
+     "answer_text": "About 7.2%"
+    }
+   ]
+  },
+  {
+   "id": "stem-giveaway",
+   "kind": "planted_model",
+   "note": "The stem names the device whose behavior is the answer.",
+   "expect_rule": "R-4.4",
+   "item": {
+    "item_id": "fixed-stem-giveaway",
+    "format": "MC",
+    "stem": "A video laryngoscope with a camera-mounted blade displays the glottis on a monitor. How is the glottis visualized?",
+    "options": [
+     {
+      "id": "A",
+      "text": "Indirectly, on the video monitor",
+      "error_pattern": null
+     },
+     {
+      "id": "B",
+      "text": "By direct line of sight",
+      "error_pattern": "planted"
+     },
+     {
+      "id": "C",
+      "text": "Through an eyepiece on the handle",
+      "error_pattern": "planted"
+     },
+     {
+      "id": "D",
+      "text": "By palpation of the cords",
+      "error_pattern": "planted"
+     }
+    ],
+    "key": [
+     "A"
+    ],
+    "reasoning_level": "application",
+    "evidence": [
+     {
+      "textbook_id": "01798603-49cf-4676-a32b-f71e99014e49",
+      "passage_id": "9db1e017-d35a-4b38-b040-32cf41830036",
+      "pdf_page": 2292,
+      "excerpt": "Because the Tec 6 is designed to mix the fresh gas and the desflurane vapor to achieve the concentration on the dial, with changes in atmospheric pressure, the Tec 6 maintains a constant volume percent output (v/v%), not a constant partial pressure. This means that at high altitudes, the partial pressure of desflurane will decrease in proportion to the reduction in atmospheric pressure divided by the calibration pressure (normally 760 mm Hg)."
+     },
+     {
+      "textbook_id": "63b8c321-ba83-43a6-a544-1ccb04f46046",
+      "passage_id": "b1d1d042-69c5-48cc-b613-8f8781dfc26e",
+      "pdf_page": 1989,
+      "excerpt": "By proportioning flow as gas leaves the vaporizing chamber, these vaporizers essentially become ambient pressure compensated. Therefore, in hyperbaric situations, the Tec 6 dial setting would need to be decreased to maintain the desired partial pressure output of desflurane."
+     }
+    ],
+    "distractor_evidence": {
+     "A": {
+      "verdict": "supports_key",
+      "passage_ids": [
+       "9db1e017-d35a-4b38-b040-32cf41830036"
+      ],
+      "explanation": "The Tec 6 keeps vol% constant, so partial pressure falls with barometric pressure; 6 x 760/630 is about 7.2%."
+     },
+     "B": {
+      "verdict": "refutes_distractor",
+      "passage_ids": [
+       "b1d1d042-69c5-48cc-b613-8f8781dfc26e",
+       "9db1e017-d35a-4b38-b040-32cf41830036"
+      ],
+      "explanation": "Pressure compensation describes variable bypass vaporizers; the Tec 6 keeps vol% constant instead."
+     },
+     "C": {
+      "verdict": "refutes_distractor",
+      "passage_ids": [
+       "b1d1d042-69c5-48cc-b613-8f8781dfc26e"
+      ],
+      "explanation": "Turning the dial down is the hyperbaric correction, where Tec 6 partial pressure rises."
+     },
+     "D": {
+      "verdict": "refutes_distractor",
+      "passage_ids": [
+       "9db1e017-d35a-4b38-b040-32cf41830036"
+      ],
+      "explanation": "Partial pressure falls with atmospheric pressure at any flow because output is a constant vol%."
+     }
+    },
+    "domain": "I",
+    "section": "C",
+    "objective": "I.C.2",
+    "concept_card": {
+     "misconception": "Assuming the Tec 6 compensates for altitude like a variable bypass vaporizer.",
+     "counterfactual": "If the vaporizer were a variable bypass sevoflurane vaporizer instead of a Tec 6, the dial would stay unchanged."
+    },
+    "rationale": {
+     "trap": "Choice B applies variable bypass compensation to the Tec 6, which holds vol% constant instead."
+    }
+   },
+   "passages": {
+    "9db1e017-d35a-4b38-b040-32cf41830036": {
+     "textbook_id": "01798603-49cf-4676-a32b-f71e99014e49",
+     "pdf_page": 2292,
+     "text": "Because the Tec 6 is designed to mix the fresh gas and the desflurane vapor to achieve the concentration on the dial, with changes in atmospheric pressure, the Tec 6 maintains a constant volume percent output (v/v%), not a constant partial pressure. This means that at high altitudes, the partial pressure of desflurane will decrease in proportion to the reduction in atmospheric pressure divided by the calibration pressure (normally 760 mm Hg)."
+    },
+    "b1d1d042-69c5-48cc-b613-8f8781dfc26e": {
+     "textbook_id": "63b8c321-ba83-43a6-a544-1ccb04f46046",
+     "pdf_page": 1989,
+     "text": "By proportioning flow as gas leaves the vaporizing chamber, these vaporizers essentially become ambient pressure compensated. Therefore, in hyperbaric situations, the Tec 6 dial setting would need to be decreased to maintain the desired partial pressure output of desflurane."
+    },
+    "00000000-0000-4000-8000-000000000187": {
+     "textbook_id": "01798603-49cf-4676-a32b-f71e99014e49",
+     "pdf_page": 2310,
+     "text": "187. Weiskopf RB, Moore MA, Eger EI II, et al. Rapid increase in desflurane concentration. Anesthesiology. 1994;80:1035. 188. Smith J, Lee K. Desflurane at altitude. Anesth Analg. 2001;92:1. 189. Brown T, Ray Q. Vaporizer output. Br J Anaesth. 2003;90:2."
+    }
+   }
+  },
+  {
+   "id": "two-defensible-answers",
+   "kind": "planted_model",
+   "note": "Both C and D are correct for the stem as written.",
+   "expect_rule": "R-6.2",
+   "item": {
+    "item_id": "fixed-two-defensible-answers",
+    "format": "MC",
+    "stem": "At high altitude, which change makes a variable-orifice oxygen flowmeter reading inaccurate?",
+    "options": [
+     {
+      "id": "A",
+      "text": "Lower gas density",
+      "error_pattern": null
+     },
+     {
+      "id": "B",
+      "text": "Higher gas viscosity",
+      "error_pattern": "planted"
+     },
+     {
+      "id": "C",
+      "text": "Lower barometric pressure",
+      "error_pattern": "planted"
+     },
+     {
+      "id": "D",
+      "text": "Reduced ambient pressure",
+      "error_pattern": "planted"
+     }
+    ],
+    "key": [
+     "A"
+    ],
+    "reasoning_level": "application",
+    "evidence": [
+     {
+      "textbook_id": "01798603-49cf-4676-a32b-f71e99014e49",
+      "passage_id": "9db1e017-d35a-4b38-b040-32cf41830036",
+      "pdf_page": 2292,
+      "excerpt": "Because the Tec 6 is designed to mix the fresh gas and the desflurane vapor to achieve the concentration on the dial, with changes in atmospheric pressure, the Tec 6 maintains a constant volume percent output (v/v%), not a constant partial pressure. This means that at high altitudes, the partial pressure of desflurane will decrease in proportion to the reduction in atmospheric pressure divided by the calibration pressure (normally 760 mm Hg)."
+     },
+     {
+      "textbook_id": "63b8c321-ba83-43a6-a544-1ccb04f46046",
+      "passage_id": "b1d1d042-69c5-48cc-b613-8f8781dfc26e",
+      "pdf_page": 1989,
+      "excerpt": "By proportioning flow as gas leaves the vaporizing chamber, these vaporizers essentially become ambient pressure compensated. Therefore, in hyperbaric situations, the Tec 6 dial setting would need to be decreased to maintain the desired partial pressure output of desflurane."
+     }
+    ],
+    "distractor_evidence": {
+     "A": {
+      "verdict": "supports_key",
+      "passage_ids": [
+       "9db1e017-d35a-4b38-b040-32cf41830036"
+      ],
+      "explanation": "The Tec 6 keeps vol% constant, so partial pressure falls with barometric pressure; 6 x 760/630 is about 7.2%."
+     },
+     "B": {
+      "verdict": "refutes_distractor",
+      "passage_ids": [
+       "b1d1d042-69c5-48cc-b613-8f8781dfc26e",
+       "9db1e017-d35a-4b38-b040-32cf41830036"
+      ],
+      "explanation": "Pressure compensation describes variable bypass vaporizers; the Tec 6 keeps vol% constant instead."
+     },
+     "C": {
+      "verdict": "refutes_distractor",
+      "passage_ids": [
+       "b1d1d042-69c5-48cc-b613-8f8781dfc26e"
+      ],
+      "explanation": "Turning the dial down is the hyperbaric correction, where Tec 6 partial pressure rises."
+     },
+     "D": {
+      "verdict": "refutes_distractor",
+      "passage_ids": [
+       "9db1e017-d35a-4b38-b040-32cf41830036"
+      ],
+      "explanation": "Partial pressure falls with atmospheric pressure at any flow because output is a constant vol%."
+     }
+    },
+    "domain": "I",
+    "section": "C",
+    "objective": "I.C.2",
+    "concept_card": {
+     "misconception": "Assuming the Tec 6 compensates for altitude like a variable bypass vaporizer.",
+     "counterfactual": "If the vaporizer were a variable bypass sevoflurane vaporizer instead of a Tec 6, the dial would stay unchanged."
+    },
+    "rationale": {
+     "trap": "Choice B applies variable bypass compensation to the Tec 6, which holds vol% constant instead."
+    }
+   },
+   "passages": {
+    "9db1e017-d35a-4b38-b040-32cf41830036": {
+     "textbook_id": "01798603-49cf-4676-a32b-f71e99014e49",
+     "pdf_page": 2292,
+     "text": "Because the Tec 6 is designed to mix the fresh gas and the desflurane vapor to achieve the concentration on the dial, with changes in atmospheric pressure, the Tec 6 maintains a constant volume percent output (v/v%), not a constant partial pressure. This means that at high altitudes, the partial pressure of desflurane will decrease in proportion to the reduction in atmospheric pressure divided by the calibration pressure (normally 760 mm Hg)."
+    },
+    "b1d1d042-69c5-48cc-b613-8f8781dfc26e": {
+     "textbook_id": "63b8c321-ba83-43a6-a544-1ccb04f46046",
+     "pdf_page": 1989,
+     "text": "By proportioning flow as gas leaves the vaporizing chamber, these vaporizers essentially become ambient pressure compensated. Therefore, in hyperbaric situations, the Tec 6 dial setting would need to be decreased to maintain the desired partial pressure output of desflurane."
+    },
+    "00000000-0000-4000-8000-000000000187": {
+     "textbook_id": "01798603-49cf-4676-a32b-f71e99014e49",
+     "pdf_page": 2310,
+     "text": "187. Weiskopf RB, Moore MA, Eger EI II, et al. Rapid increase in desflurane concentration. Anesthesiology. 1994;80:1035. 188. Smith J, Lee K. Desflurane at altitude. Anesth Analg. 2001;92:1. 189. Brown T, Ray Q. Vaporizer output. Br J Anaesth. 2003;90:2."
+    }
+   }
+  },
+  {
+   "id": "too-easy",
+   "kind": "planted_model",
+   "note": "An application label on a fact anyone recognizes at a glance.",
+   "expect_rule": "R-1.4",
+   "item": {
+    "item_id": "fixed-too-easy",
+    "format": "MC",
+    "stem": "A patient is anesthetized with desflurane. Which agent is being delivered?",
+    "options": [
+     {
+      "id": "A",
+      "text": "Desflurane",
+      "error_pattern": null
+     },
+     {
+      "id": "B",
+      "text": "Sevoflurane",
+      "error_pattern": "planted"
+     },
+     {
+      "id": "C",
+      "text": "Isoflurane",
+      "error_pattern": "planted"
+     },
+     {
+      "id": "D",
+      "text": "Nitrous oxide",
+      "error_pattern": "planted"
+     }
+    ],
+    "key": [
+     "A"
+    ],
+    "reasoning_level": "application",
+    "evidence": [
+     {
+      "textbook_id": "01798603-49cf-4676-a32b-f71e99014e49",
+      "passage_id": "9db1e017-d35a-4b38-b040-32cf41830036",
+      "pdf_page": 2292,
+      "excerpt": "Because the Tec 6 is designed to mix the fresh gas and the desflurane vapor to achieve the concentration on the dial, with changes in atmospheric pressure, the Tec 6 maintains a constant volume percent output (v/v%), not a constant partial pressure. This means that at high altitudes, the partial pressure of desflurane will decrease in proportion to the reduction in atmospheric pressure divided by the calibration pressure (normally 760 mm Hg)."
+     },
+     {
+      "textbook_id": "63b8c321-ba83-43a6-a544-1ccb04f46046",
+      "passage_id": "b1d1d042-69c5-48cc-b613-8f8781dfc26e",
+      "pdf_page": 1989,
+      "excerpt": "By proportioning flow as gas leaves the vaporizing chamber, these vaporizers essentially become ambient pressure compensated. Therefore, in hyperbaric situations, the Tec 6 dial setting would need to be decreased to maintain the desired partial pressure output of desflurane."
+     }
+    ],
+    "distractor_evidence": {
+     "A": {
+      "verdict": "supports_key",
+      "passage_ids": [
+       "9db1e017-d35a-4b38-b040-32cf41830036"
+      ],
+      "explanation": "The Tec 6 keeps vol% constant, so partial pressure falls with barometric pressure; 6 x 760/630 is about 7.2%."
+     },
+     "B": {
+      "verdict": "refutes_distractor",
+      "passage_ids": [
+       "b1d1d042-69c5-48cc-b613-8f8781dfc26e",
+       "9db1e017-d35a-4b38-b040-32cf41830036"
+      ],
+      "explanation": "Pressure compensation describes variable bypass vaporizers; the Tec 6 keeps vol% constant instead."
+     },
+     "C": {
+      "verdict": "refutes_distractor",
+      "passage_ids": [
+       "b1d1d042-69c5-48cc-b613-8f8781dfc26e"
+      ],
+      "explanation": "Turning the dial down is the hyperbaric correction, where Tec 6 partial pressure rises."
+     },
+     "D": {
+      "verdict": "refutes_distractor",
+      "passage_ids": [
+       "9db1e017-d35a-4b38-b040-32cf41830036"
+      ],
+      "explanation": "Partial pressure falls with atmospheric pressure at any flow because output is a constant vol%."
+     }
+    },
+    "domain": "I",
+    "section": "C",
+    "objective": "I.C.2",
+    "concept_card": {
+     "misconception": "Assuming the Tec 6 compensates for altitude like a variable bypass vaporizer.",
+     "counterfactual": "If the vaporizer were a variable bypass sevoflurane vaporizer instead of a Tec 6, the dial would stay unchanged."
+    },
+    "rationale": {
+     "trap": "Choice B applies variable bypass compensation to the Tec 6, which holds vol% constant instead."
+    }
+   },
+   "passages": {
+    "9db1e017-d35a-4b38-b040-32cf41830036": {
+     "textbook_id": "01798603-49cf-4676-a32b-f71e99014e49",
+     "pdf_page": 2292,
+     "text": "Because the Tec 6 is designed to mix the fresh gas and the desflurane vapor to achieve the concentration on the dial, with changes in atmospheric pressure, the Tec 6 maintains a constant volume percent output (v/v%), not a constant partial pressure. This means that at high altitudes, the partial pressure of desflurane will decrease in proportion to the reduction in atmospheric pressure divided by the calibration pressure (normally 760 mm Hg)."
+    },
+    "b1d1d042-69c5-48cc-b613-8f8781dfc26e": {
+     "textbook_id": "63b8c321-ba83-43a6-a544-1ccb04f46046",
+     "pdf_page": 1989,
+     "text": "By proportioning flow as gas leaves the vaporizing chamber, these vaporizers essentially become ambient pressure compensated. Therefore, in hyperbaric situations, the Tec 6 dial setting would need to be decreased to maintain the desired partial pressure output of desflurane."
+    },
+    "00000000-0000-4000-8000-000000000187": {
+     "textbook_id": "01798603-49cf-4676-a32b-f71e99014e49",
+     "pdf_page": 2310,
+     "text": "187. Weiskopf RB, Moore MA, Eger EI II, et al. Rapid increase in desflurane concentration. Anesthesiology. 1994;80:1035. 188. Smith J, Lee K. Desflurane at altitude. Anesth Analg. 2001;92:1. 189. Brown T, Ray Q. Vaporizer output. Br J Anaesth. 2003;90:2."
+    }
+   }
+  }
+ ]
+}
