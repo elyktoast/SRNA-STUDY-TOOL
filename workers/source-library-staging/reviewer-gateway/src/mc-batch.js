@@ -88,7 +88,9 @@ export function nextReplacementFocus(batch) {
  };
  const tally = new Map();
  batch.items.forEach((item,index) => {
-  if (item.status !== 'ready' && item.status !== 'held') return;
+  // A draft held only because a reviewer was unavailable says nothing about
+  // the objective.
+  if ((item.status !== 'ready' && item.status !== 'held') || item.reason === 'review_provider_unavailable') return;
   const focus = Number.isInteger(item.focus) ? item.focus : index;
   if (focus < 0 || focus >= count) return;
   const entry = tally.get(area(focus)) || {accepted:0,finished:0};
