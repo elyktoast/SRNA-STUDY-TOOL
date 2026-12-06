@@ -32,7 +32,7 @@ export async function semanticEmbeddings(payload,env){
 // Deliberately no public backend URL, receipt, or approval routes.
 const ORIGIN = 'https://staging.srnastudytool.com';
 const PROJECT = 'https://xqyasyambwdyhsjkftqu.supabase.co';
-const paths = new Set(['/review/manifest', '/review/page.png', '/review/acknowledge', '/review/approve', '/generation/preflight', '/generation/lecture-plan', '/generation/lecture-file-plan', '/generation/one', '/generation/provider-check', '/generation/index-readiness', '/generation/checkpoint-readiness', '/generation/textbooks']);
+const paths = new Set(['/review/manifest', '/review/page.png', '/review/acknowledge', '/review/approve', '/generation/preflight', '/generation/lecture-plan', '/generation/lecture-file-plan', '/generation/blueprint-plan', '/generation/one', '/generation/provider-check', '/generation/index-readiness', '/generation/checkpoint-readiness', '/generation/textbooks']);
 const draftPath = /^\/generation\/drafts(?:\/[0-9a-fA-F-]{36}(?:\/review|\/revalidate|\/revisions|\/complete-options)?)?$/;
 const common = {'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','X-Review-Approval-Enabled':'false'};
 function respond(status,origin,body=''){
@@ -444,7 +444,8 @@ export default {
   if(approval&&env.STAGING_PAGE_APPROVAL_ENABLED!=='true')return respond(403,origin,'{"error":"approval_disabled"}');
   if(acknowledgment&&env.STAGING_ACKNOWLEDGMENT_ENABLED!=='true')return respond(403,origin,'{"error":"acknowledgment_disabled"}');
   const generation=url.pathname==='/generation/preflight';
-  const lecturePlan=url.pathname==='/generation/lecture-plan';
+  // The blueprint plan (goals step 12) passes the same planning-only safety checks.
+  const lecturePlan=url.pathname==='/generation/lecture-plan'||url.pathname==='/generation/blueprint-plan';
   const lectureFile=url.pathname==='/generation/lecture-file-plan';
   const generateOne=url.pathname==='/generation/one';
   const providerCheck=url.pathname==='/generation/provider-check';

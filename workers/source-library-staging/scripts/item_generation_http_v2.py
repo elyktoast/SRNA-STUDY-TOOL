@@ -102,12 +102,13 @@ def create_app(*, conn_factory, resolve_admin, environment, semantic_lookup_fact
 
         draft_match = re.fullmatch(r"/generation/drafts/([0-9a-fA-F-]{36})(/review|/revalidate|/revisions|/complete-options)?", path)
         lecture_plan = path == "/generation/lecture-plan"
+        blueprint_plan = path == "/generation/blueprint-plan"
         lecture_file = path == "/generation/lecture-file-plan"
         textbook_list = path == "/generation/textbooks"
         readiness = path == "/generation/index-readiness"
         checkpoint_readiness = path == "/generation/checkpoint-readiness"
         diagnostic = path == "/generation/provider-check"
-        if path not in ("/generation/preflight", "/generation/one", "/generation/drafts", "/generation/provider-check", "/generation/index-readiness", "/generation/checkpoint-readiness", "/generation/textbooks", "/generation/lecture-plan", "/generation/lecture-file-plan") and not draft_match:
+        if path not in ("/generation/preflight", "/generation/one", "/generation/drafts", "/generation/provider-check", "/generation/index-readiness", "/generation/checkpoint-readiness", "/generation/textbooks", "/generation/lecture-plan", "/generation/lecture-file-plan", "/generation/blueprint-plan") and not draft_match:
             return respond("404 Not Found", {"error": "not_found"})
         if environ.get("HTTP_ORIGIN") != "https://staging.srnastudytool.com":
             return respond("403 Forbidden", {"error": "forbidden_origin"})
@@ -176,6 +177,32 @@ def create_app(*, conn_factory, resolve_admin, environment, semantic_lookup_fact
                 import logging
                 logging.getLogger(__name__).exception("lecture_file_planning_unavailable exception_type=%s", type(exc).__name__)
                 return respond("503 Service Unavailable", {"error": "lecture_file_planning_unavailable"})
+        if blueprint_plan:
+            # Goals step 12: plan a batch from an NCE/SEE domain by official
+            # domain weights. Planning only: no model calls, no writes.
+            if method != "POST":
+                return respond("405 Method Not Allowed", {"error": "method_not_allowed"})
+            try:
+                length = int(environ.get("CONTENT_LENGTH", "0"))
+                if not 1 <= length <= 2048:
+                    raise ValueError("Invalid blueprint request length")
+                data = json.loads(environ["wsgi.input"].read(length))
+                if (not isinstance(data, dict) or not {"mode", "count"} <= data.keys()
+                        or not data.keys() <= {"mode", "count", "domain", "section", "textbook_id"}):
+                    raise ValueError("Invalid blueprint request")
+                book = data.get("textbook_id", "all")
+                if not isinstance(book, str) or not 1 <= len(book) <= 200:
+                    raise ValueError("Invalid blueprint textbook")
+                from blueprint_plan import blueprint_jobs
+                jobs = blueprint_jobs(data["mode"], data["count"], domain=data.get("domain"),
+                                      section=data.get("section"), textbook_id=book)
+                return respond("200 OK", {"requested": data["count"], "count": len(jobs),
+                                          "jobs": [{"path": "/generation/preflight", "body": job} for job in jobs],
+                                          "auto_generate": False, "auto_publish": False,
+                                          "database_writes": False, "paid_calls_requested": False,
+                                          "weights": "NBCRNA domain weights"})
+            except (ValueError, TypeError, KeyError, UnicodeError, json.JSONDecodeError):
+                return respond("400 Bad Request", {"error": "invalid_blueprint_request"})
         if lecture_plan:
             if method != "POST":
                 return respond("405 Method Not Allowed", {"error": "method_not_allowed"})
