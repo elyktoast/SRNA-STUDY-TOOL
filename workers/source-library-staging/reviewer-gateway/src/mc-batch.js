@@ -54,23 +54,85 @@ export async function batchRoute(request, env, owner) {
  }
 }
 
+export function acceptedCount(batch) {
+ return new Set(batch.items.filter(item => item.status === 'ready' && item.accepted === true && uuid.test(item.draftId))
+  .map(item => item.draftId)).size;
+}
+
+export function newSlot(request, focus) {
+ return {id:crypto.randomUUID(),request,status:'queued',...(Number.isInteger(focus) ? {focus} : {})};
+}
+
+// A focus whose drafts were flagged as duplicates twice has likely run out of
+// distinct questions. Prefer focuses whose objective is producing accepted
+// questions, then fewer attempts and duplicate flags, in the original
+// round-robin order when they tie. If every focus is saturated, keep using
+// all of them rather than stopping early.
+export const saturatedDuplicates = 2;
+export function nextReplacementFocus(batch) {
+ const count = batch.initialJobCount;
+ const attempts = Array(count).fill(0), duplicates = Array(count).fill(0);
+ batch.items.forEach((item,index) => {
+  const focus = Number.isInteger(item.focus) ? item.focus : index;
+  if (focus < 0 || focus >= count) return;
+  attempts[focus]++;
+  if (item.duplicate === true) duplicates[focus]++;
+ });
+ // Acceptance by blueprint objective (or topic) among finished attempts in
+ // this batch. Replacement attempts go first to the objectives that are
+ // producing accepted questions; a held draft, duplicates included, lowers
+ // its objective's share. The +1/+2 prior keeps untried objectives in play.
+ const area = focus => {
+  const request = batch.items[focus]?.request || {};
+  return typeof request.objective === 'string' ? request.objective : request.topic;
+ };
+ const tally = new Map();
+ batch.items.forEach((item,index) => {
+  // A draft held only because a reviewer was unavailable says nothing about
+  // the objective.
+  if ((item.status !== 'ready' && item.status !== 'held') || item.reason === 'review_provider_unavailable') return;
+  const focus = Number.isInteger(item.focus) ? item.focus : index;
+  if (focus < 0 || focus >= count) return;
+  const entry = tally.get(area(focus)) || {accepted:0,finished:0};
+  entry.finished++;
+  if (item.accepted === true) entry.accepted++;
+  tally.set(area(focus),entry);
+ });
+ const share = focus => {
+  const entry = tally.get(area(focus)) || {accepted:0,finished:0};
+  return (entry.accepted + 1) / (entry.finished + 2);
+ };
+ const start = (batch.items.length - count) % count;
+ const order = Array.from({length:count},(_,offset) => (start + offset) % count);
+ const open = order.filter(focus => duplicates[focus] < saturatedDuplicates);
+ const choices = open.length ? open : order;
+ return choices.reduce((best,focus) => {
+  const difference = share(focus) - share(best);
+  if (Math.abs(difference) > 1e-9) return difference > 0 ? focus : best;
+  return attempts[focus] + duplicates[focus] < attempts[best] + duplicates[best] ? focus : best;
+ });
+}
+
 export function snapshot(batch) {
  if (!batch) return {batch:null};
  return {batch:{id:batch.id, requested:batch.requested, status:batch.status, reason:batch.reason, nextRunAt:batch.nextRunAt,
+  ...(batch.goal === 'accepted' ? {goal:batch.goal,attemptLimit:batch.attemptLimit,
+   deadlineAt:batch.deadlineAt,acceptedCount:acceptedCount(batch)} : {}),
   items:batch.items.map(({id,request,status,draftId,reason,accepted}) => ({id,topic:request.topic,status,draftId,reason,accepted}))}};
 }
 
 export function prepare(data) {
  if (!uuid.test(data.id) || ![25,50,100].includes(data.count) || data.confirm !== true ||
+     (data.goal !== undefined && data.goal !== 'accepted') ||
      !Array.isArray(data.jobs) || !data.jobs.length || data.jobs.length > data.count) return null;
  if (data.jobs.some(job => !job || Object.keys(job).some(key => !fields.has(key)) ||
      job.format !== 'MC' || typeof job.topic !== 'string' || !job.topic.trim() ||
      typeof job.textbook_id !== 'string' || JSON.stringify(job).length > 1200)) return null;
- return data.jobs.map(({item_id:ignored,...request}) => ({id:crypto.randomUUID(),request,status:'queued'}));
+ return data.jobs.map(({item_id:ignored,...request}) => newSlot(request));
 }
 
 export async function executeSlot(env, batch, slot, recover) {
- const prior = batch.items.filter(item => item.draftId).map(item => item.draftId);
+ const prior = [...new Set(batch.items.filter(item => item.draftId).map(item => item.draftId))];
  const response = await internal(env,batch.owner,'run',{
   request:{...slot.request,item_id:slot.id,resume_completed_only:recover},prior,
  });
@@ -88,6 +150,9 @@ export async function executeSlot(env, batch, slot, recover) {
     body.retry_after_seconds <= 3600 ? body.retry_after_seconds : undefined;
    return {status:'provider_failed',retryAfter};
   }
+  // The reviewer refused the slot envelope itself. Every later slot would be
+  // refused the same way, so stop instead of spending the attempt budget.
+  if (!recover && response.status === 400 && body?.error === 'invalid_batch_slot') return {status:'failed',reason:'batch_request_invalid'};
   if (response.status >= 500 || response.status === 429 || response.status === 409 || recover) return {status:'interrupted'};
   return {status:'failed',reason:response.status === 403 ? 'batch_access_denied' : 'generation_rejected'};
  }
@@ -97,8 +162,10 @@ export async function executeSlot(env, batch, slot, recover) {
  const stages = names.map(name => result.screening?.stages?.[name]);
  const passed = stages.every(stage => stage?.status === 'pass' && stage.issues?.length === 0);
  const ready = result.draft_status === 'approved_for_bank' && result.requires_human_review === false && passed;
+ const duplicate = result.screening?.stages?.duplicates?.status === 'flag';
  if (result.requires_human_review === false && !ready) throw Error('invalid_automatic_acceptance');
  const reviewReports = [...stages, result.screening?.independent_option_adjudication];
  const unavailable = reviewReports.some(report => /^(PROVIDER_|RELAY_)/.test(report?.provider_rule || report?.review_error || ''));
- return {status:ready?'ready':'held',draftId:result.draft_id,accepted:ready,...(unavailable?{reason:'review_provider_unavailable'}:{})};
+ return {status:ready?'ready':'held',draftId:result.draft_id,accepted:ready,...(duplicate?{duplicate:true}:{}),
+  ...(unavailable?{reason:'review_provider_unavailable'}:{})};
 }

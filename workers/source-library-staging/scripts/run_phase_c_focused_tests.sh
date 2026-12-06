@@ -3,6 +3,8 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 export PYTHONDONTWRITEBYTECODE=1
+# Some focused tests import shared fixtures from sibling test modules.
+export PYTHONPATH="$ROOT/workers/source-library-staging/scripts/tests${PYTHONPATH:+:$PYTHONPATH}"
 cd "$ROOT/workers/source-library-staging/scripts"
 python3 -m unittest \
   tests.test_item_semantic_index_db_v2 \

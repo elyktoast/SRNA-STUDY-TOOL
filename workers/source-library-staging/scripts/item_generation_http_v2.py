@@ -10,9 +10,7 @@ from uuid import UUID, uuid4
 
 from run_grounded_generation_v2 import execute, CompletedGenerationUnavailable
 from item_draft_storage_v2 import save, list_drafts, get_draft, review
-from item_generation_checkpoint_store_v2 import (
-    batch_attempt_started_at_ms, recover_completed_batch_slot, save_once,
-)
+from item_generation_checkpoint_store_v2 import lookup_batch_slot, save_once
 from item_generation_attempt_v2 import GenerationAlreadyStarted, GenerationBusy
 from item_saved_option_review_v2 import complete_option_review, OptionReviewConflict
 from item_draft_revalidation_v2 import revalidate
@@ -25,6 +23,36 @@ FIELDS = {"topic", "mode", "domain", "section", "objective", "format",
           "page_start", "page_end", "limit", "execute", "confirm_paid_calls", "resume_completed_only"}
 REQUIRED = {"topic", "mode", "domain", "section", "objective", "item_id"}
 
+
+
+def follow_up_missing_option_review(conn, owner, saved, environment, secret):
+    """Finish a batch draft's only unfinished check once, in its own slot.
+
+    Applies only when every other check passed and the option review returned
+    no judgment (an unavailable or invalid response). A completed judgment is
+    never requested again. Failures leave the draft held and eligible for a
+    later manual recovery.
+    """
+    import logging
+    from item_draft_storage_v2 import get_draft
+    from item_saved_option_review_v2 import complete_option_review, eligible
+    from item_batch_acceptance_v2 import accept_recovered_draft
+    draft = get_draft(conn, owner_uid=owner, draft_id=saved["draft_id"])
+    if not eligible(draft):
+        return saved
+    try:
+        outcome = complete_option_review(conn, owner_uid=owner, draft_id=saved["draft_id"],
+                                         expected_updated_at=draft["updated_at"], environment=environment)
+    except Exception as exc:
+        conn.rollback()
+        logging.getLogger("generation").warning(
+            "staging_option_follow_up_unavailable exception_type=%s", type(exc).__name__)
+        return saved
+    if outcome.get("automated_checks_passed") is not True:
+        conn.commit()
+        return saved
+    conn.commit()
+    return accept_recovered_draft(conn, owner_uid=owner, draft_id=saved["draft_id"], secret=secret)
 
 def create_app(*, conn_factory, resolve_admin, environment, semantic_lookup_factory=None, readiness_factory=None):
     if readiness_factory is not None and not callable(readiness_factory):
@@ -324,11 +352,33 @@ def create_app(*, conn_factory, resolve_admin, environment, semantic_lookup_fact
                         result = save(conn, {**payload, "owner_uid": owner})
                     return respond("201 Created", result)
                 if draft_match and draft_match.group(2) == "/complete-options":
-                    if set(payload) != {"confirm_paid_calls", "expected_updated_at"} or payload["confirm_paid_calls"] is not True:
+                    from item_batch_acceptance_v2 import accept_recovered_draft
+                    draft_id = draft_match.group(1)
+                    accept_only = payload == {"accept_recovered_only": True}
+                    if not accept_only and (set(payload) != {"confirm_paid_calls", "expected_updated_at"}
+                                            or payload["confirm_paid_calls"] is not True):
                         raise ValueError("Explicit review confirmation required")
                     with conn_factory() as conn:
-                        result = complete_option_review(conn,owner_uid=owner,draft_id=draft_match.group(1),
-                            expected_updated_at=payload["expected_updated_at"],environment=environment)
+                        if accept_only:
+                            result = {"draft_id":draft_id, "option_review_status":"pass",
+                                      "automated_checks_passed":True, "question_modified":False,
+                                      "generation_performed":False, "rewrite_performed":False,
+                                      "paid_review_performed":False, "database_writes":True,
+                                      "published":False, "can_publish":False, "clinical_review_required":True}
+                        else:
+                            result = complete_option_review(conn,owner_uid=owner,draft_id=draft_id,
+                                expected_updated_at=payload["expected_updated_at"],environment=environment)
+                        if result.get("automated_checks_passed") is True and environment.get("AI_MC_BATCH_ENABLED") == "true":
+                            # Preserve the verified recheck and release its row before acquiring the bank lock.
+                            if not accept_only:
+                                conn.commit()
+                            accepted = accept_recovered_draft(conn, owner_uid=owner, draft_id=draft_id,
+                                secret=environment.get("STAGING_RECEIPT_SIGNING_SECRET"))
+                            if accepted["status"] == "approved_for_bank":
+                                result = {**result, "draft_status":"approved_for_bank",
+                                          "clinical_review_required":False}
+                        if accept_only and result.get("clinical_review_required") is not False:
+                            return respond("409 Conflict", {"error":"recovered_acceptance_unavailable"})
                     return respond("200 OK",result)
                 if draft_match and draft_match.group(2) == "/revisions":
                     if set(payload) not in ({"expected_parent_sha256", "citation_excerpts", "option_evidence", "reviewer_notes"}, {"expected_parent_sha256", "citation_excerpts", "option_evidence", "reviewer_notes", "question_edits"}):
@@ -428,18 +478,20 @@ def create_app(*, conn_factory, resolve_admin, environment, semantic_lookup_fact
                 if generation_is_busy():
                     raise GenerationBusy("Staging generation already active")
             with conn_factory() as conn:
+                prior_topic_stems, question_angle = (), None
                 semantic_lookup = (semantic_lookup_factory(conn, owner, args.textbook_id)
                                    if live and not getattr(args, "resume_completed_only", False)
                                    and semantic_lookup_factory is not None else None)
                 if batch_owner is not None and not getattr(args, "resume_completed_only", False):
-                    from item_mc_batch_v2 import with_draft_neighbors
-                    semantic_lookup = with_draft_neighbors(semantic_lookup, conn, owner, previous_drafts, secret)
+                    from item_mc_batch_v2 import batch_draft_context
+                    context = batch_draft_context(
+                        semantic_lookup, conn, owner, previous_drafts, secret, topic=args.topic)
+                    semantic_lookup, prior_topic_stems = context.lookup, context.prior_stems
+                    question_angle = context.angle
                 if batch_owner is not None and getattr(args, "resume_completed_only", False):
-                    result = recover_completed_batch_slot(conn, owner_uid=owner,
+                    result, started_at = lookup_batch_slot(conn, owner_uid=owner,
                         textbook_id=args.textbook_id, item_id=args.item_id)
                     if result is None:
-                        started_at = batch_attempt_started_at_ms(conn, owner_uid=owner,
-                            textbook_id=args.textbook_id, item_id=args.item_id)
                         missing = {"error": "completed_generation_unavailable", "rule": "CHECKPOINT_NOT_COMPLETE"}
                         if started_at is not None:
                             missing["attempt_started_at_ms"] = started_at
@@ -448,7 +500,10 @@ def create_app(*, conn_factory, resolve_admin, environment, semantic_lookup_fact
                            for field in ("mode", "domain", "section", "objective")):
                         raise ValueError("Completed batch slot classification mismatch")
                 else:
-                    result = execute(conn, args, environment, semantic_lookup=semantic_lookup)
+                    result = execute(conn, args, environment, semantic_lookup=semantic_lookup,
+                                     prior_topic_stems=prior_topic_stems,
+                                     question_angle=question_angle,
+                                     hold_duplicates_before_review=batch_owner is not None)
                 if live:
                     # Persist the same generated item in the private, owner-scoped
                     # staging draft bank. This never publishes or approves it.
@@ -460,8 +515,18 @@ def create_app(*, conn_factory, resolve_admin, environment, semantic_lookup_fact
                     else:
                         saved = save(conn, {**result["save_payload"], "owner_uid": owner})
                     if batch_owner is not None and saved["status"] == "pending_review":
-                        from item_batch_acceptance_v2 import accept_generated_batch_draft
-                        saved = accept_generated_batch_draft(conn, owner_uid=owner, saved=saved, result=result)
+                        from item_batch_acceptance_v2 import (accept_generated_batch_draft,
+                            accept_recovered_draft, bank_duplicate_checker)
+                        saved = accept_generated_batch_draft(conn, owner_uid=owner, saved=saved, result=result,
+                            duplicate_check=bank_duplicate_checker(conn, owner, secret))
+                        if saved["status"] == "pending_review" and getattr(args, "resume_completed_only", False):
+                            saved = accept_recovered_draft(conn, owner_uid=owner, draft_id=saved["draft_id"], secret=secret)
+                    if (batch_owner is not None and saved["status"] == "needs_revision"
+                            and not getattr(args, "resume_completed_only", False)):
+                        saved = follow_up_missing_option_review(conn, owner, saved, environment, secret)
+                    if batch_owner is not None and saved["status"] == "approved_for_bank":
+                        result["screening"] = get_draft(conn, owner_uid=owner,
+                            draft_id=saved["draft_id"])["screening"]
                     result = {**result, "draft_id": saved["draft_id"],
                               "draft_status": saved["status"], "published": False,
                               "requires_human_review": saved["status"] != "approved_for_bank" or batch_owner is None}
@@ -544,6 +609,9 @@ def create_app(*, conn_factory, resolve_admin, environment, semantic_lookup_fact
                 "Concept card lead-in repeats a clinical condition": "PLAN_LEAD_IN_CONDITION",
                 "Rationale incomplete: counterfactual differs from planned case": "RATIONALE_PLAN_MISMATCH",
             }.get(message)
+            import logging
+            logging.getLogger("generation").warning(
+                "staging_generation_rejected endpoint=%s rule=%s", "one" if path == "/generation/one" else "preflight", rule)
             return respond("422 Unprocessable Entity", {"error": "generation_or_evidence_unavailable", "rule": rule,
                 "validation_contract": "2026-11-10-v1",
                 **({"validation_detail": detail} if detail is not None else {})})

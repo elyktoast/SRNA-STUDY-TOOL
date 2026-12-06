@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import MagicMock, patch
 from threading import Lock
-from item_generation_attempt_v2 import attempt, reserve_rewrite, finish, GenerationBusy, GenerationAlreadyStarted
+from item_generation_attempt_v2 import attempt, reserve_rewrite, reserve_explanation_repair, finish, GenerationBusy, GenerationAlreadyStarted
 
 KEY=dict(owner_uid='00000000-0000-4000-8000-000000000001',textbook_id='00000000-0000-4000-8000-000000000002',item_id='00000000-0000-4000-8000-000000000003',request_hash='a'*64,evidence_hash='b'*64)
 
@@ -41,7 +41,7 @@ class AttemptTests(unittest.TestCase):
             with attempt(conn,**KEY):raise RuntimeError('interrupted')
         statements=[c.args[0].lower() for c in cur.execute.call_args_list]
         self.assertFalse(any('delete ' in s for s in statements))
-        self.assertFalse(__import__('item_generation_attempt_v2')._active.locked())
+        self.assertFalse(__import__('item_generation_attempt_v2').generation_is_busy())
 
     def test_rewrite_reserved_once_and_committed_before_provider(self):
         conn,cur=self.connection([('id',),None])
@@ -50,6 +50,15 @@ class AttemptTests(unittest.TestCase):
         self.assertIn('rewrite_reserved=false',sql);self.assertIn("state='started'",sql)
         self.assertEqual(params,(KEY['owner_uid'],KEY['textbook_id'],KEY['item_id'],KEY['request_hash'],KEY['evidence_hash']))
         with self.assertRaises(GenerationAlreadyStarted):reserve_rewrite(conn,**KEY)
+
+    def test_explanation_repair_reserved_once_and_only_after_the_rewrite(self):
+        conn,cur=self.connection([('id',),None])
+        reserve_explanation_repair(conn,**KEY);self.assertEqual(conn.commit.call_count,1)
+        sql,params=cur.execute.call_args.args
+        self.assertIn('explanation_repair_reserved=false',sql);self.assertIn('rewrite_reserved=true',sql)
+        self.assertIn("state='started'",sql)
+        self.assertEqual(params,(KEY['owner_uid'],KEY['textbook_id'],KEY['item_id'],KEY['request_hash'],KEY['evidence_hash']))
+        with self.assertRaises(GenerationAlreadyStarted):reserve_explanation_repair(conn,**KEY)
 
     def test_invalid_ids_and_fingerprints_fail_before_database(self):
         for change in ({'item_id':'not-a-uuid'},{'request_hash':'bad'},{'owner_uid':'no'}):
@@ -63,7 +72,7 @@ class AttemptTests(unittest.TestCase):
         conn.commit.side_effect=OSError('socket unavailable')
         with self.assertRaisesRegex(OSError,'socket unavailable'):
             with attempt(conn,**KEY):self.fail('paid body reached')
-        self.assertFalse(__import__('item_generation_attempt_v2')._active.locked())
+        self.assertFalse(__import__('item_generation_attempt_v2').generation_is_busy())
 
     def test_finish_only_changes_started_attempt(self):
         conn,cur=self.connection([('id',),None])

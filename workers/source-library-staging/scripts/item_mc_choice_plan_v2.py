@@ -4,6 +4,7 @@ import re
 
 CONDITION_SLOT = "{{STEM_CONDITION}}"
 LEAD_IN_SLOT = "{{LEAD_IN}}"
+CHOICE_STATE_MAX = 140
 
 
 def source_refs(entry):
@@ -64,7 +65,9 @@ def validate(plan, evidence=None):
         raise ValueError("Concept card choice plan choices invalid")
     if any(not isinstance(o['states'],list) or len(o['states']) != count for o in options):
         raise ValueError('Concept card choice plan state count differs from components')
-    if any(not strings(o["states"], count, 80) for o in options):
+    # Choice text is the state itself; 80 characters cut ordinary clinical
+    # choices mid-word under constrained decoding.
+    if any(not strings(o["states"], count, CHOICE_STATE_MAX) for o in options):
         raise ValueError('Concept card choice plan states exceed text bounds')
     signatures = {tuple(normalize(v).casefold() for v in o["states"]) for o in options}
     if len(signatures) != 4:

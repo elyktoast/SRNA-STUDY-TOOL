@@ -1,0 +1,83 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {newSlot, nextReplacementFocus, saturatedDuplicates} from '../src/mc-batch.js';
+
+const job = topic => ({topic,format:'MC',textbook_id:'book'});
+const batch = (topics, extra=[]) => {
+ const items = topics.map(topic => newSlot(job(topic)));
+ for (const [focus,fields] of extra) items.push({...newSlot(items[focus].request,focus),...fields});
+ return {initialJobCount:topics.length,items};
+};
+
+test('keeps the original round-robin order when no focus is saturated', () => {
+ const state = batch(['a','b','c']);
+ const picks = [];
+ for (let index = 0; index < 6; index++) {
+  const focus = nextReplacementFocus(state);
+  picks.push(focus);
+  state.items.push(newSlot(state.items[focus].request,focus));
+ }
+ assert.deepEqual(picks,[0,1,2,0,1,2]);
+});
+
+test('identical topics in separate initial jobs stay separate focuses', () => {
+ const state = batch(['same','same','other']);
+ state.items[2].status = 'held';
+ assert.equal(nextReplacementFocus(state),0);
+});
+
+test('skips a focus after repeated duplicate flags and prefers fewer attempts', () => {
+ const state = batch(['a','b','c']);
+ state.items[0].duplicate = true;
+ state.items.push({...newSlot(state.items[0].request,0),duplicate:true});
+ // Focus 0 has two duplicate flags; the next pick must avoid it.
+ assert.notEqual(nextReplacementFocus(state),0);
+ const picks = [];
+ for (let index = 0; index < 4; index++) {
+  const focus = nextReplacementFocus(state);
+  picks.push(focus);
+  state.items.push(newSlot(state.items[focus].request,focus));
+ }
+ assert.equal(picks.includes(0),false);
+ assert.equal(saturatedDuplicates,2);
+});
+
+test('a single duplicate flag lowers priority without excluding the focus', () => {
+ const state = batch(['a','b'],[[1,{}]]);
+ state.items[0].duplicate = true;
+ // a: 1 attempt + 1 duplicate; b: 2 attempts. Tie keeps rotation order.
+ assert.equal(nextReplacementFocus(state),1);
+ state.items.push(newSlot(state.items[1].request,1));
+ assert.equal(nextReplacementFocus(state),0);
+});
+
+test('falls back to every focus when all are saturated', () => {
+ const state = batch(['a','b'],[[0,{duplicate:true}],[1,{duplicate:true}]]);
+ state.items[0].duplicate = true;
+ state.items[1].duplicate = true;
+ assert.ok([0,1].includes(nextReplacementFocus(state)));
+});
+
+test('legacy slots without a focus count toward their initial job by position', () => {
+ const state = batch(['a','b']);
+ state.items.push({...newSlot(state.items[0].request),duplicate:true});
+ // The legacy slot at position 2 is outside the initial range and ignored.
+ assert.equal(nextReplacementFocus(state),1);
+});
+
+test('replacement attempts go to the objectives that are producing accepted questions', () => {
+ const outline = (topic,objective) => ({topic,objective,format:'MC',textbook_id:'book'});
+ const items = [newSlot(outline('monitor','II.C.4')),newSlot(outline('block','I.C.4')),newSlot(outline('spinal','III.I.4'))];
+ items[0] = {...items[0],status:'held',duplicate:true};
+ items[1] = {...items[1],status:'held'};
+ items[2] = {...items[2],status:'ready',accepted:true};
+ const state = {initialJobCount:3,items};
+ assert.equal(nextReplacementFocus(state),2);
+ // Two held drafts there bring it below an objective with no finished attempts yet.
+ state.items.push({...newSlot(items[2].request,2),status:'held'},{...newSlot(items[2].request,2),status:'held'});
+ state.items.push(newSlot(outline('airway','III.H.4')));
+ state.initialJobCount = 3;
+ assert.equal(nextReplacementFocus(state),2);
+ state.items.push({...newSlot(items[2].request,2),status:'held'});
+ assert.notEqual(nextReplacementFocus(state),2);
+});

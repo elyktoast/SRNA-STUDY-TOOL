@@ -13,6 +13,57 @@ def _measurement_query(label):
     return " OR ".join('"' + label + '" ' + verb for verb in ("records", "measures", "detects", "quantifies"))
 
 
+def _phrase_fallback(label):
+    """Search three overlapping label phrases when the complete text has no match."""
+    words = re.findall(r"[^\W_]+", label)
+    if len(words) < 4:
+        return None
+    positions = (0, (len(words) - 2) // 2, len(words) - 2)
+    pairs = dict.fromkeys(" ".join(words[i:i+2]) for i in positions)
+    return " OR ".join('"' + pair + '"' for pair in pairs)
+
+
+_STOPWORDS = frozenset("""a an and are as at be been by can could during for from has have in into is it its
+of on or that the their this through to was were which while with without when than then there these those
+not no more less most least only also such other than each per via any all its our you your may might
+greater lesser higher lower larger smaller compared change changes changed increase increased decrease
+decreased patient patients assessment group groups response responses used using use effect effects level
+levels presence absence absent present before after about because rather instead reduced reduce reduces
+elevated monitored""".split())
+
+
+def _content_words(text):
+    words = [w for w in re.findall(r"[^\W\d_][^\W_]*", text) if len(w) >= 3 and w.casefold() not in _STOPWORDS]
+    unique = {}
+    for word in words:
+        # One form per word stem, so "muscle muscles" does not use two slots.
+        unique.setdefault(word.casefold().rstrip("s"), word)
+    return list(unique.values())
+
+
+def _stem_anchor(stem, label):
+    """The stem's most specific word absent from the choice: a topic anchor."""
+    own = {w.casefold().rstrip("s") for w in _content_words(label)}
+    words = [w for w in _content_words(stem) if len(w) >= 6 and w.casefold().rstrip("s") not in own]
+    return max(words, key=len) if words else None
+
+
+def _content_fallback(label, anchor=None):
+    """AND the option's most specific words when the full text matches nothing.
+
+    websearch_to_tsquery ANDs every word, so a long distractor rarely matches
+    verbatim. The three longest content words keep the option's meaning while
+    leaving room for the source's own phrasing.
+    """
+    words = _content_words(label)
+    if len(words) < 2:
+        return None
+    ranked = sorted(words, key=lambda w: -len(w))[:2 if anchor else 3]
+    chosen = [w for w in words if w in ranked] + ([anchor] if anchor else [])
+    query = " ".join(chosen)
+    return query if query.casefold() != label.casefold() else None
+
+
 def _definition_rank(row, label):
     text = row.get("excerpt", "").casefold()
     names = list(re.finditer(re.escape(label.casefold()), text))
@@ -20,7 +71,16 @@ def _definition_rank(row, label):
     return max((max(0, 201-abs(v.start()-n.end())) for n in names for v in verbs), default=0)
 
 
-def audit(conn, owner_uid, item, *, textbook_id, limit=5, context_query=None, textbook_ids=None, matched_passages=None):
+def audit(conn, owner_uid, item, *, textbook_id, limit=5, context_query=None, textbook_ids=None, matched_passages=None,
+          cited_passages=None, cross_book=False):
+    """Retrieve passages for every choice without revealing the key.
+
+    cited_passages optionally maps an option ID to indexed passages the author
+    cited for that choice. They join that choice's pool after independent
+    matches; the blind reviewer must still quote verbatim support or refutation.
+    cross_book searches the owner's other ready textbooks for a choice that
+    has no match in a single-book scope.
+    """
     if not isinstance(item, dict) or item.get("format") not in ("MC", "MS"):
         raise ValueError("MC/MS item required")
     if not isinstance(textbook_id, str) or not textbook_id:
@@ -44,6 +104,14 @@ def audit(conn, owner_uid, item, *, textbook_id, limit=5, context_query=None, te
         context_query = topic_search_query(context_query)
     from item_source_scope_v2 import source_scope
     books = source_scope(textbook_id, textbook_ids) or [textbook_id]
+    if cited_passages is not None and (
+            not isinstance(cited_passages, dict)
+            or any(not isinstance(rows, list) or any(
+                not isinstance(row, dict) or not isinstance(row.get("passage_id"), str)
+                or not isinstance(row.get("excerpt"), str) or not row["excerpt"].strip() for row in rows)
+                for rows in cited_passages.values())):
+        raise ValueError("Invalid author-cited option passages")
+    other_books = cross_book is True and item["format"] == "MC" and textbook_ids is None
     searches = {}
     pipeline_enabled = supports_pipeline(conn)
 
@@ -106,6 +174,22 @@ def audit(conn, owner_uid, item, *, textbook_id, limit=5, context_query=None, te
             definitions = retrieve(definition_query, budget, query) if definition_query else []
             ordinary = retrieve(query, budget)
             option_rows = list({row["passage_id"]: row for row in definitions + ordinary}.values())[:budget]
+            # Context rows describe the topic, not this choice. A choice with
+            # no direct match still needs its own evidence to be refuted.
+            if not option_rows and item["format"] == "MC":
+                anchored = _content_fallback(query, _stem_anchor(stem, query))
+                for fallback in dict.fromkeys(q for q in (anchored, _content_fallback(query), _phrase_fallback(query)) if q):
+                    if fallback and not option_rows:
+                        queries.append(fallback)
+                        option_rows = retrieve(fallback, budget)
+            if not option_rows and other_books:
+                for phrase in dict.fromkeys(q for q in (query, _content_fallback(query)) if q):
+                    found = [row for row in search(conn, phrase, owner_uid, limit=budget + 2)
+                             if row.get("textbook_id") not in books][:max(1, min(2, budget))]
+                    if found:
+                        queries.append(phrase + " [other indexed textbooks]")
+                        option_rows = found
+                        break
         except Exception:
             option_rows = []
             search_failed = True
@@ -116,7 +200,9 @@ def audit(conn, owner_uid, item, *, textbook_id, limit=5, context_query=None, te
         # Keep independently searched option matches first, then fill the bounded
         # per-option budget with context. Paired concepts may span two pages;
         # an unmatched option must not lose the second half of that evidence.
-        rows = list({row["passage_id"]: row for row in option_rows + context_rows}.values())[:limit]
+        cited = [row for row in (cited_passages or {}).get(option_id, [])
+                 if row["passage_id"] not in {r["passage_id"] for r in option_rows}][:2]
+        rows = list({row["passage_id"]: row for row in option_rows + cited + context_rows}.values())[:limit + len(cited)]
         search_status = "failed" if option_failed or context_failed else "matches_found" if rows else "no_matches"
         if not rows:
             missing_evidence = True
@@ -129,6 +215,7 @@ def audit(conn, owner_uid, item, *, textbook_id, limit=5, context_query=None, te
             "search_queries": queries,
             "expected_verdict": "supports_key" if option_id in keys else "refutes_distractor",
             "retrieved_passage_ids": [row["passage_id"] for row in rows],
+            **({"author_cited_passage_ids": [row["passage_id"] for row in cited]} if cited else {}),
             "retrieved_count": len(rows),
             "search_status": search_status,
             "independent_verification": "pending",

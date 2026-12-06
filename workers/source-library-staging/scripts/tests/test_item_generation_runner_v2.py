@@ -78,7 +78,24 @@ class RunnerTests(unittest.TestCase):
                         misconception="x", counterfactual="y", evidence_ids=["unknown"])
         with self.assertRaises(ValueError):
             generate_one(adapter, **ARGS)
-        self.assertEqual(calls, ["concept_card"])
+        self.assertEqual(calls, ["concept_card", "concept_card"])
+    def test_invalid_concept_card_is_asked_once_more_with_the_validation_message(self):
+        from item_generation_runner_v2 import build_step
+        requests = []
+        def adapter(request):
+            requests.append(request)
+            if request["step"] == "concept_card":
+                ids = ["p1", "p1"] if len(requests) == 1 else ["p1"]
+                return dict(objective="III.H.4", mechanism="m", relevance="r",
+                            misconception="x", counterfactual="y", evidence_ids=ids, instructions_seen=None)
+            raise RuntimeError("stop after concept card")
+        with self.assertRaisesRegex(RuntimeError, "stop after concept card"):
+            generate_one(adapter, **ARGS)
+        self.assertEqual([r["step"] for r in requests], ["concept_card", "concept_card", "item_draft"])
+        if isinstance(requests[0].get("instructions"), str):
+            self.assertIn("unique passage IDs", requests[1]["instructions"])
+            self.assertNotIn("rejected by server validation", requests[0]["instructions"])
+
     def test_duplicate_concept_citations_stop_before_draft(self):
         calls = []
         def adapter(request):
@@ -87,7 +104,7 @@ class RunnerTests(unittest.TestCase):
                         misconception="x", counterfactual="y", evidence_ids=["p1", "p1"])
         with self.assertRaisesRegex(ValueError, "unique passage IDs"):
             generate_one(adapter, **ARGS)
-        self.assertEqual(calls, ["concept_card"])
+        self.assertEqual(calls, ["concept_card", "concept_card"])
 
     def test_invalid_concept_citation_type_stops_before_draft(self):
         calls = []
@@ -97,7 +114,7 @@ class RunnerTests(unittest.TestCase):
                         misconception="x", counterfactual="y", evidence_ids="p1")
         with self.assertRaises(ValueError):
             generate_one(adapter, **ARGS)
-        self.assertEqual(calls, ["concept_card"])
+        self.assertEqual(calls, ["concept_card", "concept_card"])
 
     def test_untrusted_draft_cannot_override_review_or_identity(self):
         calls = []
@@ -135,7 +152,7 @@ class RunnerTests(unittest.TestCase):
                     return invalid
                 with self.assertRaisesRegex(ValueError, "JSON object"):
                     generate_one(adapter, **ARGS)
-                self.assertEqual(calls, ["concept_card"])
+                self.assertEqual(calls, ["concept_card", "concept_card"])
 
     def test_repairs_only_unique_ordered_verbatim_ellipsis(self):
         passage = "Jaw wiring requires extreme caution before extubating. The airway must be thoroughly suctioned, the throat pack removed, the patient wide awake, and equipment on hand to quickly cut the wires."

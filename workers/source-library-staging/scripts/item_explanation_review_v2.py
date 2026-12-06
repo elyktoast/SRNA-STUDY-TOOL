@@ -57,14 +57,43 @@ def fields_for(item):
         if not isinstance(text, str) or not text.strip():
             raise ValueError("Complete option evidence explanations required")
         fields.append({"id": "e" + str(len(fields)), "label": "distractor_evidence." + oid, "text": text})
+    # Per-choice explanations apply a sourced rule to the item's own case.
+    # They get a choice-specific mode only when the reviewer also receives
+    # that case (case_context); otherwise they stay plain clinical facts.
+    key = item.get("key")
+    choice_modes = item.get("format") == "MC" and case_context(item) is not None and (
+        isinstance(key, list) and len(key) == 1 and isinstance(key[0], str))
     for field in fields:
-        field["assessment"] = ("misconception_to_refute" if field["label"] == "concept_card.misconception"
-            else "teaching_application" if field["label"] in ("concept_card.relevance", "concept_card.counterfactual", "rationale.trap")
+        label = field["label"]
+        choice = label.rsplit(".", 1)[-1] if label.startswith(("rationale.distractor_breakdown.", "distractor_evidence.")) else None
+        field["assessment"] = ("misconception_to_refute" if label == "concept_card.misconception"
+            else "teaching_application" if label in ("concept_card.relevance", "concept_card.counterfactual", "rationale.trap")
+            else ("key_support" if choice in key else "option_refutation") if choice_modes and choice
             else "clinical_fact")
     return fields
 
 
-def _batches(fields, size, passages, compact):
+def case_context(item):
+    """The item's own stem and choices: given case facts, never clinical evidence.
+
+    Excludes the key, rationale and citations so the reviewer still judges
+    each explanatory field only against its cited spans.
+    """
+    stem = item.get("stem")
+    options = item.get("options")
+    if (not isinstance(stem, str) or not stem.strip() or len(stem) > 2500
+            or not isinstance(options, list) or not 2 <= len(options) <= 6):
+        return None
+    choices = []
+    for option in options:
+        if (not isinstance(option, dict) or not isinstance(option.get("id"), str)
+                or not isinstance(option.get("text"), str) or not option["text"].strip()):
+            return None
+        choices.append({"id": option["id"], "text": option["text"][:400]})
+    return {"stem": stem, "options": choices}
+
+
+def _batches(fields, size, passages, compact, overhead=0):
     by_sources = {}
     for field in fields:
         by_sources.setdefault(tuple(field["passage_ids"]), []).append(field)
@@ -79,7 +108,7 @@ def _batches(fields, size, passages, compact):
         sources = [passages[pid] for pid in sorted(ids)]
         # The wire also includes a separate quote enum per field. Count each
         # allowed quote reference conservatively when estimating packet size.
-        estimate = len(json.dumps([combined, sources], ensure_ascii=False).encode("utf-8"))
+        estimate = overhead + len(json.dumps([combined, sources], ensure_ascii=False).encode("utf-8"))
         estimate += sum(18 * len(passages[pid]["quote_spans"])
                         for field in combined for pid in field["passage_ids"])
         if batches and len(combined) <= size and estimate <= 5400:
@@ -89,29 +118,77 @@ def _batches(fields, size, passages, compact):
     return batches
 
 
-def review(item, sources, reviewer, *, batch_size=None, compact_scopes=False):
-    """The caller supplies a distinct authenticated model; outages stay pending."""
+def _scoped_fields(item):
+    fields = fields_for(item)
+    # Only source passages actually cited by this question may justify it.
+    cited = {e["passage_id"] for e in item.get("evidence", [])}
+    allowed = {}
+    for field in fields:
+        label = field["label"]
+        ids = (item.get("concept_card", {}).get("evidence_ids", list(cited))
+               if label.startswith("concept_card.") else
+               item.get("distractor_evidence", {}).get(label.rsplit(".", 1)[-1], {}).get("passage_ids", list(cited))
+               if label.startswith(("rationale.distractor_breakdown.", "distractor_evidence.")) else list(cited))
+        allowed[field["id"]] = set(ids)
+    for field in fields:
+        field["passage_ids"] = sorted(allowed[field["id"]] & cited)
+    return fields, cited, allowed
+
+
+_UNSUPPORTED_PREFIX = "Explanatory claim lacks affirmative indexed support: "
+
+
+def _reusable_verdicts(item, fields, prior):
+    """Completed supporting verdicts for fields a repair left exactly unchanged.
+
+    A field keeps an earlier supported verdict only when its text, assessment
+    mode and cited passages match and the item's case (stem and choices) is
+    identical: the reviewer would see the same input. Fields that were flagged
+    are reviewed again with the rest of the repaired item, as before.
+    """
+    if not isinstance(prior, tuple) or len(prior) != 2:
+        return {}
+    prior_item, prior_report = prior
+    if (not isinstance(prior_item, dict) or not isinstance(prior_report, dict)
+            or prior_report.get("status") not in ("pass", "flag")
+            or case_context(prior_item) != case_context(item)):
+        return {}
+    try:
+        previous, _, _ = _scoped_fields(prior_item)
+    except (ValueError, TypeError, AttributeError, KeyError):
+        return {}
+    signature = lambda f: (f["label"], f["text"], f["assessment"], tuple(f["passage_ids"]))
+    before = {f["label"]: signature(f) for f in previous}
+    unchanged = {f["label"] for f in fields if before.get(f["label"]) == signature(f)}
+    flagged = {issue.get("field") for issue in prior_report.get("issues") or [] if isinstance(issue, dict)}
+    unchanged -= flagged
+    verdicts = {}
+    for group in prior_report.get("source_support") or []:
+        quotes = group.get("quotes") if isinstance(group, dict) else None
+        if not isinstance(quotes, list) or not quotes:
+            continue
+        for label in group.get("fields") or []:
+            if label in unchanged and label not in verdicts:
+                verdicts[label] = {"quotes": quotes}
+    return verdicts
+
+
+def review(item, sources, reviewer, *, batch_size=None, compact_scopes=False, prior=None):
+    """The caller supplies a distinct authenticated model; outages stay pending.
+
+    prior=(earlier_item, earlier_report) reuses completed verdicts for fields
+    a repair left unchanged; only changed fields are sent for review.
+    """
     pending = {"status": "pending", "issues": [], "can_publish": False,
                "clinical_truth_verified": False, "human_review_required": True}
     try:
-        fields = fields_for(item)
-        # Only source passages actually cited by this question may justify it.
-        cited = {e["passage_id"] for e in item.get("evidence", [])}
+        fields, cited, allowed = _scoped_fields(item)
         trusted = [p for p in sources if p["passage_id"] in cited]
         if not trusted or len(trusted) != len(cited):
             raise ValueError("Cited indexed explanatory evidence unavailable")
         from item_source_quote_spans_v2 import prepare
         packet, lookup = prepare({"source_passages": trusted})
-        allowed = {}
-        for field in fields:
-            label = field["label"]
-            ids = (item.get("concept_card", {}).get("evidence_ids", list(cited))
-                   if label.startswith("concept_card.") else
-                   item.get("distractor_evidence", {}).get(label.rsplit(".", 1)[-1], {}).get("passage_ids", list(cited))
-                   if label.startswith(("rationale.distractor_breakdown.", "distractor_evidence.")) else list(cited))
-            allowed[field["id"]] = set(ids)
-        for field in fields:
-            field["passage_ids"] = sorted(allowed[field["id"]] & cited)
+        reused = _reusable_verdicts(item, fields, prior)
         # The locked MC plan stores the same option explanation in the
         # rationale and the evidence map. Review an exact matching pair once
         # and carry its verdict back to both fields for the audit.
@@ -129,20 +206,28 @@ def review(item, sources, reviewer, *, batch_size=None, compact_scopes=False):
             else:
                 submitted.append(field)
                 represented[field["id"]] = [field["id"]]
+        by_id = {f["id"]: f for f in fields}
+        reused_ids = {fid for field in submitted for fid in represented[field["id"]]
+                      if all(by_id[alias]["label"] in reused for alias in represented[field["id"]])}
+        submitted = [field for field in submitted if field["id"] not in reused_ids]
         size = len(fields) if batch_size is None else batch_size
         if type(size) is not int or size < 1 or (batch_size is not None and size > 50):
             raise ValueError("Invalid explanatory batch size")
         result = {"supported_groups":[], "unsupported":[]}
         source_by_id = {passage["passage_id"]: passage for passage in packet["source_passages"]}
-        batches = _batches(submitted, size, source_by_id, compact_scopes)
+        context = case_context(item)
+        overhead = len(json.dumps(context, ensure_ascii=False).encode("utf-8")) if context else 0
+        batches = _batches(submitted, size, source_by_id, compact_scopes, overhead)
         def review_part(batch):
             source_ids = {pid for field in batch for pid in field["passage_ids"]}
             return reviewer({"step": "explanation_review", "rules_version": "2.0",
                 "auto_publish": False, "independent": True, "fields": batch,
+                **({"case_context": context} if context else {}),
                 "source_passages": [p for p in packet["source_passages"] if p["passage_id"] in source_ids]})
 
+        from item_ai_provider_v2 import UNCITED_SUPPORT
         completed_batches = 0
-        rate_split_used = False
+        rate_split_used = malformed_split_used = uncited_retry_used = False
         work = list(batches)
         while work:
             batch = work.pop(0)
@@ -150,14 +235,29 @@ def review(item, sources, reviewer, *, batch_size=None, compact_scopes=False):
             try:
                 part = review_part(batch)
             except TransportError as exc:
-                if not compact_scopes or exc.rule not in ("PROVIDER_REQUEST_SIZE", "PROVIDER_RATE_LIMIT") or len(batch) < 2:
+                if not compact_scopes or exc.rule not in ("PROVIDER_REQUEST_SIZE", "PROVIDER_RATE_LIMIT", "PROVIDER_OUTPUT_TRUNCATED") or len(batch) < 2:
                     raise
                 if exc.rule == "PROVIDER_RATE_LIMIT":
                     if rate_split_used:
                         raise
                     rate_split_used = True
-                # Only a rejected request is split. A returned judgment is
+                if exc.rule == "PROVIDER_OUTPUT_TRUNCATED":
+                    if malformed_split_used:
+                        raise
+                    malformed_split_used = True
+                # Only an incomplete or rejected request is split. A returned judgment is
                 # never solicited again, and each field retains its sources.
+                middle = len(batch) // 2
+                work[0:0] = (batch[:middle], batch[middle:])
+                continue
+            except ValueError as exc:
+                # A batch with unbound or missing citations cannot establish
+                # support. Retry its fields once in smaller scoped groups.
+                if (not compact_scopes or malformed_split_used or len(batch) < 2
+                        or str(exc) not in ("Missing source support", "Incomplete explanatory review",
+                                            "Invalid explanatory judgments")):
+                    raise
+                malformed_split_used = True
                 middle = len(batch) // 2
                 work[0:0] = (batch[:middle], batch[middle:])
                 continue
@@ -168,6 +268,18 @@ def review(item, sources, reviewer, *, batch_size=None, compact_scopes=False):
             returned = [fid for g in part["supported_groups"] for fid in g["field_ids"]] + [f["field_id"] for f in part["unsupported"]]
             if len(returned) != len(batch_ids) or set(returned) != batch_ids:
                 raise ValueError("Every explanatory field must be reviewed")
+            uncited = [f for f in part["unsupported"] if isinstance(f, dict) and f.get("reason") == UNCITED_SUPPORT]
+            if uncited and not uncited_retry_used:
+                # Those fields received no valid judgment. Ask once more for
+                # them alone; every returned judgment above is kept.
+                uncited_retry_used = True
+                ids = {f["field_id"] for f in uncited}
+                part = {**part, "unsupported": [f for f in part["unsupported"] if f not in uncited]}
+                work.insert(0, [field for field in batch if field["id"] in ids])
+            elif uncited:
+                part = {**part, "unsupported": [
+                    {**f, "reason": "Reviewer asserted support without citing a source span"}
+                    if f in uncited else f for f in part["unsupported"]]}
             result["supported_groups"].extend(
                 {**group, "field_ids": [alias for fid in group["field_ids"] for alias in represented[fid]]}
                 for group in part["supported_groups"])
@@ -198,9 +310,18 @@ def review(item, sources, reviewer, *, batch_size=None, compact_scopes=False):
                 if not isinstance(pid, str) or not isinstance(sid, str) or pid not in lookup or sid not in lookup[pid]:
                     raise ValueError("Unknown source span")
                 quote = lookup[pid][sid]
-                if not 6 <= len(quote) <= 300:
-                    raise ValueError("Source quote outside bounds")
-                quotes.append({"passage_id": pid, "quote": quote})
+                # A fragment such as a short table cell cannot carry a claim.
+                # Ignore it; the field still needs at least one usable quote.
+                if 6 <= len(quote) <= 300:
+                    quotes.append({"passage_id": pid, "quote": quote})
+            if not quotes:
+                for fid in ids:
+                    if not isinstance(fid, str) or fid not in expected or fid in seen:
+                        raise ValueError("Missing, repeated or unknown explanatory field")
+                    seen.add(fid)
+                    issues.append({"rule_id": "R-2.4", "field": expected[fid],
+                                   "message": "Explanatory claim lacks affirmative indexed support: cited spans are too short or too long to quote"})
+                continue
             for fid in ids:
                 if not isinstance(fid, str) or fid not in expected or fid in seen:
                     raise ValueError("Missing, repeated or unknown explanatory field")
@@ -224,14 +345,30 @@ def review(item, sources, reviewer, *, batch_size=None, compact_scopes=False):
             seen.add(fid)
             issues.append({"rule_id": "R-2.4", "field": expected[fid],
                            "message": "Explanatory claim lacks affirmative indexed support: " + reason.strip()})
+        for fid in sorted(reused_ids):
+            if fid in seen:
+                raise ValueError("Missing, repeated or unknown explanatory field")
+            seen.add(fid)
+            verdict = reused[expected[fid]]
+            if "issues" in verdict:
+                issues.extend(dict(issue) for issue in verdict["issues"])
+                continue
+            if fid in exclusive and not any(re.search(r"\b(?:only|sole|exclusively|exhaustive)\b", q["quote"], re.I)
+                                            for q in verdict["quotes"]):
+                issues.append({"rule_id":"R-2.4", "field":expected[fid],
+                               "message":"Exclusive clinical wording lacks explicit exclusivity in its cited supporting quotation"})
+                continue
+            if expected[fid] not in {issue["field"] for issue in issues}:
+                evidence.append({"fields": [expected[fid]], "quotes": verdict["quotes"]})
         if seen != set(expected):
             raise ValueError("Every explanatory field must be reviewed")
         return {**pending, "status": "flag" if issues else "pass", "issues": issues,
-                "checked_fields": list(expected.values()), "source_support": evidence, "batch_count":completed_batches}
+                "checked_fields": list(expected.values()), "source_support": evidence, "batch_count":completed_batches,
+                **({"reused_fields": sorted(expected[fid] for fid in reused_ids)} if reused_ids else {})}
     except Exception as exc:
         rule = getattr(exc, "rule", "REVIEW_RESPONSE_INVALID")
         allowed = {"PROVIDER_RATE_LIMIT", "PROVIDER_TIMEOUT", "PROVIDER_UPSTREAM", "PROVIDER_AUTH", "PROVIDER_FORBIDDEN",
-                   "PROVIDER_REQUEST_REJECTED", "PROVIDER_REQUEST_SIZE", "PROVIDER_NETWORK", "PROVIDER_RESPONSE", "PROVIDER_MODEL_UNAVAILABLE"}
+                   "PROVIDER_REQUEST_REJECTED", "PROVIDER_REQUEST_SIZE", "PROVIDER_OUTPUT_TRUNCATED", "PROVIDER_NETWORK", "PROVIDER_RESPONSE", "PROVIDER_MODEL_UNAVAILABLE"}
         # Only fixed local validation messages may become diagnostics.
         messages = {"Incomplete explanatory review", "Invalid explanatory judgments",
                     "Invalid supported fields", "Missing source support", "Invalid source span",

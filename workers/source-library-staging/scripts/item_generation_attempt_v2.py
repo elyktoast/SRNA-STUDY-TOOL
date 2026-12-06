@@ -5,19 +5,22 @@ recovery path. Receipts contain identifiers/hashes, never question/source text.
 """
 from contextlib import contextmanager
 from uuid import UUID
-from threading import Lock
+from threading import BoundedSemaphore
 import re
 
 
 # Staging deploys one Gunicorn worker in one container. This nonblocking lock
-# serializes paid work across its HTTP threads, without relying on session-level
+# bounds paid work across its HTTP threads, without relying on session-level
 # database locks (which are unsafe with transaction-pooling connections).
-_active = Lock()
+_active = BoundedSemaphore(2)
 
 
 def generation_is_busy():
     """Fast advisory before expensive setup; attempt() still claims the lock."""
-    return _active.locked()
+    if not _active.acquire(blocking=False):
+        return True
+    _active.release()
+    return False
 
 
 class GenerationAlreadyStarted(RuntimeError):
@@ -73,6 +76,22 @@ def reserve_rewrite(conn, *, owner_uid, textbook_id, item_id, request_hash, evid
     conn.commit()  # Ambiguous provider failures still consume the one rewrite.
     if claimed is None:
         raise GenerationAlreadyStarted('Rewrite already reserved or attempt unavailable')
+
+
+def reserve_explanation_repair(conn, *, owner_uid, textbook_id, item_id, request_hash, evidence_hash):
+    """Claim the one explanation-only repair, available only after the rewrite."""
+    owner, book, item, request, evidence = _identity(owner_uid, textbook_id, item_id, request_hash, evidence_hash)
+    with conn.cursor() as cur:
+        cur.execute('''update source_library_staging.generation_attempts_v2
+            set explanation_repair_reserved=true,explanation_repair_reserved_at=now()
+            where owner_uid=%s::uuid and textbook_id=%s::uuid and item_id=%s::uuid
+              and request_hash=%s and evidence_hash=%s and state='started'
+              and rewrite_reserved=true and explanation_repair_reserved=false returning item_id''',
+            (owner, book, item, request, evidence))
+        claimed = cur.fetchone()
+    conn.commit()  # Ambiguous provider failures still consume the repair.
+    if claimed is None:
+        raise GenerationAlreadyStarted('Explanation repair already reserved or attempt unavailable')
 
 
 def finish(conn, *, owner_uid, item_id):

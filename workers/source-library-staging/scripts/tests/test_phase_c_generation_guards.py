@@ -32,7 +32,7 @@ class GenerationGuardTests(unittest.TestCase):
                     "counterfactual": "counterfactual", "evidence_ids": ["p-1"]}
         with self.assertRaisesRegex(ValueError, "Concept card incomplete"):
             generate_one(malformed, **self.kw)
-        self.assertEqual(self.calls, ["concept_card"])
+        self.assertEqual(self.calls, ["concept_card", "concept_card"])
 
     def test_rejects_missing_evidence_before_ai_call(self):
         with self.assertRaisesRegex(ValueError, "Verified indexed evidence"):
@@ -47,7 +47,7 @@ class GenerationGuardTests(unittest.TestCase):
     def test_rejects_mismatched_blueprint_objective_before_draft(self):
         with self.assertRaisesRegex(ValueError, "blueprint objective"):
             generate_one(self.adapter, **self.kw)
-        self.assertEqual(self.calls, ["concept_card"])
+        self.assertEqual(self.calls, ["concept_card", "concept_card"])
 
 
 if __name__ == "__main__":
