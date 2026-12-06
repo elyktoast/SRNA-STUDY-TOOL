@@ -102,10 +102,21 @@ export function nextReplacementFocus(batch) {
   const entry = tally.get(area(focus)) || {accepted:0,finished:0};
   return (entry.accepted + 1) / (entry.finished + 2);
  };
+ // Spread accepted questions across the source. One lecture bullet supports
+ // only a few distinct questions, so a focus stops taking replacements once it
+ // holds its share of accepted questions (focusCap). Among open focuses, a
+ // productive objective still wins.
+ const accepted = Array(count).fill(0);
+ batch.items.forEach((item,index) => {
+  const focus = Number.isInteger(item.focus) ? item.focus : index;
+  if (focus >= 0 && focus < count && item.accepted === true) accepted[focus]++;
+ });
+ const cap = focusCap(batch);
  const start = (batch.items.length - count) % count;
  const order = Array.from({length:count},(_,offset) => (start + offset) % count);
- const open = order.filter(focus => duplicates[focus] < saturatedDuplicates);
- const choices = open.length ? open : order;
+ const fresh = order.filter(focus => duplicates[focus] < saturatedDuplicates);
+ const underCap = list => list.filter(focus => accepted[focus] < cap);
+ const choices = underCap(fresh).length ? underCap(fresh) : underCap(order).length ? underCap(order) : fresh.length ? fresh : order;
  return choices.reduce((best,focus) => {
   const difference = share(focus) - share(best);
   if (Math.abs(difference) > 1e-9) return difference > 0 ? focus : best;
@@ -113,12 +124,37 @@ export function nextReplacementFocus(batch) {
  });
 }
 
+// About 1.5 times an even share of the batch, and never under 2. A 100-question
+// batch over 60 lecture bullets allows 3 accepted questions per bullet.
+export function focusCap(batch) {
+ const focuses = Math.max(1, batch.initialJobCount || 1);
+ const requested = Number.isInteger(batch.requested) && batch.requested > 0 ? batch.requested : focuses;
+ return Math.max(2, Math.ceil(1.5 * requested / focuses));
+}
+
 export function snapshot(batch) {
  if (!batch) return {batch:null};
  return {batch:{id:batch.id, requested:batch.requested, status:batch.status, reason:batch.reason, nextRunAt:batch.nextRunAt,
   ...(batch.goal === 'accepted' ? {goal:batch.goal,attemptLimit:batch.attemptLimit,
    deadlineAt:batch.deadlineAt,acceptedCount:acceptedCount(batch)} : {}),
-  items:batch.items.map(({id,request,status,draftId,reason,accepted}) => ({id,topic:request.topic,status,draftId,reason,accepted}))}};
+  items:batch.items.map(({id,request,status,draftId,reason,accepted}) => ({id,topic:request.topic,status,draftId,reason,accepted})),
+  coverage:coverage(batch)}};
+}
+
+// Per-topic counts for the batch: every planned topic, how many attempts and
+// accepted questions it got, and which topics ended with none accepted.
+export function coverage(batch) {
+ const rows = new Map();
+ for (const item of batch.items) {
+  const topic = item.request?.topic;
+  if (typeof topic !== 'string') continue;
+  const row = rows.get(topic) || {topic,attempts:0,accepted:0};
+  if (!['queued','started'].includes(item.status)) row.attempts++;
+  if (item.accepted === true) row.accepted++;
+  rows.set(topic,row);
+ }
+ const topics = [...rows.values()];
+ return {topics,uncovered:topics.filter(row => row.accepted === 0).map(row => row.topic),focusCap:focusCap(batch)};
 }
 
 export function prepare(data) {

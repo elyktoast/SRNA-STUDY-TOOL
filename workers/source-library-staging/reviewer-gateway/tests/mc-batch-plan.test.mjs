@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {newSlot, nextReplacementFocus, saturatedDuplicates} from '../src/mc-batch.js';
+import {coverage, focusCap, newSlot, nextReplacementFocus, saturatedDuplicates} from '../src/mc-batch.js';
 
 const job = topic => ({topic,format:'MC',textbook_id:'book'});
 const batch = (topics, extra=[]) => {
@@ -80,4 +80,44 @@ test('replacement attempts go to the objectives that are producing accepted ques
  assert.equal(nextReplacementFocus(state),2);
  state.items.push({...newSlot(items[2].request,2),status:'held'});
  assert.notEqual(nextReplacementFocus(state),2);
+});
+
+test('a focus at its accepted cap stops taking replacements', () => {
+ const state = batch(['methohexital','propofol','etomidate']);
+ state.requested = 3;
+ assert.equal(focusCap(state),2);
+ for (const item of state.items) {item.status = 'held';}
+ state.items[0].status = 'ready'; state.items[0].accepted = true;
+ state.items.push({...newSlot(state.items[0].request,0),status:'ready',accepted:true});
+ // Focus 0 is the only productive one but already holds 2 accepted questions.
+ for (let index = 0; index < 4; index++) {
+  const focus = nextReplacementFocus(state);
+  assert.notEqual(focus,0);
+  state.items.push({...newSlot(state.items[focus].request,focus),status:'held'});
+ }
+});
+
+test('the cap scales with batch size and lecture bullets', () => {
+ assert.equal(focusCap({initialJobCount:60,requested:100}),3);
+ assert.equal(focusCap({initialJobCount:28,requested:25}),2);
+ assert.equal(focusCap({initialJobCount:10,requested:50}),8);
+});
+
+test('when every focus is capped, replacements still continue', () => {
+ const state = batch(['a','b']);
+ state.requested = 2;
+ for (const item of state.items) {item.status = 'ready'; item.accepted = true;}
+ state.items.push({...newSlot(state.items[0].request,0),status:'ready',accepted:true});
+ state.items.push({...newSlot(state.items[1].request,1),status:'ready',accepted:true});
+ assert.ok([0,1].includes(nextReplacementFocus(state)));
+});
+
+test('coverage lists every topic and the ones with nothing accepted', () => {
+ const state = batch(['a','b']);
+ state.requested = 2;
+ state.items[0] = {...state.items[0],status:'ready',accepted:true};
+ state.items[1] = {...state.items[1],status:'held'};
+ const report = coverage(state);
+ assert.deepEqual(report.topics,[{topic:'a',attempts:1,accepted:1},{topic:'b',attempts:1,accepted:0}]);
+ assert.deepEqual(report.uncovered,['b']);
 });
