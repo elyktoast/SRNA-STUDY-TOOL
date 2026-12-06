@@ -1058,3 +1058,22 @@ test('editorial review goes to Workers AI first when its provider is cloudflare'
   assert.deepEqual(calls.map(c=>c.host),['api.groq.com']);
  }finally{globalThis.fetch=original;}
 });
+
+test('weak solver is a separate opt-in model that returns one key',async()=>{
+ const original=globalThis.fetch;
+ const weakStep={independent:true,format:'MC',select_count:1,stem:'Which choice?',options:['A','B','C','D'].map(id=>({id,text:'Choice '+id}))};
+ const calls=[];
+ globalThis.fetch=async(url,options)=>{calls.push({host:new URL(url).hostname,body:JSON.parse(options.body)});
+  return Response.json({choices:[{message:{content:'{"key":["B"]}'},finish_reason:'stop'}]});};
+ const weak='openai/gpt-oss-20b';
+ const config={...fallbackEnv,AI_WEAK_SOLVER_OPT_IN:'true',AI_WEAK_SOLVER_MODEL:weak};
+ try{
+  assert.equal((await gateway.fetch(request('weak_solve',weak,weakStep),config)).status,200);
+  assert.equal(calls[0].host,'api.groq.com');
+  assert.equal(calls[0].body.reasoning_effort,'low');
+  assert.equal(calls[0].body.response_format.json_schema.name,'srna_options_only_v2');
+  // Off unless opted in, and never the generator or another reviewer model.
+  assert.equal((await gateway.fetch(request('weak_solve',weak,weakStep),fallbackEnv)).status,400);
+  assert.equal((await gateway.fetch(request('weak_solve',reviewer,weakStep),config)).status,400);
+ }finally{globalThis.fetch=original;}
+});

@@ -42,6 +42,8 @@ export async function startReviewer(env){
      if(env.AI_EXPLANATION_REVIEW_OPT_IN==='true')envVars.AI_EXPLANATION_REVIEW_OPT_IN='true';
      envVars.AI_REVIEWER_MODEL=env.AI_REVIEWER_MODEL;
      if(typeof env.AI_EDITORIAL_REVIEWER_MODEL==='string'&&env.AI_EDITORIAL_REVIEWER_MODEL.trim()&&env.AI_EDITORIAL_REVIEWER_MODEL!==env.AI_GENERATOR_MODEL)envVars.AI_EDITORIAL_REVIEWER_MODEL=env.AI_EDITORIAL_REVIEWER_MODEL;
+     // Goals step 6: a separate small model answers application questions at a glance.
+     if(env.AI_WEAK_SOLVER_OPT_IN==='true'&&typeof env.AI_WEAK_SOLVER_MODEL==='string'&&env.AI_WEAK_SOLVER_MODEL.trim()&&env.AI_WEAK_SOLVER_MODEL!==env.AI_GENERATOR_MODEL){envVars.AI_WEAK_SOLVER_OPT_IN='true';envVars.AI_WEAK_SOLVER_MODEL=env.AI_WEAK_SOLVER_MODEL;}
     }
     if(env.AI_GENERATION_CHECKPOINTS_ENABLED==='true')envVars.AI_GENERATION_CHECKPOINTS_ENABLED='true';
     if(env.AI_SEMANTIC_EMBEDDING_OPT_IN==='true'){

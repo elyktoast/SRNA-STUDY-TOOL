@@ -108,18 +108,51 @@ QUESTION_ANGLES = (
 _BLOCKING_STATUSES = ("approved_for_bank", "pending_review")
 
 
+# Goals step 6: each batch slot gets a target question type. About a third of
+# accepted questions are recall; the rest rotate through application types the
+# NCE uses, so no single type dominates. The author uses a type only when the
+# indexed excerpts support it.
+RECALL_TASK = ("test one specific fact from the excerpts (a value, definition, mechanism or named device) "
+               "directly, with four parallel near-miss choices from the same narrow concept")
+APPLICATION_TASKS = (
+    "identify the problem a brief case describes, then choose its consequence or the correct fix (two-step)",
+    "include one patient or setup detail that changes which choice is correct; without that detail a different choice would be right",
+    "set two clinical goals against each other and choose the action that best balances them",
+    "decide whether a monitor or device reading is a true finding or is caused by the equipment or setup",
+    "describe how a reading or finding changes over time and ask what the change means",
+    "require a calculation from numbers in the excerpts, then a decision based on the result",
+    "ask for the FIRST or BEST action among four plausible interventions that differ by priority, safety or timing",
+)
+
+
+def plan_question_task(levels, attempts):
+    """Pick this slot's task from the batch so far.
+
+    levels: reasoning levels of questions accepted in this batch.
+    attempts: drafts already attempted in this batch (rotates application types).
+    """
+    accepted = len(levels)
+    recall = sum(level == "recall" for level in levels)
+    if recall < (accepted + 1) // 3:
+        return "recall", RECALL_TASK
+    return "application", APPLICATION_TASKS[attempts % len(APPLICATION_TASKS)]
+
+
 class BatchContext(tuple):
     __slots__ = ()
 
-    def __new__(cls, lookup, prior_stems=(), repeat_index=0):
-        return super().__new__(cls, (lookup, tuple(prior_stems), repeat_index))
+    def __new__(cls, lookup, prior_stems=(), repeat_index=0, task=None):
+        return super().__new__(cls, (lookup, tuple(prior_stems), repeat_index, task))
 
     lookup = property(lambda self: self[0])
     prior_stems = property(lambda self: self[1])
     repeat_index = property(lambda self: self[2])
+    task = property(lambda self: self[3])
 
     @property
     def angle(self):
+        if self.task:
+            return self.task
         if self.repeat_index <= 0:
             return None
         return QUESTION_ANGLES[1 + (self.repeat_index - 1) % (len(QUESTION_ANGLES) - 1)]
@@ -134,7 +167,8 @@ def batch_draft_context(lookup, conn, owner, ids, secret, *, topic):
             cur.execute("""
                 select id::text, question_json->>'item_id', question_json->>'stem', topic, status,
                    (select string_agg(o->>'text', ' | ') from jsonb_array_elements(question_json->'options') o
-                     where question_json->'key' ? (o->>'id'))
+                     where question_json->'key' ? (o->>'id')),
+                   question_json->>'reasoning_level'
                 from source_library_staging.generated_question_drafts_v2
                 where owner_uid=%s::uuid and id=any(%s::uuid[])
             """, (owner, ids))
@@ -145,7 +179,8 @@ def batch_draft_context(lookup, conn, owner, ids, secret, *, topic):
         cur.execute("""
             select id::text, question_json->>'item_id', question_json->>'stem', topic, status,
                    (select string_agg(o->>'text', ' | ') from jsonb_array_elements(question_json->'options') o
-                     where question_json->'key' ? (o->>'id'))
+                     where question_json->'key' ? (o->>'id')),
+                   question_json->>'reasoning_level'
             from source_library_staging.generated_question_drafts_v2
             where owner_uid=%s::uuid and status='approved_for_bank' and question_format='MC'
               and not (id=any(%s::uuid[]))
@@ -154,8 +189,10 @@ def batch_draft_context(lookup, conn, owner, ids, secret, *, topic):
         bank = cur.fetchall()
     if {row[0] for row in rows} != set(ids) or any(not row[1] or not row[2] for row in rows + bank):
         raise ValueError("Batch draft comparison unavailable")
+    levels = [row[6] for row in rows if row[4] == "approved_for_bank" and len(row) > 6]
+    _, task = plan_question_task(levels, len(rows))
     if not rows and not bank:
-        return BatchContext(lookup)
+        return BatchContext(lookup, task=task)
     by_id = {row[0]: (row[2], row[3]) for row in rows}
     # The signed request orders drafts by queue slot. Bound the context sent
     # to the author. Held drafts still steer the author away from repeats.
@@ -181,4 +218,4 @@ def batch_draft_context(lookup, conn, owner, ids, secret, *, topic):
                **({"answer_text": answers[item_id]} if answers.get(item_id) else {})}
               for item_id, stem in prior),
         ]}
-    return BatchContext(compare, tuple(recent_stems), repeat_index)
+    return BatchContext(compare, tuple(recent_stems), repeat_index, task)

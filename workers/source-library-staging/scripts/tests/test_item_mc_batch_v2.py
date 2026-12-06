@@ -104,7 +104,9 @@ class BatchBoundaryTests(unittest.TestCase):
         empty.cursor.return_value.__enter__.return_value.fetchall.return_value = []
         context = batch_draft_context(lookup, empty, str(uuid4()), [], "fixture", topic="Any")
         self.assertIs(context.lookup, lookup)
-        self.assertEqual((context.prior_stems, context.angle), ((), None))
+        # Goals step 6: even a first attempt gets a planned question type.
+        from item_mc_batch_v2 import APPLICATION_TASKS
+        self.assertEqual((context.prior_stems, context.angle), ((), APPLICATION_TASKS[0]))
 
     def test_questions_accepted_by_earlier_batches_block_and_steer_new_drafts(self):
         conn = MagicMock()

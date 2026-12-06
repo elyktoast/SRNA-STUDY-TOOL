@@ -181,10 +181,36 @@ def classification_mismatch_issues(item):
     return []
 
 
-def editorial(item, reviewer, *, counterfactual_reviewer=None, selected_topic=None):
+def weak_solve_issues(item, weak_solver):
+    """Goals step 6: a small model answering at a glance should miss an application question.
+
+    Recall questions skip this test: anyone who knows the fact should get them right.
+    Returns (issues, report). A provider failure leaves no issue and reports pending.
+    """
+    if weak_solver is None or item.get("format") != "MC" or item.get("reasoning_level") == "recall":
+        return [], {"status": "skipped"}
+    try:
+        options = [{"id": o["id"], "text": o["text"]} for o in item["options"]]
+        response = weak_solver({"step": "weak_solve", "rules_version": "2.0", "auto_publish": False,
+                                "independent": True, "format": "MC", "stem": item["stem"],
+                                "options": options, "select_count": 1})
+        picked = response.get("key") if isinstance(response, dict) else None
+        if not isinstance(picked, list) or len(picked) != 1 or picked[0] not in {o["id"] for o in options}:
+            raise ValueError("Invalid weak-solver answer")
+    except Exception:
+        return [], {"status": "pending"}
+    if sorted(picked) == sorted(item.get("key", [])):
+        return ([{"rule_id": "R-1.4", "field": "stem",
+                  "message": "Too easy: a small model answered this application question at a glance"}],
+                {"status": "flag", "answered_correctly": True})
+    return [], {"status": "pass", "answered_correctly": False}
+
+
+def editorial(item, reviewer, *, counterfactual_reviewer=None, selected_topic=None, weak_solver=None):
     pending = {"status": "pending", "issues": [], "can_publish": False,
                "human_review_required": True, "clinical_truth_verified": False}
-    local = teaching_specificity_issues(item) + classification_mismatch_issues(item)
+    weak_issues, weak_report = weak_solve_issues(item, weak_solver)
+    local = teaching_specificity_issues(item) + classification_mismatch_issues(item) + weak_issues
     try:
         target = classification(item["domain"], item["section"], item["objective"])
         options = [{"id": o["id"], "text": o["text"]} for o in item.get("options", [])]
@@ -226,11 +252,13 @@ def editorial(item, reviewer, *, counterfactual_reviewer=None, selected_topic=No
             checks["counterfactual"] = proof["status"]
             issues.extend(proof["issues"])
         for issue in local:
-            checks[{"R-5.3":"counterfactual", "R-9":"trap", "R-1.3":"blueprint"}[issue["rule_id"]]] = "flag"
+            checks[{"R-5.3":"counterfactual", "R-9":"trap", "R-1.3":"blueprint", "R-1.4":"too_easy"}[issue["rule_id"]]] = "flag"
+        if weak_report["status"] != "skipped":
+            checks.setdefault("too_easy", "pass" if weak_report["status"] == "pass" else "pending")
         return {**pending, "status": "flag" if issues or local else "pending" if proof["status"] == "pending" else "pass", "issues": issues + local,
                 "checks": checks, "model_flagged_rules": model_rules,
                 "deterministic_rules": sorted({i["rule_id"] for i in local}), "model_status":"completed",
-                "counterfactual_verification":proof}
+                "counterfactual_verification":proof, "weak_solver":weak_report}
     except Exception as exc:
         rule = getattr(exc, "rule", "REVIEW_RESPONSE_INVALID")
         allowed = {"PROVIDER_REQUEST_REJECTED", "PROVIDER_RATE_LIMIT", "PROVIDER_TIMEOUT", "PROVIDER_UPSTREAM", "PROVIDER_AUTH", "PROVIDER_FORBIDDEN"}
@@ -320,7 +348,7 @@ def stamp_checks(item, screening):
     stage_rules = {"schema": ["R-15"], "deterministic_text": ["R-6.8", "R-6.10", "R-2.8", "R-8.4"],
         "blind_model": ["R-12.1"], "explanation_evidence": ["R-2.4"],
         "independent_option_evidence": ["R-2.1", "R-2.4"], "duplicates": ["R-12.9"],
-        "editorial_quality": [v[0] for v in CRITERIA.values()], "options_only": ["R-12.2"]}
+        "editorial_quality": [v[0] for v in CRITERIA.values()] + ["R-1.4"], "options_only": ["R-12.2"]}
     statuses = {}
     for name, rules in stage_rules.items():
         stage = screening.get("stages", {}).get(name, {})

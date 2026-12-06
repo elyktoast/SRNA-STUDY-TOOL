@@ -63,3 +63,46 @@ class RepeatedConceptTests(unittest.TestCase):
         item = {"key": ["B"], "options": [{"id": "A", "text": "Propofol"}, {"id": "B", "text": "Methohexital"}]}
         self.assertEqual(item_answer_text(item), "Methohexital")
         self.assertIsNone(item_answer_text({}))
+
+
+class WeakSolverTests(unittest.TestCase):
+    def review(self, item_, weak_key):
+        return editorial(item_, reviewer_with({}), weak_solver=lambda req: {"key": [weak_key]})
+
+    def test_application_question_a_small_model_solves_is_too_easy(self):
+        result = self.review(item(), "B")
+        self.assertEqual(result["status"], "flag")
+        self.assertIn("R-1.4", [i["rule_id"] for i in result["issues"]])
+        self.assertEqual(result["checks"]["too_easy"], "flag")
+
+    def test_missed_by_the_small_model_passes(self):
+        result = self.review(item(), "A")
+        self.assertNotIn("R-1.4", [i["rule_id"] for i in result["issues"]])
+        self.assertEqual(result["checks"]["too_easy"], "pass")
+
+    def test_recall_questions_skip_the_test(self):
+        q = item(); q["reasoning_level"] = "recall"
+        calls = []
+        editorial(q, reviewer_with({}), weak_solver=lambda req: calls.append(req) or {"key": ["B"]})
+        self.assertEqual(calls, [])
+
+    def test_weak_solver_failure_does_not_hold_the_question(self):
+        def broken(req):
+            raise RuntimeError("provider down")
+        result = editorial(item(), reviewer_with({}), weak_solver=broken)
+        self.assertNotIn("R-1.4", [i["rule_id"] for i in result["issues"]])
+
+
+class QuestionTaskPlanTests(unittest.TestCase):
+    def test_recall_stays_near_a_third(self):
+        from item_mc_batch_v2 import plan_question_task
+        levels = []
+        for attempt in range(30):
+            kind, _ = plan_question_task(levels, attempt)
+            levels.append(kind)
+        self.assertEqual(levels.count("recall"), 10)
+
+    def test_application_tasks_rotate(self):
+        from item_mc_batch_v2 import plan_question_task, APPLICATION_TASKS
+        tasks = {plan_question_task(["application"] * 0, n)[1] for n in range(len(APPLICATION_TASKS))}
+        self.assertEqual(len(tasks), len(APPLICATION_TASKS))
