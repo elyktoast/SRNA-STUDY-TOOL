@@ -1038,3 +1038,23 @@ test('the blind solve reasons at medium on Groq and on the Cloudflare fallback; 
    [['api.groq.com','medium'],['api.groq.com','low'],['api.groq.com','medium'],['api.cloudflare.com','medium']]);
  }finally{globalThis.fetch=original;}
 });
+
+test('editorial review goes to Workers AI first when its provider is cloudflare',async()=>{
+ const original=globalThis.fetch;
+ const calls=[];
+ const editorial='qwen/qwen3.8-27b';
+ const config={...fallbackEnv,AI_EDITORIAL_REVIEWER_MODEL:editorial,AI_EDITORIAL_PROVIDER:'cloudflare'};
+ globalThis.fetch=async(url,options)=>{
+  calls.push({host:new URL(url).hostname,body:JSON.parse(options.body)});
+  return Response.json({choices:[{message:{content:'{"ok":true}'},finish_reason:'stop'}]});
+ };
+ try{
+  assert.equal((await gateway.fetch(request('editorial_review',editorial),config)).status,200);
+  assert.deepEqual(calls.map(c=>c.host),['api.cloudflare.com']);
+  assert.equal(calls[0].body.model,'@cf/'+editorial);
+  // Other reviewer steps stay on Groq.
+  calls.length=0;
+  assert.equal((await gateway.fetch(request('options_only_review',reviewer),config)).status,200);
+  assert.deepEqual(calls.map(c=>c.host),['api.groq.com']);
+ }finally{globalThis.fetch=original;}
+});

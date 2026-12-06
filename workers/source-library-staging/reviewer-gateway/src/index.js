@@ -320,7 +320,11 @@ async function relayGroq(request,env){
   };
   let upstream;
   let fallbackCooldown;
-  if(useReviewerFallback&&(cooldowns.get(payload.model)||0)>Date.now()){
+  // Groq lists Qwen 3.8 as a preview model. With AI_EDITORIAL_PROVIDER set to
+  // cloudflare, editorial review goes to the same model on Workers AI first.
+  const editorialOnCloudflare=editorialFallback&&provider==='groq'&&!candidateCalibration
+   &&env.AI_EDITORIAL_PROVIDER==='cloudflare'&&env.AI_CLOUDFLARE_ACCOUNT_ID&&env.AI_CLOUDFLARE_API_TOKEN;
+  if(editorialOnCloudflare||(useReviewerFallback&&(cooldowns.get(payload.model)||0)>Date.now())){
    upstream=await fallbackRequest();
   }else if(provider==='gemini'){
    // No ListModels calls on the generation hot path. Model IDs must be verified
