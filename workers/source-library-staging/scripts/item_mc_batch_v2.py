@@ -19,7 +19,8 @@ def authenticate(environ, action, secret, conn_factory):
     length = int(environ.get("CONTENT_LENGTH", "0"))
     if not timestamp.isascii() or not timestamp.isdigit() or len(timestamp) > 12:
         raise ValueError("Invalid batch time")
-    if abs(time.time() - int(timestamp)) > 90 or not 1 <= length <= 16384:
+    # 32 KiB carries a slot request plus up to 399 prior draft IDs.
+    if abs(time.time() - int(timestamp)) > 90 or not 1 <= length <= 32768:
         raise ValueError("Invalid batch envelope")
     body = environ["wsgi.input"].read(length)
     prefix = f"srna-mc-batch-v1\n{action}\n{owner}\n{timestamp}\n".encode()
@@ -32,8 +33,13 @@ def authenticate(environ, action, secret, conn_factory):
     return owner, json.loads(body)
 
 
+# An accepted-goal batch allows four attempts per requested question, so a
+# 100-question batch can have up to 399 earlier drafts when its last slot runs.
+MAX_PRIOR_DRAFTS = 399
+
+
 def prior_ids(values):
-    if not isinstance(values, list) or len(values) > 199:
+    if not isinstance(values, list) or len(values) > MAX_PRIOR_DRAFTS:
         raise ValueError("Invalid prior drafts")
     ids = [str(UUID(value)) for value in values]
     if len(ids) != len(set(ids)):

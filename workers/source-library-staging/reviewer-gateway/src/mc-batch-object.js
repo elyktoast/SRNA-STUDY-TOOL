@@ -194,7 +194,7 @@ export class McBatch extends DurableObject {
     batch.reason = 'recovering_current_attempt';
     await schedule(txn,batch,Math.min(...recoveries));
    } else {
-    const stop = targetStop(batch);
+    const stop = continuations.some(next => next.reason === 'batch_request_invalid') ? 'batch_request_invalid' : targetStop(batch);
     if (batch.status === 'cancelling') batch.status = 'cancelled';
     else if (stop) finish(batch,stop);
     else if (batch.goal !== 'accepted' && !batch.items.some(item => item.status === 'queued')) finish(batch);

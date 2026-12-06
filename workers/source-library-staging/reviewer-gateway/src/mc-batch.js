@@ -150,6 +150,9 @@ export async function executeSlot(env, batch, slot, recover) {
     body.retry_after_seconds <= 3600 ? body.retry_after_seconds : undefined;
    return {status:'provider_failed',retryAfter};
   }
+  // The reviewer refused the slot envelope itself. Every later slot would be
+  // refused the same way, so stop instead of spending the attempt budget.
+  if (!recover && response.status === 400 && body?.error === 'invalid_batch_slot') return {status:'failed',reason:'batch_request_invalid'};
   if (response.status >= 500 || response.status === 429 || response.status === 409 || recover) return {status:'interrupted'};
   return {status:'failed',reason:response.status === 403 ? 'batch_access_denied' : 'generation_rejected'};
  }

@@ -38,10 +38,16 @@ class BatchBoundaryTests(unittest.TestCase):
                 authenticate({**headers, "wsgi.input": io.BytesIO(payload)}, "run", secret, conn_factory)
 
     def test_accepted_target_keeps_all_prior_drafts_within_the_signed_limit(self):
-        ids = [str(uuid4()) for _ in range(200)]
+        # Four attempts per requested question: the last slot of a 100-question
+        # batch carries up to 399 earlier drafts.
+        ids = [str(uuid4()) for _ in range(400)]
         self.assertEqual(prior_ids(ids[:-1]), ids[:-1])
         with self.assertRaises(ValueError):
             prior_ids(ids)
+        request = {"format": "MC", "topic": "t" * 900, "textbook_id": str(uuid4()), "item_id": str(uuid4()),
+                   "lecture_text": "x" * 200, "resume_completed_only": False}
+        body = json.dumps({"request": request, "prior": ids[:-1]}).encode()
+        self.assertLessEqual(len(body), 32768)
 
     def test_batch_draft_neighbors_require_complete_owner_scoped_lookup(self):
         conn = MagicMock()

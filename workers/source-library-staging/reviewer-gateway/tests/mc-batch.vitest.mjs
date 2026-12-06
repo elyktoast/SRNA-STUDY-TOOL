@@ -204,3 +204,13 @@ it('moves replacement attempts away from a focus that is producing duplicates an
   expect(batch.items.slice(2).every(item => Number.isInteger(item.focus))).toBe(true);
  });
 });
+
+it('stops an accepted-goal batch when the reviewer refuses the slot envelope', async () => {
+ const {stub,control} = fixture(25,[]);
+ await control('start',{count:25,confirm:true,goal:'accepted',jobs:[
+  {topic:'invalid envelope',format:'MC',textbook_id:'book'},{topic:'topic',format:'MC',textbook_id:'book'}]});
+ for (let i=0;i<4;i++) await runDurableObjectAlarm(stub);
+ const {batch} = await control('status');
+ expect(batch).toMatchObject({status:'complete',reason:'batch_request_invalid'});
+ expect(batch.items.length).toBeLessThanOrEqual(2);
+});

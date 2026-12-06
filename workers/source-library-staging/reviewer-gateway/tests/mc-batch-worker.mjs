@@ -28,6 +28,7 @@ export class FakeReviewer extends DurableObject {
     draft_status:'needs_revision',screening:{stages}});
   }
   if (slot.topic === 'second' && prior.length !== 1) return new Response(null,{status:400});
+  if (slot.topic === 'invalid envelope') return Response.json({error:'invalid_batch_slot'},{status:400});
   return Response.json({draft_id:slot.item_id,published:false,requires_human_review:slot.topic === 'provider outage',
    draft_status:slot.topic === 'provider outage'?'needs_revision':'approved_for_bank',screening:{stages,...(slot.topic === 'provider outage' ? {independent_option_adjudication:{provider_rule:'PROVIDER_UPSTREAM'}} : {})}});
  }
