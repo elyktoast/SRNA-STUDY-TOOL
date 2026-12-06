@@ -32,7 +32,7 @@ export async function semanticEmbeddings(payload,env){
 // Deliberately no public backend URL, receipt, or approval routes.
 const ORIGIN = 'https://staging.srnastudytool.com';
 const PROJECT = 'https://xqyasyambwdyhsjkftqu.supabase.co';
-const paths = new Set(['/review/manifest', '/review/page.png', '/review/acknowledge', '/review/approve', '/generation/preflight', '/generation/lecture-plan', '/generation/lecture-file-plan', '/generation/blueprint-plan', '/generation/one', '/generation/provider-check', '/generation/index-readiness', '/generation/checkpoint-readiness', '/generation/textbooks']);
+const paths = new Set(['/review/manifest', '/review/page.png', '/review/acknowledge', '/review/approve', '/generation/preflight', '/generation/lecture-plan', '/generation/lecture-file-plan', '/generation/blueprint-plan', '/generation/screen-external', '/generation/one', '/generation/provider-check', '/generation/index-readiness', '/generation/checkpoint-readiness', '/generation/textbooks']);
 const draftPath = /^\/generation\/drafts(?:\/[0-9a-fA-F-]{36}(?:\/review|\/revalidate|\/revisions|\/complete-options)?)?$/;
 const common = {'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','X-Review-Approval-Enabled':'false'};
 function respond(status,origin,body=''){
@@ -447,6 +447,8 @@ export default {
   // The blueprint plan (goals step 12) passes the same planning-only safety checks.
   const lecturePlan=url.pathname==='/generation/lecture-plan'||url.pathname==='/generation/blueprint-plan';
   const lectureFile=url.pathname==='/generation/lecture-file-plan';
+  // Screens questions written outside the tool (Claude in chat); never publishes.
+  const screenExternal=url.pathname==='/generation/screen-external';
   const generateOne=url.pathname==='/generation/one';
   const providerCheck=url.pathname==='/generation/provider-check';
   const checkpointCheck=url.pathname==='/generation/checkpoint-readiness';
@@ -456,26 +458,26 @@ export default {
   const completeOptions=url.pathname.endsWith('/complete-options');
   const draftPostAllowed=url.pathname==='/generation/drafts'||url.pathname.endsWith('/review')||url.pathname.endsWith('/revisions')||completeOptions;
   const draftRead=draftPath.test(url.pathname)&&!url.pathname.endsWith('/review')&&!completeOptions;
-    const allowedMethods=(acknowledgment||approval||generation||generateOne||lecturePlan||lectureFile)?'POST':draftPath.test(url.pathname)?((url.pathname.endsWith('/review')||completeOptions)?'POST':draftPostAllowed?'GET, POST':'GET'):'GET';
+    const allowedMethods=(acknowledgment||approval||generation||generateOne||lecturePlan||lectureFile||screenExternal)?'POST':draftPath.test(url.pathname)?((url.pathname.endsWith('/review')||completeOptions)?'POST':draftPostAllowed?'GET, POST':'GET'):'GET';
   if(request.method==='OPTIONS'){
    const requestedHeaders=(request.headers.get('Access-Control-Request-Headers')||'').toLowerCase().replace(/\s/g,'');
    if(!allowedMethods.split(', ').includes(request.headers.get('Access-Control-Request-Method'))||
-      !((acknowledgment||approval||generation||generateOne||lecturePlan||lectureFile||draftWrite)?['authorization,content-type','content-type,authorization'].includes(requestedHeaders):requestedHeaders==='authorization'))
+      !((acknowledgment||approval||generation||generateOne||lecturePlan||lectureFile||screenExternal||draftWrite)?['authorization,content-type','content-type,authorization'].includes(requestedHeaders):requestedHeaders==='authorization'))
     return respond(403,origin,'{"error":"forbidden_preflight"}');
    const response=respond(204,origin);
    response.headers.set('Access-Control-Allow-Methods',allowedMethods);
-   response.headers.set('Access-Control-Allow-Headers',(acknowledgment||approval||generation||generateOne||lecturePlan||lectureFile||draftWrite)?'Authorization, Content-Type':'Authorization');
+   response.headers.set('Access-Control-Allow-Headers',(acknowledgment||approval||generation||generateOne||lecturePlan||lectureFile||screenExternal||draftWrite)?'Authorization, Content-Type':'Authorization');
    response.headers.set('Access-Control-Max-Age','300');
    return response;
   }
   if(!batch&&!allowedMethods.split(', ').includes(request.method))return respond(405,origin,'{"error":"method_not_allowed"}');
   if((acknowledgment||approval||generation||draftRead||providerCheck||checkpointCheck||indexCheck||textbookList)&&url.search)return respond(400,origin,'{"error":"invalid_query"}');
-  if((acknowledgment||approval||generation||generateOne||lecturePlan||lectureFile||draftWrite)&&Number(request.headers.get('Content-Length')||0)>(lectureFile?36*1024*1024:lecturePlan?16384:8192))return respond(413,origin,'{"error":"request_too_large"}');
-  if((acknowledgment||approval||generation||generateOne||lecturePlan||lectureFile||draftWrite)&&(url.search||!/^application\/json(?:;|$)/i.test(request.headers.get('Content-Type')||'')))return respond(400,origin,'{"error":"invalid_request"}');
-  if(url.search.length>2048||(!batch&&!acknowledgment&&!approval&&!generation&&!generateOne&&!lecturePlan&&!lectureFile&&!draftWrite&&request.headers.get('Content-Length'))||request.headers.get('Transfer-Encoding'))
+  if((acknowledgment||approval||generation||generateOne||lecturePlan||lectureFile||screenExternal||draftWrite)&&Number(request.headers.get('Content-Length')||0)>(lectureFile?36*1024*1024:lecturePlan?16384:8192))return respond(413,origin,'{"error":"request_too_large"}');
+  if((acknowledgment||approval||generation||generateOne||lecturePlan||lectureFile||screenExternal||draftWrite)&&(url.search||!/^application\/json(?:;|$)/i.test(request.headers.get('Content-Type')||'')))return respond(400,origin,'{"error":"invalid_request"}');
+  if(url.search.length>2048||(!batch&&!acknowledgment&&!approval&&!generation&&!generateOne&&!lecturePlan&&!lectureFile&&!screenExternal&&!draftWrite&&request.headers.get('Content-Length'))||request.headers.get('Transfer-Encoding'))
    return respond(400,origin,'{"error":"invalid_request"}');
   const params=[...url.searchParams.keys()];
-  if(!batch&&!acknowledgment&&!approval&&!generation&&!generateOne&&!lecturePlan&&!lectureFile&&!draftRead&&!draftWrite&&!providerCheck&&!checkpointCheck&&!indexCheck&&!textbookList&&(params.length!==(url.pathname==='/review/manifest'?1:2)||
+  if(!batch&&!acknowledgment&&!approval&&!generation&&!generateOne&&!lecturePlan&&!lectureFile&&!screenExternal&&!draftRead&&!draftWrite&&!providerCheck&&!checkpointCheck&&!indexCheck&&!textbookList&&(params.length!==(url.pathname==='/review/manifest'?1:2)||
      !params.includes('path')||(url.pathname==='/review/page.png'&&!params.includes('page'))||
      new Set(params).size!==params.length))return respond(400,origin,'{"error":"invalid_query"}');
   const token=request.headers.get('Authorization')||'';
@@ -533,7 +535,7 @@ export default {
    const container=await startReviewer(env);
    containerStage='upstream_request';
    let body;
-   if(acknowledgment||approval||generation||generateOne||lecturePlan||lectureFile||draftWrite){
+   if(acknowledgment||approval||generation||generateOne||lecturePlan||lectureFile||screenExternal||draftWrite){
     const reader=request.body?.getReader();
     if(!reader)return respond(400,origin,'{"error":"invalid_request"}');
     const chunks=[];let total=0;
@@ -562,10 +564,10 @@ export default {
     }
    }
    const upstream=await container.fetch(new Request('http://reviewer.internal'+url.pathname+url.search,{
-    method:(acknowledgment||approval||generation||generateOne||lecturePlan||lectureFile||draftWrite)?'POST':'GET',headers:{Authorization:token,Origin:ORIGIN,...((acknowledgment||approval||generation||generateOne||lecturePlan||lectureFile||draftWrite)?{'Content-Type':'application/json'}:{})},...((acknowledgment||approval||generation||generateOne||lecturePlan||lectureFile||draftWrite)?{body}:{})
+    method:(acknowledgment||approval||generation||generateOne||lecturePlan||lectureFile||screenExternal||draftWrite)?'POST':'GET',headers:{Authorization:token,Origin:ORIGIN,...((acknowledgment||approval||generation||generateOne||lecturePlan||lectureFile||screenExternal||draftWrite)?{'Content-Type':'application/json'}:{})},...((acknowledgment||approval||generation||generateOne||lecturePlan||lectureFile||screenExternal||draftWrite)?{body}:{})
    }));
    containerStage='upstream_response';
-   if(upstream.status===500 && (generation||generateOne||lecturePlan||lectureFile)){
+   if(upstream.status===500 && (generation||generateOne||lecturePlan||lectureFile||screenExternal)){
     // Never log upstream response text: it could contain source excerpts or secrets.
     const contentType=(upstream.headers.get('Content-Type')||'').toLowerCase();
     const body=contentType.startsWith('application/json')?await upstream.clone().json().catch(()=>null):null;
@@ -608,7 +610,7 @@ export default {
    }
    // A challenge is visible only with a successfully verified page response.
    // Never copy it from errors, manifests, generation responses, or acknowledgments.
-   if(!approval&&!generation&&!generateOne&&!lecturePlan&&!lectureFile&&!draftRead&&!draftWrite&&!providerCheck&&!checkpointCheck&&!indexCheck&&!textbookList&&upstream.headers.get('X-Review-Approval-Enabled')!=='false')return respond(502,origin,'{"error":"unsafe_upstream"}');
+   if(!approval&&!generation&&!generateOne&&!lecturePlan&&!lectureFile&&!screenExternal&&!draftRead&&!draftWrite&&!providerCheck&&!checkpointCheck&&!indexCheck&&!textbookList&&upstream.headers.get('X-Review-Approval-Enabled')!=='false')return respond(502,origin,'{"error":"unsafe_upstream"}');
    if(upstream.ok&&indexCheck){
     const data=await upstream.clone().json().catch(()=>null);
     const counts=['expected_count','indexed_count','missing_count','unexpected_count','stale_count'];
@@ -629,6 +631,10 @@ export default {
     if(!(upstream.headers.get('Content-Type')||'').startsWith('application/json')||data?.ready!==true||
        data?.check!=='checkpoint_database_readiness'||data?.generation_performed!==false||data?.database_writes!==false||
        Object.keys(data).some(k=>!allowed.includes(k)))return respond(502,origin,'{"error":"unsafe_checkpoint_response"}');
+   }
+   if(upstream.ok&&screenExternal){
+    const data=await upstream.clone().json().catch(()=>null);
+    if(!(upstream.headers.get('Content-Type')||'').startsWith('application/json')||!data||data.published!==false||!Array.isArray(data.screened))return respond(502,origin,'{"error":"unsafe_screening_response"}');
    }
    if(upstream.ok&&lectureFile){
     const data=await upstream.clone().json().catch(()=>null);
@@ -684,7 +690,7 @@ export default {
     const data=await upstream.clone().json().catch(()=>null);
     if(!(upstream.headers.get('Content-Type')||'').startsWith('application/json')||!data||typeof data!=='object'||data.published===true||typeof data.draft_id!=='string'||!data.draft_id) return respond(502,origin,'{"error":"unsafe_draft_write"}');
    }
-   if(upstream.ok&&!acknowledgment&&!approval&&!generation&&!generateOne&&!lecturePlan&&!lectureFile&&!draftRead&&!draftWrite&&!providerCheck&&!checkpointCheck&&!indexCheck&&!textbookList){
+   if(upstream.ok&&!acknowledgment&&!approval&&!generation&&!generateOne&&!lecturePlan&&!lectureFile&&!screenExternal&&!draftRead&&!draftWrite&&!providerCheck&&!checkpointCheck&&!indexCheck&&!textbookList){
     const digest=upstream.headers.get('X-Verified-Source-SHA256')||'';
     const type=(upstream.headers.get('Content-Type')||'').toLowerCase();
     if(!/^[a-f0-9]{64}$/.test(digest))return respond(502,origin,'{"error":"missing_source_integrity"}');

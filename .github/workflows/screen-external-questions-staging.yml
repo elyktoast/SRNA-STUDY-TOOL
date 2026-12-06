@@ -1,0 +1,31 @@
+name: Screen externally written staging questions
+on:
+  workflow_dispatch:
+    inputs:
+      max_submissions:
+        description: Most queued submissions to screen in this run
+        type: string
+        default: '25'
+permissions:
+  contents: read
+concurrency:
+  group: source-reviewer-staging-generation
+  cancel-in-progress: false
+jobs:
+  screen:
+    runs-on: ubuntu-latest
+    environment: source-library-staging
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Screen queued submissions through every check
+        env:
+          STAGING_TEST_ADMIN_EMAIL: ${{ secrets.STAGING_TEST_ADMIN_EMAIL }}
+          STAGING_TEST_ADMIN_PASSWORD: ${{ secrets.STAGING_TEST_ADMIN_PASSWORD }}
+          SRNA_STAGING_REVIEWER_ACCESS_TOKEN: ${{ secrets.STAGING_REVIEWER_ACCESS_TOKEN }}
+          STAGING_SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_ANON_KEY }}
+          SRNA_EXTERNAL_SCREEN_MAX: ${{ inputs.max_submissions }}
+        run: node scripts/screen-external-submissions.mjs

@@ -142,6 +142,38 @@ def build_evidence(conn, owner_uid, topic, *, textbook_id=None, limit=8,
     }
 
 
+def evidence_from_passages(conn, owner_uid, topic, passage_ids):
+    """Evidence packet for a question written outside the tool (goals: Claude-written questions).
+
+    Uses exactly the passages the question cites, in citation order, with the
+    same owner and ready-textbook checks as search. Unknown or foreign IDs fail.
+    """
+    ids = list(dict.fromkeys(passage_ids))
+    if not ids or len(ids) > 30 or any(not isinstance(i, str) or not UUID_RE.fullmatch(i) for i in ids):
+        raise ValueError("Cite 1 to 30 indexed passage IDs")
+    if not isinstance(owner_uid, str) or not UUID_RE.fullmatch(owner_uid):
+        raise ValueError("Invalid owner UUID")
+    with conn.cursor() as cur:
+        cur.execute("""
+          select p.id::text, p.textbook_id::text, t.filename, p.page_start, p.page_end,
+                 left(p.content, 6000), s.heading, t.edition
+            from source_library_staging.passages p
+            join source_library_staging.textbooks t on t.id = p.textbook_id
+            left join source_library_staging.sections s on s.id = p.section_id
+           where p.id = any(%s::uuid[]) and t.owner_uid = %s::uuid and t.status = 'ready'
+        """, (ids, owner_uid))
+        found = {r[0]: r for r in cur.fetchall()}
+    if set(found) != set(ids):
+        raise ValueError("Every cited passage must be indexed in a ready textbook you own")
+    rows = [{"passage_id": r[0], "textbook_id": r[1], "filename": r[2], "pdf_page_start": r[3],
+             "pdf_page_end": r[4], "excerpt": r[5], "section_heading": r[6], "edition": r[7]}
+            for r in (found[i] for i in ids)]
+    sources = _source_records(rows)
+    return {"topic": topic.strip(), "evidence_count": len(sources),
+            "can_generate_grounded_questions": bool(sources), "sources": sources,
+            "instructions": "Externally written question: evidence is the passages it cites."}
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("topic")

@@ -1,0 +1,150 @@
+import unittest
+
+import screen_external_submissions_v2 as intake
+from build_question_evidence import evidence_from_passages
+from run_grounded_generation_v2 import _cited_passage_ids
+
+OWNER = "11111111-1111-4111-8111-111111111111"
+P1 = "22222222-2222-4222-8222-222222222222"
+P2 = "33333333-3333-4333-8333-333333333333"
+BOOK = "44444444-4444-4444-8444-444444444444"
+ITEM = {"format": "MC", "mode": "NCE", "domain": "II", "section": "B", "objective": "II.B.1",
+        "evidence": [{"passage_id": P1}], "distractor_evidence": {"B": {"passage_ids": [P2, P1]}}}
+
+
+class Cursor:
+    def __init__(self, conn):
+        self.conn = conn
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def execute(self, sql, params):
+        self.conn.sql.append((sql, params))
+
+    def fetchall(self):
+        return self.conn.rows
+
+    def fetchone(self):
+        return self.conn.queue.pop(0) if self.conn.queue else None
+
+
+class Conn:
+    def __init__(self, rows=(), queue=()):
+        self.rows, self.queue, self.sql, self.commits, self.rollbacks = list(rows), list(queue), [], 0, 0
+
+    def cursor(self):
+        return Cursor(self)
+
+    def commit(self):
+        self.commits += 1
+
+    def rollback(self):
+        self.rollbacks += 1
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+
+def passage_row(pid):
+    return (pid, BOOK, "Book.pdf", 10, 10, "Teaching text " + pid, "Heading", "10th")
+
+
+class EvidenceFromPassagesTests(unittest.TestCase):
+    def test_cited_ids_cover_key_and_distractors(self):
+        self.assertEqual(_cited_passage_ids(ITEM), [P1, P2, P1])
+
+    def test_packet_uses_exactly_the_cited_passages_in_order(self):
+        conn = Conn(rows=[passage_row(P2), passage_row(P1)])
+        packet = evidence_from_passages(conn, OWNER, "Topic", [P1, P2, P1])
+        self.assertEqual([s["passage_id"] for s in packet["sources"]], [P1, P2])
+        self.assertTrue(packet["can_generate_grounded_questions"])
+        sql, params = conn.sql[0]
+        self.assertIn("t.status = 'ready'", sql)
+        self.assertEqual(params, ([P1, P2], OWNER))
+
+    def test_unknown_or_foreign_passage_fails(self):
+        with self.assertRaises(ValueError):
+            evidence_from_passages(Conn(rows=[passage_row(P1)]), OWNER, "Topic", [P1, P2])
+        with self.assertRaises(ValueError):
+            evidence_from_passages(Conn(), OWNER, "Topic", ["not-a-uuid"])
+        with self.assertRaises(ValueError):
+            evidence_from_passages(Conn(), OWNER, "Topic", [])
+
+
+class ScreenSubmissionTests(unittest.TestCase):
+    def run_one(self, accepted_status):
+        calls = {}
+
+        def execute(conn, args, environ, **kw):
+            calls["args"], calls["kw"] = args, kw
+            return {"item": ITEM, "screening": {"stages": {"editorial_quality": {
+                        "status": "failed", "issues": [{"message": "Too easy"}]}}},
+                    "save_payload": {"question": ITEM}}
+
+        def save(conn, payload):
+            calls["saved_owner"] = payload["owner_uid"]
+            return {"draft_id": "d1", "status": "pending_review"}
+
+        def accept(conn, *, owner_uid, saved, result, duplicate_check):
+            return {**saved, "status": accepted_status}
+
+        out = intake.screen_submission(Conn(queue=[(BOOK,)]), OWNER, ("s1", "claude-chat", "Topic", ITEM), {}, "x",
+                                       execute=execute, save=save, accept=accept,
+                                       duplicate_checker=lambda *a: (lambda *b: False))
+        return calls, out
+
+    def test_submission_runs_every_check_without_rewrite_and_is_stored(self):
+        calls, (status, draft_id, summary) = self.run_one("approved_for_bank")
+        self.assertEqual((status, draft_id), ("accepted", "d1"))
+        self.assertIs(calls["kw"]["external_candidate"], ITEM)
+        self.assertEqual(calls["kw"]["external_author"], "claude-chat")
+        self.assertEqual(calls["args"].objective, "II.B.1")
+        self.assertEqual((calls["args"].textbook_id, calls["args"].item_id), (BOOK, "s1"))
+        self.assertEqual(calls["saved_owner"], OWNER)
+
+    def test_held_submission_reports_reasons(self):
+        _calls, (status, _d, summary) = self.run_one("needs_revision")
+        self.assertEqual(status, "held")
+        self.assertEqual(summary["stages"], {"editorial_quality": ["Too easy"]})
+
+    def test_missing_classification_is_rejected(self):
+        with self.assertRaises(ValueError):
+            intake._args(OWNER, "Topic", {"format": "MC", "mode": "NCE"})
+
+
+class ScreenPendingTests(unittest.TestCase):
+    def test_bad_submission_fails_and_queue_continues(self):
+        conn = Conn(queue=[("s1", "claude-chat", "T", ITEM), ("s2", "claude-chat", "T", ITEM), None])
+
+        def screen(c, owner, row, env, secret):
+            if row[0] == "s1":
+                raise ValueError("Every cited passage must be indexed")
+            return "accepted", "d2", {"draft_status": "approved_for_bank", "stages": {}}
+
+        out = intake.screen_pending(lambda: conn, OWNER, {}, "x", limit=3, screen=screen)
+        self.assertEqual([o["status"] for o in out], ["failed", "accepted"])
+
+    def test_outage_requeues_and_stops(self):
+        conn = Conn(queue=[("s1", "claude-chat", "T", ITEM)])
+
+        def screen(*a):
+            raise RuntimeError("reviewer down")
+
+        out = intake.screen_pending(lambda: conn, OWNER, {}, "x", limit=2, screen=screen)
+        self.assertEqual(out[0]["status"], "requeued")
+        self.assertIn("status='submitted'", conn.sql[-1][0])
+
+    def test_limit_is_bounded(self):
+        with self.assertRaises(ValueError):
+            intake.screen_pending(lambda: Conn(), OWNER, {}, "x", limit=6)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -577,3 +577,24 @@ class BlueprintPlanningHttpTests(unittest.TestCase):
     def test_bad_requests_are_rejected(self):
         self.assertEqual(self.call({"mode": "NCE", "count": 25, "execute": True})[0], "400 Bad Request")
         self.assertEqual(self.call({"mode": "NCE", "count": 25, "domain": "III", "section": "A"})[0], "400 Bad Request")
+
+
+class ScreenExternalHttpTests(unittest.TestCase):
+    def call(self, payload, environment):
+        app = create_app(conn_factory=Connection,
+            resolve_admin=lambda token: UID if token == "valid" else None, environment=environment)
+        raw = json.dumps(payload).encode()
+        env = {"PATH_INFO": "/generation/screen-external", "REQUEST_METHOD": "POST",
+               "HTTP_ORIGIN": "https://staging.srnastudytool.com", "HTTP_AUTHORIZATION": "Bearer valid",
+               "CONTENT_LENGTH": str(len(raw)), "wsgi.input": io.BytesIO(raw)}
+        seen = []
+        result = b"".join(app(env, lambda status, headers: seen.append(status)))
+        return seen[0], json.loads(result)
+
+    def test_screening_needs_generation_opt_in(self):
+        self.assertEqual(self.call({"limit": 1}, {"STAGING_ONLY": "true"})[0], "403 Forbidden")
+
+    def test_unknown_fields_and_large_limits_are_rejected(self):
+        env = {"STAGING_ONLY": "true", "AI_GENERATION_OPT_IN": "true"}
+        self.assertEqual(self.call({"limit": 1, "publish": True}, env)[0], "400 Bad Request")
+        self.assertEqual(self.call({"limit": 9}, env)[0], "400 Bad Request")

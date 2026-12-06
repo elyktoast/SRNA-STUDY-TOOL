@@ -51,8 +51,30 @@ def _call_with_bounded_rate_wait(adapter, payload):
             waited += wait
 
 
+def _external_ready(candidate, sources):
+    """Fill book, page and quote for citations given as passage IDs only."""
+    from item_generation_runner_v2 import _hydrate_indexed_citations
+    from item_mc_choice_plan_v2 import with_case_sources
+    return with_case_sources(_hydrate_indexed_citations(candidate, sources))
+
+
+def _cited_passage_ids(item):
+    ids = [c.get("passage_id") for c in item.get("evidence", []) if isinstance(c, dict)]
+    for entry in (item.get("distractor_evidence") or {}).values():
+        if isinstance(entry, dict) and isinstance(entry.get("passage_ids"), list):
+            ids.extend(entry["passage_ids"])
+    return [i for i in ids if isinstance(i, str)]
+
+
 def execute(conn, args, environ=None, *, semantic_lookup=None, prior_topic_stems=(), question_angle=None,
-            hold_duplicates_before_review=False):
+            hold_duplicates_before_review=False, external_candidate=None, external_author=None):
+    """external_candidate: a finished MC question written outside the tool (for
+    example by Claude in chat). It is screened by every check, never rewritten
+    by the tool's writer, and stored with external_author as its model."""
+    if external_candidate is not None and (
+            not isinstance(external_candidate, dict) or external_candidate.get("format") != "MC"
+            or not isinstance(external_author, str) or not external_author.strip()):
+        raise ValueError("External screening needs an MC question and its author")
     env = os.environ if environ is None else environ
     if semantic_lookup is not None and not callable(semantic_lookup):
         raise ValueError("Trusted semantic lookup callback required")
@@ -75,14 +97,20 @@ def execute(conn, args, environ=None, *, semantic_lookup=None, prior_topic_stems
         raise ValueError("Blind review requires explicit paid generation opt-in")
     if args.execute and env.get("AI_REWRITE_OPT_IN") == "true" and not (args.confirm_paid_calls and env.get("AI_GENERATION_OPT_IN") == "true"):
         raise ValueError("Rewrite requires explicit paid generation opt-in")
-    if args.execute and env.get("AI_GENERATION_CHECKPOINTS_ENABLED") == "true" and not args.textbook_id:
+    if (args.execute and env.get("AI_GENERATION_CHECKPOINTS_ENABLED") == "true" and not args.textbook_id
+            and external_candidate is None):
         raise ValueError("Checkpointed generation requires an explicit textbook ID")
-    evidence = build_evidence(conn, args.owner_uid, args.topic,
-                              textbook_id=args.textbook_id, limit=args.limit,
-                              section_id=args.section_id,
-                              include_subsections=args.include_subsections,
-                              page_start=args.page_start, page_end=args.page_end,
-                              **({'textbook_ids': books} if books else {}))
+    if external_candidate is not None:
+        from build_question_evidence import evidence_from_passages
+        evidence = evidence_from_passages(conn, args.owner_uid, args.topic,
+                                          _cited_passage_ids(external_candidate))
+    else:
+      evidence = build_evidence(conn, args.owner_uid, args.topic,
+                                textbook_id=args.textbook_id, limit=args.limit,
+                                section_id=args.section_id,
+                                include_subsections=args.include_subsections,
+                                page_start=args.page_start, page_end=args.page_end,
+                                **({'textbook_ids': books} if books else {}))
     if not evidence["can_generate_grounded_questions"]:
         raise ValueError("No indexed textbook evidence found")
     summary = {"authoring_contract": "2026-12-05-v55", "topic": evidence["topic"], "passage_count": evidence["evidence_count"],
@@ -188,7 +216,7 @@ def execute(conn, args, environ=None, *, semantic_lookup=None, prior_topic_stems
                 conn, owner_uid=args.owner_uid, textbook_id=args.textbook_id,
                 request_hash=request_hash, evidence_hash=evidence_hash)
         return summary
-    checkpoint_enabled = env.get("AI_GENERATION_CHECKPOINTS_ENABLED") == "true"
+    checkpoint_enabled = env.get("AI_GENERATION_CHECKPOINTS_ENABLED") == "true" and external_candidate is None
     if checkpoint_enabled:
         recovered = recover_completed(
             conn, owner_uid=args.owner_uid, textbook_id=args.textbook_id,
@@ -249,7 +277,7 @@ def execute(conn, args, environ=None, *, semantic_lookup=None, prior_topic_stems
             from item_generation_attempt_v2 import GenerationAlreadyStarted
             raise GenerationAlreadyStarted('Partial generation replay is blocked')
         discovery = None
-        if args.format == "MC" and env.get("AI_SOURCE_DISCOVERY_OPT_IN") == "true":
+        if args.format == "MC" and env.get("AI_SOURCE_DISCOVERY_OPT_IN") == "true" and external_candidate is None:
             from item_mc_source_discovery_v2 import discover
             evidence, discovery = discover(conn,args,evidence,
                 lambda payload:_call_with_bounded_rate_wait(adapter,payload))
@@ -311,7 +339,9 @@ def execute(conn, args, environ=None, *, semantic_lookup=None, prior_topic_stems
                     for name, report in reports.items()}
         # A rewrite is an additional paid provider call. It is disabled by default
         # and requires a separate explicit staging opt-in.
-        rewrite_enabled = env.get("AI_REWRITE_OPT_IN") == "true"
+        # An external question is revised by its author and resubmitted, never
+        # rewritten by the tool's writer model.
+        rewrite_enabled = env.get("AI_REWRITE_OPT_IN") == "true" and external_candidate is None
         repair_sources = []
         def rewrite(request):
             import copy
@@ -401,7 +431,9 @@ def execute(conn, args, environ=None, *, semantic_lookup=None, prior_topic_stems
                                          explanation_review=explanation_review if explanation_requested else None,
                                          quality_review=quality_review if quality_requested else None,
                                          review_executor=review_executor,
-                                         hold_duplicates_before_review=hold_duplicates_before_review is True)
+                                         hold_duplicates_before_review=hold_duplicates_before_review is True,
+                                         verified_candidate=(None if external_candidate is None else
+                                             _external_ready(external_candidate, evidence["sources"])))
         if discovery is not None:
             result["screening"]["source_discovery"] = discovery
         if repair_sources:
@@ -418,8 +450,11 @@ def execute(conn, args, environ=None, *, semantic_lookup=None, prior_topic_stems
         save_payload = {"textbook_id": args.textbook_id, "topic": args.topic,
                         "mode": args.mode, "format": args.format,
                         "domain": args.domain, "section": args.section,
-                        "objective": args.objective, "provider": "api.cloudflare.com" if authoring_provider == "cloudflare" else host,
-                        "model": env["AI_GENERATOR_MODEL"], "question": result["item"],
+                        "objective": args.objective,
+                        "provider": ("claude-chat" if external_candidate is not None else
+                                     "api.cloudflare.com" if authoring_provider == "cloudflare" else host),
+                        "model": external_author if external_candidate is not None else env["AI_GENERATOR_MODEL"],
+                        "question": result["item"],
                         "screening": result["screening"] or {"next_state": result["next_state"],
                             "generator_issues": result["generator_issues"]},
                         "evidence": [{"passage_id": p["passage_id"],

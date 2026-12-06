@@ -103,12 +103,13 @@ def create_app(*, conn_factory, resolve_admin, environment, semantic_lookup_fact
         draft_match = re.fullmatch(r"/generation/drafts/([0-9a-fA-F-]{36})(/review|/revalidate|/revisions|/complete-options)?", path)
         lecture_plan = path == "/generation/lecture-plan"
         blueprint_plan = path == "/generation/blueprint-plan"
+        screen_external = path == "/generation/screen-external"
         lecture_file = path == "/generation/lecture-file-plan"
         textbook_list = path == "/generation/textbooks"
         readiness = path == "/generation/index-readiness"
         checkpoint_readiness = path == "/generation/checkpoint-readiness"
         diagnostic = path == "/generation/provider-check"
-        if path not in ("/generation/preflight", "/generation/one", "/generation/drafts", "/generation/provider-check", "/generation/index-readiness", "/generation/checkpoint-readiness", "/generation/textbooks", "/generation/lecture-plan", "/generation/lecture-file-plan", "/generation/blueprint-plan") and not draft_match:
+        if path not in ("/generation/preflight", "/generation/one", "/generation/drafts", "/generation/provider-check", "/generation/index-readiness", "/generation/checkpoint-readiness", "/generation/textbooks", "/generation/lecture-plan", "/generation/lecture-file-plan", "/generation/blueprint-plan", "/generation/screen-external") and not draft_match:
             return respond("404 Not Found", {"error": "not_found"})
         if environ.get("HTTP_ORIGIN") != "https://staging.srnastudytool.com":
             return respond("403 Forbidden", {"error": "forbidden_origin"})
@@ -177,6 +178,29 @@ def create_app(*, conn_factory, resolve_admin, environment, semantic_lookup_fact
                 import logging
                 logging.getLogger(__name__).exception("lecture_file_planning_unavailable exception_type=%s", type(exc).__name__)
                 return respond("503 Service Unavailable", {"error": "lecture_file_planning_unavailable"})
+        if screen_external:
+            # Questions written outside the tool (Claude in chat) are queued in
+            # external_question_submissions and screened here by every stage.
+            if method != "POST":
+                return respond("405 Method Not Allowed", {"error": "method_not_allowed"})
+            if environment.get("AI_GENERATION_OPT_IN") != "true":
+                return respond("403 Forbidden", {"error": "generation_disabled"})
+            try:
+                length = int(environ.get("CONTENT_LENGTH", "0"))
+                data = json.loads(environ["wsgi.input"].read(length)) if 0 < length <= 256 else {}
+                if not isinstance(data, dict) or not data.keys() <= {"limit"}:
+                    raise ValueError("Invalid screening request")
+                from screen_external_submissions_v2 import screen_pending
+                outcomes = screen_pending(conn_factory, owner, environment,
+                                          environment.get("STAGING_RECEIPT_SIGNING_SECRET", ""),
+                                          limit=data.get("limit", 1))
+                return respond("200 OK", {"screened": outcomes, "published": False})
+            except (ValueError, TypeError, json.JSONDecodeError):
+                return respond("400 Bad Request", {"error": "invalid_screening_request"})
+            except Exception as exc:
+                import logging
+                logging.getLogger(__name__).exception("external_screening_unavailable exception_type=%s", type(exc).__name__)
+                return respond("503 Service Unavailable", {"error": "external_screening_unavailable"})
         if blueprint_plan:
             # Goals step 12: plan a batch from an NCE/SEE domain by official
             # domain weights. Planning only: no model calls, no writes.
