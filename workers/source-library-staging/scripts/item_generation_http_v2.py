@@ -188,9 +188,15 @@ def create_app(*, conn_factory, resolve_admin, environment, semantic_lookup_fact
             try:
                 length = int(environ.get("CONTENT_LENGTH", "0"))
                 data = json.loads(environ["wsgi.input"].read(length)) if 0 < length <= 256 else {}
-                if not isinstance(data, dict) or not data.keys() <= {"limit"}:
+                if not isinstance(data, dict) or not data.keys() <= {"limit", "mode"} \
+                        or data.get("mode", "screen") not in ("screen", "recheck_cross_book"):
                     raise ValueError("Invalid screening request")
-                from screen_external_submissions_v2 import screen_pending
+                from screen_external_submissions_v2 import screen_pending, recheck_cross_book
+                if data.get("mode") == "recheck_cross_book":
+                    outcomes = recheck_cross_book(conn_factory, owner, environment,
+                                                  environment.get("STAGING_RECEIPT_SIGNING_SECRET", ""),
+                                                  limit=data.get("limit", 5))
+                    return respond("200 OK", {"screened": outcomes, "published": False})
                 outcomes = screen_pending(conn_factory, owner, environment,
                                           environment.get("STAGING_RECEIPT_SIGNING_SECRET", ""),
                                           limit=data.get("limit", 1),

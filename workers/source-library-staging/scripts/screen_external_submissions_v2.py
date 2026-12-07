@@ -142,3 +142,111 @@ def screen_pending(conn_factory, owner_uid, environ, secret, *, limit=1, screen=
             finish(conn, row[0], status=status, draft_id=draft_id, result=summary)
             outcomes.append({"submission_id": row[0], "status": status, "draft_id": draft_id, **summary})
     return outcomes
+
+
+# --- Cross-book re-check -------------------------------------------------
+# A question can pass every stage and still wait because the cross-book check
+# could not reach a provider (Workers AI and Groq both busy). Re-running the
+# whole screen for it repeats every paid review. This re-runs only the
+# cross-book check on the saved draft, then tries bank acceptance again.
+
+WAITING_SQL = """
+  select d.id::text, d.topic, d.question_json, d.screening_json, d.evidence_json
+    from source_library_staging.generated_question_drafts_v2 d
+   where d.owner_uid = %s::uuid and d.status = 'needs_revision' and d.question_format = 'MC'
+     and d.screening_json->'stages'->'cross_book'->>'status' = 'pending'
+     and coalesce(d.screening_json->'stages'->'cross_book'->>'reason', '') <> 'not_run_after_earlier_hold'
+     and not exists (
+       select 1 from jsonb_each(d.screening_json->'stages') s(k, v)
+        where k not in ('cross_book', 'human_review') and v->>'status' <> 'pass')
+   order by d.created_at
+   limit %s
+"""
+
+
+def default_reviewer(environ):
+    """The cross-book reviewer the screening run uses, for a standalone re-check."""
+    from urllib.parse import urlsplit
+    from item_ai_https_transport_v2 import make_transport
+    from item_ai_provider_v2 import make_adapter
+    from run_grounded_generation_v2 import _call_with_bounded_rate_wait
+    endpoint = environ.get("AI_PROVIDER_ENDPOINT", "")
+    host = urlsplit(endpoint).hostname
+    if not host or host not in set(filter(None, environ.get("AI_ALLOWED_HOSTS", "").split(","))):
+        raise ValueError("Provider endpoint must match explicit host allowlist")
+    transport = make_transport(allowed_hosts=[host], timeout_seconds=50,
+        relay_url="https://srna-source-reviewer-gateway-staging.dalley-kyle.workers.dev/internal/groq-relay",
+        relay_secret=environ.get("STAGING_RECEIPT_SIGNING_SECRET", ""))
+    adapter = make_adapter(endpoint=endpoint, api_key=environ.get("AI_PROVIDER_API_KEY", ""),
+                           model=environ.get("AI_REVIEWER_MODEL", ""), transport=transport,
+                           owner_opt_in=True, staging=True)
+    return lambda payload: _call_with_bounded_rate_wait(adapter, payload)
+
+
+def recheck_cross_book(conn_factory, owner_uid, environ, secret, *, limit=5, reviewer=None,
+                       stage=None, accept=None, duplicate_checker=None):
+    """Re-run only the pending cross-book check on drafts that passed everything else."""
+    if type(limit) is not int or not 1 <= limit <= 20:
+        raise ValueError("Re-check 1 to 20 drafts per request")
+    if environ.get("AI_CROSS_BOOK_OPT_IN") != "true":
+        raise ValueError("Cross-book check is not enabled")
+    import json
+    from search_passages import search_many
+    if stage is None:
+        from item_cross_book_v2 import cross_book_stage as stage
+    if accept is None or duplicate_checker is None:
+        from item_batch_acceptance_v2 import accept_generated_batch_draft, bank_duplicate_checker
+        accept = accept or accept_generated_batch_draft
+        duplicate_checker = duplicate_checker or bank_duplicate_checker
+    reviewer = reviewer or default_reviewer(environ)
+    outcomes = []
+    with conn_factory() as conn:
+        with conn.cursor() as cur:
+            cur.execute(WAITING_SQL, (owner_uid, limit))
+            rows = cur.fetchall()
+        for draft_id, topic, question, screening, evidence in rows:
+            report = stage(question, topic=topic, evidence_sources=evidence,
+                           search_many=lambda owner, requests: search_many(conn, owner, requests),
+                           owner_uid=owner_uid, reviewer=reviewer,
+                           confirm=environ.get("AI_CONFIRM_FLAGS_OPT_IN") == "true")
+            if report["status"] == "pending":
+                outcomes.append({"draft_id": draft_id, "status": "still_pending",
+                                 "provider_rule": report.get("provider_rule")})
+                continue
+            screening = {**screening, "stages": {**screening["stages"], "cross_book": report}}
+            if report["status"] == "pass":
+                screening.pop("pending_verifications", None)
+                screening["screening_complete"] = True
+                if report.get("corroboration") == "corroborated":
+                    question = {**question, "corroborating_sources": [
+                        {k: s[k] for k in ("passage_id", "textbook_id", "source", "quote")}
+                        for s in report.get("sources", []) if s.get("relation") == "supports"]}
+            status = "pending_review" if report["status"] == "pass" else "needs_revision"
+            with conn.cursor() as cur:
+                cur.execute("""
+                  update source_library_staging.generated_question_drafts_v2
+                     set screening_json = %s::jsonb, question_json = %s::jsonb, status = %s
+                   where id = %s::uuid and owner_uid = %s::uuid and status = 'needs_revision'
+                """, (json.dumps(screening), json.dumps(question), status, draft_id, owner_uid))
+            conn.commit()
+            saved = {"draft_id": draft_id, "status": status}
+            if status == "pending_review":
+                saved = accept(conn, owner_uid=owner_uid, saved=saved,
+                               result={"item": question, "screening": screening},
+                               duplicate_check=duplicate_checker(conn, owner_uid, secret))
+                conn.commit()
+            with conn.cursor() as cur:
+                cur.execute("""
+                  update source_library_staging.external_question_submissions
+                     set status = %s, screened_at = now(),
+                         result_json = coalesce(result_json, '{}'::jsonb) || %s::jsonb
+                   where draft_id = %s::uuid and owner_uid = %s::uuid
+                """, ("accepted" if saved["status"] == "approved_for_bank" else "held",
+                      json.dumps({"draft_status": saved["status"], "cross_book_rechecked": report["status"],
+                                  **({"acceptance_hold": saved["acceptance_hold"]} if saved.get("acceptance_hold") else {})}),
+                      draft_id, owner_uid))
+            conn.commit()
+            outcomes.append({"draft_id": draft_id, "status": saved["status"],
+                             "cross_book": report["status"], **({"acceptance_hold": saved["acceptance_hold"]}
+                                                                if saved.get("acceptance_hold") else {})})
+    return outcomes

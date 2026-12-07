@@ -33,4 +33,10 @@ for(let n=0;n<max;n++){
   tally[outcome.status]=(tally[outcome.status]||0)+1;
  }
 }
+// Drafts that passed everything but the cross-book check (busy providers)
+// get that one check rerun, then a second acceptance attempt.
+const recheck=await fetch(gateway+'/generation/screen-external',{method:'POST',headers,redirect:'error',body:JSON.stringify({limit:10,mode:'recheck_cross_book'}),signal:AbortSignal.timeout(600000)});
+const rechecked=await recheck.json().catch(()=>null);
+assert.ok(recheck.ok&&rechecked&&rechecked.published===false&&Array.isArray(rechecked.screened),'Cross-book re-check unavailable: HTTP '+recheck.status);
+for(const outcome of rechecked.screened)console.log('recheck',JSON.stringify(outcome));
 console.log('Summary',JSON.stringify(tally));

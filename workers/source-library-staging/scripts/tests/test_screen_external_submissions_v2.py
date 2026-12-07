@@ -195,3 +195,47 @@ class ExternalItemIdTests(unittest.TestCase):
         from run_grounded_generation_v2 import _external_ready
         ready = _external_ready({**ITEM, "item_id": None, "evidence": []}, [], "s1")
         self.assertEqual(ready["item_id"], "s1")
+
+
+class CrossBookRecheckTests(unittest.TestCase):
+    def setUp(self):
+        self.screening = {"stages": {"schema": {"status": "pass"}, "cross_book": {"status": "pending"},
+                                     "human_review": {"status": "pending"}},
+                          "pending_verifications": ["cross_book"], "screening_complete": False}
+        self.row = ("d1", "Topic", ITEM, self.screening, [{"passage_id": P1, "textbook_id": BOOK}])
+
+    def run_recheck(self, report, accepted=True):
+        conn = Conn(rows=[self.row])
+        seen = {}
+        def accept(c, *, owner_uid, saved, result, duplicate_check):
+            seen["screening"] = result["screening"]
+            return {**saved, "status": "approved_for_bank" if accepted else "pending_review",
+                    **({} if accepted else {"acceptance_hold": "repeats a question already in the bank"})}
+        out = intake.recheck_cross_book(lambda: conn, OWNER, {"AI_CROSS_BOOK_OPT_IN": "true"}, "x",
+                                        reviewer=lambda p: None, stage=lambda *a, **k: report,
+                                        accept=accept, duplicate_checker=lambda *a: None)
+        return out, conn, seen
+
+    def test_passing_recheck_completes_screening_and_accepts(self):
+        out, conn, seen = self.run_recheck({"status": "pass", "issues": [], "corroboration": "single_source"})
+        self.assertEqual(out[0]["status"], "approved_for_bank")
+        self.assertTrue(seen["screening"]["screening_complete"])
+        self.assertNotIn("pending_verifications", seen["screening"])
+        self.assertIn("status = %s", conn.sql[1][0])
+        self.assertEqual(conn.sql[1][1][2], "pending_review")
+
+    def test_still_pending_changes_nothing(self):
+        out, conn, _ = self.run_recheck({"status": "pending", "issues": [], "provider_rule": "PROVIDER_RATE_LIMIT"})
+        self.assertEqual(out, [{"draft_id": "d1", "status": "still_pending", "provider_rule": "PROVIDER_RATE_LIMIT"}])
+        self.assertEqual(len(conn.sql), 1)
+
+    def test_conflict_stays_held_and_hold_reasons_are_reported(self):
+        out, conn, _ = self.run_recheck({"status": "flag", "issues": [{"rule_id": "R-2.9"}]})
+        self.assertEqual(out[0]["status"], "needs_revision")
+        out, _, _ = self.run_recheck({"status": "pass", "issues": []}, accepted=False)
+        self.assertEqual(out[0]["acceptance_hold"], "repeats a question already in the bank")
+
+    def test_waiting_query_only_takes_drafts_clean_except_cross_book(self):
+        self.assertIn("k not in ('cross_book', 'human_review')", intake.WAITING_SQL)
+        with self.assertRaises(ValueError):
+            intake.recheck_cross_book(lambda: Conn(), OWNER, {}, "x")
