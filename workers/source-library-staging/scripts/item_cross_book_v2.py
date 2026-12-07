@@ -83,7 +83,7 @@ def _label(p):
     return f"{p.get('filename', 'textbook')}, PDF p. {p.get('pdf_page_start')}"
 
 
-def review(item, passages, reviewer):
+def review(item, passages, reviewer, *, confirm=False):
     """Run the independent judgment and check its quotes. Returns the stage report."""
     base = {"can_publish": False, "human_review_required": True, "clinical_truth_verified": False}
     if item.get("format") != "MC":
@@ -134,6 +134,17 @@ def review(item, passages, reviewer):
                for v in checked]
     conflicts = [s for s in sources if s["relation"] in ("conflicts", "supports_other")]
     supports = [s for s in sources if s["relation"] == "supports"]
+    if conflicts and confirm:
+        # A conflict holds the question only when a fresh review repeats it.
+        again = review(item, passages, reviewer)
+        if again["status"] in ("pass", "flag"):
+            repeated = {s["passage_id"] for s in again.get("sources", [])
+                        if s["relation"] in ("conflicts", "supports_other")}
+            conflicts = [s for s in conflicts if s["passage_id"] in repeated]
+            if not conflicts:
+                return {**base, "status": "pass", "issues": [],
+                        "corroboration": "corroborated" if supports else "single_source", "sources": sources,
+                        "confirmation": {"status": "cleared", "rereviewed": True}}
     if conflicts:
         issues = [{"rule_id": RULE, "field": "key",
                    "message": (f"Another textbook supports choice {s['option_id']} ({s['source']}): {s['reason']}"
@@ -144,7 +155,7 @@ def review(item, passages, reviewer):
             "corroboration": "corroborated" if supports else "single_source", "sources": sources}
 
 
-def cross_book_stage(item, *, topic, evidence_sources, search_many, owner_uid, reviewer):
+def cross_book_stage(item, *, topic, evidence_sources, search_many, owner_uid, reviewer, confirm=False):
     """Search the other books and judge them; never raises."""
     try:
         cited_ids = {s["passage_id"] for s in evidence_sources}
@@ -153,4 +164,4 @@ def cross_book_stage(item, *, topic, evidence_sources, search_many, owner_uid, r
     except Exception:
         return {"status": "pending", "issues": [], "can_publish": False, "human_review_required": True,
                 "clinical_truth_verified": False, "provider_rule": "SEARCH_UNAVAILABLE"}
-    return review(item, passages, reviewer)
+    return review(item, passages, reviewer, confirm=confirm)

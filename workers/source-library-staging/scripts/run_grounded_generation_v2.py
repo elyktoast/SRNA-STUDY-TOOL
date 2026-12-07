@@ -78,7 +78,8 @@ def _cross_book(conn, args, env, result, evidence, external, waited, adapter_for
         stages["cross_book"] = cross_book_stage(
             result["item"], topic=args.topic, evidence_sources=evidence["sources"],
             search_many=lambda owner, requests: search_many(conn, owner, requests),
-            owner_uid=args.owner_uid, reviewer=waited(adapter_for(model)))
+            owner_uid=args.owner_uid, reviewer=waited(adapter_for(model)),
+            confirm=env.get("AI_CONFIRM_FLAGS_OPT_IN") == "true")
     report = stages["cross_book"]
     if report.get("corroboration") == "corroborated":
         # Quote-checked support from other books travels with the question, so
@@ -345,10 +346,16 @@ def execute(conn, args, environ=None, *, semantic_lookup=None, prior_topic_stems
             return [{**j, "contradiction_found": j["source_conflict_found"]} for j in judgments]
         def explanation_review(item, prior=None):
             from item_explanation_review_v2 import review
-            report = review(item, evidence["sources"],
-                            lambda payload: _call_with_bounded_rate_wait(reviewer_adapter, payload), batch_size=6,
-                            compact_scopes=args.format == "MC" and reviewer_model_id == "openai/gpt-oss-120b",
-                            prior=prior)
+            def once(earlier):
+                return review(item, evidence["sources"],
+                              lambda payload: _call_with_bounded_rate_wait(reviewer_adapter, payload), batch_size=6,
+                              compact_scopes=args.format == "MC" and reviewer_model_id == "openai/gpt-oss-120b",
+                              prior=earlier)
+            report = once(prior)
+            if env.get("AI_CONFIRM_FLAGS_OPT_IN") == "true":
+                # A flag holds the question only if a fresh full review repeats it.
+                from item_review_confirmation_v2 import confirm_explanation
+                report = confirm_explanation(report, lambda: once(None))
             return {**report, "generator_model_id": generator_id, "reviewer_model_id": reviewer_model_id}
         explanation_review.accepts_prior = True
         def quality_review(item):
@@ -373,9 +380,13 @@ def execute(conn, args, environ=None, *, semantic_lookup=None, prior_topic_stems
                 audit_adapter = make_adapter(endpoint=endpoint, api_key=env.get("AI_PROVIDER_API_KEY", ""),
                     model=audit_model, transport=transport, owner_opt_in=True, staging=True)
                 auditor = lambda payload: _call_with_bounded_rate_wait(audit_adapter, payload)
-            reports = {"editorial_quality": editorial(item, lambda payload: _call_with_bounded_rate_wait(editorial_adapter, payload),
-                    counterfactual_reviewer=blind_reviewer, selected_topic=args.topic, weak_solver=weak_solver,
-                    auditor=auditor),
+            from item_review_confirmation_v2 import confirm_editorial
+            def editorial_once():
+                return editorial(item, lambda payload: _call_with_bounded_rate_wait(editorial_adapter, payload),
+                                 counterfactual_reviewer=blind_reviewer, selected_topic=args.topic,
+                                 weak_solver=weak_solver, auditor=auditor)
+            reports = {"editorial_quality": (confirm_editorial(editorial_once(), editorial_once)
+                                             if env.get("AI_CONFIRM_FLAGS_OPT_IN") == "true" else editorial_once()),
                        "options_only": options_only(item, lambda payload: _call_with_bounded_rate_wait(reviewer_adapter, payload),
                                                     parallel=parallel_reviews)}
             return {name: {**report, "generator_model_id": generator_id,

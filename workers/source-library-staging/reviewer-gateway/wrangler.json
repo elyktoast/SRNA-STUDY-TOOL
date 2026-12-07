@@ -32,6 +32,7 @@
     "AI_WEAK_SOLVER_MODEL": "openai/gpt-oss-20b",
     "AI_AUDIT_OPT_IN": "true",
     "AI_CROSS_BOOK_OPT_IN": "true",
+    "AI_CONFIRM_FLAGS_OPT_IN": "true",
     "AI_AUDITOR_MODEL": "deepseek-ai/deepseek-v4.1-flash-1017"
   },
   "containers": [

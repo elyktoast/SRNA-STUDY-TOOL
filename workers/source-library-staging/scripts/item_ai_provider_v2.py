@@ -16,6 +16,9 @@ RATIONALE_STYLE = (
     "'Too narrow' or 'The correct answer is ...'. Keep each explanation to one or two sentences. When supplied books "
     "differ on a detail the question depends on, say so in one short clause.")
 
+REVIEW_STEPS = {"blind_review", "option_review", "explanation_review", "editorial_review",
+                "options_only_review", "audit_review", "corroboration_review"}
+
 ALLOWED_STEPS = {"retrieval_plan", "concept_card", "item_draft", "rationale", "rewrite", "blind_review", "option_review", "explanation_review", "editorial_review", "options_only_review", "weak_solve", "audit_review", "corroboration_review"}
 
 class ProviderError(RuntimeError):
@@ -244,7 +247,9 @@ def make_adapter(*, endpoint, api_key, model, transport, owner_opt_in=False,
         body = {"model": model, "messages": [
             {"role": "system", "content": "Return exactly one valid JSON object and no markdown. Follow the supplied NCE/SEE v2.0 step contract. For rewrite, return the complete corrected item and preserve protected metadata. For blind_review, independently solve the supplied item without a key or rationale: return the key array field for MC/MS, numeric_answer for SA, pairs for DD, or region for HS. Do not claim human verification."},
             {"role": "user", "content": json.dumps(request, ensure_ascii=False)}
-        ], "max_tokens": output_budget, "temperature": 0.2}
+        ], "max_tokens": output_budget,
+           # Reviewers judge; the same input should get the same verdict.
+           "temperature": 0 if request["step"] in REVIEW_STEPS else 0.2}
         if request["step"] == "retrieval_plan":
             body["messages"][0]["content"] = (
                 "Prepare textbook searches for an NCE/SEE nurse-anesthesia multiple-choice item. Return exactly {focus_query:string,alternative_queries:[string,string,string]}, with one focus query and 1–3 contrasting-alternative queries of 2–100 characters each. "
