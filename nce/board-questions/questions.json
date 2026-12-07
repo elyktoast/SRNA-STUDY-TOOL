@@ -1,7 +1,7 @@
 {
  "meta": {
   "title": "NCE Board Questions",
-  "count": 160,
+  "count": 159,
   "sets": 4,
   "setLabels": {
    "1": "Domain I: Basic Sciences",
@@ -11,9 +11,9 @@
   },
   "aiGenerated": true,
   "note": "AI-generated questions that passed every automated check; every choice is tied to an indexed textbook passage. Not yet human-reviewed.",
-  "left_out_count": 8
+  "left_out_count": 9
  },
- "count": 160,
+ "count": 159,
  "questions": [
   {
    "id": "NCE-0710dce9",
@@ -4501,34 +4501,6 @@
    "reasoningLevel": "application",
    "objective": "III.I.4",
    "stagingDraftId": "26625780-387e-4f45-9bb8-6583e5c0816d"
-  },
-  {
-   "id": "NCE-0e61df11",
-   "set": 3,
-   "type": "single",
-   "difficulty": "medium",
-   "stem": "A hemodynamically fragile patient requires neuraxial anesthesia for a lower abdominal operation. Which neuraxial technique is the best choice for this patient?",
-   "options": [
-    "Caudal anesthesia",
-    "Epidural anesthesia",
-    "Spinal anesthesia",
-    "Combined spinal-epidural anesthesia"
-   ],
-   "answer": [
-    1
-   ],
-   "explanation": "The Core Concept: Selecting a neuraxial anesthetic technique based on onset characteristics: epidural anesthesia has a slower onset that may be helpful when caring for hemodynamically fragile patients, whereas spinal anesthesia provides a rapid onset of dense sensory block that is often best for surgeries of known duration.\n\nWhy the Correct Answer Wins: Epidural anesthesia is slower in onset, which may be helpful when caring for hemodynamically fragile patients, and this patient is hemodynamically fragile. Subarachnoid anesthesia has a rapid onset of dense sensory block and is often the best choice for surgeries of known duration, a benefit tied to a short known surgical duration rather than to hemodynamic fragility. CSE anesthesia combines the rapid onset and density of spinal anesthesia with the flexibility of continuous epidural anesthesia, and its intrathecal component provides rapid anesthesia, so the gradual-onset characteristic the evidence links to hemodynamically fragile patients belongs to epidural anesthesia rather than to the CSE intrathecal component. In adults, the caudal approach requires approximately twice the lumbar epidural dose for a similar block and its spread is variable, while the gradual-onset benefit for hemodynamically fragile patients is stated for epidural anesthesia.\n\nThe Trap Identified: A learner may overvalue the rapid onset of dense spinal block for a lower abdominal case and overlook that the slower onset of epidural anesthesia is the feature that helps when caring for hemodynamically fragile patients.\n\nWhy the Other Choices Are Wrong:\n- Caudal anesthesia: In adults, approximately twice the lumbar epidural dose is required to achieve a similar block with the caudal approach, and the spread is variable, while the supplied passage ties the slower onset helpful for hemodynamically fragile patients to epidural anesthesia.\n- Spinal anesthesia: Subarachnoid anesthesia has a rapid onset of dense sensory block and is often the best choice for surgeries of known duration, while the slower onset of epidural anesthesia is the characteristic the supplied passage links to caring for hemodynamically fragile patients.\n- Combined spinal-epidural anesthesia: CSE anesthesia combines the rapid onset and density of spinal anesthesia with the flexibility of continuous epidural anesthesia, and its intrathecal component provides rapid anesthesia, whereas the slower onset helpful for hemodynamically fragile patients is a stated characteristic of epidural anesthesia.",
-   "citation": "Anesthesiologist's Manual of Surgical Procedures (Jaffe) (6th ed.), PDF pp. 1686, 1698; Clinical Anesthesia (Barash) (9th ed.), PDF pp. 2570, 2836, 3496; Miller's Anesthesia (10th ed.), PDF p. 6093",
-   "alsoSupportedBy": [],
-   "topic": "Domain III: General Principles of Anesthesia",
-   "subtopic": "Epidural anesthesia",
-   "sourceTitle": "NCE Board Questions",
-   "image": null,
-   "aiGenerated": true,
-   "author": "Generator",
-   "reasoningLevel": "application",
-   "objective": "III.I.4",
-   "stagingDraftId": "0e61df11-dd5a-46a3-bbe4-6acbb36e65a2"
   },
   {
    "id": "NCE-fd6c3cca",
