@@ -139,3 +139,14 @@ class ProviderContractTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DisagreementSheetTests(unittest.TestCase):
+    def test_sheet_groups_by_topic_and_names_the_book(self):
+        from report_cross_book_conflicts_v2 import sheet
+        text = sheet([("Closing capacity", "When supine?", "A", "Mid-60s",
+                       {"source": "Miller.pdf, PDF p. 1266", "option_id": "B", "quote": "supine subjects (>45 years)",
+                        "reason": "45 supine."})])
+        self.assertIn("## Closing capacity", text)
+        self.assertIn("Miller.pdf, PDF p. 1266 (backs choice B)", text)
+        self.assertEqual(sheet([]), "No textbook disagreements recorded yet.")

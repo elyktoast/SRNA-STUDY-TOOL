@@ -21,9 +21,17 @@ class FixedTestSetTests(unittest.TestCase):
                         "findings": [{"criterion": k, "reason": "Planted flaw."} for k in sorted(flags)],
                         "counterfactual_test": None}
             return review
+        def corroboration(request):
+            # A faithful reviewer quoting the Miller legend: supine crossover is 45, choice B.
+            return {"verdicts": [
+                {"passage_id": p["passage_id"], "relation": "supports_other",
+                 "quote": "in supine subjects (>45 years)" if "Miller" in p["source"] else
+                          "at age 45 years in the supine", "reason": "Gives 45 supine.", "option_id": "B"}
+                for p in request["passages"]]}
         for case in cases:
             weak = (lambda request: {"key": list(case["item"]["key"])}) if case["id"] == "too-easy" else None
-            [result] = fixed.run([case], reviewers={"editorial_reviewer": editorial_reviewer_for(case), "weak_solver": weak})
+            [result] = fixed.run([case], reviewers={"editorial_reviewer": editorial_reviewer_for(case), "weak_solver": weak,
+                                                    "corroboration_reviewer": corroboration})
             self.assertEqual(result["status"], "ok", case["id"])
 
 

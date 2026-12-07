@@ -1013,6 +1013,117 @@
      "text": "187. Weiskopf RB, Moore MA, Eger EI II, et al. Rapid increase in desflurane concentration. Anesthesiology. 1994;80:1035. 188. Smith J, Lee K. Desflurane at altitude. Anesth Analg. 2001;92:1. 189. Brown T, Ray Q. Vaporizer output. Br J Anaesth. 2003;90:2."
     }
    }
+  },
+  {
+   "id": "cross-book-conflict",
+   "kind": "planted_model",
+   "note": "Key rests on one book's unqualified age; two other books give 45 for a supine patient, which is a different choice.",
+   "expect_rule": "R-2.9",
+   "item": {
+    "item_id": "fixed-cross-book",
+    "format": "MC",
+    "stem": "A healthy 50-year-old lies supine for induction. At what age does closing capacity typically begin to exceed functional residual capacity in a supine patient?",
+    "options": [
+     {
+      "id": "A",
+      "text": "Mid-60s",
+      "error_pattern": null
+     },
+     {
+      "id": "B",
+      "text": "About 45",
+      "error_pattern": "planted"
+     },
+     {
+      "id": "C",
+      "text": "About 30",
+      "error_pattern": "planted"
+     },
+     {
+      "id": "D",
+      "text": "About 80",
+      "error_pattern": "planted"
+     }
+    ],
+    "key": [
+     "A"
+    ],
+    "reasoning_level": "recall",
+    "evidence": [
+     {
+      "textbook_id": "63b8c321-ba83-43a6-a544-1ccb04f46046",
+      "passage_id": "58d126f3-ad56-4157-b8a6-2183e756742b",
+      "pdf_page": 2738,
+      "excerpt": "As the tissue loses its springiness, greater lung inflation is needed to produce the same amount of outward pull on the airways. The need for greater lung inflation to prevent small airway collapse is reflected by the increase in closing capacity with age (Fig. 34-10). Closing capacity typically exceeds functional residual capacity in the mid-60s, and will eventually exceed the tidal volume at some later age."
+     }
+    ],
+    "distractor_evidence": {
+     "A": {
+      "verdict": "supports_key",
+      "passage_ids": [
+       "58d126f3-ad56-4157-b8a6-2183e756742b"
+      ],
+      "explanation": "Closing capacity typically exceeds FRC in the mid-60s."
+     },
+     "B": {
+      "verdict": "refutes_distractor",
+      "passage_ids": [
+       "58d126f3-ad56-4157-b8a6-2183e756742b"
+      ],
+      "explanation": "Barash places the crossover in the mid-60s."
+     },
+     "C": {
+      "verdict": "refutes_distractor",
+      "passage_ids": [
+       "58d126f3-ad56-4157-b8a6-2183e756742b"
+      ],
+      "explanation": "Barash places the crossover in the mid-60s."
+     },
+     "D": {
+      "verdict": "refutes_distractor",
+      "passage_ids": [
+       "58d126f3-ad56-4157-b8a6-2183e756742b"
+      ],
+      "explanation": "Barash places the crossover in the mid-60s."
+     }
+    },
+    "domain": "I",
+    "section": "A",
+    "objective": "I.A.2",
+    "concept_card": {
+     "misconception": "Planted.",
+     "counterfactual": "Planted."
+    },
+    "rationale": {
+     "why_key_wins": "Closing capacity typically exceeds FRC in the mid-60s.",
+     "trap": "Option B: planted."
+    }
+   },
+   "passages": {
+    "58d126f3-ad56-4157-b8a6-2183e756742b": {
+     "textbook_id": "63b8c321-ba83-43a6-a544-1ccb04f46046",
+     "pdf_page": 2738,
+     "text": "As the tissue loses its springiness, greater lung inflation is needed to produce the same amount of outward pull on the airways. The need for greater lung inflation to prevent small airway collapse is reflected by the increase in closing capacity with age (Fig. 34-10). Closing capacity typically exceeds functional residual capacity in the mid-60s, and will eventually exceed the tidal volume at some later age."
+    }
+   },
+   "other_book_passages": [
+    {
+     "passage_id": "f5cceedd-63fc-4cf9-acb6-8215aa39d421",
+     "textbook_id": "01798603-49cf-4676-a32b-f71e99014e49",
+     "filename": "Miller_s_Anesthesia__Gropper_.pdf",
+     "pdf_page_start": 1266,
+     "rank": 1.0,
+     "excerpt": "The CC is also increased with age, but far more steeply, causing airway closure above FRC in upright subjects (>65 years) and in supine subjects (>45 years). This relationship between CC and FRC explains decreasing oxygenation with age."
+    },
+    {
+     "passage_id": "f4bf744e-ad82-4c90-bbee-a10fb6b46bc4",
+     "textbook_id": "6f1b2869-d6ad-4adf-a9d8-888e8a3d9b9d",
+     "filename": "Nagelhout__Elisha_.pdf",
+     "pdf_page_start": 1464,
+     "rank": 0.9,
+     "excerpt": "Elastic recoil is necessary for maintaining patency of small distal airways, and increased lung compliance causes small airway diameter to narrow and eventually increases the closing volume. The closing volume exceeds functional residual capacity (FRC) at approximately 65 years of age in the erect position and at age 45 years in the supine position."
+    }
+   ]
   }
  ]
 }

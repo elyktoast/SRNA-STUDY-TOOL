@@ -88,11 +88,12 @@ def _cross_book(conn, args, env, result, evidence, external, waited, adapter_for
             screening.setdefault("pending_verifications", []).append("cross_book")
 
 
-def _external_ready(candidate, sources):
-    """Fill book, page and quote for citations given as passage IDs only."""
+def _external_ready(candidate, sources, item_id):
+    """Fill book, page and quote for citations given as passage IDs only, and
+    give the question the run's item ID, as the generator does for its own."""
     from item_generation_runner_v2 import _hydrate_indexed_citations
     from item_mc_choice_plan_v2 import with_case_sources
-    return with_case_sources(_hydrate_indexed_citations(candidate, sources))
+    return with_case_sources(_hydrate_indexed_citations({**candidate, "item_id": item_id}, sources))
 
 
 def _cited_passage_ids(item):
@@ -470,7 +471,7 @@ def execute(conn, args, environ=None, *, semantic_lookup=None, prior_topic_stems
                                          review_executor=review_executor,
                                          hold_duplicates_before_review=hold_duplicates_before_review is True,
                                          verified_candidate=(None if external_candidate is None else
-                                             _external_ready(external_candidate, evidence["sources"])))
+                                             _external_ready(external_candidate, evidence["sources"], args.item_id)))
         if discovery is not None:
             result["screening"]["source_discovery"] = discovery
         if repair_sources:

@@ -95,7 +95,8 @@ class ScreenSubmissionTests(unittest.TestCase):
         def accept(conn, *, owner_uid, saved, result, duplicate_check):
             return {**saved, "status": accepted_status}
 
-        out = intake.screen_submission(Conn(queue=[(BOOK,)]), OWNER, ("s1", "claude-chat", "Topic", ITEM), {}, "x",
+        conn = Conn(rows=[(P1, BOOK), (P2, "55555555-5555-4555-8555-555555555555")])
+        out = intake.screen_submission(conn, OWNER, ("s1", "claude-chat", "Topic", ITEM), {}, "x",
                                        execute=execute, save=save, accept=accept,
                                        duplicate_checker=lambda *a: (lambda *b: False))
         return calls, out
@@ -107,6 +108,7 @@ class ScreenSubmissionTests(unittest.TestCase):
         self.assertEqual(calls["kw"]["external_author"], "claude-chat")
         self.assertEqual(calls["args"].objective, "II.B.1")
         self.assertEqual((calls["args"].textbook_id, calls["args"].item_id), (BOOK, "s1"))
+        self.assertEqual(calls["args"].textbook_ids, [BOOK, "55555555-5555-4555-8555-555555555555"])
         self.assertEqual(calls["saved_owner"], OWNER)
 
     def test_held_submission_reports_reasons(self):
@@ -184,3 +186,10 @@ class RoutingTests(unittest.TestCase):
             source = h.read()
         for path in ("/generation/screen-external", "/generation/blueprint-plan"):
             self.assertIn('"' + path + '"', source)
+
+
+class ExternalItemIdTests(unittest.TestCase):
+    def test_external_question_takes_the_run_item_id(self):
+        from run_grounded_generation_v2 import _external_ready
+        ready = _external_ready({**ITEM, "item_id": None, "evidence": []}, [], "s1")
+        self.assertEqual(ready["item_id"], "s1")

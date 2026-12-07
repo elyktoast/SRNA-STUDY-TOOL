@@ -3,7 +3,8 @@
 Rerun after every change to a model, prompt or check. Every planted question must
 be held by the rule it was planted for, and every good question must clear the
 deterministic checks. Deterministic plants run offline (unit tests and CI). Plants
-that need a model reviewer (stem giveaway, second defensible answer, too easy)
+that need a model reviewer (stem giveaway, second defensible answer, too easy,
+another book contradicting the key)
 run only when reviewers are supplied, against staging.
 
     python3 fixed_test_set_v2.py            # deterministic plants and good items
@@ -49,8 +50,14 @@ def deterministic_rules(case):
     return rules
 
 
-def model_rules(case, *, editorial_reviewer, weak_solver=None, auditor=None):
+def model_rules(case, *, editorial_reviewer, weak_solver=None, auditor=None, corroboration_reviewer=None):
     """Rules the model reviewers raise for one case (staging only)."""
+    if "other_book_passages" in case:
+        # The cross-book plant brings its other-book passages, so no search runs.
+        from item_cross_book_v2 import review
+        if corroboration_reviewer is None:
+            return set()
+        return _rules(review(case["item"], case["other_book_passages"], corroboration_reviewer).get("issues", []))
     from item_board_quality_v2 import editorial
     report = editorial(case["item"], editorial_reviewer, weak_solver=weak_solver, auditor=auditor)
     return _rules(report.get("issues", []))

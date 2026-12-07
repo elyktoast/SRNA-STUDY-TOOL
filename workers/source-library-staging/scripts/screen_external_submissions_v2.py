@@ -78,17 +78,22 @@ def screen_submission(conn, owner_uid, submission, environ, secret, *,
     cited = _cited_passage_ids(item)
     if not cited:
         raise ValueError("Submission cites no indexed passages")
-    # The draft is filed under the book of the key's first cited passage.
+    # The draft is filed under the book of the key's first cited passage and
+    # scoped to every book the question cites.
     with conn.cursor() as cur:
         cur.execute("""
-          select p.textbook_id::text from source_library_staging.passages p
+          select p.id::text, p.textbook_id::text from source_library_staging.passages p
             join source_library_staging.textbooks t on t.id = p.textbook_id
-           where p.id = %s::uuid and t.owner_uid = %s::uuid and t.status = 'ready'
-        """, (cited[0], owner_uid))
-        book = cur.fetchone()
-    if book is None:
+           where p.id = any(%s::uuid[]) and t.owner_uid = %s::uuid and t.status = 'ready'
+        """, (list(dict.fromkeys(cited)), owner_uid))
+        book_of = dict(cur.fetchall())
+    if cited[0] not in book_of:
         raise ValueError("First cited passage is not in a ready textbook you own")
-    args = _args(owner_uid, topic, item, submission_id=_id, textbook_id=book[0])
+    books = list(dict.fromkeys(book_of[pid] for pid in cited if pid in book_of))
+    if len(books) > 8:
+        raise ValueError("Cite passages from at most 8 textbooks")
+    args = _args(owner_uid, topic, item, submission_id=_id, textbook_id=books[0])
+    args.textbook_ids = books if len(books) > 1 else None
     result = execute(conn, args, environ, external_candidate=item, external_author=author.strip(),
                      hold_duplicates_before_review=True)
     saved = save(conn, {**result["save_payload"], "owner_uid": owner_uid})
