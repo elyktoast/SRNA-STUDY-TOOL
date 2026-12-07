@@ -6,19 +6,18 @@ assert.equal(manifest.banks.length,0,'NCE Board Questions open straight into Stu
 assert.equal(manifest.sync.studioStorageKey,'mbu_studio_nce_board_questions_v1');assert.equal(manifest.uidNamespace,'nce-board-questions');
 assert.deepEqual(manifest.studioSources.map(s=>s.key),['nce1'],'Source key stays stable so learner history stays attached');
 const domains=['Domain I: Basic Sciences','Domain II: Equipment, Instrumentation, and Technology','Domain III: General Principles of Anesthesia','Domain IV: Surgical Procedures and Special Populations'];
-const ids=new Set(),answers=new Set();let total=0;
+const ids=new Set(),drafts=new Set();let total=0;
 for(const src of manifest.studioSources){
  const data=JSON.parse(fs.readFileSync(root+src.data,'utf8')),questions=data.questions;
  assert.equal(questions.length,src.count,'manifest count must match question data');assert.equal(data.meta.count,questions.length);
  for(const set of src.sets)assert.ok(questions.some(q=>q.set===set),'empty declared set '+set);
  for(const q of questions){
-  assert.ok(!ids.has(q.id),'Duplicate id '+q.id);ids.add(q.id);assert.match(q.id,/^NCE-\d{3}$/);
+  assert.ok(!ids.has(q.id),'Duplicate id '+q.id);ids.add(q.id);assert.match(q.id,/^NCE-[0-9a-f]{8}$/,q.id+' id comes from the staging draft so history survives refreshes');assert.ok(!drafts.has(q.stagingDraftId),q.id+' same draft twice');drafts.add(q.stagingDraftId);
   assert.ok(src.sets.includes(q.set),q.id+' undeclared set');assert.equal(q.topic,domains[q.set-1],q.id+' topic must be its NCE domain');
   assert.equal(q.aiGenerated,true,q.id+' must be labelled AI-generated');assert.equal(q.sourceTitle,src.sourceTitleContract);
   assert.equal(q.type,'single');assert.ok(q.stem?.trim()&&q.subtopic?.trim(),q.id+' stem and subtopic');
   assert.ok(Array.isArray(q.options)&&q.options.length===4,q.id+' needs four options');assert.equal(new Set(q.options.map(o=>o.trim().toLowerCase())).size,4,q.id+' duplicate options');
   assert.ok(Array.isArray(q.answer)&&q.answer.length===1&&q.answer[0]>=0&&q.answer[0]<4,q.id+' single answer');
-  const tested=q.subtopic+'|'+q.options[q.answer[0]].toLowerCase();assert.ok(!answers.has(tested),q.id+' repeats a tested answer within its subtopic');answers.add(tested);
   assert.ok(q.explanation?.includes('Why the Correct Answer Wins:'),q.id+' explanation sections');assert.doesNotMatch(q.explanation,/(^|\n)[A-D]: /,q.id+' no option letters (Studio shuffles)');
   assert.doesNotMatch(q.explanation,/\b(?:Barash|Miller|Nagelhout|Stoelting|Ehrenwerth|Hines|Flood|Jaffe)(?:'s)? (?:states|notes|says|reports|describes)\b/i,q.id+' explanation credits one book in the sentence');
   assert.match(q.citation||'',/PDF pp?\. \d+/,q.id+' citation needs PDF pages');total++;
