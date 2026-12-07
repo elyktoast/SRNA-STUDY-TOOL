@@ -1,0 +1,53 @@
+// Goals step 8: start (or follow) a 25/50/100 accepted-question MC batch on
+// staging, planned from an NCE/SEE domain by official weights, and report
+// acceptance, attempts and topic coverage. Never publishes.
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {stagingFetch as fetch} from './staging-http-request.mjs';
+const project='https://xqyasyambwdyhsjkftqu.supabase.co';
+const gateway='https://srna-source-reviewer-gateway-staging.dalley-kyle.workers.dev';
+const owner='c003287a-10ce-4cc9-926e-ef7c3a162a26';
+const books={ehrenwerth:'8343459f-0595-4375-8ac6-7700e6792abe',miller:'01798603-49cf-4676-a32b-f71e99014e49',
+ barash:'63b8c321-ba83-43a6-a544-1ccb04f46046',nagelhout:'6f1b2869-d6ad-4adf-a9d8-888e8a3d9b9d',
+ flood:'62f162fd-6c12-4899-b45b-6466e688f570',hines:'a3a0b8f8-7a7f-4664-a22c-63f4bbbdf263',
+ jaffe:'2c159ba4-f1b0-4d51-81e4-2a4ecdb85162',guide:'2a589498-aaa4-410f-b51a-00d3ab99eafd'};
+const action=process.env.SRNA_BENCH_ACTION||'start';
+const count=Number(process.env.SRNA_BENCH_COUNT||'25');
+const mode=process.env.SRNA_BENCH_MODE||'NCE';
+const domain=process.env.SRNA_BENCH_DOMAIN||undefined;
+const waitMinutes=Number(process.env.SRNA_BENCH_WAIT_MINUTES||'280');
+assert.ok(['start','status'].includes(action),'Action is start or status');
+assert.ok([25,50,100].includes(count),'Count is 25, 50 or 100');
+const key=process.env.STAGING_SUPABASE_ANON_KEY;assert.ok(key,'Staging anon key required');
+const r=await fetch(project+'/auth/v1/token?grant_type=password',{method:'POST',redirect:'error',headers:{apikey:key,'Content-Type':'application/json'},
+ body:JSON.stringify({email:process.env.STAGING_TEST_ADMIN_EMAIL,password:process.env.STAGING_TEST_ADMIN_PASSWORD})});
+assert.equal(r.status,200,'Staging sign-in failed');
+const token=(await r.json()).access_token;
+const headers={Origin:'https://staging.srnastudytool.com',Authorization:'Bearer '+token,'Content-Type':'application/json'};
+const post=async(path,body)=>{const res=await fetch(gateway+path,{method:'POST',headers,redirect:'error',body:JSON.stringify(body),signal:AbortSignal.timeout(120000)});
+ const data=await res.json().catch(()=>null);assert.ok(res.ok&&data,path+' failed: HTTP '+res.status+' '+JSON.stringify(data));return data;};
+if(action==='start'){
+ const plan=await post('/generation/blueprint-plan',{mode,count,...(domain?{domain}:{})});
+ // Every indexed book is in scope; equipment items lead with Ehrenwerth.
+ const jobs=plan.jobs.map(({body})=>{
+  const primary=body.domain==='II'?books.ehrenwerth:books.miller;
+  const {item_id:ignored,...rest}=body;
+  return {...rest,textbook_id:primary,textbook_ids:[primary,...Object.values(books).filter(id=>id!==primary).sort()],limit:20};
+ });
+ const started=await post('/generation/mc-batch',{action:'start',id:randomUUID(),count,confirm:true,goal:'accepted',jobs});
+ assert.ok(started.batch,'Batch did not start: '+JSON.stringify(started));
+ console.log('started',started.batch.id,'jobs',jobs.length);
+}
+const deadline=Date.now()+waitMinutes*60000;
+let snap;
+for(;;){
+ snap=(await post('/generation/mc-batch',{action:'status'})).batch;
+ const items=snap?.items||[];
+ const counts=items.reduce((a,i)=>(a[i.status]=(a[i.status]||0)+1,a),{});
+ console.log(new Date().toISOString(),snap?.status,'accepted',snap?.acceptedCount,'of',snap?.requested,JSON.stringify(counts));
+ if(!snap||['complete','cancelled'].includes(snap.status)||Date.now()>deadline)break;
+ await new Promise(r=>setTimeout(r,120000));
+}
+console.log('Summary',JSON.stringify({id:snap?.id,status:snap?.status,reason:snap?.reason,accepted:snap?.acceptedCount,requested:snap?.requested,
+ attempts:snap?.items?.filter(i=>!['queued','started'].includes(i.status)).length,uncovered:snap?.coverage?.uncovered}));
+console.log('Coverage',JSON.stringify(snap?.coverage?.topics));

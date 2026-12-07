@@ -1,0 +1,58 @@
+name: Run staging MC benchmark
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: start a new batch, or follow the current one
+        type: choice
+        options: [start, status]
+        default: start
+      count:
+        type: choice
+        options: ['25', '50', '100']
+        default: '25'
+      domain:
+        description: Optional NCE domain (I to IV)
+        type: string
+        default: ''
+  push:
+    branches: [goals/generator-goals]
+permissions:
+  contents: read
+concurrency:
+  group: source-reviewer-staging-benchmark
+  cancel-in-progress: false
+jobs:
+  benchmark:
+    # A marked push: [mc-benchmark-25|50|100] starts a batch, [mc-benchmark-status] follows it.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      contains(github.event.head_commit.message, '[mc-benchmark-')
+    runs-on: ubuntu-latest
+    environment: source-library-staging
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run or follow the batch
+        env:
+          STAGING_TEST_ADMIN_EMAIL: ${{ secrets.STAGING_TEST_ADMIN_EMAIL }}
+          STAGING_TEST_ADMIN_PASSWORD: ${{ secrets.STAGING_TEST_ADMIN_PASSWORD }}
+          STAGING_SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_ANON_KEY }}
+          MESSAGE: ${{ github.event.head_commit.message }}
+          INPUT_ACTION: ${{ inputs.action }}
+          INPUT_COUNT: ${{ inputs.count }}
+          SRNA_BENCH_DOMAIN: ${{ inputs.domain }}
+        run: |
+          if [ -n "$INPUT_ACTION" ]; then export SRNA_BENCH_ACTION="$INPUT_ACTION" SRNA_BENCH_COUNT="$INPUT_COUNT";
+          else
+            case "$MESSAGE" in
+              *"[mc-benchmark-status]"*) export SRNA_BENCH_ACTION=status SRNA_BENCH_COUNT=25;;
+              *"[mc-benchmark-100]"*) export SRNA_BENCH_ACTION=start SRNA_BENCH_COUNT=100;;
+              *"[mc-benchmark-50]"*) export SRNA_BENCH_ACTION=start SRNA_BENCH_COUNT=50;;
+              *) export SRNA_BENCH_ACTION=start SRNA_BENCH_COUNT=25;;
+            esac
+          fi
+          node scripts/run-mc-benchmark.mjs
