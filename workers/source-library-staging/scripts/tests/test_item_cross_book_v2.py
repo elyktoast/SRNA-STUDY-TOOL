@@ -167,3 +167,16 @@ class DisagreementSheetTests(unittest.TestCase):
         self.assertIn("## Closing capacity", text)
         self.assertIn("Miller.pdf, PDF p. 1266 (backs choice B)", text)
         self.assertEqual(sheet([]), "No textbook disagreements recorded yet.")
+
+
+class RetryTests(unittest.TestCase):
+    def test_one_retry_after_a_transient_failure(self):
+        calls = []
+        def flaky(req):
+            calls.append(1)
+            if len(calls) == 1:
+                raise RuntimeError("upstream")
+            return {"verdicts": [{"passage_id": "p2", "relation": "supports", "quote": "in supine subjects (>45 years)",
+                                  "reason": "Same.", "option_id": None}]}
+        self.assertEqual(xb.review(ITEM, [MILLER], flaky)["status"], "pass")
+        self.assertEqual(len(calls), 2)

@@ -93,11 +93,20 @@ def review(item, passages, reviewer):
                 "searched_passages": []}
     by_id = {p["passage_id"]: p for p in passages}
     others = {o["id"] for o in claim(item)["other_choices"]}
+    request = None
     try:
-        response = reviewer({"step": "corroboration_review", "rules_version": "2.0", "auto_publish": False,
+        request = {"step": "corroboration_review", "rules_version": "2.0", "auto_publish": False,
                              "independent": True, "format": "MC", "claim": claim(item),
                              "passages": [{"passage_id": p["passage_id"], "source": _label(p),
-                                           "excerpt": p["excerpt"][:3000]} for p in passages]})
+                                           "excerpt": p["excerpt"][:3000]} for p in passages]}
+        try:
+            response = reviewer(request)
+        except Exception as exc:
+            # One retry for a transient upstream failure (staging run 3: three
+            # checks ended PROVIDER_UPSTREAM). Rate limits are paced upstream.
+            if getattr(exc, "rule", None) in ("PROVIDER_RATE_LIMIT",):
+                raise
+            response = reviewer(request)
         verdicts = response.get("verdicts") if isinstance(response, dict) and set(response) == {"verdicts"} else None
         if not isinstance(verdicts, list) or {v.get("passage_id") for v in verdicts if isinstance(v, dict)} != set(by_id):
             raise ValueError("Every searched passage needs one verdict")
