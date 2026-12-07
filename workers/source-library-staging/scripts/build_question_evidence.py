@@ -49,6 +49,30 @@ def lecture_focus_queries(heading, point):
     return list(dict.fromkeys([focus, *(" ".join(anchor + terms[i:i+2]) for i in starts)]))
 
 
+# Lecture and blueprint wording that the indexed books spell another way.
+SYNONYMS = ((re.compile(r"\bEKGs?\b", re.I), "ECG"),)
+_GENERIC = frozenset("""
+basic concept concepts characteristics clinical application applications common general interpretation
+interpret principles principle overview types type parts part methods method including management
+identify describe list discuss recognize explain
+""".split())
+
+
+def normalize_terms(query):
+    for pattern, replacement in SYNONYMS:
+        query = pattern.sub(replacement, query)
+    return query
+
+
+def plain_query(query):
+    """The same topic without generic and teaching words ('basic', 'concepts',
+    'parts', 'identify and describe'). Every clinical term stays, so the search
+    is not broadened; lecture objectives rarely appear word for word in a book."""
+    words = re.findall(r"[^\W_][\w'-]*", normalize_terms(query))
+    kept = [w for w in words if w.casefold() not in _GENERIC]
+    return " ".join(kept) if len(kept) >= 2 and len(kept) < len(words) else None
+
+
 def _source_records(rows):
     sources = []
     for row in rows:
@@ -69,7 +93,7 @@ def _source_records(rows):
 def build_evidence(conn, owner_uid, topic, *, textbook_id=None, limit=8,
                    section_id=None, include_subsections=False,
                    page_start=None, page_end=None, textbook_ids=None, balance_books=False):
-    query = topic_search_query(topic)
+    query = normalize_terms(topic_search_query(topic))
     queries = [query]
     if " — " in query:
         heading, focus = query.split(" — ", 1)
@@ -80,6 +104,9 @@ def build_evidence(conn, owner_uid, topic, *, textbook_id=None, limit=8,
                           topic_search_query(heading.rsplit(":", 1)[-1].strip())):
             if len(candidate) >= 5 and candidate not in queries:
                 queries.append(candidate)
+    plain = plain_query(query)
+    if plain and plain not in queries:
+        queries.append(plain)
     def scoped_search(**scope):
         for candidate in queries:
             rows = search(conn, candidate, owner_uid, limit=limit, **scope)

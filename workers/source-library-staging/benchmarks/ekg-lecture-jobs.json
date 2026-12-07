@@ -72,7 +72,7 @@
    "slide": "slide/page 1"
   },
   {
-   "topic": "Interpret 12-lead EKGs. (EKG interpretation)",
+   "topic": "Interpret 12-lead EKGs.",
    "mode": "NCE",
    "domain": "II",
    "section": "C",
@@ -82,7 +82,7 @@
    "slide": "slide/page 1"
   },
   {
-   "topic": "left axis deviation (EKG interpretation)",
+   "topic": "left axis deviation on the ECG",
    "mode": "NCE",
    "domain": "II",
    "section": "C",
@@ -92,7 +92,7 @@
    "slide": "slide/page 14"
   },
   {
-   "topic": "right axis deviation (EKG interpretation)",
+   "topic": "right axis deviation on the ECG",
    "mode": "NCE",
    "domain": "II",
    "section": "C",
@@ -102,7 +102,7 @@
    "slide": "slide/page 14"
   },
   {
-   "topic": "Premature Beats (EKG interpretation)",
+   "topic": "Premature Beats on the ECG",
    "mode": "NCE",
    "domain": "I",
    "section": "B",
@@ -112,7 +112,7 @@
    "slide": "slide/page 31"
   },
   {
-   "topic": "Sick sinus syndrome (EKG interpretation)",
+   "topic": "Sick sinus syndrome on the ECG",
    "mode": "NCE",
    "domain": "I",
    "section": "B",
@@ -122,7 +122,7 @@
    "slide": "slide/page 34"
   },
   {
-   "topic": "Tachy-Brady Syndrome (EKG interpretation)",
+   "topic": "Tachy-Brady Syndrome on the ECG",
    "mode": "NCE",
    "domain": "I",
    "section": "B",
@@ -132,7 +132,7 @@
    "slide": "slide/page 34"
   },
   {
-   "topic": "LAFB LPFB (EKG interpretation)",
+   "topic": "LAFB LPFB on the ECG",
    "mode": "NCE",
    "domain": "I",
    "section": "B",
@@ -152,7 +152,7 @@
    "slide": "slide/page 55"
   },
   {
-   "topic": "delta wave (EKG interpretation)",
+   "topic": "delta wave on the ECG",
    "mode": "NCE",
    "domain": "I",
    "section": "B",
@@ -162,7 +162,7 @@
    "slide": "slide/page 61"
   },
   {
-   "topic": "old myocardial infarction (EKG interpretation)",
+   "topic": "old myocardial infarction on the ECG",
    "mode": "NCE",
    "domain": "I",
    "section": "B",
@@ -172,7 +172,7 @@
    "slide": "slide/page 74"
   },
   {
-   "topic": "Depolarization (EKG interpretation)",
+   "topic": "Depolarization on the ECG",
    "mode": "NCE",
    "domain": "I",
    "section": "A",
@@ -182,7 +182,7 @@
    "slide": "slide/page 3"
   },
   {
-   "topic": "Clinical Application: Axis (EKG interpretation)",
+   "topic": "Clinical Application: Axis on the ECG",
    "mode": "NCE",
    "domain": "II",
    "section": "C",
@@ -192,7 +192,7 @@
    "slide": "slide/page 14"
   },
   {
-   "topic": "Sinus Rhythm (EKG interpretation)",
+   "topic": "Sinus Rhythm on the ECG",
    "mode": "NCE",
    "domain": "I",
    "section": "B",
@@ -202,7 +202,7 @@
    "slide": "slide/page 23"
   },
   {
-   "topic": "Accelerated Idioventricular Rhythm (EKG interpretation)",
+   "topic": "Accelerated Idioventricular Rhythm on the ECG",
    "mode": "NCE",
    "domain": "I",
    "section": "B",
@@ -222,7 +222,7 @@
    "slide": "slide/page 39"
   },
   {
-   "topic": "Intraventricular Conduction Delay (EKG interpretation)",
+   "topic": "Intraventricular Conduction Delay on the ECG",
    "mode": "NCE",
    "domain": "I",
    "section": "B",
@@ -242,7 +242,7 @@
    "slide": "slide/page 61"
   },
   {
-   "topic": "ST Elevation: Injury (EKG interpretation)",
+   "topic": "ST Elevation: Injury on the ECG",
    "mode": "NCE",
    "domain": "I",
    "section": "B",

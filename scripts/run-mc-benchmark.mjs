@@ -34,12 +34,22 @@ if(action==='start'){
   ? JSON.parse(readFileSync(jobsFile,'utf8')).jobs.slice(0,count).map(({topic,mode,domain,section,objective,format})=>({body:{topic,mode,domain,section,objective,format}}))
   : (await post('/generation/blueprint-plan',{mode,count,...(domain?{domain}:{})})).jobs;
  assert.ok(planned.length>0,'No jobs planned');
- // Every indexed book is in scope; equipment items lead with Ehrenwerth.
- const jobs=planned.map(({body})=>{
-  const primary=body.domain==='II'?books.ehrenwerth:books.miller;
+ // Every indexed book is in scope. The primary book must hold evidence for the
+ // topic, so try books in order (equipment items lead with Ehrenwerth) with the
+ // evidence-only preflight, which makes no model calls.
+ const preflight=async body=>{const res=await fetch(gateway+'/generation/preflight',{method:'POST',headers,redirect:'error',body:JSON.stringify({...body,item_id:randomUUID()}),signal:AbortSignal.timeout(120000)});return res.ok;};
+ const jobs=[];
+ for(const {body} of planned){
   const {item_id:ignored,...rest}=body;
-  return {...rest,textbook_id:primary,textbook_ids:[primary,...Object.values(books).filter(id=>id!==primary).sort()],limit:20};
- });
+  const order=[...new Set([body.domain==='II'?books.ehrenwerth:books.miller,books.miller,books.barash,books.nagelhout,...Object.values(books)])];
+  let chosen=null;
+  for(const primary of order){
+   const job={...rest,textbook_id:primary,textbook_ids:[primary,...Object.values(books).filter(id=>id!==primary).sort()],limit:20};
+   if(await preflight(job)){chosen=job;break;}
+  }
+  if(chosen)jobs.push(chosen);else console.log('No indexed evidence in any book for',rest.topic);
+ }
+ assert.ok(jobs.length>0,'No job has indexed evidence');
  const started=await post('/generation/mc-batch',{action:'start',id:randomUUID(),count,confirm:true,goal:'accepted',jobs});
  assert.ok(started.batch,'Batch did not start: '+JSON.stringify(started));
  console.log('started',started.batch.id,'jobs',jobs.length);
