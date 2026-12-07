@@ -1,0 +1,1385 @@
+[
+ {
+  "topic": "Peripheral nerve stimulation: Monitoring sites",
+  "item": {
+   "item_id": null,
+   "rules_version": "2.0",
+   "model": "claude-chat",
+   "mode": "NCE",
+   "domain": "I",
+   "section": "C",
+   "objective": "I.C.4",
+   "format": "MC",
+   "reasoning_level": "application",
+   "population": "adult",
+   "crisis_scenario": false,
+   "concept_card": {
+    "objective": "I.C.4",
+    "mechanism": "Neuromuscular block develops faster in the laryngeal adductors than in the adductor pollicis, and the corrugator supercilii reflects the larynx.",
+    "relevance": "Results from one muscle cannot be automatically extrapolated to other muscles.",
+    "misconception": "Waiting for loss of the thumb twitch before judging the larynx.",
+    "counterfactual": "If \"the corrugator supercilii shows no response to facial nerve stimulation while the adductor pollicis still twitches\" is replaced by \"the adductor pollicis shows no response while the corrugator supercilii still twitches\", the best response changes to option(s) A.",
+    "evidence_ids": [
+     "317c06e1-e620-4901-ace8-8adef208d584",
+     "9946d8b4-73fd-472c-a167-3d531b3b1db8"
+    ]
+   },
+   "stem": "After rocuronium, the corrugator supercilii shows no response to facial nerve stimulation while the adductor pollicis still twitches. What does this finding best indicate?",
+   "select_count": null,
+   "options": [
+    {
+     "id": "A",
+     "text": "The laryngeal adductors are likely unblocked",
+     "error_pattern": "uses the thumb as the guide to laryngeal onset"
+    },
+    {
+     "id": "B",
+     "text": "The diaphragm is likely more blocked than the thumb",
+     "error_pattern": "confuses fast diaphragm onset with sensitivity"
+    },
+    {
+     "id": "C",
+     "text": "The laryngeal adductors are likely blocked",
+     "error_pattern": null
+    },
+    {
+     "id": "D",
+     "text": "The adductor pollicis is likely more blocked",
+     "error_pattern": "assumes the monitored thumb blocks first"
+    }
+   ],
+   "sa": null,
+   "dd": null,
+   "hs": null,
+   "key": [
+    "C"
+   ],
+   "rationale": {
+    "core_concept": "Muscles differ in sensitivity to neuromuscular blockers. Block reaches the laryngeal adductors, diaphragm and masseter faster than the adductor pollicis, and the corrugator supercilii tracks the larynx.",
+    "why_key_wins": "Block develops faster in the laryngeal adductors than in the adductor pollicis, and the corrugator supercilii response reflects laryngeal block, so loss of the corrugator response with thumb twitches still present fits a blocked larynx.",
+    "trap": "Option A: Neuromuscular block develops faster in the laryngeal adductors than in the monitored adductor pollicis, so a remaining thumb twitch does not mean the larynx is still active.",
+    "distractor_breakdown": {
+     "A": "Neuromuscular block develops faster in the laryngeal adductors than in the monitored adductor pollicis, so a remaining thumb twitch does not mean the larynx is still active.",
+     "B": "The diaphragm is among the most resistant muscles and needs more drug for the same block as the adductor pollicis, so the corrugator finding does not show deeper diaphragm block.",
+     "C": "Block develops faster in the laryngeal adductors than in the adductor pollicis, and the corrugator supercilii response reflects laryngeal block, so loss of the corrugator response with thumb twitches still present fits a blocked larynx.",
+     "D": "Neuromuscular block develops faster in the laryngeal adductors, diaphragm and masseter than in the adductor pollicis, so the thumb is the slower muscle."
+    }
+   },
+   "evidence": [
+    {
+     "passage_id": "317c06e1-e620-4901-ace8-8adef208d584"
+    },
+    {
+     "passage_id": "9946d8b4-73fd-472c-a167-3d531b3b1db8"
+    }
+   ],
+   "distractor_evidence": {
+    "A": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "317c06e1-e620-4901-ace8-8adef208d584"
+     ],
+     "explanation": "Neuromuscular block develops faster in the laryngeal adductors than in the monitored adductor pollicis, so a remaining thumb twitch does not mean the larynx is still active."
+    },
+    "B": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "9946d8b4-73fd-472c-a167-3d531b3b1db8"
+     ],
+     "explanation": "The diaphragm is among the most resistant muscles and needs more drug for the same block as the adductor pollicis, so the corrugator finding does not show deeper diaphragm block."
+    },
+    "C": {
+     "verdict": "supports_key",
+     "passage_ids": [
+      "317c06e1-e620-4901-ace8-8adef208d584",
+      "9946d8b4-73fd-472c-a167-3d531b3b1db8"
+     ],
+     "explanation": "Block develops faster in the laryngeal adductors than in the adductor pollicis, and the corrugator supercilii response reflects laryngeal block, so loss of the corrugator response with thumb twitches still present fits a blocked larynx."
+    },
+    "D": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "317c06e1-e620-4901-ace8-8adef208d584"
+     ],
+     "explanation": "Neuromuscular block develops faster in the laryngeal adductors, diaphragm and masseter than in the adductor pollicis, so the thumb is the slower muscle."
+    }
+   },
+   "numbers_verified_against_page_image": false,
+   "enemy_ids": [],
+   "self_check": {},
+   "status": "draft",
+   "audit": [],
+   "stats": {}
+  }
+ },
+ {
+  "topic": "Peripheral nerve stimulation: Reversal by depth",
+  "item": {
+   "item_id": null,
+   "rules_version": "2.0",
+   "model": "claude-chat",
+   "mode": "NCE",
+   "domain": "I",
+   "section": "C",
+   "objective": "I.C.4",
+   "format": "MC",
+   "reasoning_level": "application",
+   "population": "adult",
+   "crisis_scenario": true,
+   "concept_card": {
+    "objective": "I.C.4",
+    "mechanism": "Reversal from profound block after an RSI dose of rocuronium up to 1.2 mg/kg requires sugammadex 16 mg/kg.",
+    "relevance": "Sugammadex reversal is not always successful, and objective monitoring to ensure complete reversal is advised.",
+    "misconception": "Using the 4 mg/kg deep-block dose for profound block.",
+    "counterfactual": "If \"Three minutes after rocuronium 1.2 mg/kg for rapid sequence induction, intubation fails and the patient cannot be mask ventilated.\" is replaced by \"At the end of a case after rocuronium, the train-of-four count is 4 with fade.\", the best response changes to option(s) C.",
+    "evidence_ids": [
+     "b5f1fe3b-07a7-4520-88bd-094714e4de7f",
+     "6980b581-f6a2-45f0-9f46-1af703b87fc1"
+    ]
+   },
+   "stem": "Three minutes after rocuronium 1.2 mg/kg for rapid sequence induction, intubation fails and the patient cannot be mask ventilated. Which reversal is most appropriate?",
+   "select_count": null,
+   "options": [
+    {
+     "id": "A",
+     "text": "Sugammadex 16 mg/kg",
+     "error_pattern": null
+    },
+    {
+     "id": "B",
+     "text": "Sugammadex 4 mg/kg",
+     "error_pattern": "uses the deep-block dose for profound block"
+    },
+    {
+     "id": "C",
+     "text": "Sugammadex 2 mg/kg",
+     "error_pattern": "uses the shallow-block dose"
+    },
+    {
+     "id": "D",
+     "text": "Neostigmine 70 mcg/kg",
+     "error_pattern": "gives neostigmine for profound block"
+    }
+   ],
+   "sa": null,
+   "dd": null,
+   "hs": null,
+   "key": [
+    "A"
+   ],
+   "rationale": {
+    "core_concept": "Sugammadex dose rises with block depth: 2 mg/kg at four twitches with fade, 4 mg/kg from a train-of-four count of 1 to a posttetanic count of 1, and 16 mg/kg for profound block after an RSI dose.",
+    "why_key_wins": "Reversal from profound block, such as failed intubation with inability to mask ventilate after an RSI dose of rocuronium up to 1.2 mg/kg, requires 16 mg/kg.",
+    "trap": "Option B: 4 mg/kg covers deeper block from a train-of-four count of 1 to a posttetanic count of 1; profound block after an RSI dose requires 16 mg/kg.",
+    "distractor_breakdown": {
+     "A": "Reversal from profound block, such as failed intubation with inability to mask ventilate after an RSI dose of rocuronium up to 1.2 mg/kg, requires 16 mg/kg.",
+     "B": "4 mg/kg covers deeper block from a train-of-four count of 1 to a posttetanic count of 1; profound block after an RSI dose requires 16 mg/kg.",
+     "C": "The dosing table gives 2 mg/kg for recovery with four twitches and fade, far shallower than block minutes after an RSI dose.",
+     "D": "The dosing table says to delay neostigmine reversal for profound or deep block measured by posttetanic count."
+    }
+   },
+   "evidence": [
+    {
+     "passage_id": "b5f1fe3b-07a7-4520-88bd-094714e4de7f"
+    },
+    {
+     "passage_id": "6980b581-f6a2-45f0-9f46-1af703b87fc1"
+    }
+   ],
+   "distractor_evidence": {
+    "A": {
+     "verdict": "supports_key",
+     "passage_ids": [
+      "b5f1fe3b-07a7-4520-88bd-094714e4de7f"
+     ],
+     "explanation": "Reversal from profound block, such as failed intubation with inability to mask ventilate after an RSI dose of rocuronium up to 1.2 mg/kg, requires 16 mg/kg."
+    },
+    "B": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "b5f1fe3b-07a7-4520-88bd-094714e4de7f"
+     ],
+     "explanation": "4 mg/kg covers deeper block from a train-of-four count of 1 to a posttetanic count of 1; profound block after an RSI dose requires 16 mg/kg."
+    },
+    "C": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "6980b581-f6a2-45f0-9f46-1af703b87fc1",
+      "b5f1fe3b-07a7-4520-88bd-094714e4de7f"
+     ],
+     "explanation": "The dosing table gives 2 mg/kg for recovery with four twitches and fade, far shallower than block minutes after an RSI dose."
+    },
+    "D": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "6980b581-f6a2-45f0-9f46-1af703b87fc1"
+     ],
+     "explanation": "The dosing table says to delay neostigmine reversal for profound or deep block measured by posttetanic count."
+    }
+   },
+   "numbers_verified_against_page_image": false,
+   "enemy_ids": [],
+   "self_check": {},
+   "status": "draft",
+   "audit": [],
+   "stats": {}
+  }
+ },
+ {
+  "topic": "Peripheral nerve stimulation: Block patterns",
+  "item": {
+   "item_id": null,
+   "rules_version": "2.0",
+   "model": "claude-chat",
+   "mode": "NCE",
+   "domain": "I",
+   "section": "C",
+   "objective": "I.C.4",
+   "format": "MC",
+   "reasoning_level": "recall",
+   "population": "adult",
+   "crisis_scenario": false,
+   "concept_card": {
+    "objective": "I.C.4",
+    "mechanism": "Phase I depolarizing block reduces all four responses to the same degree, without fade or posttetanic facilitation.",
+    "relevance": "The usual stimulation patterns do not allow assessment of depolarizing phase I block.",
+    "misconception": "Assuming any reduced train-of-four after succinylcholine shows fade.",
+    "counterfactual": "If \"four equally reduced twitches, tetanus is sustained, and there is no posttetanic potentiation\" is replaced by \"fade on train-of-four and tetanus with posttetanic potentiation after a prolonged succinylcholine infusion\", the best response changes to option(s) A.",
+    "evidence_ids": [
+     "6ae4e8bd-8d2e-4227-a9cd-1dd24a215c40"
+    ]
+   },
+   "stem": "After succinylcholine, the train-of-four shows four equally reduced twitches, tetanus is sustained, and there is no posttetanic potentiation. Which block does this describe?",
+   "select_count": null,
+   "options": [
+    {
+     "id": "A",
+     "text": "Phase II block",
+     "error_pattern": "mistakes phase I block for phase II"
+    },
+    {
+     "id": "B",
+     "text": "Nondepolarizing-like block",
+     "error_pattern": "expects a depolarizing block to fade"
+    },
+    {
+     "id": "C",
+     "text": "Block from abnormal cholinesterase",
+     "error_pattern": "assumes any succinylcholine block reflects abnormal cholinesterase"
+    },
+    {
+     "id": "D",
+     "text": "Phase I depolarizing block",
+     "error_pattern": null
+    }
+   ],
+   "sa": null,
+   "dd": null,
+   "hs": null,
+   "key": [
+    "D"
+   ],
+   "rationale": {
+    "core_concept": "Phase I depolarizing block reduces all four train-of-four responses equally, with no fade and no posttetanic facilitation, so the usual stimulation patterns cannot grade it.",
+    "why_key_wins": "During phase I block there is neither fade nor posttetanic facilitation, and all four train-of-four responses are reduced to the same degree.",
+    "trap": "Option B: A nondepolarizing-like block shows fade to train-of-four and tetanic stimulation with posttetanic facilitation, which this strip does not show.",
+    "distractor_breakdown": {
+     "A": "A block with fade to train-of-four and tetanic stimulation and posttetanic facilitation is called a phase II block, and this strip shows none of these.",
+     "B": "A nondepolarizing-like block shows fade to train-of-four and tetanic stimulation with posttetanic facilitation, which this strip does not show.",
+     "C": "Patients with abnormal plasma cholinesterase given succinylcholine develop a block with fade and posttetanic facilitation, unlike the equal twitches here.",
+     "D": "During phase I block there is neither fade nor posttetanic facilitation, and all four train-of-four responses are reduced to the same degree."
+    }
+   },
+   "evidence": [
+    {
+     "passage_id": "6ae4e8bd-8d2e-4227-a9cd-1dd24a215c40"
+    }
+   ],
+   "distractor_evidence": {
+    "A": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "6ae4e8bd-8d2e-4227-a9cd-1dd24a215c40"
+     ],
+     "explanation": "A block with fade to train-of-four and tetanic stimulation and posttetanic facilitation is called a phase II block, and this strip shows none of these."
+    },
+    "B": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "6ae4e8bd-8d2e-4227-a9cd-1dd24a215c40"
+     ],
+     "explanation": "A nondepolarizing-like block shows fade to train-of-four and tetanic stimulation with posttetanic facilitation, which this strip does not show."
+    },
+    "C": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "6ae4e8bd-8d2e-4227-a9cd-1dd24a215c40"
+     ],
+     "explanation": "Patients with abnormal plasma cholinesterase given succinylcholine develop a block with fade and posttetanic facilitation, unlike the equal twitches here."
+    },
+    "D": {
+     "verdict": "supports_key",
+     "passage_ids": [
+      "6ae4e8bd-8d2e-4227-a9cd-1dd24a215c40"
+     ],
+     "explanation": "During phase I block there is neither fade nor posttetanic facilitation, and all four train-of-four responses are reduced to the same degree."
+    }
+   },
+   "numbers_verified_against_page_image": false,
+   "enemy_ids": [],
+   "self_check": {},
+   "status": "draft",
+   "audit": [],
+   "stats": {}
+  }
+ },
+ {
+  "topic": "Peripheral nerve stimulation: Quantitative monitors",
+  "item": {
+   "item_id": null,
+   "rules_version": "2.0",
+   "model": "claude-chat",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.4",
+   "format": "MC",
+   "reasoning_level": "recall",
+   "population": "adult",
+   "crisis_scenario": false,
+   "concept_card": {
+    "objective": "II.C.4",
+    "mechanism": "Acceleromyography measures the acceleration of the thumb with a piezoelectric transducer, using force = mass x acceleration.",
+    "relevance": "Acceleromyography relies on free movement of the thumb, so surgical positioning may limit its use.",
+    "misconception": "Thinking every piezoelectric monitor measures acceleration.",
+    "counterfactual": "If \"uses a piezoelectric transducer on the thumb to measure acceleration and is the most widely used clinically\" is replaced by \"measures isometric thumb force with a force transducer and is used for research\", the best response changes to option(s) A.",
+    "evidence_ids": [
+     "15a11b47-866d-4f18-9f02-c7bb58eec091",
+     "bb1db170-a11c-4379-9564-faab5394fa8e",
+     "ee6e234a-b589-4e2b-962f-66b6c02851c4",
+     "b0bb0b09-ed4d-4fa8-8901-d103664718df",
+     "0cabb87d-f45e-4735-ae77-203d0ebedc7f"
+    ]
+   },
+   "stem": "Which quantitative neuromuscular monitor uses a piezoelectric transducer on the thumb to measure acceleration and is the most widely used clinically?",
+   "select_count": null,
+   "options": [
+    {
+     "id": "A",
+     "text": "Mechanomyography",
+     "error_pattern": "confuses force measurement with acceleration"
+    },
+    {
+     "id": "B",
+     "text": "Acceleromyography",
+     "error_pattern": null
+    },
+    {
+     "id": "C",
+     "text": "Electromyography",
+     "error_pattern": "confuses the electrical signal with acceleration"
+    },
+    {
+     "id": "D",
+     "text": "Kinemyography",
+     "error_pattern": "confuses bending of a film with acceleration"
+    }
+   ],
+   "sa": null,
+   "dd": null,
+   "hs": null,
+   "key": [
+    "B"
+   ],
+   "rationale": {
+    "core_concept": "Each quantitative monitor measures a different quantity: acceleromyography acceleration, mechanomyography force, electromyography compound action potentials, kinemyography film bending.",
+    "why_key_wins": "Acceleromyography applies force = mass x acceleration with a piezoelectric transducer on the thumb; it was developed specifically for clinical use and is widely practiced.",
+    "trap": "Option A: Mechanomyography measures the force of thumb contraction with a force transducer, and no commercial monitor for daily clinical use is based on it.",
+    "distractor_breakdown": {
+     "A": "Mechanomyography measures the force of thumb contraction with a force transducer, and no commercial monitor for daily clinical use is based on it.",
+     "B": "Acceleromyography applies force = mass x acceleration with a piezoelectric transducer on the thumb; it was developed specifically for clinical use and is widely practiced.",
+     "C": "Evoked electromyography records the compound muscle action potentials produced by nerve stimulation, an electrical signal rather than acceleration.",
+     "D": "Kinemyography measures the voltage generated when a flexible piezoelectric film attached to the thumb is stretched or bent."
+    }
+   },
+   "evidence": [
+    {
+     "passage_id": "15a11b47-866d-4f18-9f02-c7bb58eec091"
+    },
+    {
+     "passage_id": "bb1db170-a11c-4379-9564-faab5394fa8e"
+    },
+    {
+     "passage_id": "ee6e234a-b589-4e2b-962f-66b6c02851c4"
+    },
+    {
+     "passage_id": "b0bb0b09-ed4d-4fa8-8901-d103664718df"
+    },
+    {
+     "passage_id": "0cabb87d-f45e-4735-ae77-203d0ebedc7f"
+    }
+   ],
+   "distractor_evidence": {
+    "A": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "15a11b47-866d-4f18-9f02-c7bb58eec091",
+      "bb1db170-a11c-4379-9564-faab5394fa8e"
+     ],
+     "explanation": "Mechanomyography measures the force of thumb contraction with a force transducer, and no commercial monitor for daily clinical use is based on it."
+    },
+    "B": {
+     "verdict": "supports_key",
+     "passage_ids": [
+      "ee6e234a-b589-4e2b-962f-66b6c02851c4",
+      "b0bb0b09-ed4d-4fa8-8901-d103664718df"
+     ],
+     "explanation": "Acceleromyography applies force = mass x acceleration with a piezoelectric transducer on the thumb; it was developed specifically for clinical use and is widely practiced."
+    },
+    "C": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "bb1db170-a11c-4379-9564-faab5394fa8e"
+     ],
+     "explanation": "Evoked electromyography records the compound muscle action potentials produced by nerve stimulation, an electrical signal rather than acceleration."
+    },
+    "D": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "0cabb87d-f45e-4735-ae77-203d0ebedc7f"
+     ],
+     "explanation": "Kinemyography measures the voltage generated when a flexible piezoelectric film attached to the thumb is stretched or bent."
+    }
+   },
+   "numbers_verified_against_page_image": false,
+   "enemy_ids": [],
+   "self_check": {},
+   "status": "draft",
+   "audit": [],
+   "stats": {}
+  }
+ },
+ {
+  "topic": "Evoked potentials: SSEP warning criteria",
+  "item": {
+   "item_id": null,
+   "rules_version": "2.0",
+   "model": "claude-chat",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.1",
+   "format": "MC",
+   "reasoning_level": "application",
+   "population": "adult",
+   "crisis_scenario": false,
+   "concept_card": {
+    "objective": "II.C.1",
+    "mechanism": "An increase in SSEP latency above 10% or a decrease in amplitude of 50% or more usually indicates spinal cord injury.",
+    "relevance": "The surgeon should be notified immediately if evoked potentials change.",
+    "misconception": "Treating a threshold-level SSEP change as something to recheck later.",
+    "counterfactual": "If \"SSEP amplitude falls 55% from baseline and latency rises 12%\" is replaced by \"SSEP amplitude falls 20% from baseline and latency rises 4%\", the best response changes to option(s) C.",
+    "evidence_ids": [
+     "6f877e75-e63d-478f-b20e-e32888eaf02e",
+     "40a040e1-74c5-45f0-8dfa-87fcc7bba991"
+    ]
+   },
+   "stem": "During posterior spinal fusion with stable anesthetic depth, SSEP amplitude falls 55% from baseline and latency rises 12%. What is the best first action?",
+   "select_count": null,
+   "options": [
+    {
+     "id": "A",
+     "text": "Deepen the volatile anesthetic",
+     "error_pattern": "changes anesthetic depth during monitoring"
+    },
+    {
+     "id": "B",
+     "text": "Notify the surgeon immediately",
+     "error_pattern": null
+    },
+    {
+     "id": "C",
+     "text": "Recheck in 15 minutes",
+     "error_pattern": "waits on a change that already crosses the threshold"
+    },
+    {
+     "id": "D",
+     "text": "Switch to a different volatile agent",
+     "error_pattern": "changes agents during monitoring"
+    }
+   ],
+   "sa": null,
+   "dd": null,
+   "hs": null,
+   "key": [
+    "B"
+   ],
+   "rationale": {
+    "core_concept": "During spine surgery a latency increase above 10% or an amplitude decrease of 50% or more usually indicates cord injury, and changes in anesthetic conditions are avoided while evoked potentials are monitored.",
+    "why_key_wins": "An increase in latency of more than 10% or a decrease in amplitude of 50% or more usually indicates cord injury, and the surgeon should be notified immediately.",
+    "trap": "Option C: A 50% amplitude reduction is a threshold beyond which the operative team must be alerted, and this change exceeds it.",
+    "distractor_breakdown": {
+     "A": "Changes in anesthetic conditions, including depth and agents, are avoided while SSEPs are monitored during spine surgery.",
+     "B": "An increase in latency of more than 10% or a decrease in amplitude of 50% or more usually indicates cord injury, and the surgeon should be notified immediately.",
+     "C": "A 50% amplitude reduction is a threshold beyond which the operative team must be alerted, and this change exceeds it.",
+     "D": "Changes in anesthetic agents are avoided while evoked potentials are monitored during spine surgery."
+    }
+   },
+   "evidence": [
+    {
+     "passage_id": "6f877e75-e63d-478f-b20e-e32888eaf02e"
+    },
+    {
+     "passage_id": "40a040e1-74c5-45f0-8dfa-87fcc7bba991"
+    }
+   ],
+   "distractor_evidence": {
+    "A": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "6f877e75-e63d-478f-b20e-e32888eaf02e"
+     ],
+     "explanation": "Changes in anesthetic conditions, including depth and agents, are avoided while SSEPs are monitored during spine surgery."
+    },
+    "B": {
+     "verdict": "supports_key",
+     "passage_ids": [
+      "6f877e75-e63d-478f-b20e-e32888eaf02e",
+      "40a040e1-74c5-45f0-8dfa-87fcc7bba991"
+     ],
+     "explanation": "An increase in latency of more than 10% or a decrease in amplitude of 50% or more usually indicates cord injury, and the surgeon should be notified immediately."
+    },
+    "C": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "40a040e1-74c5-45f0-8dfa-87fcc7bba991",
+      "6f877e75-e63d-478f-b20e-e32888eaf02e"
+     ],
+     "explanation": "A 50% amplitude reduction is a threshold beyond which the operative team must be alerted, and this change exceeds it."
+    },
+    "D": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "6f877e75-e63d-478f-b20e-e32888eaf02e"
+     ],
+     "explanation": "Changes in anesthetic agents are avoided while evoked potentials are monitored during spine surgery."
+    }
+   },
+   "numbers_verified_against_page_image": false,
+   "enemy_ids": [],
+   "self_check": {},
+   "status": "draft",
+   "audit": [],
+   "stats": {}
+  }
+ },
+ {
+  "topic": "Evoked potentials: MEP anesthetic plan",
+  "item": {
+   "item_id": null,
+   "rules_version": "2.0",
+   "model": "claude-chat",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.1",
+   "format": "MC",
+   "reasoning_level": "application",
+   "population": "adult",
+   "crisis_scenario": false,
+   "concept_card": {
+    "objective": "II.C.1",
+    "mechanism": "Motor evoked potentials cannot be monitored with significant drug-induced neuromuscular blockade.",
+    "relevance": "Motor evoked potential monitoring during scoliosis surgery removes the need for a wake-up test.",
+    "misconception": "Assuming TIVA alone protects motor evoked potentials while a relaxant infusion runs.",
+    "counterfactual": "If \"with motor evoked potentials as the priority signal\" is replaced by \"with somatosensory evoked potentials as the priority signal and continued paralysis requested\", the best response changes to option(s) A.",
+    "evidence_ids": [
+     "f054797f-e145-41e0-985f-1818bbabeac9",
+     "4984587b-2982-4314-90e2-bdf54d52fc68"
+    ]
+   },
+   "stem": "Evoked potentials will be monitored during scoliosis repair with motor evoked potentials as the priority signal. After intubation with rocuronium, which maintenance plan best preserves the monitored signal?",
+   "select_count": null,
+   "options": [
+    {
+     "id": "A",
+     "text": "Propofol TIVA with a rocuronium infusion",
+     "error_pattern": "keeps a relaxant running during MEP monitoring"
+    },
+    {
+     "id": "B",
+     "text": "Sevoflurane 1 MAC with a rocuronium infusion",
+     "error_pattern": "pairs a full MAC volatile with a relaxant"
+    },
+    {
+     "id": "C",
+     "text": "Propofol-remifentanil TIVA, no relaxant",
+     "error_pattern": null
+    },
+    {
+     "id": "D",
+     "text": "Sevoflurane 1 MAC with nitrous oxide",
+     "error_pattern": "uses full MAC volatile plus nitrous oxide"
+    }
+   ],
+   "sa": null,
+   "dd": null,
+   "hs": null,
+   "key": [
+    "C"
+   ],
+   "rationale": {
+    "core_concept": "Motor evoked potentials are extremely sensitive to anesthetics and disappear with significant neuromuscular block. Scoliosis monitoring calls for avoiding nondepolarizing relaxants and depressant anesthetics.",
+    "why_key_wins": "Motor evoked potentials are extremely sensitive to anesthetic depression and cannot be monitored with significant drug-induced neuromuscular block, so a plan without further relaxant keeps them measurable.",
+    "trap": "Option A: Motor evoked potentials cannot be monitored during significant neuromuscular block, and nondepolarizing relaxants are avoided during scoliosis monitoring.",
+    "distractor_breakdown": {
+     "A": "Motor evoked potentials cannot be monitored during significant neuromuscular block, and nondepolarizing relaxants are avoided during scoliosis monitoring.",
+     "B": "Motor evoked potentials are extremely sensitive to anesthetic depression and are lost during significant neuromuscular block, and this plan adds both.",
+     "C": "Motor evoked potentials are extremely sensitive to anesthetic depression and cannot be monitored with significant drug-induced neuromuscular block, so a plan without further relaxant keeps them measurable.",
+     "D": "Motor evoked potentials are extremely sensitive to anesthetic depression, and anesthetics that depress SSEP and MEP monitoring are avoided for scoliosis surgery."
+    }
+   },
+   "evidence": [
+    {
+     "passage_id": "f054797f-e145-41e0-985f-1818bbabeac9"
+    },
+    {
+     "passage_id": "4984587b-2982-4314-90e2-bdf54d52fc68"
+    }
+   ],
+   "distractor_evidence": {
+    "A": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "f054797f-e145-41e0-985f-1818bbabeac9",
+      "4984587b-2982-4314-90e2-bdf54d52fc68"
+     ],
+     "explanation": "Motor evoked potentials cannot be monitored during significant neuromuscular block, and nondepolarizing relaxants are avoided during scoliosis monitoring."
+    },
+    "B": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "f054797f-e145-41e0-985f-1818bbabeac9"
+     ],
+     "explanation": "Motor evoked potentials are extremely sensitive to anesthetic depression and are lost during significant neuromuscular block, and this plan adds both."
+    },
+    "C": {
+     "verdict": "supports_key",
+     "passage_ids": [
+      "f054797f-e145-41e0-985f-1818bbabeac9",
+      "4984587b-2982-4314-90e2-bdf54d52fc68"
+     ],
+     "explanation": "Motor evoked potentials are extremely sensitive to anesthetic depression and cannot be monitored with significant drug-induced neuromuscular block, so a plan without further relaxant keeps them measurable."
+    },
+    "D": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "f054797f-e145-41e0-985f-1818bbabeac9",
+      "4984587b-2982-4314-90e2-bdf54d52fc68"
+     ],
+     "explanation": "Motor evoked potentials are extremely sensitive to anesthetic depression, and anesthetics that depress SSEP and MEP monitoring are avoided for scoliosis surgery."
+    }
+   },
+   "numbers_verified_against_page_image": false,
+   "enemy_ids": [],
+   "self_check": {},
+   "status": "draft",
+   "audit": [],
+   "stats": {}
+  }
+ },
+ {
+  "topic": "ICP monitoring: ICP waveform",
+  "item": {
+   "item_id": null,
+   "rules_version": "2.0",
+   "model": "claude-chat",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.1",
+   "format": "MC",
+   "reasoning_level": "application",
+   "population": "adult",
+   "crisis_scenario": false,
+   "concept_card": {
+    "objective": "II.C.1",
+    "mechanism": "P1 is generally the tallest ICP peak and P2 and P3 are normally smaller.",
+    "relevance": "The ICP waveform is read by the relative heights of its three peaks.",
+    "misconception": "Assuming any three-peaked ICP trace is normal.",
+    "counterfactual": "If \"the second peak (P2) is now taller than the first (P1)\" is replaced by \"the first peak (P1) is the tallest, with P2 and P3 smaller\", the best response changes to option(s) B.",
+    "evidence_ids": [
+     "6a7a7a22-067e-4e32-95d7-d7f0668f739b"
+    ]
+   },
+   "stem": "An ICP waveform changes so that the second peak (P2) is now taller than the first (P1). What does this most likely indicate?",
+   "select_count": null,
+   "options": [
+    {
+     "id": "A",
+     "text": "An abnormal waveform",
+     "error_pattern": null
+    },
+    {
+     "id": "B",
+     "text": "A normal waveform",
+     "error_pattern": "reads a P2-dominant waveform as normal"
+    },
+    {
+     "id": "C",
+     "text": "A taller percussion wave",
+     "error_pattern": "attributes P2 to the percussion wave"
+    },
+    {
+     "id": "D",
+     "text": "A taller dicrotic wave",
+     "error_pattern": "attributes P2 to the dicrotic wave"
+    }
+   ],
+   "sa": null,
+   "dd": null,
+   "hs": null,
+   "key": [
+    "A"
+   ],
+   "rationale": {
+    "core_concept": "The normal ICP waveform has three peaks. P1, the percussion wave, is generally the tallest and reflects transmitted systolic pressure; P2, the tidal wave, and P3, the dicrotic wave, are normally smaller.",
+    "why_key_wins": "P1 is normally the tallest peak, while P2 and P3 are normally smaller, so a P2 taller than P1 is not the normal shape.",
+    "trap": "Option B: In the normal ICP waveform P1 is generally the tallest peak and P2 and P3 are smaller.",
+    "distractor_breakdown": {
+     "A": "P1 is normally the tallest peak, while P2 and P3 are normally smaller, so a P2 taller than P1 is not the normal shape.",
+     "B": "In the normal ICP waveform P1 is generally the tallest peak and P2 and P3 are smaller.",
+     "C": "P1 is the percussion wave, so a taller percussion wave would make P1, not P2, more prominent.",
+     "D": "P3 is the dicrotic wave, so a change in P3 does not describe P2 overtaking P1."
+    }
+   },
+   "evidence": [
+    {
+     "passage_id": "6a7a7a22-067e-4e32-95d7-d7f0668f739b"
+    }
+   ],
+   "distractor_evidence": {
+    "A": {
+     "verdict": "supports_key",
+     "passage_ids": [
+      "6a7a7a22-067e-4e32-95d7-d7f0668f739b"
+     ],
+     "explanation": "P1 is normally the tallest peak, while P2 and P3 are normally smaller, so a P2 taller than P1 is not the normal shape."
+    },
+    "B": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "6a7a7a22-067e-4e32-95d7-d7f0668f739b"
+     ],
+     "explanation": "In the normal ICP waveform P1 is generally the tallest peak and P2 and P3 are smaller."
+    },
+    "C": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "6a7a7a22-067e-4e32-95d7-d7f0668f739b"
+     ],
+     "explanation": "P1 is the percussion wave, so a taller percussion wave would make P1, not P2, more prominent."
+    },
+    "D": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "6a7a7a22-067e-4e32-95d7-d7f0668f739b"
+     ],
+     "explanation": "P3 is the dicrotic wave, so a change in P3 does not describe P2 overtaking P1."
+    }
+   },
+   "numbers_verified_against_page_image": false,
+   "enemy_ids": [],
+   "self_check": {},
+   "status": "draft",
+   "audit": [],
+   "stats": {}
+  }
+ },
+ {
+  "topic": "ICP monitoring: EVD handling",
+  "item": {
+   "item_id": null,
+   "rules_version": "2.0",
+   "model": "claude-chat",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.1",
+   "format": "MC",
+   "reasoning_level": "application",
+   "population": "adult",
+   "crisis_scenario": false,
+   "concept_card": {
+    "objective": "II.C.1",
+    "mechanism": "A ventricular drain is leveled at the tragus and set relative to the tragus before it is opened.",
+    "relevance": "Surgeons are kept informed of drainage volume throughout the case.",
+    "misconception": "Leveling a ventricular drain at the right atrium like an arterial line.",
+    "counterfactual": "If \"What is the correct sequence before draining CSF?\" is replaced by \"What is the correct reference level for the transducer of an arterial line?\", the best response changes to option(s) B.",
+    "evidence_ids": [
+     "ed6d8b94-c329-41ec-9f0d-6287f2869b38",
+     "433c59dd-e384-4999-8c5d-8a49a3ae59ba"
+    ]
+   },
+   "stem": "A patient arrives in the OR with an external ventricular drain clamped for transport. What is the correct sequence before draining CSF?",
+   "select_count": null,
+   "options": [
+    {
+     "id": "A",
+     "text": "Open the drain, then level at the tragus",
+     "error_pattern": "opens the drain before setting its height"
+    },
+    {
+     "id": "B",
+     "text": "Level at the phlebostatic axis, then open",
+     "error_pattern": "levels the drain to the heart"
+    },
+    {
+     "id": "C",
+     "text": "Keep it clamped until the end of the case",
+     "error_pattern": "leaves the drain closed when drainage is planned"
+    },
+    {
+     "id": "D",
+     "text": "Level at the tragus, set height, then open",
+     "error_pattern": null
+    }
+   ],
+   "sa": null,
+   "dd": null,
+   "hs": null,
+   "key": [
+    "D"
+   ],
+   "rationale": {
+    "core_concept": "An external ventricular drain is closed for transport. In the OR it is leveled at the tragus, set to the requested height, opened, and its drainage reported to the surgeons.",
+    "why_key_wins": "On arrival in the OR the drain is leveled at the tragus, set to the height the surgical team requests, and then opened.",
+    "trap": "Option B: The drain is leveled at the tragus; the right atrial level is the reference for arterial pressure transducers.",
+    "distractor_breakdown": {
+     "A": "Leveling at the tragus and setting the height come before opening the drain.",
+     "B": "The drain is leveled at the tragus; the right atrial level is the reference for arterial pressure transducers.",
+     "C": "Drains are closed for transport and then opened in the OR, with drainage volume reported to the surgeons during the case.",
+     "D": "On arrival in the OR the drain is leveled at the tragus, set to the height the surgical team requests, and then opened."
+    }
+   },
+   "evidence": [
+    {
+     "passage_id": "ed6d8b94-c329-41ec-9f0d-6287f2869b38"
+    },
+    {
+     "passage_id": "433c59dd-e384-4999-8c5d-8a49a3ae59ba"
+    }
+   ],
+   "distractor_evidence": {
+    "A": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "ed6d8b94-c329-41ec-9f0d-6287f2869b38"
+     ],
+     "explanation": "Leveling at the tragus and setting the height come before opening the drain."
+    },
+    "B": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "ed6d8b94-c329-41ec-9f0d-6287f2869b38",
+      "433c59dd-e384-4999-8c5d-8a49a3ae59ba"
+     ],
+     "explanation": "The drain is leveled at the tragus; the right atrial level is the reference for arterial pressure transducers."
+    },
+    "C": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "ed6d8b94-c329-41ec-9f0d-6287f2869b38"
+     ],
+     "explanation": "Drains are closed for transport and then opened in the OR, with drainage volume reported to the surgeons during the case."
+    },
+    "D": {
+     "verdict": "supports_key",
+     "passage_ids": [
+      "ed6d8b94-c329-41ec-9f0d-6287f2869b38"
+     ],
+     "explanation": "On arrival in the OR the drain is leveled at the tragus, set to the height the surgical team requests, and then opened."
+    }
+   },
+   "numbers_verified_against_page_image": false,
+   "enemy_ids": [],
+   "self_check": {},
+   "status": "draft",
+   "audit": [],
+   "stats": {}
+  }
+ },
+ {
+  "topic": "ECG ischemia: STEMI localization",
+  "item": {
+   "item_id": null,
+   "rules_version": "2.0",
+   "model": "claude-chat",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.2",
+   "format": "MC",
+   "reasoning_level": "recall",
+   "population": "adult",
+   "crisis_scenario": false,
+   "concept_card": {
+    "objective": "II.C.2",
+    "mechanism": "Leads II, III and aVF monitor the inferior wall.",
+    "relevance": "Leads II, III and aVF monitor the inferior wall.",
+    "misconception": "Assuming leads I and aVL monitor the inferior wall.",
+    "counterfactual": "If \"ST elevation in II, III and aVF with ST depression in I and aVL\" is replaced by \"ST elevation in V2 to V4\", the best response changes to option(s) B.",
+    "evidence_ids": [
+     "b2a4410b-fea5-4410-aa06-d06c7bea42df",
+     "ebbcebd5-8a13-4734-ab70-70cc29fd581c",
+     "82ee3127-731e-4fe6-b89e-6ab485c41699"
+    ]
+   },
+   "stem": "An intraoperative 12-lead shows ST elevation in II, III and aVF with ST depression in I and aVL. Which wall is most likely infarcting?",
+   "select_count": null,
+   "options": [
+    {
+     "id": "A",
+     "text": "Lateral wall",
+     "error_pattern": "localizes to the leads with ST depression"
+    },
+    {
+     "id": "B",
+     "text": "Anterior wall",
+     "error_pattern": "assigns limb-lead changes to the anterior wall"
+    },
+    {
+     "id": "C",
+     "text": "Anterolateral wall",
+     "error_pattern": "assigns I and aVL changes to an anterolateral infarct"
+    },
+    {
+     "id": "D",
+     "text": "Inferior wall",
+     "error_pattern": null
+    }
+   ],
+   "sa": null,
+   "dd": null,
+   "hs": null,
+   "key": [
+    "D"
+   ],
+   "rationale": {
+    "core_concept": "Each lead group faces one wall: V1 to V4 anterior; I, aVL, V5 and V6 lateral; II, III and aVF inferior. Inferior MI shows ST elevation in II, III and aVF.",
+    "why_key_wins": "Leads II, III and aVF monitor the inferior wall, and the inferior MI pattern is Q waves with ST and T elevation in II, III and aVF.",
+    "trap": "Option A: Leads I, aVL, V5 and V6 monitor the lateral wall; the elevation here is in II, III and aVF, the inferior leads.",
+    "distractor_breakdown": {
+     "A": "Leads I, aVL, V5 and V6 monitor the lateral wall; the elevation here is in II, III and aVF, the inferior leads.",
+     "B": "Leads V1 to V4 monitor the anterior wall, and none of them are described here.",
+     "C": "Anterolateral MI shows Q waves in V4 to V6, I and aVL; the elevation in this tracing is in II, III and aVF, the inferior leads.",
+     "D": "Leads II, III and aVF monitor the inferior wall, and the inferior MI pattern is Q waves with ST and T elevation in II, III and aVF."
+    }
+   },
+   "evidence": [
+    {
+     "passage_id": "b2a4410b-fea5-4410-aa06-d06c7bea42df"
+    },
+    {
+     "passage_id": "ebbcebd5-8a13-4734-ab70-70cc29fd581c"
+    },
+    {
+     "passage_id": "82ee3127-731e-4fe6-b89e-6ab485c41699"
+    }
+   ],
+   "distractor_evidence": {
+    "A": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "b2a4410b-fea5-4410-aa06-d06c7bea42df"
+     ],
+     "explanation": "Leads I, aVL, V5 and V6 monitor the lateral wall; the elevation here is in II, III and aVF, the inferior leads."
+    },
+    "B": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "b2a4410b-fea5-4410-aa06-d06c7bea42df"
+     ],
+     "explanation": "Leads V1 to V4 monitor the anterior wall, and none of them are described here."
+    },
+    "C": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "ebbcebd5-8a13-4734-ab70-70cc29fd581c",
+      "b2a4410b-fea5-4410-aa06-d06c7bea42df"
+     ],
+     "explanation": "Anterolateral MI shows Q waves in V4 to V6, I and aVL; the elevation in this tracing is in II, III and aVF, the inferior leads."
+    },
+    "D": {
+     "verdict": "supports_key",
+     "passage_ids": [
+      "b2a4410b-fea5-4410-aa06-d06c7bea42df",
+      "82ee3127-731e-4fe6-b89e-6ab485c41699"
+     ],
+     "explanation": "Leads II, III and aVF monitor the inferior wall, and the inferior MI pattern is Q waves with ST and T elevation in II, III and aVF."
+    }
+   },
+   "numbers_verified_against_page_image": false,
+   "enemy_ids": [],
+   "self_check": {},
+   "status": "draft",
+   "audit": [],
+   "stats": {}
+  }
+ },
+ {
+  "topic": "Arterial line: Transducer height",
+  "item": {
+   "item_id": null,
+   "rules_version": "2.0",
+   "model": "claude-chat",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.2",
+   "format": "MC",
+   "reasoning_level": "application",
+   "population": "adult",
+   "crisis_scenario": false,
+   "concept_card": {
+    "objective": "II.C.2",
+    "mechanism": "Each centimeter the transducer sits below the hydrostatic point adds about 0.77 mm Hg to the measured pressure.",
+    "relevance": "Small errors in transducer level can make a big difference in clinical interpretation.",
+    "misconception": "Believing a zeroed transducer stays accurate after the table moves.",
+    "counterfactual": "If \"The table is raised 20 cm\" is replaced by \"The table is lowered 20 cm\", the best response changes to option(s) A.",
+    "evidence_ids": [
+     "8edd3877-5a47-41de-9fca-ad6de7ceb152",
+     "8b428146-603d-469a-82e5-9d7925fffdc5",
+     "68a71083-c329-4999-9cd8-aa3654f86ced",
+     "433c59dd-e384-4999-8c5d-8a49a3ae59ba"
+    ]
+   },
+   "stem": "A radial arterial line transducer is fixed to an IV pole at the phlebostatic axis. The table is raised 20 cm and the transducer is not moved. How will the displayed MAP change?",
+   "select_count": null,
+   "options": [
+    {
+     "id": "A",
+     "text": "It falls by about 15 mm Hg",
+     "error_pattern": "reverses the hydrostatic error"
+    },
+    {
+     "id": "B",
+     "text": "It rises by about 15 mm Hg",
+     "error_pattern": null
+    },
+    {
+     "id": "C",
+     "text": "It rises by about 20 mm Hg",
+     "error_pattern": "treats centimeters of water as mm Hg"
+    },
+    {
+     "id": "D",
+     "text": "It does not change",
+     "error_pattern": "thinks zeroing corrects a height change"
+    }
+   ],
+   "sa": null,
+   "dd": null,
+   "hs": null,
+   "key": [
+    "B"
+   ],
+   "rationale": {
+    "core_concept": "The transducer must sit at the reference level. A transducer below the hydrostatic point adds about 0.77 mm Hg per centimeter, about 7.5 mm Hg per 10 cm.",
+    "why_key_wins": "Each centimeter the transducer sits below the reference point adds about 0.77 mm Hg, roughly 7.5 mm Hg per 10 cm, so 20 cm adds about 15 mm Hg.",
+    "trap": "Option D: Zeroing sets atmospheric pressure as zero with the transducer at the right atrial level; each centimeter the transducer then sits below the hydrostatic point still adds about 0.77 mm Hg, so the displayed MAP changes.",
+    "distractor_breakdown": {
+     "A": "Pressure is subtracted only when the transducer sits above the reference point; raising the table leaves the transducer below the heart.",
+     "B": "Each centimeter the transducer sits below the reference point adds about 0.77 mm Hg, roughly 7.5 mm Hg per 10 cm, so 20 cm adds about 15 mm Hg.",
+     "C": "10 mm Hg equals 13.6 cm H2O, so 20 cm of fluid is about 15 mm Hg, not 20.",
+     "D": "Zeroing sets atmospheric pressure as zero with the transducer at the right atrial level; each centimeter the transducer then sits below the hydrostatic point still adds about 0.77 mm Hg, so the displayed MAP changes."
+    }
+   },
+   "evidence": [
+    {
+     "passage_id": "8edd3877-5a47-41de-9fca-ad6de7ceb152"
+    },
+    {
+     "passage_id": "8b428146-603d-469a-82e5-9d7925fffdc5"
+    },
+    {
+     "passage_id": "68a71083-c329-4999-9cd8-aa3654f86ced"
+    },
+    {
+     "passage_id": "433c59dd-e384-4999-8c5d-8a49a3ae59ba"
+    }
+   ],
+   "distractor_evidence": {
+    "A": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "8edd3877-5a47-41de-9fca-ad6de7ceb152"
+     ],
+     "explanation": "Pressure is subtracted only when the transducer sits above the reference point; raising the table leaves the transducer below the heart."
+    },
+    "B": {
+     "verdict": "supports_key",
+     "passage_ids": [
+      "8edd3877-5a47-41de-9fca-ad6de7ceb152",
+      "8b428146-603d-469a-82e5-9d7925fffdc5",
+      "68a71083-c329-4999-9cd8-aa3654f86ced"
+     ],
+     "explanation": "Each centimeter the transducer sits below the reference point adds about 0.77 mm Hg, roughly 7.5 mm Hg per 10 cm, so 20 cm adds about 15 mm Hg."
+    },
+    "C": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "68a71083-c329-4999-9cd8-aa3654f86ced"
+     ],
+     "explanation": "10 mm Hg equals 13.6 cm H2O, so 20 cm of fluid is about 15 mm Hg, not 20."
+    },
+    "D": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "433c59dd-e384-4999-8c5d-8a49a3ae59ba",
+      "8edd3877-5a47-41de-9fca-ad6de7ceb152"
+     ],
+     "explanation": "Zeroing sets atmospheric pressure as zero with the transducer at the right atrial level; each centimeter the transducer then sits below the hydrostatic point still adds about 0.77 mm Hg, so the displayed MAP changes."
+    }
+   },
+   "numbers_verified_against_page_image": false,
+   "enemy_ids": [],
+   "self_check": {},
+   "status": "draft",
+   "audit": [],
+   "stats": {},
+   "calculation": {
+    "steps": {
+     "operation": "multiply",
+     "operands": [
+      20,
+      0.77
+     ]
+    },
+    "unit": "mm Hg",
+    "tolerance": 0.5
+   }
+  }
+ },
+ {
+  "topic": "Noninvasive BP: Cuff size",
+  "item": {
+   "item_id": null,
+   "rules_version": "2.0",
+   "model": "claude-chat",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.2",
+   "format": "MC",
+   "reasoning_level": "recall",
+   "population": "adult",
+   "crisis_scenario": false,
+   "concept_card": {
+    "objective": "II.C.2",
+    "mechanism": "A blood pressure cuff that is too narrow overestimates blood pressure.",
+    "relevance": "Noninvasive blood pressure usually gives values within 10% of direct arterial measurement.",
+    "misconception": "Thinking a smaller cuff squeezes less and reads low.",
+    "counterfactual": "If \"too narrow\" is replaced by \"too wide\", the best response changes to option(s) B.",
+    "evidence_ids": [
+     "93e90797-b7d6-4841-926e-a94991516db6",
+     "103c787d-e688-421e-9288-0a65ee32e9c1"
+    ]
+   },
+   "stem": "A blood pressure cuff that is too narrow for the patient's arm will most likely cause the measured blood pressure to be:",
+   "select_count": null,
+   "options": [
+    {
+     "id": "A",
+     "text": "Falsely high",
+     "error_pattern": null
+    },
+    {
+     "id": "B",
+     "text": "Falsely low",
+     "error_pattern": "reverses the cuff-size error"
+    },
+    {
+     "id": "C",
+     "text": "Unchanged",
+     "error_pattern": "thinks cuff width does not matter"
+    },
+    {
+     "id": "D",
+     "text": "Low systolic, high diastolic",
+     "error_pattern": "confuses cuff error with arterial line damping"
+    }
+   ],
+   "sa": null,
+   "dd": null,
+   "hs": null,
+   "key": [
+    "A"
+   ],
+   "rationale": {
+    "core_concept": "Cuff width affects the noninvasive reading. The cuff should be 20% to 50% wider than the extremity's diameter; too narrow overestimates and too wide underestimates.",
+    "why_key_wins": "If the cuff is too narrow, the blood pressure will be overestimated.",
+    "trap": "Option B: Underestimation comes from a cuff that is too wide.",
+    "distractor_breakdown": {
+     "A": "If the cuff is too narrow, the blood pressure will be overestimated.",
+     "B": "Underestimation comes from a cuff that is too wide.",
+     "C": "The width of the cuff affects the measurement; ideally it is 20% to 50% greater than the diameter of the extremity.",
+     "D": "A split error in which systolic reads low is the overdamped arterial line pattern; a narrow cuff overestimates blood pressure."
+    }
+   },
+   "evidence": [
+    {
+     "passage_id": "93e90797-b7d6-4841-926e-a94991516db6"
+    },
+    {
+     "passage_id": "103c787d-e688-421e-9288-0a65ee32e9c1"
+    }
+   ],
+   "distractor_evidence": {
+    "A": {
+     "verdict": "supports_key",
+     "passage_ids": [
+      "93e90797-b7d6-4841-926e-a94991516db6"
+     ],
+     "explanation": "If the cuff is too narrow, the blood pressure will be overestimated."
+    },
+    "B": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "93e90797-b7d6-4841-926e-a94991516db6"
+     ],
+     "explanation": "Underestimation comes from a cuff that is too wide."
+    },
+    "C": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "93e90797-b7d6-4841-926e-a94991516db6"
+     ],
+     "explanation": "The width of the cuff affects the measurement; ideally it is 20% to 50% greater than the diameter of the extremity."
+    },
+    "D": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "103c787d-e688-421e-9288-0a65ee32e9c1",
+      "93e90797-b7d6-4841-926e-a94991516db6"
+     ],
+     "explanation": "A split error in which systolic reads low is the overdamped arterial line pattern; a narrow cuff overestimates blood pressure."
+    }
+   },
+   "numbers_verified_against_page_image": false,
+   "enemy_ids": [],
+   "self_check": {},
+   "status": "draft",
+   "audit": [],
+   "stats": {}
+  }
+ },
+ {
+  "topic": "Dynamic volume parameters: Pulse pressure variation",
+  "item": {
+   "item_id": null,
+   "rules_version": "2.0",
+   "model": "claude-chat",
+   "mode": "NCE",
+   "domain": "III",
+   "section": "E",
+   "objective": "III.E.3",
+   "format": "MC",
+   "reasoning_level": "application",
+   "population": "adult",
+   "crisis_scenario": false,
+   "concept_card": {
+    "objective": "III.E.3",
+    "mechanism": "Respiratory variation in pulse pressure of more than 12% to 15% generally indicates fluid responsiveness.",
+    "relevance": "Goal-directed fluid resuscitation can be guided by these respiratory variations with a closed chest and adequate tidal volume.",
+    "misconception": "Thinking PPV is invalid during mechanical ventilation.",
+    "counterfactual": "If \"pulse pressure variation of 18%\" is replaced by \"pulse pressure variation of 6%\", the best response changes to option(s) A.",
+    "evidence_ids": [
+     "4dd86102-37e5-469b-9d84-1a41f908eb25"
+    ]
+   },
+   "stem": "A mechanically ventilated patient with a closed chest, adequate tidal volume and sinus rhythm has a MAP of 58 and a pulse pressure variation of 18%. What is the best interpretation?",
+   "select_count": null,
+   "options": [
+    {
+     "id": "A",
+     "text": "Unlikely fluid responsive",
+     "error_pattern": "reverses the PPV threshold"
+    },
+    {
+     "id": "B",
+     "text": "Not interpretable on the ventilator",
+     "error_pattern": "thinks PPV needs spontaneous breathing"
+    },
+    {
+     "id": "C",
+     "text": "Likely fluid responsive",
+     "error_pattern": null
+    },
+    {
+     "id": "D",
+     "text": "Requires an open chest to interpret",
+     "error_pattern": "reverses the closed-chest condition"
+    }
+   ],
+   "sa": null,
+   "dd": null,
+   "hs": null,
+   "key": [
+    "C"
+   ],
+   "rationale": {
+    "core_concept": "Pulse pressure variation during mechanical ventilation indicates whether cardiac output will rise with volume. Variation above 12% to 15% generally indicates fluid responsiveness when the chest is closed and tidal volume adequate.",
+    "why_key_wins": "Respiratory variation of more than 12% to 15% generally indicates fluid responsiveness when the chest is closed and tidal volume is adequate.",
+    "trap": "Option A: 18% exceeds the 12% to 15% variation that generally indicates fluid responsiveness.",
+    "distractor_breakdown": {
+     "A": "18% exceeds the 12% to 15% variation that generally indicates fluid responsiveness.",
+     "B": "Variation in pulse pressure during mechanical ventilation is the measurement that indicates fluid responsiveness.",
+     "C": "Respiratory variation of more than 12% to 15% generally indicates fluid responsiveness when the chest is closed and tidal volume is adequate.",
+     "D": "Respiratory variation guides fluid therapy when the chest is closed and an adequate tidal volume is used."
+    }
+   },
+   "evidence": [
+    {
+     "passage_id": "4dd86102-37e5-469b-9d84-1a41f908eb25"
+    }
+   ],
+   "distractor_evidence": {
+    "A": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "4dd86102-37e5-469b-9d84-1a41f908eb25"
+     ],
+     "explanation": "18% exceeds the 12% to 15% variation that generally indicates fluid responsiveness."
+    },
+    "B": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "4dd86102-37e5-469b-9d84-1a41f908eb25"
+     ],
+     "explanation": "Variation in pulse pressure during mechanical ventilation is the measurement that indicates fluid responsiveness."
+    },
+    "C": {
+     "verdict": "supports_key",
+     "passage_ids": [
+      "4dd86102-37e5-469b-9d84-1a41f908eb25"
+     ],
+     "explanation": "Respiratory variation of more than 12% to 15% generally indicates fluid responsiveness when the chest is closed and tidal volume is adequate."
+    },
+    "D": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "4dd86102-37e5-469b-9d84-1a41f908eb25"
+     ],
+     "explanation": "Respiratory variation guides fluid therapy when the chest is closed and an adequate tidal volume is used."
+    }
+   },
+   "numbers_verified_against_page_image": false,
+   "enemy_ids": [],
+   "self_check": {},
+   "status": "draft",
+   "audit": [],
+   "stats": {}
+  }
+ }
+]
