@@ -45,6 +45,8 @@ export async function startReviewer(env){
      // Goals step 7: the independent auditor model.
      if(env.AI_AUDIT_OPT_IN==='true'&&typeof env.AI_AUDITOR_MODEL==='string'&&env.AI_AUDITOR_MODEL.trim()&&env.AI_AUDITOR_MODEL!==env.AI_GENERATOR_MODEL){envVars.AI_AUDIT_OPT_IN='true';envVars.AI_AUDITOR_MODEL=env.AI_AUDITOR_MODEL;}
      // Goals step 6: a separate small model answers application questions at a glance.
+     // Cross-book check: the reviewer model judges other textbooks against the key.
+     if(env.AI_CROSS_BOOK_OPT_IN==='true')envVars.AI_CROSS_BOOK_OPT_IN='true';
      if(env.AI_WEAK_SOLVER_OPT_IN==='true'&&typeof env.AI_WEAK_SOLVER_MODEL==='string'&&env.AI_WEAK_SOLVER_MODEL.trim()&&env.AI_WEAK_SOLVER_MODEL!==env.AI_GENERATOR_MODEL){envVars.AI_WEAK_SOLVER_OPT_IN='true';envVars.AI_WEAK_SOLVER_MODEL=env.AI_WEAK_SOLVER_MODEL;}
     }
     if(env.AI_GENERATION_CHECKPOINTS_ENABLED==='true')envVars.AI_GENERATION_CHECKPOINTS_ENABLED='true';

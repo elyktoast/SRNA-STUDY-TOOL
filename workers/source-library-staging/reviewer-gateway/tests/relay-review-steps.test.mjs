@@ -1097,3 +1097,20 @@ test('the independent auditor runs on Workers AI with its own model',async()=>{
   assert.equal((await gateway.fetch(request('audit_review',reviewer,auditStep),{...config,AI_AUDITOR_MODEL:reviewer})).status,400);
  }finally{globalThis.fetch=original;}
 });
+
+test('cross-book check is an opt-in reviewer-model step',async()=>{
+ const original=globalThis.fetch;
+ const calls=[];
+ globalThis.fetch=async(url,options)=>{calls.push({host:new URL(url).hostname,body:JSON.parse(options.body)});
+  return Response.json({choices:[{message:{content:'{"verdicts":[]}'},finish_reason:'stop'}]});};
+ const step={independent:true,format:'MC'};
+ const config={...fallbackEnv,AI_CROSS_BOOK_OPT_IN:'true'};
+ try{
+  assert.equal((await gateway.fetch(request('corroboration_review',reviewer,step),config)).status,200);
+  assert.equal(calls[0].host,'api.groq.com');
+  // Off unless opted in; never the generator; must be marked independent.
+  assert.equal((await gateway.fetch(request('corroboration_review',reviewer,step),fallbackEnv)).status,400);
+  assert.equal((await gateway.fetch(request('corroboration_review',fallbackEnv.AI_GENERATOR_MODEL,step),config)).status,400);
+  assert.equal((await gateway.fetch(request('corroboration_review',reviewer,{format:'MC'}),config)).status,400);
+ }finally{globalThis.fetch=original;}
+});

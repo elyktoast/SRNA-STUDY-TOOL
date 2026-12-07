@@ -51,6 +51,43 @@ def _call_with_bounded_rate_wait(adapter, payload):
             waited += wait
 
 
+def _cross_book(conn, args, env, result, evidence, external, waited, adapter_for):
+    """Goals: check the key's fact against the other indexed books.
+
+    Runs for MC when AI_CROSS_BOOK_OPT_IN is true. A generated question runs it
+    only once every other stage has passed, because acceptance already needs
+    those; an externally written question always runs it so its author sees
+    every reason at once. The stage joins the screening, so any flag or
+    pending result blocks bank acceptance like every other stage.
+    """
+    screening = result.get("screening")
+    if (env.get("AI_CROSS_BOOK_OPT_IN") != "true" or args.format != "MC"
+            or not isinstance(screening, dict) or not isinstance(screening.get("stages"), dict)
+            or not isinstance(result.get("item"), dict)):
+        return
+    stages = screening["stages"]
+    blocked = any(isinstance(r, dict) and r.get("status") in ("fail", "flag", "pending")
+                  for name, r in stages.items() if name != "human_review")
+    if blocked and not external:
+        stages["cross_book"] = {"status": "pending", "issues": [], "reason": "not_run_after_earlier_hold",
+                                "can_publish": False, "human_review_required": True, "clinical_truth_verified": False}
+    else:
+        from item_cross_book_v2 import cross_book_stage
+        from search_passages import search_many
+        model = env.get("AI_REVIEWER_MODEL", "")
+        stages["cross_book"] = cross_book_stage(
+            result["item"], topic=args.topic, evidence_sources=evidence["sources"],
+            search_many=lambda owner, requests: search_many(conn, owner, requests),
+            owner_uid=args.owner_uid, reviewer=waited(adapter_for(model)))
+    report = stages["cross_book"]
+    if report["status"] in ("flag", "pending"):
+        screening["screening_complete"] = False
+        if screening.get("next_state") != "needs_source_review":
+            screening["next_state"] = "needs_editorial_review"
+        if report["status"] == "pending":
+            screening.setdefault("pending_verifications", []).append("cross_book")
+
+
 def _external_ready(candidate, sources):
     """Fill book, page and quote for citations given as passage IDs only."""
     from item_generation_runner_v2 import _hydrate_indexed_citations
@@ -445,6 +482,10 @@ def execute(conn, args, environ=None, *, semantic_lookup=None, prior_topic_stems
                 "source_packet_sha256": fingerprint(repair_sources),
                 "initial_evidence_hash": evidence_hash,
                 "model_calls": 0, "database_writes": False}
+        _cross_book(conn, args, env, result, evidence, external_candidate is not None,
+                    lambda adapter: (lambda payload: _call_with_bounded_rate_wait(adapter, payload)),
+                    lambda model: make_adapter(endpoint=endpoint, api_key=env.get("AI_PROVIDER_API_KEY", ""),
+                                               model=model, transport=transport, owner_opt_in=True, staging=True))
         from item_board_quality_v2 import stamp_checks
         result["item"] = stamp_checks(result["item"], result["screening"])
         save_payload = {"textbook_id": args.textbook_id, "topic": args.topic,
