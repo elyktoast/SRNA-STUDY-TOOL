@@ -71,29 +71,6 @@
       "setLabels": {
         "6": "Hemodynamic monitoring (BP, arterial line, CVP, PAC, cardiac output)"
       }
-    },
-    {
-      "key": "efb4",
-      "bankId": "bank4",
-      "label": "AI-Generated Board Review (NCE domains)",
-      "groupLabel": "AI-Generated Board Review",
-      "data": "ai-board-review.json",
-      "format": "canonical",
-      "count": 49,
-      "sets": [
-        11,
-        12,
-        13,
-        14
-      ],
-      "setLabels": {
-        "11": "NCE Domain I: Basic Sciences",
-        "12": "NCE Domain II: Equipment, Instrumentation, and Technology",
-        "13": "NCE Domain III: General Principles of Anesthesia",
-        "14": "NCE Domain IV: Anesthesia for Surgical Procedures and Special Populations"
-      },
-      "aiGenerated": true,
-      "sourceTitleContract": "AI-Generated Board Review"
     }
   ],
   "sync": {
@@ -119,8 +96,7 @@
     "sourceTitles": [
       "Equipment Final Exam",
       "Equipment Final Exam — Additional Questions",
-      "Equipment Final Exam — Hemodynamic Monitoring",
-      "AI-Generated Board Review"
+      "Equipment Final Exam — Hemodynamic Monitoring"
     ]
   }
 }
