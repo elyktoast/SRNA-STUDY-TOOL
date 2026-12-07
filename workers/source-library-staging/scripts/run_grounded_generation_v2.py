@@ -80,6 +80,12 @@ def _cross_book(conn, args, env, result, evidence, external, waited, adapter_for
             search_many=lambda owner, requests: search_many(conn, owner, requests),
             owner_uid=args.owner_uid, reviewer=waited(adapter_for(model)))
     report = stages["cross_book"]
+    if report.get("corroboration") == "corroborated":
+        # Quote-checked support from other books travels with the question, so
+        # the rationale can list every book that backs the answer.
+        result["item"] = {**result["item"], "corroborating_sources": [
+            {k: s[k] for k in ("passage_id", "textbook_id", "source", "quote")}
+            for s in report.get("sources", []) if s.get("relation") == "supports"]}
     if report["status"] in ("flag", "pending"):
         screening["screening_complete"] = False
         if screening.get("next_state") != "needs_source_review":

@@ -196,7 +196,7 @@
     "trap": "Option A: This reverses the error. Lower gas density makes the float read below the true flow, not above it.",
     "distractor_breakdown": {
      "A": "This reverses the error. Lower gas density makes the float read below the true flow, not above it.",
-     "B": "Flowmeters rely on gas density to measure flow, so readings change with barometric pressure; the textbook advises confirming with gas analyzers.",
+     "B": "Flowmeters rely on gas density to measure flow, so readings change with barometric pressure and delivered oxygen should be confirmed with a gas analyzer.",
      "C": "Lower barometric pressure lowers gas density, and floating flowmeters under-read, with errors up to about 21%.",
      "D": "Low flows are laminar and depend on viscosity, so altitude has little effect there; the density error shows at higher, turbulent flows."
     }
@@ -229,7 +229,7 @@
       "b11341dd-26eb-4d3a-b6ae-10f6316d7782",
       "40b85931-ef16-48c5-ac7f-673d429b68f2"
      ],
-     "explanation": "Flowmeters rely on gas density to measure flow, so readings change with barometric pressure; the textbook advises confirming with gas analyzers."
+     "explanation": "Flowmeters rely on gas density to measure flow, so readings change with barometric pressure and delivered oxygen should be confirmed with a gas analyzer."
     },
     "C": {
      "verdict": "supports_key",
@@ -1120,7 +1120,7 @@
      "A": "TIVA is right, but MEPs cannot be monitored in the presence of significant neuromuscular block, and nondepolarizing relaxants should be avoided for scoliosis monitoring.",
      "B": "MEPs are extremely sensitive to anesthetic depression, and the relaxant abolishes them.",
      "C": "MEPs are extremely sensitive to anesthetics and cannot be monitored with significant drug-induced neuromuscular block, so TIVA without further relaxant fits.",
-     "D": "MEPs are extremely sensitive to anesthetics; the lecture adds that volatiles above 0.5 MAC may abolish signals and N2O should be avoided."
+     "D": "MEPs are extremely sensitive to anesthetic depression, so a full MAC of volatile agent plus nitrous oxide is likely to abolish the signal."
     }
    },
    "evidence": [
@@ -1159,7 +1159,7 @@
      "passage_ids": [
       "f054797f-e145-41e0-985f-1818bbabeac9"
      ],
-     "explanation": "MEPs are extremely sensitive to anesthetics; the lecture adds that volatiles above 0.5 MAC may abolish signals and N2O should be avoided."
+     "explanation": "MEPs are extremely sensitive to anesthetic depression, so a full MAC of volatile agent plus nitrous oxide is likely to abolish the signal."
     }
    },
    "numbers_verified_against_page_image": false,
@@ -2005,27 +2005,27 @@
      "103c787d-e688-421e-9288-0a65ee32e9c1"
     ]
    },
-   "stem": "An arterial tracing shows a slurred upstroke and no dicrotic notch, and a fast flush returns to baseline with no oscillations. What is the most likely cause and its effect on systolic pressure?",
+   "stem": "An arterial tracing shows a slurred upstroke and no dicrotic notch, and a fast flush returns to baseline with no oscillations. Which damping state and effect on systolic pressure best fit?",
    "select_count": null,
    "options": [
     {
      "id": "A",
-     "text": "Air bubble; systolic pressure overestimated",
+     "text": "Overdamped; systolic overestimated",
      "error_pattern": "reverses the effect of overdamping"
     },
     {
      "id": "B",
-     "text": "Long stiff tubing; systolic overestimated",
-     "error_pattern": "names underdamping for an overdamped tracing"
+     "text": "Underdamped; systolic overestimated",
+     "error_pattern": "reads a slurred tracing as underdamped"
     },
     {
      "id": "C",
-     "text": "Long stiff tubing; systolic underestimated",
-     "error_pattern": "pairs underdamping with underestimation"
+     "text": "Underdamped; systolic underestimated",
+     "error_pattern": "reverses the effect of underdamping"
     },
     {
      "id": "D",
-     "text": "Air bubble; systolic pressure underestimated",
+     "text": "Overdamped; systolic underestimated",
      "error_pattern": null
     }
    ],
@@ -2036,13 +2036,13 @@
     "D"
    ],
    "rationale": {
-    "core_concept": "Overdamped: slurred, no notch, fewer than 1.5 oscillations, SBP low, DBP high, MAP unchanged. Underdamped: spiky, extra oscillations, SBP high.",
+    "core_concept": "An overdamped arterial line blunts the waveform and underestimates systolic pressure, most often from air bubbles or an obstruction at the catheter tip. An underdamped line amplifies the wave and overestimates it.",
     "why_key_wins": "An overdamped system underestimates systolic pressure, usually because of air bubbles or an obstruction at the catheter tip.",
-    "trap": "Option A: Air causes overdamping, which lowers the systolic reading rather than raising it.",
+    "trap": "Option A: Overdamping lowers the systolic reading; it is underdamping that overestimates it.",
     "distractor_breakdown": {
-     "A": "Air causes overdamping, which lowers the systolic reading rather than raising it.",
-     "B": "That is underdamping, which amplifies the pressure wave and shows extra oscillations and a sharp peak.",
-     "C": "Long or stiff tubing causes underdamping, which overestimates systolic pressure (lecture).",
+     "A": "Overdamping lowers the systolic reading; it is underdamping that overestimates it.",
+     "B": "Underdamping amplifies the pressure wave and overestimates systolic pressure, which does not fit a slurred tracing.",
+     "C": "Underdamping amplifies the pressure wave, so it overestimates systolic pressure rather than underestimating it.",
      "D": "An overdamped system underestimates systolic pressure, usually because of air bubbles or an obstruction at the catheter tip."
     }
    },
@@ -2057,21 +2057,21 @@
      "passage_ids": [
       "103c787d-e688-421e-9288-0a65ee32e9c1"
      ],
-     "explanation": "Air causes overdamping, which lowers the systolic reading rather than raising it."
+     "explanation": "Overdamping lowers the systolic reading; it is underdamping that overestimates it."
     },
     "B": {
      "verdict": "refutes_distractor",
      "passage_ids": [
       "103c787d-e688-421e-9288-0a65ee32e9c1"
      ],
-     "explanation": "That is underdamping, which amplifies the pressure wave and shows extra oscillations and a sharp peak."
+     "explanation": "Underdamping amplifies the pressure wave and overestimates systolic pressure, which does not fit a slurred tracing."
     },
     "C": {
      "verdict": "refutes_distractor",
      "passage_ids": [
       "103c787d-e688-421e-9288-0a65ee32e9c1"
      ],
-     "explanation": "Long or stiff tubing causes underdamping, which overestimates systolic pressure (lecture)."
+     "explanation": "Underdamping amplifies the pressure wave, so it overestimates systolic pressure rather than underestimating it."
     },
     "D": {
      "verdict": "supports_key",

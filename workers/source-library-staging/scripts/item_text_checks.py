@@ -9,6 +9,40 @@ FOREIGN_SCRIPT = re.compile(r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud
 DANGLING_END = re.compile(r"(?:\b(?:a|an|the|of|to|and|or|with|from|by|for|in|on|at|that|which|than|as|into|between|during)|[,;:(\-])\s*$")
 
 
+BOOK_VOICE = re.compile(
+    r"\b(?:Barash|Miller|Nagelhout|Stoelting|Flood|Hines|Jaffe|Ehrenwerth|Gropper|Elisha|"
+    r"the (?:textbook|text|source|passage|excerpt|book|author|lecture)s?)(?:'s)?\s+"
+    r"(?:states?|says|notes?|reports?|describes?|explains?|indicates?|advises?|recommends?|adds?|mentions?)\b", re.I)
+POINTS_TO_KEY = re.compile(r"\bthe correct answer is\b|^\s*(?:too (?:narrow|broad)|not true|incorrect|wrong)\s*[.;:]?\s*$", re.I)
+
+
+def _explanations(item):
+    rationale = item.get("rationale") if isinstance(item.get("rationale"), dict) else {}
+    out = [("rationale." + k, v) for k, v in rationale.items() if isinstance(v, str)]
+    out += [("rationale.distractor_breakdown." + k, v)
+            for k, v in (rationale.get("distractor_breakdown") or {}).items() if isinstance(v, str)]
+    out += [("distractor_evidence." + k, (v or {}).get("explanation"))
+            for k, v in (item.get("distractor_evidence") or {}).items()
+            if isinstance(v, dict) and isinstance(v.get("explanation"), str)]
+    return out
+
+
+def rationale_voice_issues(item):
+    """Explanations teach the fact; citations carry the source (goals: multi-source rationales)."""
+    issues, key = [], set(item.get("key") or [])
+    voiced = sorted({field for field, text in _explanations(item) if BOOK_VOICE.search(text)})
+    if voiced:
+        issues.append({"rule_id": "R-9.4", "field": voiced[0],
+                       "message": "Explanation credits one book or the lecture in the sentence ('X states'); state the fact and let the citations show the sources"})
+    lazy = sorted({field for field, text in _explanations(item)
+                   if field.rsplit(".", 1)[-1] not in key and field.rsplit(".", 1)[-1] not in ("core_concept", "why_key_wins", "trap")
+                   and POINTS_TO_KEY.search(text)})
+    if lazy:
+        issues.append({"rule_id": "R-9.5", "field": lazy[0],
+                       "message": "A wrong-choice explanation only points to the key; give the specific reason that choice fails"})
+    return issues
+
+
 def malformed_text_issues(item):
     """Generation glitches that no reviewer needs to pay to discover."""
     issues = []
@@ -56,6 +90,7 @@ def check(item, source_texts=()):
                     and re.match(r"(?:Which|What|How|Why|When|Where|Who)\b", stem[len(condition):].lstrip())):
                 issues.append({"rule_id": "R-4.2", "field": "stem",
                                "message": "Complete the clinical case as a sentence before the standalone question"})
+    issues.extend(rationale_voice_issues(item))
     # R-8.5: numbers pass when grounded in a cited passage, a stem case value
     # or a recomputed calculation; see item_numeric_grounding.
     from item_numeric_grounding import issues as numeric_issues

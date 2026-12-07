@@ -112,6 +112,23 @@ class RunnerWiringTests(unittest.TestCase):
         screening = self.run_stage({"editorial_quality": {"status": "flag"}}, external=True)
         self.assertEqual(screening["stages"]["cross_book"]["status"], "flag")
 
+    def test_corroborating_books_travel_with_the_question(self):
+        result = {"item": ITEM, "screening": {"stages": {"schema": {"status": "pass"}}}}
+        import item_cross_book_v2
+        original = item_cross_book_v2.cross_book_stage
+        item_cross_book_v2.cross_book_stage = lambda item, **kw: {"status": "pass", "issues": [], "corroboration": "corroborated",
+            "sources": [{"passage_id": "p2", "textbook_id": "b2", "source": "Miller, PDF p. 1266", "quote": "q",
+                         "relation": "supports", "reason": "r", "option_id": None},
+                        {"passage_id": "p3", "textbook_id": "b3", "source": "Barash", "quote": None,
+                         "relation": "unrelated", "reason": "r", "option_id": None}]}
+        try:
+            _cross_book(None, SimpleNamespace(format="MC", topic="t", owner_uid="o"), {"AI_CROSS_BOOK_OPT_IN": "true"},
+                        result, {"sources": CITED}, False, lambda a: a, lambda m: None)
+        finally:
+            item_cross_book_v2.cross_book_stage = original
+        self.assertEqual(result["item"]["corroborating_sources"],
+                         [{"passage_id": "p2", "textbook_id": "b2", "source": "Miller, PDF p. 1266", "quote": "q"}])
+
     def test_off_without_opt_in(self):
         screening = self.run_stage({"schema": {"status": "pass"}}, env={})
         self.assertNotIn("cross_book", screening["stages"])
