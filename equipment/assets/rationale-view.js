@@ -35,7 +35,7 @@ function sources(q){
   for(const s of String(q.src||'').split(/;\s+(?=[A-Z])/))if(s.trim())list.push(s.trim());
   return{list,also:Array.isArray(q.also)?q.also.filter(Boolean).map(String):[]};
 }
-function render(q,{ok=false,selected=[],clarify=s=>s}={}){
+function render(q,{ok=false,selected=[],clarify=s=>s,citations=true}={}){
   const opts=Array.isArray(q.opts)?q.opts:[],ans=Array.isArray(q.ans)?q.ans:[];
   const order=(typeof window!=='undefined'&&window.MBUAnswerOrder?.order?.(q.uid,opts.length,ans))||opts.map((_,i)=>i);
   const letter=i=>{const d=order.indexOf(i);return d>=0?String.fromCharCode(65+d):'?'};
@@ -62,7 +62,9 @@ function render(q,{ok=false,selected=[],clarify=s=>s}={}){
   }else{
     html+=String(q.exp||'').split(/\n{2,}/).filter(p=>p.trim()).map(p=>`<p class="rx-p">${txt(p.trim())}</p>`).join('');
   }
-  const src=sources(q);
+  // Study Studio keeps the main citation in its own line (#fbCitation); then only
+  // the additional supporting books are listed here.
+  const src=sources(q);if(!citations)src.list=[];
   if(src.list.length||src.also.length){
     html+=sec('rx-src',src.list.length+src.also.length>1?'Sources':'Source',
       '<ol class="rx-cite">'+src.list.map(s=>`<li>${esc(s)}</li>`).join('')

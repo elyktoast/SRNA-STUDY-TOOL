@@ -20,6 +20,13 @@ test('sections, letters and every source are rendered',()=>{
  assert.doesNotMatch(html,/Why the Correct Answer Wins/);
 });
 
+test('Studio keeps the main citation in its own line and lists only extra supporting books',()=>{
+ const html=view.render(q,{ok:true,citations:false});
+ assert.doesNotMatch(html,/Clinical Anesthesia \(9th ed\.\)/);
+ assert.match(html,/Source<\/h4>.*Also supports the answer:<\/span> Nagelhout/s);
+ assert.doesNotMatch(view.render({...q,also:[]},{ok:true,citations:false}),/rx-src/);
+});
+
 test('text is escaped and plain explanations still show',()=>{
  const html=view.render({uid:'y',opts:['a','b'],ans:[0],exp:'First <b>idea</b>.\n\nSecond idea.',src:''},{ok:true});
  assert.match(html,/Correct\./);
