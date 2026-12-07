@@ -194,7 +194,9 @@ def extract(text, *, max_concepts=60):
         # Emphasis raises a concept's priority but must not crowd the slide
         # titles out of the plan: at most half the concepts come from bold or
         # highlighted text, and the rest keep lecture order.
-        emphasized = [c for c in ordered if c["importance"] in ("highlighted", "bold")][:max(1, max_concepts // 2)]
+        # A small plan (under 10 concepts) is filled by emphasis first.
+        cap = max_concepts // 2 if max_concepts >= 10 else max_concepts
+        emphasized = [c for c in ordered if c["importance"] in ("highlighted", "bold")][:cap]
         others = [c for c in ordered if c["importance"] not in ("highlighted", "bold")]
         ordered = [c for c in ordered if c in emphasized or c in others]
     # A long lecture has more slide titles than planning slots. Keep objectives
