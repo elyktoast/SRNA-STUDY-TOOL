@@ -12,7 +12,7 @@ test('NCE Board Questions Study Studio loads every question by NCE domain and gr
  await page.setViewportSize({width:1440,height:900});
  await seedSignedIn(page);await page.goto('/nce/board-questions/studio.html');await waitForStudio(page);
  const loaded=await page.evaluate(()=>({total:ALL_BY_UID.size,ctx:window.MBU_CONTEXT.examId,course:window.MBU_CONTEXT.courseId,uids:[...ALL_BY_UID.keys()].every(uid=>/^nce1-/.test(uid))}));
- expect(loaded).toEqual({total:140,ctx:'board-questions',course:'nce',uids:true});
+ expect(loaded).toEqual({total:161,ctx:'board-questions',course:'nce',uids:true});
  await expect(page.locator('#studioTitle')).toHaveText('NCE Board Questions Study Studio');
  await expect(page.locator('#topicChecks input[type="checkbox"]')).toHaveCount(4);
  await page.locator('[data-exam2-count="10"]').click();
