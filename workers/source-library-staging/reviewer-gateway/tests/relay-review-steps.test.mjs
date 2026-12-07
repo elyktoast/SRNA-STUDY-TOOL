@@ -1107,7 +1107,8 @@ test('cross-book check is an opt-in reviewer-model step',async()=>{
  const config={...fallbackEnv,AI_CROSS_BOOK_OPT_IN:'true'};
  try{
   assert.equal((await gateway.fetch(request('corroboration_review',reviewer,step),config)).status,200);
-  assert.equal(calls[0].host,'api.groq.com');
+  assert.equal(calls[0].host,'api.cloudflare.com');
+  assert.equal(calls[0].body.model,'@cf/'+reviewer);
   // Off unless opted in; never the generator; must be marked independent.
   assert.equal((await gateway.fetch(request('corroboration_review',reviewer,step),fallbackEnv)).status,400);
   assert.equal((await gateway.fetch(request('corroboration_review',fallbackEnv.AI_GENERATOR_MODEL,step),config)).status,400);

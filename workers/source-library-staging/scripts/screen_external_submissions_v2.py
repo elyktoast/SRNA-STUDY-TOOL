@@ -61,7 +61,7 @@ def finish(conn, submission_id, *, status, draft_id=None, result=None, error=Non
 
 
 def screen_submission(conn, owner_uid, submission, environ, secret, *,
-                      execute=None, save=None, accept=None, duplicate_checker=None):
+                      execute=None, save=None, accept=None, duplicate_checker=None, semantic_lookup_factory=None):
     """Screen one claimed submission row; returns (status, draft_id, summary)."""
     if execute is None:
         from run_grounded_generation_v2 import execute
@@ -94,8 +94,11 @@ def screen_submission(conn, owner_uid, submission, environ, secret, *,
         raise ValueError("Cite passages from at most 8 textbooks")
     args = _args(owner_uid, topic, item, submission_id=_id, textbook_id=books[0])
     args.textbook_ids = books if len(books) > 1 else None
+    # The semantic index is required for the duplicate stage to complete;
+    # without it the question can never be accepted.
+    lookup = semantic_lookup_factory(conn, owner_uid, args.textbook_id) if semantic_lookup_factory else None
     result = execute(conn, args, environ, external_candidate=item, external_author=author.strip(),
-                     hold_duplicates_before_review=True)
+                     hold_duplicates_before_review=True, semantic_lookup=lookup)
     saved = save(conn, {**result["save_payload"], "owner_uid": owner_uid})
     if saved["status"] == "pending_review":
         saved = accept(conn, owner_uid=owner_uid, saved=saved, result=result,
@@ -104,7 +107,8 @@ def screen_submission(conn, owner_uid, submission, environ, secret, *,
     return status, saved["draft_id"], _summary(saved, result)
 
 
-def screen_pending(conn_factory, owner_uid, environ, secret, *, limit=1, screen=screen_submission):
+def screen_pending(conn_factory, owner_uid, environ, secret, *, limit=1, screen=screen_submission,
+                   semantic_lookup_factory=None):
     """Screen up to `limit` queued submissions, oldest first."""
     if type(limit) is not int or not 1 <= limit <= 5:
         raise ValueError("Screen 1 to 5 submissions per request")
@@ -115,7 +119,9 @@ def screen_pending(conn_factory, owner_uid, environ, secret, *, limit=1, screen=
             if row is None:
                 break
             try:
-                status, draft_id, summary = screen(conn, owner_uid, row, environ, secret)
+                status, draft_id, summary = (screen(conn, owner_uid, row, environ, secret,
+                                                    semantic_lookup_factory=semantic_lookup_factory)
+                                             if semantic_lookup_factory else screen(conn, owner_uid, row, environ, secret))
             except ValueError as exc:
                 conn.rollback()
                 finish(conn, row[0], status="failed", error=str(exc))

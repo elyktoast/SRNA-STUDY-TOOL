@@ -80,6 +80,23 @@ class WeakSolverTests(unittest.TestCase):
         self.assertNotIn("R-1.4", [i["rule_id"] for i in result["issues"]])
         self.assertEqual(result["checks"]["too_easy"], "pass")
 
+    def auditor(self, difficulty):
+        from item_board_quality_v2 import AUDIT_CRITERIA
+        return lambda req: {"checks": {k: "pass" for k in AUDIT_CRITERIA}, "findings": [],
+                            "reasoning_level": "application", "difficulty": difficulty}
+
+    def test_audit_rated_moderate_or_harder_keeps_a_quick_solved_question(self):
+        result = editorial(item(), reviewer_with({}), weak_solver=lambda req: {"key": ["B"]},
+                           auditor=self.auditor(6))
+        self.assertNotIn("R-1.4", [i["rule_id"] for i in result["issues"]])
+        self.assertEqual(result["checks"]["too_easy"], "pass")
+        self.assertEqual(result["weak_solver"]["kept_by_audit_difficulty"], 6)
+
+    def test_audit_rated_easy_still_holds_it(self):
+        result = editorial(item(), reviewer_with({}), weak_solver=lambda req: {"key": ["B"]},
+                           auditor=self.auditor(3))
+        self.assertIn("R-1.4", [i["rule_id"] for i in result["issues"]])
+
     def test_recall_questions_skip_the_test(self):
         q = item(); q["reasoning_level"] = "recall"
         calls = []

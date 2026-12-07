@@ -193,7 +193,8 @@ def create_app(*, conn_factory, resolve_admin, environment, semantic_lookup_fact
                 from screen_external_submissions_v2 import screen_pending
                 outcomes = screen_pending(conn_factory, owner, environment,
                                           environment.get("STAGING_RECEIPT_SIGNING_SECRET", ""),
-                                          limit=data.get("limit", 1))
+                                          limit=data.get("limit", 1),
+                                          semantic_lookup_factory=semantic_lookup_factory)
                 return respond("200 OK", {"screened": outcomes, "published": False})
             except (ValueError, TypeError, json.JSONDecodeError):
                 return respond("400 Bad Request", {"error": "invalid_screening_request"})

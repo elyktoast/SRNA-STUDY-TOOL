@@ -98,7 +98,8 @@ class ScreenSubmissionTests(unittest.TestCase):
         conn = Conn(rows=[(P1, BOOK), (P2, "55555555-5555-4555-8555-555555555555")])
         out = intake.screen_submission(conn, OWNER, ("s1", "claude-chat", "Topic", ITEM), {}, "x",
                                        execute=execute, save=save, accept=accept,
-                                       duplicate_checker=lambda *a: (lambda *b: False))
+                                       duplicate_checker=lambda *a: (lambda *b: False),
+                                       semantic_lookup_factory=lambda c, o, b: ("lookup", o, b))
         return calls, out
 
     def test_submission_runs_every_check_without_rewrite_and_is_stored(self):
@@ -108,6 +109,7 @@ class ScreenSubmissionTests(unittest.TestCase):
         self.assertEqual(calls["kw"]["external_author"], "claude-chat")
         self.assertEqual(calls["args"].objective, "II.B.1")
         self.assertEqual((calls["args"].textbook_id, calls["args"].item_id), (BOOK, "s1"))
+        self.assertEqual(calls["kw"]["semantic_lookup"], ("lookup", OWNER, BOOK))
         self.assertEqual(calls["args"].textbook_ids, [BOOK, "55555555-5555-4555-8555-555555555555"])
         self.assertEqual(calls["saved_owner"], OWNER)
 
