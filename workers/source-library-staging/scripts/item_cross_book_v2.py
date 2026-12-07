@@ -106,10 +106,17 @@ def review(item, passages, reviewer, *, confirm=False):
             # checks ended PROVIDER_UPSTREAM). Rate limits are paced upstream.
             if getattr(exc, "rule", None) in ("PROVIDER_RATE_LIMIT",):
                 raise
+            # The retry goes to Groq: Workers AI failed this request.
+            request = {**request, "fallback": True}
             response = reviewer(request)
         verdicts = response.get("verdicts") if isinstance(response, dict) and set(response) == {"verdicts"} else None
         if not isinstance(verdicts, list) or {v.get("passage_id") for v in verdicts if isinstance(v, dict)} != set(by_id):
-            raise ValueError("Every searched passage needs one verdict")
+            # An incomplete answer (REVIEW_RESPONSE_INVALID) also gets the Groq retry once.
+            if not request.get("fallback"):
+                response = reviewer({**request, "fallback": True})
+                verdicts = response.get("verdicts") if isinstance(response, dict) and set(response) == {"verdicts"} else None
+            if not isinstance(verdicts, list) or {v.get("passage_id") for v in verdicts if isinstance(v, dict)} != set(by_id):
+                raise ValueError("Every searched passage needs one verdict")
         checked = []
         for v in verdicts:
             if (set(v) != {"passage_id", "relation", "quote", "reason", "option_id"} or v["relation"] not in RELATIONS

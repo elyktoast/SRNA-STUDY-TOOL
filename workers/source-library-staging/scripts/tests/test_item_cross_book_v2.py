@@ -178,5 +178,9 @@ class RetryTests(unittest.TestCase):
                 raise RuntimeError("upstream")
             return {"verdicts": [{"passage_id": "p2", "relation": "supports", "quote": "in supine subjects (>45 years)",
                                   "reason": "Same.", "option_id": None}]}
-        self.assertEqual(xb.review(ITEM, [MILLER], flaky)["status"], "pass")
-        self.assertEqual(len(calls), 2)
+        seen = []
+        def flaky2(req):
+            seen.append(req.get("fallback"))
+            return flaky(req)
+        self.assertEqual(xb.review(ITEM, [MILLER], flaky2)["status"], "pass")
+        self.assertEqual(seen, [None, True])

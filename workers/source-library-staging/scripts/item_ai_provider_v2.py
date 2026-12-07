@@ -77,7 +77,8 @@ def make_adapter(*, endpoint, api_key, model, transport, owner_opt_in=False,
             raise ValueError("Invalid source search plan")
         if request["step"] == "corroboration_review":
             claim, passages = request.get("claim"), request.get("passages")
-            if (set(request) != {"step", "rules_version", "auto_publish", "independent", "format", "claim", "passages"}
+            if (set(request) - {"fallback"} != {"step", "rules_version", "auto_publish", "independent", "format", "claim", "passages"}
+                    or request.get("fallback", True) is not True
                     or request.get("independent") is not True or request.get("format") != "MC"
                     or not isinstance(claim, dict) or set(claim) != {"stem", "key_text", "key_reason", "other_choices"}
                     or any(not isinstance(claim[k], str) for k in ("stem", "key_text", "key_reason"))

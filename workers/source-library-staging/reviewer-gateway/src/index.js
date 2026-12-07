@@ -328,7 +328,8 @@ async function relayGroq(request,env){
   // company's model from the writer and every reviewer).
   // The cross-book check runs there too: on Groq it shared the reviewer's rate
   // limit and most first-run checks ended PROVIDER_RATE_LIMIT.
-  const auditOnCloudflare=['audit_review','corroboration_review'].includes(step.step)&&env.AI_CLOUDFLARE_ACCOUNT_ID&&env.AI_CLOUDFLARE_API_TOKEN;
+  // A cross-book retry after a Workers AI failure asks for Groq instead.
+  const auditOnCloudflare=(step.step==='audit_review'||(step.step==='corroboration_review'&&step.fallback!==true))&&env.AI_CLOUDFLARE_ACCOUNT_ID&&env.AI_CLOUDFLARE_API_TOKEN;
   if(auditOnCloudflare){
    provider='cloudflare-review';
    activeProvider='cloudflare';activeModel='@cf/'+payload.model;
