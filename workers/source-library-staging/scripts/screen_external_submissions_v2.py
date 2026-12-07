@@ -30,7 +30,10 @@ def _summary(saved, result):
         if isinstance(report, dict) and report.get("status") not in ("passed", "skipped", None):
             held[name] = [issue.get("message") if isinstance(issue, dict) else str(issue)
                           for issue in (report.get("issues") or [])][:8]
-    return {"draft_status": saved["status"], "stages": held}
+    out = {"draft_status": saved["status"], "stages": held}
+    if saved.get("acceptance_hold"):
+        out["acceptance_hold"] = saved["acceptance_hold"]
+    return out
 
 
 def claim_next(conn, owner_uid):

@@ -117,16 +117,16 @@ def accept_generated_batch_draft(conn, *, owner_uid, saved, result, duplicate_ch
     question, screening = result.get("item"), result.get("screening")
     if (not isinstance(question, dict) or question.get("format") != "MC"
             or not isinstance(screening, dict) or approval_issues(screening, "MC")):
-        return saved
+        return {**saved, "acceptance_hold": "a screening stage has not passed"}
     try:
         proofs = _proofs(screening, question)
         if not proofs or len(proofs) > 200:
-            return saved
+            return {**saved, "acceptance_hold": "independent option proofs incomplete"}
         ids = sorted({str(UUID(pid)) for refs, _ in proofs for pid in refs})
         if len(ids) > 60 or any(not isinstance(quote, str) or not quote.strip() for _, quote in proofs):
-            return saved
+            return {**saved, "acceptance_hold": "independent option proofs invalid"}
     except (KeyError, TypeError, AttributeError, ValueError):
-        return saved
+        return {**saved, "acceptance_hold": "independent option proofs invalid"}
 
     # Serialize against manual revision/removal, and bind the proof to the
     # exact question and reports persisted by the generation checkpoint.
@@ -143,7 +143,7 @@ def accept_generated_batch_draft(conn, *, owner_uid, saved, result, duplicate_ch
         """, (saved["draft_id"], owner_uid, saved["draft_id"]))
         row = cur.fetchone()
         if not row or row[0] != question or row[1] != screening:
-            return saved
+            return {**saved, "acceptance_hold": "saved draft no longer matches the screened question"}
         # Read the current quote text by indexed UUID, retaining owner and
         # readiness checks on every supporting book.
         cur.execute("""
@@ -156,16 +156,16 @@ def accept_generated_batch_draft(conn, *, owner_uid, saved, result, duplicate_ch
     if set(sources) != set(ids) or any(
             not normalized_quotes[quote] or not any(normalized_quotes[quote] in sources.get(pid, "") for pid in refs)
             for refs, quote in proofs):
-        return saved
+        return {**saved, "acceptance_hold": "a proof quote is no longer in its current passage"}
     validation = revalidate(conn, owner_uid=owner_uid, draft_id=saved["draft_id"])
     if validation["issues"]:
-        return saved
+        return {**saved, "acceptance_hold": "citation revalidation failed"}
     try:
         if duplicate_check(question, saved["draft_id"]):
-            return saved
+            return {**saved, "acceptance_hold": "repeats a question already in the bank"}
     except Exception:
         # An unavailable final duplicate check cannot approve a draft.
-        return saved
+        return {**saved, "acceptance_hold": "final duplicate check unavailable"}
     decision = review(conn, owner_uid=owner_uid, reviewer_uid=owner_uid,
                       draft_id=saved["draft_id"], status="approved_for_bank",
                       notes="Automatically accepted for this owner's private staging bank after saved automated checks and current-source quote verification. No human review recorded.")
