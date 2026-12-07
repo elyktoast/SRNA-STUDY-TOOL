@@ -21,12 +21,17 @@ const waitMinutes=Number(process.env.SRNA_BENCH_WAIT_MINUTES||'280');
 assert.ok(['start','status'].includes(action),'Action is start or status');
 assert.ok([25,50,100].includes(count),'Count is 25, 50 or 100');
 const key=process.env.STAGING_SUPABASE_ANON_KEY;assert.ok(key,'Staging anon key required');
-const r=await fetch(project+'/auth/v1/token?grant_type=password',{method:'POST',redirect:'error',headers:{apikey:key,'Content-Type':'application/json'},
- body:JSON.stringify({email:process.env.STAGING_TEST_ADMIN_EMAIL,password:process.env.STAGING_TEST_ADMIN_PASSWORD})});
-assert.equal(r.status,200,'Staging sign-in failed');
-const token=(await r.json()).access_token;
-const headers={Origin:'https://staging.srnastudytool.com',Authorization:'Bearer '+token,'Content-Type':'application/json'};
-const post=async(path,body)=>{const res=await fetch(gateway+path,{method:'POST',headers,redirect:'error',body:JSON.stringify(body),signal:AbortSignal.timeout(120000)});
+// Staging sessions last about an hour; sign in again when the gateway says 403.
+const signIn=async()=>{
+ const r=await fetch(project+'/auth/v1/token?grant_type=password',{method:'POST',redirect:'error',headers:{apikey:key,'Content-Type':'application/json'},
+  body:JSON.stringify({email:process.env.STAGING_TEST_ADMIN_EMAIL,password:process.env.STAGING_TEST_ADMIN_PASSWORD})});
+ assert.equal(r.status,200,'Staging sign-in failed');
+ headers.Authorization='Bearer '+(await r.json()).access_token;
+};
+const headers={Origin:'https://staging.srnastudytool.com','Content-Type':'application/json'};
+await signIn();
+const post=async(path,body,retried=false)=>{const res=await fetch(gateway+path,{method:'POST',headers,redirect:'error',body:JSON.stringify(body),signal:AbortSignal.timeout(120000)});
+ if(res.status===403&&!retried){await signIn();return post(path,body,true);}
  const data=await res.json().catch(()=>null);assert.ok(res.ok&&data,path+' failed: HTTP '+res.status+' '+JSON.stringify(data));return data;};
 if(action==='start'){
  // A lecture jobs file holds derived topic names and NCE objectives only, never lecture text.

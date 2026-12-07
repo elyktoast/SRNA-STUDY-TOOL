@@ -22,7 +22,13 @@ const headers={Origin:'https://staging.srnastudytool.com',Authorization:'Bearer 
 // the question out of the bank. Never publishes.
 const tally={};let quiet=0;
 for(let round=0;round<60;round++){
- const r=await fetch(gateway+'/generation/screen-external',{method:'POST',headers,redirect:'error',body:JSON.stringify({limit:5,mode:'corroborate_approved'}),signal:AbortSignal.timeout(600000)});
+ const call=()=>fetch(gateway+'/generation/screen-external',{method:'POST',headers,redirect:'error',body:JSON.stringify({limit:5,mode:'corroborate_approved'}),signal:AbortSignal.timeout(600000)});
+ let r=await call();
+ // Staging sessions last about an hour; sign in again once when the gateway says 403.
+ if(r.status===403&&email&&password){
+  const s=await fetch(project+'/auth/v1/token?grant_type=password',{method:'POST',redirect:'error',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify({email,password})});
+  assert.equal(s.status,200,'Staging sign-in failed');headers.Authorization='Bearer '+(await s.json()).access_token;r=await call();
+ }
  const data=await r.json().catch(()=>null);
  assert.ok(r.ok&&data&&data.published===false&&Array.isArray(data.screened),'Cross-book check unavailable: HTTP '+r.status);
  if(!data.screened.length)break;
