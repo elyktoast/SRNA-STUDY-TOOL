@@ -116,18 +116,32 @@ def question(row, n):
             "stagingDraftId": draft_id}
 
 
+def book_count(q):
+    return len({part.split(" (")[0].split(",")[0] for part in q["citation"].split("; ") if part}
+               | {a.split(",")[0] for a in q["alsoSupportedBy"]})
+
+
 def bank(rows, title):
     """Questions grouped by NCE domain (set 1-4), oldest first within a domain."""
     kept = [row for row in rows if domain_set(row[3].get("objective")) and current_rules_pass(row[3])]
     kept.sort(key=lambda row: domain_set(row[3].get("objective")))
-    questions = [question(row, n) for n, row in enumerate(kept, 1)]
+    questions, seen = [], set()
+    for row in kept:
+        q = question(row, len(questions) + 1)
+        repeat = (q["topic"], q["options"][q["answer"][0]].casefold())
+        # Board standard for the site: two or more books behind the question,
+        # never the same tested answer twice for a topic, and not rated easy.
+        if book_count(q) < 2 or repeat in seen or q["difficulty"] == "easy":
+            continue
+        seen.add(repeat)
+        questions.append(q)
     subtopics, sets = {}, sorted({q["set"] for q in questions})
     for q in questions:
         subtopics[q["topic"]] = subtopics.get(q["topic"], 0) + 1
     roman = {n: r for r, n in SET_OF.items()}
     return {"meta": {"title": title, "count": len(questions), "sets": len(sets), "subtopics": subtopics,
                      "setLabels": {str(n): f"NCE Domain {roman[n]}: {DOMAINS[roman[n]]}" for n in sets},
-                     "left_out": len(rows) - len(kept), "aiGenerated": True,
+                     "left_out": len(rows) - len(questions), "aiGenerated": True,
                      "note": "AI-generated questions that passed every automated check; every choice is tied to an indexed textbook passage. Not yet human-reviewed."},
             "questions": questions}
 

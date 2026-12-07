@@ -41,6 +41,15 @@ class ExportTests(unittest.TestCase):
                                                   "2": "NCE Domain II: Equipment, Instrumentation, and Technology"})
         self.assertEqual((b["meta"]["sets"], b["meta"]["left_out"]), (2, 1))
 
+    def test_single_book_repeated_answer_and_easy_items_stay_off_the_site(self):
+        one_book = {**ITEM, "corroborating_sources": []}
+        easy = {"stages": {"editorial_quality": {"audit": {"difficulty": 3}}}}
+        rows = [("d1", "T", "m", ITEM, {}, "t", BOOKS), ("d2", "T", "m", ITEM, {}, "t", BOOKS),
+                ("d3", "U", "m", one_book, {}, "t", BOOKS[:1]), ("d4", "V", "m", ITEM, easy, "t", BOOKS)]
+        b = ex.bank(rows, "AI-Generated Board Review")
+        self.assertEqual([q["stagingDraftId"] for q in b["questions"]], ["d1"])
+        self.assertEqual(b["meta"]["left_out"], 3)
+
 
 if __name__ == "__main__":
     unittest.main()
