@@ -59,3 +59,14 @@ class NumericGroundingTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ArithmeticNoteTests(unittest.TestCase):
+    def test_note_only_for_a_recomputed_calculation(self):
+        from item_explanation_review_v2 import verified_arithmetic_note
+        stem = "At 630 mm Hg a Tec 6 is used. To match a 6% setting at sea level, set the dial to?"
+        q = item(stem, "About 7.2%", calculation=TEC6)
+        note = verified_arithmetic_note(q, [{"excerpt": SOURCE}])
+        self.assertIn("((6 x 760) / 630) = about 7.2", note)
+        self.assertIsNone(verified_arithmetic_note(q, [{"excerpt": "no numbers"}]))
+        self.assertIsNone(verified_arithmetic_note(item(stem, "About 7.2%"), [{"excerpt": SOURCE}]))
