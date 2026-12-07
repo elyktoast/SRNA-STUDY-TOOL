@@ -104,9 +104,8 @@ def review(item, passages, reviewer, *, confirm=False):
         except Exception as exc:
             # One retry for a transient upstream failure (staging run 3: three
             # checks ended PROVIDER_UPSTREAM). Rate limits are paced upstream.
-            if getattr(exc, "rule", None) in ("PROVIDER_RATE_LIMIT",):
-                raise
-            # The retry goes to Groq: Workers AI failed this request.
+            # The retry goes to Groq, a different provider, so it also covers a
+            # Workers AI rate limit (staging re-check: every first try hit one).
             request = {**request, "fallback": True}
             response = reviewer(request)
         verdicts = response.get("verdicts") if isinstance(response, dict) and set(response) == {"verdicts"} else None
