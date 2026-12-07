@@ -83,6 +83,38 @@ def _label(p):
     return f"{p.get('filename', 'textbook')}, PDF p. {p.get('pdf_page_start')}"
 
 
+def _normalize(response, by_id, others):
+    """Usable verdicts, one per searched passage, or None.
+
+    Staging showed both providers sometimes omit option_id, send a null quote
+    for 'unrelated', or skip a passage. Shape slips are repaired; a passage
+    with no verdict counts as unrelated (silence is never support or
+    conflict). Only an answer with no usable verdict at all is rejected.
+    Quotes are still checked against the passage afterwards.
+    """
+    verdicts = response.get("verdicts") if isinstance(response, dict) else None
+    if not isinstance(verdicts, list):
+        return None
+    out = {}
+    for v in verdicts:
+        if not isinstance(v, dict) or v.get("passage_id") not in by_id or v["passage_id"] in out:
+            continue
+        relation = v.get("relation")
+        option = v.get("option_id")
+        if relation not in RELATIONS or (relation == "supports_other" and option not in others):
+            relation, option = "unrelated", None
+        reason = v.get("reason") if isinstance(v.get("reason"), str) and v.get("reason").strip() else "No reason given"
+        out[v["passage_id"]] = {"passage_id": v["passage_id"], "relation": relation,
+                                "quote": v.get("quote") if isinstance(v.get("quote"), str) else "",
+                                "reason": reason[:300], "option_id": option if relation == "supports_other" else None}
+    if not out:
+        return None
+    for pid in by_id:
+        out.setdefault(pid, {"passage_id": pid, "relation": "unrelated", "quote": "",
+                             "reason": "No verdict returned", "option_id": None})
+    return [out[pid] for pid in by_id]
+
+
 def review(item, passages, reviewer, *, confirm=False):
     """Run the independent judgment and check its quotes. Returns the stage report."""
     base = {"can_publish": False, "human_review_required": True, "clinical_truth_verified": False}
@@ -108,21 +140,14 @@ def review(item, passages, reviewer, *, confirm=False):
             # Workers AI rate limit (staging re-check: every first try hit one).
             request = {**request, "fallback": True}
             response = reviewer(request)
-        verdicts = response.get("verdicts") if isinstance(response, dict) and set(response) == {"verdicts"} else None
-        if not isinstance(verdicts, list) or {v.get("passage_id") for v in verdicts if isinstance(v, dict)} != set(by_id):
-            # An incomplete answer (REVIEW_RESPONSE_INVALID) also gets the Groq retry once.
-            if not request.get("fallback"):
-                response = reviewer({**request, "fallback": True})
-                verdicts = response.get("verdicts") if isinstance(response, dict) and set(response) == {"verdicts"} else None
-            if not isinstance(verdicts, list) or {v.get("passage_id") for v in verdicts if isinstance(v, dict)} != set(by_id):
-                raise ValueError("Every searched passage needs one verdict")
+        verdicts = _normalize(response, by_id, others)
+        if verdicts is None and not request.get("fallback"):
+            # An unusable answer also gets the Groq retry once.
+            verdicts = _normalize(reviewer({**request, "fallback": True}), by_id, others)
+        if verdicts is None:
+            raise ValueError("Corroboration answer unusable")
         checked = []
         for v in verdicts:
-            if (set(v) != {"passage_id", "relation", "quote", "reason", "option_id"} or v["relation"] not in RELATIONS
-                    or not isinstance(v["reason"], str) or not 1 <= len(v["reason"]) <= 300
-                    or (v["relation"] == "supports_other") != (v["option_id"] in others)
-                    or (v["relation"] != "supports_other" and v["option_id"] is not None)):
-                raise ValueError("Invalid corroboration verdict")
             if v["relation"] != "unrelated":
                 quote = v["quote"]
                 if (not isinstance(quote, str) or not QUOTE_MIN <= len(quote) <= QUOTE_MAX

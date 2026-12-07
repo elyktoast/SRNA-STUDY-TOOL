@@ -55,7 +55,16 @@ class CrossBookTests(unittest.TestCase):
         self.assertIn("supports choice A", report["issues"][0]["message"])
         bad = lambda req: {"verdicts": [{"passage_id": "p3", "relation": "supports_other", "quote": "x" * 20,
                                          "reason": "r", "option_id": "B"}]}
-        self.assertEqual(xb.review(ITEM, [BARASH], bad)["status"], "pending")
+        # Naming the key as "another choice" is a slip, read as unrelated rather than a conflict.
+        self.assertEqual(xb.review(ITEM, [BARASH], bad)["corroboration"], "single_source")
+
+    def test_shape_slips_are_repaired_not_fatal(self):
+        slipped = lambda req: {"verdicts": [
+            {"passage_id": "p2", "relation": "supports", "quote": "in supine subjects (>45 years)", "reason": "Same."}]}
+        report = xb.review(ITEM, [MILLER, BARASH], slipped)
+        self.assertEqual((report["status"], report["corroboration"]), ("pass", "corroborated"))
+        self.assertEqual([s["relation"] for s in report["sources"]], ["supports", "unrelated"])
+        self.assertEqual(xb.review(ITEM, [MILLER], lambda r: {"verdicts": "none"})["status"], "pending")
 
     def test_invented_quote_cannot_create_a_conflict(self):
         reviewer = lambda req: {"verdicts": [
