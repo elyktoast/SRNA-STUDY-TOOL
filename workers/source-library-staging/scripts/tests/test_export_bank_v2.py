@@ -29,6 +29,18 @@ class ExportTests(unittest.TestCase):
         b = ex.bank([("d1", "T", "zai-org/glm-5.3", ITEM, {}, "t", BOOKS)], "Title")
         self.assertEqual((b["meta"]["count"], b["meta"]["subtopics"], b["questions"][0]["difficulty"]), (1, {"T": 1}, "medium"))
 
+    def test_bank_sorted_by_nce_domain_and_old_single_book_voice_left_out(self):
+        basic = {**ITEM, "objective": "I.C.3"}
+        voiced = {**ITEM, "objective": "I.C.4", "rationale": {**ITEM["rationale"], "core_concept": "Barash states that X."}}
+        rows = [("d1", "Equipment", "m", ITEM, {}, "t", BOOKS), ("d2", "Basic", "m", basic, {}, "t", BOOKS),
+                ("d3", "Voiced", "m", voiced, {}, "t", BOOKS)]
+        b = ex.bank(rows, "AI-Generated Board Review")
+        self.assertEqual([(q["id"], q["set"], q["topic"]) for q in b["questions"]],
+                         [("AIG-001", 1, "Basic"), ("AIG-002", 2, "Equipment")])
+        self.assertEqual(b["meta"]["setLabels"], {"1": "NCE Domain I: Basic Sciences",
+                                                  "2": "NCE Domain II: Equipment, Instrumentation, and Technology"})
+        self.assertEqual((b["meta"]["sets"], b["meta"]["left_out"]), (2, 1))
+
 
 if __name__ == "__main__":
     unittest.main()

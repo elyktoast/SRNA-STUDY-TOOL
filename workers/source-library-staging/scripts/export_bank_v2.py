@@ -84,11 +84,28 @@ def difficulty(screening):
     return "easy" if level <= 4 else "hard" if level >= 7 else "medium"
 
 
+DOMAINS = {"I": "Basic Sciences", "II": "Equipment, Instrumentation, and Technology",
+           "III": "General Principles of Anesthesia",
+           "IV": "Anesthesia for Surgical Procedures and Special Populations"}
+SET_OF = {roman: n for n, roman in enumerate(DOMAINS, 1)}
+
+
+def domain_set(objective):
+    """NCE domain from 'II.C.2' -> set 2; unknown objectives fall to set 0 and are left out."""
+    return SET_OF.get(str(objective or "").split(".")[0], 0)
+
+
+def current_rules_pass(item):
+    """Older approvals predate the multi-source rationale rules; keep only those that meet them now."""
+    from item_text_checks import rationale_voice_issues
+    return not rationale_voice_issues(item)
+
+
 def question(row, n):
     draft_id, topic, model, item, screening, created, books = row
     ids = [o["id"] for o in item["options"]]
     also = [s["source"] for s in item.get("corroborating_sources") or [] if isinstance(s, dict) and s.get("source")]
-    return {"id": f"AIG-{n:03d}", "set": 1, "type": "single", "difficulty": difficulty(screening),
+    return {"id": f"AIG-{n:03d}", "set": domain_set(item.get("objective")), "type": "single", "difficulty": difficulty(screening),
             "stem": item["stem"], "options": [o["text"] for o in item["options"]],
             "answer": [ids.index(k) for k in item["key"]], "explanation": explanation(item),
             "citation": citation(books), "alsoSupportedBy": [also_label(a) for a in also],
@@ -100,12 +117,17 @@ def question(row, n):
 
 
 def bank(rows, title):
-    questions = [question(row, n) for n, row in enumerate(rows, 1)]
-    subtopics = {}
+    """Questions grouped by NCE domain (set 1-4), oldest first within a domain."""
+    kept = [row for row in rows if domain_set(row[3].get("objective")) and current_rules_pass(row[3])]
+    kept.sort(key=lambda row: domain_set(row[3].get("objective")))
+    questions = [question(row, n) for n, row in enumerate(kept, 1)]
+    subtopics, sets = {}, sorted({q["set"] for q in questions})
     for q in questions:
         subtopics[q["topic"]] = subtopics.get(q["topic"], 0) + 1
-    return {"meta": {"title": title, "count": len(questions), "sets": 1, "subtopics": subtopics,
-                     "aiGenerated": True,
+    roman = {n: r for r, n in SET_OF.items()}
+    return {"meta": {"title": title, "count": len(questions), "sets": len(sets), "subtopics": subtopics,
+                     "setLabels": {str(n): f"NCE Domain {roman[n]}: {DOMAINS[roman[n]]}" for n in sets},
+                     "left_out": len(rows) - len(kept), "aiGenerated": True,
                      "note": "AI-generated questions that passed every automated check; every choice is tied to an indexed textbook passage. Not yet human-reviewed."},
             "questions": questions}
 
@@ -124,7 +146,11 @@ def main(argv):
         data = bank(cur.fetchall(), title)
     with open(out, "w", encoding="utf-8") as handle:
         json.dump(data, handle, indent=1, ensure_ascii=False)
-    print(json.dumps({"out": out, "count": data["meta"]["count"]}))
+    print(json.dumps({"out": out, "count": data["meta"]["count"], "left_out": data["meta"]["left_out"]}))
+    if "--print" in argv:
+        # Compact one-line copy for a workflow log (gzip + base64), so the bank can be rebuilt elsewhere.
+        import base64, gzip
+        print("BANK_GZ_B64 " + base64.b64encode(gzip.compress(json.dumps(data, ensure_ascii=False).encode())).decode())
 
 
 if __name__ == "__main__":
