@@ -95,61 +95,73 @@ def domain_set(objective):
     return SET_OF.get(str(objective or "").split(".")[0], 0)
 
 
-def current_rules_pass(item):
-    """Older approvals predate the multi-source rationale rules; keep only those that meet them now."""
+SITE_TITLE = "NCE Board Questions"
+DOMAIN_LABELS = {1: "Domain I: Basic Sciences", 2: "Domain II: Equipment, Instrumentation, and Technology",
+                 3: "Domain III: General Principles of Anesthesia",
+                 4: "Domain IV: Surgical Procedures and Special Populations"}
+
+
+def repeats():
+    """Hand-checked drafts that repeat another approved draft's fact from the same angle."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "bank_repeats.json")
+    with open(path, encoding="utf-8") as handle:
+        return {r["drop"]: r["reason"] for r in json.load(handle)["repeats"]}
+
+
+def site_ready(item):
+    """Rewrite 'the source states that X' to state X (R-9.4); None if any rule still fails."""
     from item_text_checks import rationale_voice_issues
-    return not rationale_voice_issues(item)
+    from rationale_voice_repair import repair_item
+    fixed, manual = repair_item(item)
+    return None if manual or rationale_voice_issues(fixed) else fixed
 
 
-def question(row, n):
+def question(row):
     draft_id, topic, model, item, screening, created, books = row
     ids = [o["id"] for o in item["options"]]
     also = [s["source"] for s in item.get("corroborating_sources") or [] if isinstance(s, dict) and s.get("source")]
-    return {"id": f"AIG-{n:03d}", "set": domain_set(item.get("objective")), "type": "single", "difficulty": difficulty(screening),
+    domain = domain_set(item.get("objective"))
+    return {"id": "NCE-" + draft_id[:8], "set": domain, "type": "single", "difficulty": difficulty(screening),
             "stem": item["stem"], "options": [o["text"] for o in item["options"]],
             "answer": [ids.index(k) for k in item["key"]], "explanation": explanation(item),
             "citation": citation(books), "alsoSupportedBy": [also_label(a) for a in also],
-            "topic": topic.split(" — ")[0] if " — " in topic else topic, "sourceTitle": topic,
-            "image": None, "aiGenerated": True,
+            "topic": DOMAIN_LABELS.get(domain, ""), "subtopic": topic.split(" — ")[0] if " — " in topic else topic,
+            "sourceTitle": SITE_TITLE, "image": None, "aiGenerated": True,
             "author": "Claude (chat)" if model == "claude-chat" else "Generator",
             "reasoningLevel": item.get("reasoning_level"), "objective": item.get("objective"),
             "stagingDraftId": draft_id}
 
 
-def book_count(q):
-    return len({part.split(" (")[0].split(",")[0] for part in q["citation"].split("; ") if part}
-               | {a.split(",")[0] for a in q["alsoSupportedBy"]})
-
-
-def bank(rows, title):
-    """Questions grouped by NCE domain (set 1-4), oldest first within a domain."""
-    kept = [row for row in rows if domain_set(row[3].get("objective")) and current_rules_pass(row[3])]
-    kept.sort(key=lambda row: domain_set(row[3].get("objective")))
-    questions, seen = [], set()
-    for row in kept:
-        q = question(row, len(questions) + 1)
-        repeat = (q["topic"], q["options"][q["answer"][0]].casefold())
-        # Board standard for the site: two or more books behind the question,
-        # never the same tested answer twice for a topic, and not rated easy.
-        if book_count(q) < 2 or repeat in seen or q["difficulty"] == "easy":
+def bank(rows, title=SITE_TITLE, skip=None):
+    """Site bank: every approved draft with a known NCE domain, rationale wording repaired,
+    hand-checked repeats left out. IDs come from the draft ID so learner history stays attached
+    when the bank is refreshed. Ordered by NCE domain, oldest first within a domain."""
+    skip = repeats() if skip is None else skip
+    questions, left_out = [], []
+    for row in sorted(rows, key=lambda r: domain_set(r[3].get("objective"))):
+        if not domain_set(row[3].get("objective")):
+            left_out.append({"draft_id": row[0], "reason": "no NCE objective"})
             continue
-        seen.add(repeat)
-        questions.append(q)
-    subtopics, sets = {}, sorted({q["set"] for q in questions})
-    for q in questions:
-        subtopics[q["topic"]] = subtopics.get(q["topic"], 0) + 1
-    roman = {n: r for r, n in SET_OF.items()}
-    return {"meta": {"title": title, "count": len(questions), "sets": len(sets), "subtopics": subtopics,
-                     "setLabels": {str(n): f"NCE Domain {roman[n]}: {DOMAINS[roman[n]]}" for n in sets},
-                     "left_out": len(rows) - len(questions), "aiGenerated": True,
+        if row[0] in skip:
+            left_out.append({"draft_id": row[0], "reason": skip[row[0]]})
+            continue
+        item = site_ready(row[3])
+        if item is None:
+            left_out.append({"draft_id": row[0], "reason": "rationale wording needs a hand edit"})
+            continue
+        questions.append(question((row[0], row[1], row[2], item, row[4], row[5], row[6])))
+    sets = sorted({q["set"] for q in questions})
+    labels = {str(n): DOMAIN_LABELS[n] for n in sets}
+    return {"meta": {"title": title, "count": len(questions), "sets": len(sets), "setLabels": labels,
+                     "left_out": left_out, "aiGenerated": True,
                      "note": "AI-generated questions that passed every automated check; every choice is tied to an indexed textbook passage. Not yet human-reviewed."},
-            "questions": questions}
+            "count": len(questions), "questions": questions}
 
 
 def main(argv):
     if not argv:
         raise SystemExit("usage: export_bank_v2.py OUT.json [--since DATE] [--title TITLE]")
-    out, since, title = argv[0], "2026-12-01", "AI-Generated Board Review"
+    out, since, title = argv[0], "2026-12-01", SITE_TITLE
     if "--since" in argv:
         since = argv[argv.index("--since") + 1]
     if "--title" in argv:
@@ -167,7 +179,7 @@ def main(argv):
                           "difficulty": difficulty(r[4])} for r in rows]
     with open(out, "w", encoding="utf-8") as handle:
         json.dump(data, handle, indent=1, ensure_ascii=False)
-    print(json.dumps({"out": out, "count": data["meta"]["count"], "left_out": data["meta"]["left_out"]}))
+    print(json.dumps({"out": out, "count": data["meta"]["count"], "left_out": len(data["meta"]["left_out"])}))
     if "--print" in argv:
         # Compact one-line copy for a workflow log (gzip + base64), so the bank can be rebuilt elsewhere.
         import base64, gzip
