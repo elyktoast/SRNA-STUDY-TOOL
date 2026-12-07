@@ -157,7 +157,14 @@ def main(argv):
     import psycopg
     with psycopg.connect(os.environ["STAGING_DATABASE_URL"]) as conn, conn.cursor() as cur:
         cur.execute(SQL, (OWNER, since))
-        data = bank(cur.fetchall(), title)
+        rows = cur.fetchall()
+        data = bank(rows, title)
+    if "--audit" in argv:
+        # Every approved draft, kept or not, with the raw question for review and repair.
+        from item_text_checks import rationale_voice_issues
+        data["audit"] = [{"draft_id": r[0], "topic": r[1], "model": r[2], "created": r[5], "question": r[3],
+                          "books": r[6], "voice_issues": rationale_voice_issues(r[3]),
+                          "difficulty": difficulty(r[4])} for r in rows]
     with open(out, "w", encoding="utf-8") as handle:
         json.dump(data, handle, indent=1, ensure_ascii=False)
     print(json.dumps({"out": out, "count": data["meta"]["count"], "left_out": data["meta"]["left_out"]}))

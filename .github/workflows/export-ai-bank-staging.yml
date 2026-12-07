@@ -25,7 +25,7 @@ jobs:
         working-directory: workers/source-library-staging/scripts
         run: |
           python -m pip install --disable-pip-version-check 'psycopg[binary]>=3.2,<4'
-          python export_bank_v2.py "$RUNNER_TEMP/ai-generated-board-review.json" --since 2026-12-01 --print
+          python export_bank_v2.py "$RUNNER_TEMP/ai-generated-board-review.json" --since 2026-12-01 --print --audit
       - uses: actions/upload-artifact@v4
         with:
           name: ai-generated-board-review
