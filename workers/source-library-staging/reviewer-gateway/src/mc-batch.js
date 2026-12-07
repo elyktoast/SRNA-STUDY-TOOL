@@ -190,7 +190,10 @@ export async function executeSlot(env, batch, slot, recover) {
   // refused the same way, so stop instead of spending the attempt budget.
   if (!recover && response.status === 400 && body?.error === 'invalid_batch_slot') return {status:'failed',reason:'batch_request_invalid'};
   if (response.status >= 500 || response.status === 429 || response.status === 409 || recover) return {status:'interrupted'};
-  return {status:'failed',reason:response.status === 403 ? 'batch_access_denied' : 'generation_rejected'};
+  if (response.status === 403) return {status:'failed',reason:'batch_access_denied'};
+ // Keep the reviewer's fixed rule code so a batch report says which check rejected the slot.
+ const rule = /^[A-Z][A-Z0-9_]{1,40}$/.test(body?.rule || '') ? body.rule : 'UNKNOWN';
+ return {status:'failed',reason:`generation_rejected:${rule}`};
  }
  const result = await response.json();
  if (!uuid.test(result.draft_id) || result.published !== false || typeof result.requires_human_review !== 'boolean') throw Error('invalid_generation_result');

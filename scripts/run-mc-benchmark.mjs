@@ -3,6 +3,7 @@
 // acceptance, attempts and topic coverage. Never publishes.
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
+import {readFileSync} from 'node:fs';
 import {stagingFetch as fetch} from './staging-http-request.mjs';
 const project='https://xqyasyambwdyhsjkftqu.supabase.co';
 const gateway='https://srna-source-reviewer-gateway-staging.dalley-kyle.workers.dev';
@@ -15,6 +16,7 @@ const action=process.env.SRNA_BENCH_ACTION||'start';
 const count=Number(process.env.SRNA_BENCH_COUNT||'25');
 const mode=process.env.SRNA_BENCH_MODE||'NCE';
 const domain=process.env.SRNA_BENCH_DOMAIN||undefined;
+const jobsFile=process.env.SRNA_BENCH_JOBS_FILE||'';
 const waitMinutes=Number(process.env.SRNA_BENCH_WAIT_MINUTES||'280');
 assert.ok(['start','status'].includes(action),'Action is start or status');
 assert.ok([25,50,100].includes(count),'Count is 25, 50 or 100');
@@ -27,9 +29,13 @@ const headers={Origin:'https://staging.srnastudytool.com',Authorization:'Bearer 
 const post=async(path,body)=>{const res=await fetch(gateway+path,{method:'POST',headers,redirect:'error',body:JSON.stringify(body),signal:AbortSignal.timeout(120000)});
  const data=await res.json().catch(()=>null);assert.ok(res.ok&&data,path+' failed: HTTP '+res.status+' '+JSON.stringify(data));return data;};
 if(action==='start'){
- const plan=await post('/generation/blueprint-plan',{mode,count,...(domain?{domain}:{})});
+ // A lecture jobs file holds derived topic names and NCE objectives only, never lecture text.
+ const planned=jobsFile
+  ? JSON.parse(readFileSync(jobsFile,'utf8')).jobs.slice(0,count).map(({topic,mode,domain,section,objective,format})=>({body:{topic,mode,domain,section,objective,format}}))
+  : (await post('/generation/blueprint-plan',{mode,count,...(domain?{domain}:{})})).jobs;
+ assert.ok(planned.length>0,'No jobs planned');
  // Every indexed book is in scope; equipment items lead with Ehrenwerth.
- const jobs=plan.jobs.map(({body})=>{
+ const jobs=planned.map(({body})=>{
   const primary=body.domain==='II'?books.ehrenwerth:books.miller;
   const {item_id:ignored,...rest}=body;
   return {...rest,textbook_id:primary,textbook_ids:[primary,...Object.values(books).filter(id=>id!==primary).sort()],limit:20};

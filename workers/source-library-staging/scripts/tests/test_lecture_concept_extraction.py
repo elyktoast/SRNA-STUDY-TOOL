@@ -83,6 +83,18 @@ class SlideExportTests(unittest.TestCase):
         titles = [c["title"] for c in extract(text)["concepts"]]
         self.assertEqual(titles, ["Sick sinus syndrome"])
 
+    def test_cut_titles_housekeeping_and_repeated_lecture_title_are_not_concepts(self):
+        text = ("Page 1:\nEKG Interpretation\nbody\nPage 2:\nSystematic Approach to\nbody\n"
+                "Page 3:\nPearls and Requests\nbody\nPage 4:\nSinus Rhythm with Wolff-Parkinson-White\nbody\n"
+                "Lecture bold: EKG Interpretation\n")
+        titles = [c["title"] for c in extract(text)["concepts"]]
+        self.assertEqual(titles, ["Sinus Rhythm with Wolff-Parkinson-White"])
+
+    def test_first_title_said_once_stays_a_concept(self):
+        text = "Page 1:\nVolatile Anesthetic Uptake\nbody\nPage 2:\nSecond Gas Effect\nbody\n"
+        titles = [c["title"] for c in extract(text)["concepts"]]
+        self.assertEqual(titles, ["Volatile Anesthetic Uptake", "Second Gas Effect"])
+
     def test_slots_spread_across_a_long_lecture(self):
         text = "\n".join(f"Page {n}:\nSlide topic number {n}\nbody" for n in range(1, 41))
         titles = [c["title"] for c in extract(text, max_concepts=4)["concepts"]]

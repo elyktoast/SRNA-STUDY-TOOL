@@ -59,6 +59,10 @@ def _attach_learning_points(text, concepts):
         known[key]["learning_points"] = group
 
 
+def importance_kind(emphasized, in_objectives):
+    return "emphasis" if emphasized else "learning_objective" if in_objectives else "standard"
+
+
 def _teachable(phrase):
     """Bold or highlighted text worth planning a question around.
 
@@ -76,12 +80,36 @@ def _teachable(phrase):
             and not re.search(r"\)\w*\(", phrase))
 
 
+DANGLING = re.compile(r"\b(?:to|and|or|of|the|a|an|with|without|during|after|before|for|in|on|by|from|vs\.?|versus)$", re.I)
+HOUSEKEEPING = {"pearls", "requests", "questions", "question", "references", "reference", "objectives", "objective",
+                "agenda", "outline", "summary", "review", "thank", "you", "contents", "introduction", "overview",
+                "acknowledgments", "acknowledgements", "and", "the"}
+
+
+def _names_concept(phrase, lecture_title):
+    """A candidate that a question can be planned around.
+
+    Slide titles wrap across lines, so a title cut at a line break ends on a
+    joining word ("Systematic Approach to"). Course housekeeping slides
+    ("Pearls and Requests", "References") and the lecture's own title name no
+    single testable concept.
+    """
+    words = re.findall(r"[A-Za-z]+", phrase.casefold())
+    if not words or DANGLING.search(phrase.strip(" .,:;-")):
+        return False
+    if all(w in HOUSEKEEPING for w in words):
+        return False
+    return True
+
+
 def extract(text, *, max_concepts=60):
     if not isinstance(text, str) or not text.strip() or len(text) > 1_000_000:
         raise ValueError("Lecture text must be 1..1,000,000 characters")
     if type(max_concepts) is not int or not 1 <= max_concepts <= 100:
         raise ValueError("Invalid concept limit")
     candidates = {}
+    lecture_title = None
+    seen = {}
     locator = None
     in_objectives = False
     at_page_start = False
@@ -135,6 +163,8 @@ def extract(text, *, max_concepts=60):
             # title ("What is the rhythm?") names no concept of its own.
             at_page_start = False
             slide_title = line
+            if lecture_title is None:
+                lecture_title = re.sub(r"\s+", " ", line.casefold()).strip()
             if line.rstrip().endswith("?"):
                 continue
         else:
@@ -143,6 +173,10 @@ def extract(text, *, max_concepts=60):
         at_page_start = False
         if not 5 <= len(line) <= 180 or len(line.split()) > 24:
             continue
+        if importance_kind(emphasized, in_objectives) != "learning_objective" and not _names_concept(line, lecture_title):
+            continue
+        key_seen = re.sub(r"\s+", " ", line.casefold()).strip()
+        seen[key_seen] = seen.get(key_seen, 0) + 1
         key = re.sub(r"\s+", " ", line.casefold())
         importance = importance if emphasized else "learning_objective" if in_objectives else "standard"
         previous = candidates.get(key)
@@ -150,7 +184,11 @@ def extract(text, *, max_concepts=60):
             candidates[key] = {"title": line, "lecture_locator": locator or ("line " + str(line_no)),
                                "objective": None, "importance": importance}
         last_objective = candidates[key] if importance == "learning_objective" else None
-    ordered = list(candidates.values())
+    # The first slide title repeated later (as a header or in bold) is the
+    # lecture's name, too broad to plan a single question around.
+    ordered = [c for c in candidates.values()
+               if not (lecture_title and seen.get(lecture_title, 0) >= 2
+                       and re.sub(r"\s+", " ", c["title"].casefold()).strip() == lecture_title)]
     if any(c["importance"] in ("highlighted", "bold") for c in ordered):
         ordered.sort(key=lambda c: PRIORITY[c["importance"]])
         # Emphasis raises a concept's priority but must not crowd the slide
