@@ -51,3 +51,5 @@ for(;;){
 console.log('Summary',JSON.stringify({id:snap?.id,status:snap?.status,reason:snap?.reason,accepted:snap?.acceptedCount,requested:snap?.requested,
  attempts:snap?.items?.filter(i=>!['queued','started'].includes(i.status)).length,uncovered:snap?.coverage?.uncovered}));
 console.log('Coverage',JSON.stringify(snap?.coverage?.topics));
+const reasons={};for(const i of snap?.items||[])if(i.status!=='ready'&&i.reason)reasons[i.status+': '+i.reason]=(reasons[i.status+': '+i.reason]||0)+1;
+console.log('Reasons',JSON.stringify(Object.entries(reasons).sort((a,b)=>b[1]-a[1])));

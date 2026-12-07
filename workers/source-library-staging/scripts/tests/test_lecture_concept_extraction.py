@@ -66,3 +66,25 @@ class LectureExtractionTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SlideExportTests(unittest.TestCase):
+    """From the first real-lecture pilot (an 83-slide EKG handout)."""
+
+    def test_symbol_bullets_and_wrapped_objectives(self):
+        text = "Page 1:\nObjectives\n Describe basic electrophysiology of the heart and concepts of\nelectrocardiography.\n Interpret Q waves on\n12-lead EKG.\n2\n"
+        titles = [c["title"] for c in extract(text)["concepts"]]
+        self.assertEqual(titles, ["Describe basic electrophysiology of the heart and concepts of electrocardiography.",
+                                  "Interpret Q waves on 12-lead EKG."])
+
+    def test_diagram_labels_and_quiz_titles_are_not_concepts(self):
+        text = ("Page 5:\nWhat is the rhythm?\nstrip\n\nLecture bold: Step 1\nLecture bold: 1 2 3 4 5 6\n"
+                "Lecture bold: Time (seconds) )Vm( egatloV\nLecture bold: Sick sinus syndrome\n")
+        titles = [c["title"] for c in extract(text)["concepts"]]
+        self.assertEqual(titles, ["Sick sinus syndrome"])
+
+    def test_slots_spread_across_a_long_lecture(self):
+        text = "\n".join(f"Page {n}:\nSlide topic number {n}\nbody" for n in range(1, 41))
+        titles = [c["title"] for c in extract(text, max_concepts=4)["concepts"]]
+        self.assertEqual(titles, ["Slide topic number 1", "Slide topic number 11",
+                                  "Slide topic number 21", "Slide topic number 31"])

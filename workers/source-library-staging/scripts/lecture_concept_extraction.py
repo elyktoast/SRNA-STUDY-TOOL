@@ -7,7 +7,8 @@ import re
 
 HEADING = re.compile(r"^(?:#{1,4}\s+|(?:topic|section|unit|module)\s*\d*\s*[:.-]\s*)", re.I)
 OBJECTIVE = re.compile(r"^(?:learning\s+)?objectives?(?:\s*[:.-]\s*(.*)|\s*)$", re.I)
-BULLET = re.compile(r"^(?:[-*•]\s+|\d+[.)]\s+)")
+# Slide exports use symbol-font bullets (private-use glyphs such as U+F0A7).
+BULLET = re.compile(r"^(?:[-*•▪◦➢–\uf06e\uf0a7\uf0b7\uf0d8\uf0fc]\s*|\d+[.)]\s+)")
 EMPHASIS = re.compile(r"^Lecture (highlighted|bold):\s*(.+)$")
 PRIORITY = {"learning_objective": 0, "highlighted": 1, "bold": 2, "standard": 3}
 PAGE = re.compile(r"^\s*(?:page|slide)\s+(\d+)\s*:?\s*$", re.I)
@@ -58,6 +59,23 @@ def _attach_learning_points(text, concepts):
         known[key]["learning_points"] = group
 
 
+def _teachable(phrase):
+    """Bold or highlighted text worth planning a question around.
+
+    Slide exports mark diagram labels, axis titles and step numbers in bold
+    ("Step 1", "1 2 3 4 5 6", "Time (seconds) )Vm( egatloV", "Lead LBBB RBBB").
+    Those are not teaching points. Keep phrases that read as a clinical term or
+    statement: at least two words of three or more letters, mostly letters, no
+    question mark, at most 10 words.
+    """
+    words = re.findall(r"[A-Za-z][A-Za-z'-]{2,}", phrase)
+    letters = sum(ch.isalpha() for ch in phrase)
+    return (len(words) >= 2 and "?" not in phrase and len(phrase.split()) <= 10
+            and letters >= 0.6 * len(phrase.replace(" ", ""))
+            and not re.match(r"^(?:step|figure|fig\.?|table|slide|lead)\s*\w{0,3}\b", phrase, re.I)
+            and not re.search(r"\)\w*\(", phrase))
+
+
 def extract(text, *, max_concepts=60):
     if not isinstance(text, str) or not text.strip() or len(text) > 1_000_000:
         raise ValueError("Lecture text must be 1..1,000,000 characters")
@@ -67,6 +85,7 @@ def extract(text, *, max_concepts=60):
     locator = None
     in_objectives = False
     at_page_start = False
+    last_objective = None
     for line_no, raw in enumerate(text.splitlines(), 1):
         line = raw.strip()
         if not line:
@@ -86,6 +105,8 @@ def extract(text, *, max_concepts=60):
         if emphasized:
             importance, title = emphasized.groups()
             line = BULLET.sub("", title).strip(" *•")
+            if not _teachable(line):
+                continue
         heading = bool(HEADING.match(line))
         if heading:
             line = HEADING.sub("", line).strip()
@@ -101,9 +122,21 @@ def extract(text, *, max_concepts=60):
             in_objectives = False
         elif in_objectives and BULLET.match(line):
             line = BULLET.sub("", line).strip()
+        elif in_objectives and last_objective is not None and re.match(r"[a-z]|\d+-[a-z]", line):
+            # A wrapped objective continues on the next line of the slide.
+            joined = last_objective["title"] + " " + line
+            if len(joined) <= 180 and len(joined.split()) <= 24:
+                last_objective["title"] = joined
+            continue
+        elif in_objectives and re.fullmatch(r"\d{1,4}", line):
+            continue
         elif at_page_start:
-            # Slide title candidate, not a verified clinical fact.
+            # Slide title candidate, not a verified clinical fact. A quiz slide
+            # title ("What is the rhythm?") names no concept of its own.
             at_page_start = False
+            slide_title = line
+            if line.rstrip().endswith("?"):
+                continue
         else:
             in_objectives = False
             continue
@@ -116,9 +149,27 @@ def extract(text, *, max_concepts=60):
         if previous is None or PRIORITY[importance] < PRIORITY[previous["importance"]]:
             candidates[key] = {"title": line, "lecture_locator": locator or ("line " + str(line_no)),
                                "objective": None, "importance": importance}
+        last_objective = candidates[key] if importance == "learning_objective" else None
     ordered = list(candidates.values())
     if any(c["importance"] in ("highlighted", "bold") for c in ordered):
         ordered.sort(key=lambda c: PRIORITY[c["importance"]])
+        # Emphasis raises a concept's priority but must not crowd the slide
+        # titles out of the plan: at most half the concepts come from bold or
+        # highlighted text, and the rest keep lecture order.
+        emphasized = [c for c in ordered if c["importance"] in ("highlighted", "bold")][:max(1, max_concepts // 2)]
+        others = [c for c in ordered if c["importance"] not in ("highlighted", "bold")]
+        ordered = [c for c in ordered if c in emphasized or c in others]
+    # A long lecture has more slide titles than planning slots. Keep objectives
+    # and emphasis, then spread the remaining slots evenly across the lecture
+    # so its second half is planned too, not only the first slides.
+    if len(ordered) > max_concepts:
+        keep = [c for c in ordered if c["importance"] != "standard"][:max_concepts]
+        rest = [c for c in ordered if c["importance"] == "standard"]
+        room = max_concepts - len(keep)
+        if room > 0 and len(rest) > room:
+            step = len(rest) / room
+            rest = [rest[int(i * step)] for i in range(room)]
+        ordered = keep + rest[:max(room, 0)]
     _attach_learning_points(text, ordered)
     return {"concepts": ordered[:max_concepts], "requires_review": True,
             "extraction_method": "deterministic_heading_objective",
