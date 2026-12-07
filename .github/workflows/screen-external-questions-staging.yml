@@ -14,6 +14,10 @@ on:
   # named file without waiting for this workflow to reach the default branch.
   push:
     branches: [goals/generator-goals]
+  workflow_run:
+    workflows: [Deploy private staging reviewer]
+    types: [completed]
+    branches: [goals/generator-goals]
 permissions:
   contents: read
 concurrency:
@@ -21,9 +25,12 @@ concurrency:
   cancel-in-progress: false
 jobs:
   screen:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[screen-external-questions]')
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'push' && contains(github.event.head_commit.message, '[screen-external-questions]') && !contains(github.event.head_commit.message, '[deploy-staging]')) ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && contains(github.event.workflow_run.head_commit.message, '[screen-external-questions]'))
     env:
-      SUBMISSION_FILE_NAME: ${{ inputs.submission_file || (github.event_name == 'push' && 'equipment-final-claude-20.json') || '' }}
+      SUBMISSION_FILE_NAME: ${{ inputs.submission_file || (github.event_name != 'workflow_dispatch' && 'equipment-final-claude-20.json') || '' }}
     runs-on: ubuntu-latest
     environment: source-library-staging
     timeout-minutes: 300
