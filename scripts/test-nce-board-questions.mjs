@@ -24,7 +24,7 @@ for(const src of manifest.studioSources){
   assert.match(q.citation||'',/PDF pp?\. \d+/,q.id+' citation needs PDF pages');total++;
  }
 }
-const studio=fs.readFileSync(root+'studio.html','utf8');assert.match(studio,/courseId:'nce'/);assert.match(studio,/examId:'board-questions'/);assert.match(studio,/studio-loader\.js/);assert.doesNotMatch(studio,/600|Final Exam pool/,'No Equipment Final labels');
+const studio=fs.readFileSync(root+'studio.html','utf8');assert.match(studio,/courseId:'nce'/);assert.match(studio,/examId:'board-questions'/);assert.match(studio,/studio-loader\.js/);assert.match(studio,/src="\.\.\/\.\.\/equipment\/assets\/build-bootstrap\.js"/,'Shared assets live under equipment/assets');assert.doesNotMatch(studio,/600|Final Exam pool/,'No Equipment Final labels');
 assert.match(fs.readFileSync('index.html','utf8'),/href="nce\/board-questions\/studio\.html"/,'Home page course card opens Study Studio directly');
 assert.match(fs.readFileSync('nce/index.html','utf8'),/board-questions\/studio\.html/);
 for(const [file,token] of [['account-statistics.js',"'nce','board-questions'"],['question-search.js','nce/board-questions/'],['course-context.js',"'nce':{label:'NCE Board Questions',exam:'board-questions'}"],['build-bootstrap.js',"'nce/'"],['admin-panel.js',"/^nce1-/i"]])
