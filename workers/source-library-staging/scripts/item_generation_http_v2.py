@@ -189,9 +189,13 @@ def create_app(*, conn_factory, resolve_admin, environment, semantic_lookup_fact
                 length = int(environ.get("CONTENT_LENGTH", "0"))
                 data = json.loads(environ["wsgi.input"].read(length)) if 0 < length <= 256 else {}
                 if not isinstance(data, dict) or not data.keys() <= {"limit", "mode"} \
-                        or data.get("mode", "screen") not in ("screen", "recheck_cross_book"):
+                        or data.get("mode", "screen") not in ("screen", "recheck_cross_book", "corroborate_approved"):
                     raise ValueError("Invalid screening request")
                 from screen_external_submissions_v2 import screen_pending, recheck_cross_book
+                if data.get("mode") == "corroborate_approved":
+                    from corroborate_approved_v2 import corroborate_approved
+                    outcomes = corroborate_approved(conn_factory, owner, environment, limit=data.get("limit", 10))
+                    return respond("200 OK", {"screened": outcomes, "published": False})
                 if data.get("mode") == "recheck_cross_book":
                     outcomes = recheck_cross_book(conn_factory, owner, environment,
                                                   environment.get("STAGING_RECEIPT_SIGNING_SECRET", ""),
