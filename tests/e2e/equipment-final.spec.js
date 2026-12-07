@@ -13,12 +13,12 @@ test('Equipment course page links the active Final Exam',async({page})=>{
  await expect(page.locator('a[href="studio.html?mode=adaptive"]')).toBeVisible();
 });
 
-test('Final Exam Study Studio loads all 600 questions and grades a custom quiz',async({page})=>{
+test('Final Exam Study Studio loads all 600 questions plus the AI board review source and grades a custom quiz',async({page})=>{
  const errors=collectPageErrors(page);
  await page.setViewportSize({width:1440,height:900});
  await seedSignedIn(page);await page.goto(path+'/studio.html');await waitForStudio(page);
- const loaded=await page.evaluate(()=>({total:ALL_BY_UID.size,ctx:window.MBU_CONTEXT.examId,uids:[...ALL_BY_UID.keys()].every(uid=>/^efb[123]-/.test(uid)),images:[...ALL_BY_UID.values()].filter(q=>q.img).length}));
- expect(loaded).toEqual({total:600,ctx:'final',uids:true,images:43});
+ const loaded=await page.evaluate(()=>({total:ALL_BY_UID.size,ctx:window.MBU_CONTEXT.examId,uids:[...ALL_BY_UID.keys()].every(uid=>/^efb[1234]-/.test(uid)),images:[...ALL_BY_UID.values()].filter(q=>q.img).length}));
+ expect(loaded).toEqual({total:649,ctx:'final',uids:true,images:43});
  await expect(page.locator('#studioTitle')).toHaveText('Final Exam Study Studio');
  await expect(page.locator('#topicChecks input[type="checkbox"]').first()).toBeVisible();
  await page.locator('[data-exam2-count="10"]').click();

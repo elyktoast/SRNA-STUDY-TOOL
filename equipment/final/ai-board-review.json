@@ -1,0 +1,1377 @@
+{
+ "meta": {
+  "title": "AI-Generated Board Review",
+  "count": 49,
+  "sets": 4,
+  "subtopics": {
+   "Inhalation anesthetic uptake and distribution": 4,
+   "Succinylcholine": 1,
+   "Minimum alveolar concentration": 1,
+   "Benzodiazepines": 2,
+   "Intravenous induction agents": 4,
+   "Organ system effects of volatile anesthetics": 1,
+   "Peripheral nerve stimulation: Reversal by depth": 1,
+   "Quantitative Monitoring: Mechanomyography": 4,
+   "Monitoring for residual neuromuscular blockade": 2,
+   "Quantitative Monitoring: Acceleromyography": 1,
+   "Peripheral nerve stimulator setup": 1,
+   "ECG rhythms: WPW with atrial fibrillation": 1,
+   "Anesthesia at altitude: Desflurane vaporizer": 1,
+   "Arterial line: Damping": 1,
+   "Difficult airway management": 4,
+   "Airway assessment": 5,
+   "Aspiration risk": 2,
+   "Airway devices": 6,
+   "Spinal anesthesia": 2,
+   "Neuraxial complications": 2,
+   "Epidural anesthesia": 1,
+   "Surgical and diagnostic anesthesia, including management of complications": 2
+  },
+  "setLabels": {
+   "11": "NCE Domain I: Basic Sciences",
+   "12": "NCE Domain II: Equipment, Instrumentation, and Technology",
+   "13": "NCE Domain III: General Principles of Anesthesia",
+   "14": "NCE Domain IV: Anesthesia for Surgical Procedures and Special Populations"
+  },
+  "aiGenerated": true,
+  "note": "AI-generated questions that passed every automated check; every choice is tied to an indexed textbook passage. Not yet human-reviewed."
+ },
+ "questions": [
+  {
+   "id": "AIG-001",
+   "set": 11,
+   "type": "single",
+   "difficulty": "medium",
+   "stem": "During an inhalation induction at a fixed inspired concentration and unchanged minute ventilation, a patient's cardiac output rises substantially. What happens to the rate at which the alveolar anesthetic concentration rises toward the inspired concentration?",
+   "options": [
+    "It rises more quickly toward the inspired concentration.",
+    "It rises more slowly toward the inspired concentration.",
+    "Its rate of rise is unchanged.",
+    "It falls below the inspired concentration."
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "The Core Concept: During inhalation induction at a fixed inspired concentration, the rate at which alveolar anesthetic concentration rises toward the inspired concentration is governed by alveolar ventilation, cardiac output, and the anesthetic's solubility in blood. Increased pulmonary blood flow removes more anesthetic from the alveoli into the circulation, so a higher cardiac output slows the rise of alveolar concentration, whereas increased minute ventilation delivers more anesthetic from the circuit to the alveoli and accelerates the rise.\n\nWhy the Correct Answer Wins: The stem changes cardiac output while holding minute ventilation unchanged. Increased pulmonary blood flow removes more anesthetic from the alveoli, decreasing the rate of increase in alveolar anesthetic concentration, so the alveolar concentration rises more slowly toward the inspired concentration (option B).\n\nThe Trap Identified: a learner who confuses the effect of increased cardiac output with that of increased minute ventilation selects A, assuming that faster delivery of anesthetic to the brain speeds the alveolar rise. A faster rise is supported only when minute ventilation is augmented at constant cardiac output; here minute ventilation is unchanged and the raised cardiac output removes more anesthetic from the alveoli and slows the rise.\n\nWhy the Other Choices Are Wrong:\n- It rises more quickly toward the inspired concentration.: Augmenting anesthetic delivery by increasing minute ventilation increases the rate of rise in alveolar concentration. The stem explicitly holds minute ventilation unchanged; the raised cardiac output removes more anesthetic from the alveoli, so a faster rise is not supported.\n- Its rate of rise is unchanged.: The rate of increase of alveolar anesthetic partial pressure is explicitly governed by alveolar ventilation, cardiac output, and blood solubility. Because cardiac output, one of these governing factors, changed substantially, the rate of rise cannot remain unchanged.\n- It falls below the inspired concentration.: Increased ventilation delivers more anesthetic to the alveoli and raises the alveolar-to-circuit partial pressure ratio; uptake into blood slows the rise but does not reverse it. A higher cardiac output slows the increase in alveolar concentration rather than driving it below the inspired concentration.",
+   "citation": "Clinical Anesthesia (Barash) (9th ed.), PDF p. 1395; Miller's Anesthesia (10th ed.), PDF p. 1927",
+   "alsoSupportedBy": [],
+   "topic": "Inhalation anesthetic uptake and distribution",
+   "sourceTitle": "AI-Generated Board Review",
+   "image": null,
+   "aiGenerated": true,
+   "author": "Generator",
+   "reasoningLevel": "application",
+   "objective": "I.C.2",
+   "stagingDraftId": "0710dce9-9864-408f-be8d-c6f3e807fc66"
+  },
+  {
+   "id": "AIG-002",
+   "set": 11,
+   "type": "single",
+   "difficulty": "medium",
+   "stem": "Succinylcholine is administered to facilitate tracheal intubation. By what mechanism does this agent produce neuromuscular blockade?",
+   "options": [
+    "Sustained endplate depolarization preventing action potential generation",
+    "Competitive antagonism blocking acetylcholine receptor binding",
+    "Inhibition of acetylcholinesterase at the neuromuscular junction",
+    "Direct inhibition of muscle contractile proteins"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "The Core Concept: Succinylcholine is a depolarizing neuromuscular blocking agent: it activates the muscle endplate like acetylcholine but is less rapidly metabolized, producing a persistent endplate depolarization that desensitizes nicotinic receptors, inactivates voltage-gated sodium channels, and increases potassium permeability, so action potential generation fails and neuromuscular block results.\n\nWhy the Correct Answer Wins: Option A directly states the supported mechanism: succinylcholine produces prolonged depolarization of the end-plate region, and the end result is failure of action potential generation and neuromuscular block. Its less rapid metabolism gives a protracted endplate depolarizing response, distinguishing it from the competitive antagonism of nondepolarizing relaxants, the enzyme inhibition of cholinesterase inhibitors, and any direct action on contractile proteins.\n\nThe Trap Identified: Option B is the most plausible distractor: a learner who conflates succinylcholine with nondepolarizing relaxants would select competitive antagonism blocking acetylcholine receptor binding. That reasoning is wrong under this stem because succinylcholine acts as an agonist that persistently depolarizes the endplate; competitive blockade of acetylcholine binding at alpha subunit sites is the mechanism of a nondepolarizing agent such as rocuronium, not of succinylcholine.\n\nWhy the Other Choices Are Wrong:\n- Competitive antagonism blocking acetylcholine receptor binding: Nondepolarizing relaxants bind to alpha subunit sites and prevent acetylcholine from binding to both sites and opening the channel; a single antagonist molecule prevents depolarization of that receptor. This competitive mechanism fits a nondepolarizing agent, not succinylcholine, which acts as an agonist producing persistent depolarization.\n- Inhibition of acetylcholinesterase at the neuromuscular junction: Cholinesterase inhibitors are used to overcome nondepolarizing blockade by sustaining cholinergic effect; they reversibly inhibit acetylcholinesterase rather than causing blockade. Succinylcholine produces block through endplate depolarization, not enzyme inhibition.\n- Direct inhibition of muscle contractile proteins: The block from succinylcholine arises at the junction: receptor desensitization, sodium channel inactivation, and increased potassium permeability lead to failure of action potential generation. Even with persistent endplate depolarization, contraction is prevented at the membrane level, not by direct inhibition of contractile proteins.",
+   "citation": "Clinical Anesthesia (Barash) (9th ed.), PDF p. 942; Miller's Anesthesia (10th ed.), PDF pp. 1171, 1199, 3214; Nagelhout's Nurse Anesthesia (7th ed.), PDF p. 970",
+   "alsoSupportedBy": [],
+   "topic": "Succinylcholine",
+   "sourceTitle": "AI-Generated Board Review",
+   "image": null,
+   "aiGenerated": true,
+   "author": "Generator",
+   "reasoningLevel": "recall",
+   "objective": "I.C.4",
+   "stagingDraftId": "c260915c-6423-4168-b280-213fee48d476"
+  },
+  {
+   "id": "AIG-003",
+   "set": 11,
+   "type": "single",
+   "difficulty": "medium",
+   "stem": "A patient inhales a high concentration of nitrous oxide together with a volatile anesthetic during anesthetic induction. Which mechanism determines the early alveolar concentration of the volatile anesthetic?",
+   "options": [
+    "Uptake of nitrous oxide concentrates the companion gas and augments tracheal inflow",
+    "Transalveolar uptake of the volatile anesthetic lowers its alveolar partial pressure",
+    "Hepatic metabolism of the volatile anesthetic slows its alveolar pressure rise",
+    "Percutaneous loss of the volatile anesthetic slows its alveolar pressure rise"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "The Core Concept: The second-gas effect: high-volume uptake of nitrous oxide as a first gas accelerates the rise of a concurrently administered volatile anesthetic's alveolar concentration through a concentrating effect in a smaller lung volume and augmented tracheal inflow of all inhaled gases.\n\nWhy the Correct Answer Wins: The stem describes coadministration of a high concentration of nitrous oxide with a volatile anesthetic. High-volume uptake of nitrous oxide concentrates the companion volatile anesthetic in a smaller alveolar gas volume and increases tracheal inflow of all inhaled gases, which together accelerate the companion gas's alveolar concentration rise, matching Option A.\n\nThe Trap Identified: Option B is the most plausible distractor: a learner who confuses the small-fraction-of-mixture scenario with the second-gas scenario applies the volatile anesthetic's own transalveolar uptake lowering its alveolar partial pressure, even though the stated high-volume nitrous oxide uptake is present and accelerates rather than slows the companion gas's alveolar rise. Options C and D also fail because the supplied source states that metabolism (with the possible exception of methoxyflurane) and percutaneous loss are each too small to influence the rate of increase of the alveolar pressure.\n\nWhy the Other Choices Are Wrong:\n- Transalveolar uptake of the volatile anesthetic lowers its alveolar partial pressure: When an inhaled anesthetic represents a small fraction of the inhaled mixture, its transalveolar uptake decreases its alveolar partial pressure with negligible change in alveolar gas volume. In the stated case, however, high-volume nitrous oxide uptake is present, so the companion gas's rise is accelerated rather than slowed.\n- Hepatic metabolism of the volatile anesthetic slows its alveolar pressure rise: The cited text states that, with the possible exception of methoxyflurane, the magnitude of inhaled anesthetic metabolism is too small to influence the rate of increase of the alveolar pressure. Metabolism therefore cannot explain the companion gas's early alveolar concentration in this case.\n- Percutaneous loss of the volatile anesthetic slows its alveolar pressure rise: The cited text states that percutaneous loss of inhaled anesthetics occurs but is too small to influence the rate of increase in the alveolar pressure. Skin loss therefore cannot account for the companion gas's alveolar concentration behavior in this case.",
+   "citation": "Miller's Anesthesia (10th ed.), PDF p. 1933; Stoelting's Pharmacology and Physiology (Flood) (6th ed.), PDF pp. 395, 396, 403",
+   "alsoSupportedBy": [],
+   "topic": "Inhalation anesthetic uptake and distribution",
+   "sourceTitle": "AI-Generated Board Review",
+   "image": null,
+   "aiGenerated": true,
+   "author": "Generator",
+   "reasoningLevel": "application",
+   "objective": "I.C.2",
+   "stagingDraftId": "3dea396f-94dd-4f9c-a084-8a8c28c217ba"
+  },
+  {
+   "id": "AIG-004",
+   "set": 11,
+   "type": "single",
+   "difficulty": "medium",
+   "stem": "During induction with a highly blood-soluble inhaled anesthetic, the patient's cardiac output is increased. What is the effect on the rise of the alveolar anesthetic concentration (FA/FI) during induction?",
+   "options": [
+    "The rise of FA/FI is slowed",
+    "The rise of FA/FI is accelerated",
+    "The rise of FA/FI is largely unchanged",
+    "The maximum FA/FI is reduced"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "The Core Concept: During induction, the rate of rise of the alveolar anesthetic concentration (FA/FI) reflects the balance between delivery of anesthetic to the alveoli and uptake of anesthetic from the alveoli into blood. Increased cardiac output increases pulmonary blood flow and thus increases uptake of a highly blood-soluble anesthetic from the alveoli into blood, which lowers Palv and slows the rise of FA/FI. Increased minute ventilation, by contrast, augments anesthetic delivery to the alveoli and accelerates the rise. The eventual maximum FA/FI depends on the drug's blood:gas solubility, not on cardiac output.\n\nWhy the Correct Answer Wins: The stem states that cardiac output is increased during induction with a highly blood-soluble agent. Initial uptake into blood increases with greater pulmonary blood flow and high blood solubility, and increased uptake slows induction by slowing the rate of rise of Palv. The extra anesthetic taken up is diverted primarily into muscle, a large-capacity compartment receiving much of the excess output, which lowers Palv. Because the agent is highly blood-soluble, the cardiac output effect on the rise is noticeable, so the rise of FA/FI is slowed (A).\n\nThe Trap Identified: A learner who confuses cardiac output with minute ventilation would select that increased pulmonary blood flow speeds the rise by augmenting anesthetic delivery, when in fact the stated condition is increased cardiac output, which increases uptake into blood, lowers Palv, and slows the rise; accelerated delivery applies only when ventilation is increased.\n\nWhy the Other Choices Are Wrong:\n- The rise of FA/FI is accelerated: The FA/FI ratio rises more rapidly when ventilation is increased, because greater ventilation augments anesthetic delivery. In this case cardiac output, not ventilation, is increased, so accelerated delivery does not apply.\n- The rise of FA/FI is largely unchanged: For the less soluble agents, changes in cardiac output do not affect the rate of rise of FA/FI to a great extent. This patient receives a highly blood-soluble agent, for which the cardiac output effect on the rise is noticeable.\n- The maximum FA/FI is reduced: The maximum FA/FI at a given inspired concentration, cardiac output, and minute ventilation depends entirely on the drug's blood:gas solubility. Increased cardiac output slows the rise but does not reduce the solubility-determined maximum.",
+   "citation": "Clinical Anesthesia (Barash) (9th ed.), PDF pp. 1391, 1396; Miller's Anesthesia (10th ed.), PDF pp. 1904, 1939",
+   "alsoSupportedBy": [],
+   "topic": "Inhalation anesthetic uptake and distribution",
+   "sourceTitle": "AI-Generated Board Review",
+   "image": null,
+   "aiGenerated": true,
+   "author": "Generator",
+   "reasoningLevel": "application",
+   "objective": "I.C.2",
+   "stagingDraftId": "950483fd-a723-4382-b8fa-9375818f78f3"
+  },
+  {
+   "id": "AIG-005",
+   "set": 11,
+   "type": "single",
+   "difficulty": "medium",
+   "stem": "Increasing age lowers this patient's volatile anesthetic requirement. Which listed factor changes MAC in the same direction as this patient's condition?",
+   "options": [
+    "Hyperthermia",
+    "Hypothermia",
+    "Red hair",
+    "Hypernatremia"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "The Core Concept: Minimum alveolar concentration (MAC) shifts with physiologic and patient factors: increasing age and hypothermia decrease MAC, while hyperthermia, hypernatremia, and excess pheomelanin production (red hair) increase MAC.\n\nWhy the Correct Answer Wins: The stem's condition, increasing age, is listed among factors that decrease MAC. Hypothermia is likewise listed among factors that decrease MAC, so it changes MAC in the same direction as the patient's age-related decline in volatile anesthetic requirement.\n\nThe Trap Identified: A learner who assumes elevated body temperature reduces anesthetic requirement the way aging does would select Hyperthermia, but hyperthermia is listed among factors that increase MAC, the opposite direction from the age-related decrease in the stem.\n\nWhy the Other Choices Are Wrong:\n- Hyperthermia: Hyperthermia is listed among factors that increase MAC. In the original case, increasing age lowers MAC, so hyperthermia shifts MAC in the opposite direction and does not match.\n- Red hair: Excess pheomelanin production in red hair is listed as a factor that increases MAC, with red-haired females showing a higher MAC than dark-haired females. This is the opposite of the age-related decrease in the original case.\n- Hypernatremia: Hypernatremia is listed among factors that increase MAC. The original case involves a factor that decreases MAC, so hypernatremia does not match its direction.",
+   "citation": "Clinical Anesthesia (Barash) (9th ed.), PDF pp. 1408, 1409; Stoelting's Pharmacology and Physiology (Flood) (6th ed.), PDF pp. 423, 1159",
+   "alsoSupportedBy": [],
+   "topic": "Minimum alveolar concentration",
+   "sourceTitle": "AI-Generated Board Review",
+   "image": null,
+   "aiGenerated": true,
+   "author": "Generator",
+   "reasoningLevel": "recall",
+   "objective": "I.C.2",
+   "stagingDraftId": "337b1947-f3fe-4966-b837-111d9e21e785"
+  },
+  {
+   "id": "AIG-006",
+   "set": 11,
+   "type": "single",
+   "difficulty": "medium",
+   "stem": "A patient under midazolam procedural sedation reports severe pain despite adequate sedation. Which medication strategy is the best next step?",
+   "options": [
+    "Administer flumazenil",
+    "Administer fentanyl",
+    "Increase the midazolam dose",
+    "Administer diazepam"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "The Core Concept: Benzodiazepines such as midazolam produce sedation, anxiolysis, and amnesia through GABA-A receptor agonism but are not analgesic agents, so unrelieved pain despite adequate sedation requires an analgesic such as the opioid fentanyl rather than more sedation or benzodiazepine reversal.\n\nWhy the Correct Answer Wins: The patient's problem is severe pain despite adequate sedation. Fentanyl is a synthetic opioid with an analgesic effect, so it directly addresses the reported finding. Increasing midazolam or adding diazepam only deepens sedation through the same non-analgesic benzodiazepine mechanism, and flumazenil reliably reverses the sedation caused by benzodiazepines, which is already adequate in this patient.\n\nThe Trap Identified: a learner who focuses on the presence of midazolam rather than the patient's actual problem may select flumazenil, reasoning that antagonizing the benzodiazepine receptor is the corrective step; but the stem states sedation is adequate and the complaint is pain, and flumazenil's documented action is reliable reversal of benzodiazepine-induced sedation, respiratory depression, and amnesia. Option C reflects the mistaken belief that benzodiazepines are analgesic and that deepening sedation will treat pain, when the source affirmatively states they are not analgesic agents.\n\nWhy the Other Choices Are Wrong:\n- Administer flumazenil: Flumazenil reliably reverses the sedation, respiratory depression, and amnesia caused by benzodiazepines. The patient's reported problem is severe pain despite adequate sedation, and benzodiazepines are not analgesic agents, so the strategy that matches this finding is an analgesic rather than a sedation-reversal agent.\n- Increase the midazolam dose: Benzodiazepines are not analgesic agents. Giving more midazolam deepens sedation without treating the patient's reported pain.\n- Administer diazepam: Diazepam is a benzodiazepine receptor agonist like midazolam, and benzodiazepines are not analgesic agents. Adding another agonist of the same sedative class therefore deepens sedation without treating the patient's reported pain.",
+   "citation": "Clinical Anesthesia (Barash) (9th ed.), PDF pp. 1501, 1804; Miller's Anesthesia (10th ed.), PDF p. 2536; Nagelhout's Nurse Anesthesia (7th ed.), PDF pp. 119, 143, 144, 145",
+   "alsoSupportedBy": [],
+   "topic": "Benzodiazepines",
+   "sourceTitle": "AI-Generated Board Review",
+   "image": null,
+   "aiGenerated": true,
+   "author": "Generator",
+   "reasoningLevel": "application",
+   "objective": "I.C.3",
+   "stagingDraftId": "7ad51736-1f05-4412-9267-2ded7ef7edd7"
+  },
+  {
+   "id": "AIG-007",
+   "set": 11,
+   "type": "single",
+   "difficulty": "medium",
+   "stem": "A patient loses consciousness after an intravenous induction dose of propofol. Which receptor-level mechanism most likely accounts for the unconscious state?",
+   "options": [
+    "Enhancement of GABA inhibitory pathways",
+    "Noncompetitive antagonism of NMDA receptors",
+    "Alpha-2 receptor agonism",
+    "Inhibition of 11-beta-hydroxylase"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "The Core Concept: Propofol produces unconsciousness primarily by enhancing gamma-aminobutyric acid (GABA) inhibitory pathways, which distinguishes its hypnotic mechanism from ketamine's NMDA receptor antagonism, dexmedetomidine's alpha-2 agonism, and etomidate's adrenal-suppressive inhibition of 11-beta-hydroxylase.\n\nWhy the Correct Answer Wins: The patient lost consciousness after an intravenous induction dose of propofol, and the supplied source states that the unconscious state attained by propofol occurs primarily via enhancement of GABA inhibitory pathways. Option A names exactly that mechanism, so it accounts for the hypnosis in this case.\n\nThe Trap Identified: A learner who confuses the hypnotic mechanisms of intravenous induction agents may select noncompetitive NMDA receptor antagonism, attributing ketamine's dissociative-anesthesia mechanism to this propofol-induced unconsciousness, even though the source assigns NMDA antagonism to ketamine rather than to propofol.\n\nWhy the Other Choices Are Wrong:\n- Noncompetitive antagonism of NMDA receptors: Noncompetitive NMDA receptor antagonism is the mechanism of ketamine's dissociative anesthesia, not the mechanism by which propofol produces unconsciousness in this case.\n- Alpha-2 receptor agonism: Alpha-2 agonism is the mechanism of dexmedetomidine, a sedative used for ICU and procedural sedation, and does not account for unconsciousness after a propofol induction dose.\n- Inhibition of 11-beta-hydroxylase: Inhibition of 11-beta-hydroxylase is the recognized adrenal suppressive effect of etomidate, not the hypnotic mechanism of propofol in this case.",
+   "citation": "Clinical Anesthesia (Barash) (9th ed.), PDF p. 1463; Miller's Anesthesia (10th ed.), PDF p. 2561; Nagelhout's Nurse Anesthesia (7th ed.), PDF p. 843",
+   "alsoSupportedBy": [],
+   "topic": "Intravenous induction agents",
+   "sourceTitle": "AI-Generated Board Review",
+   "image": null,
+   "aiGenerated": true,
+   "author": "Generator",
+   "reasoningLevel": "recall",
+   "objective": "I.C.3",
+   "stagingDraftId": "7298625e-eb57-4edc-b072-631fc0b00da3"
+  },
+  {
+   "id": "AIG-008",
+   "set": 11,
+   "type": "single",
+   "difficulty": "medium",
+   "stem": "Flumazenil is administered to a patient who is sedated with midazolam. Which change in cerebral blood flow should be anticipated?",
+   "options": [
+    "Increase in cerebral blood flow",
+    "No change in cerebral blood flow",
+    "Decrease in cerebral blood flow",
+    "Biphasic decrease then increase in cerebral blood flow"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "The Core Concept: Flumazenil, a competitive benzodiazepine receptor antagonist, reverses midazolam's CBF-lowering effect, so giving it to a midazolam-sedated patient raises cerebral blood flow; without a benzodiazepine agonist present, flumazenil has no effect on CBF.\n\nWhy the Correct Answer Wins: In a patient sedated with midazolam, the benzodiazepine has produced a dose-dependent reduction in cerebral blood flow. Flumazenil reverses the CBF-lowering effects of midazolam, and animal investigations showed a substantial, short-lived overshoot above pre-midazolam CBF levels after flumazenil. The anticipated change is therefore an increase in cerebral blood flow.\n\nThe Trap Identified: a learner overgeneralizes the finding that flumazenil had no effect on CBF in unanesthetized human volunteers and selects no change. That finding applies only when no benzodiazepine agonist is present; in this stem the patient is sedated with midazolam, whose CBF-lowering effect flumazenil reverses, so cerebral blood flow rises rather than staying unchanged.\n\nWhy the Other Choices Are Wrong:\n- No change in cerebral blood flow: Flumazenil had no effect on CBF when given to unanesthetized human volunteers, so this is the correct answer in the alternate case without benzodiazepine agonist present. In the original case, midazolam is present and its CBF-lowering effect is reversed, so no change does not apply.\n- Decrease in cerebral blood flow: Benzodiazepines themselves cause a dose-dependent reduction in CBF, and flumazenil reverses that reduction rather than producing one. In a midazolam-sedated patient, flumazenil removes the CBF-lowering effect rather than adding to it.\n- Biphasic decrease then increase in cerebral blood flow: The animal data describe a substantial, short-lived overshoot above pre-midazolam CBF levels after flumazenil, not an initial decrease followed by a rise. In the original case the supported pattern is a reversal-driven increase, not a biphasic fall.",
+   "citation": "Miller's Anesthesia (10th ed.), PDF pp. 989, 2529; Nagelhout's Nurse Anesthesia (7th ed.), PDF p. 143",
+   "alsoSupportedBy": [],
+   "topic": "Benzodiazepines",
+   "sourceTitle": "AI-Generated Board Review",
+   "image": null,
+   "aiGenerated": true,
+   "author": "Generator",
+   "reasoningLevel": "application",
+   "objective": "I.C.3",
+   "stagingDraftId": "b0e93895-2149-4b75-9e3d-007358f55b97"
+  },
+  {
+   "id": "AIG-009",
+   "set": 11,
+   "type": "single",
+   "difficulty": "medium",
+   "stem": "A patient with severe cardiovascular compromise is induced with etomidate rather than propofol because hemodynamic stability is the priority. Which adverse effect is most likely in this patient?",
+   "options": [
+    "Adrenocortical suppression",
+    "Dose-dependent decrease in arterial blood pressure",
+    "Dissociative anesthesia with nystagmus",
+    "Compensatory increase in heart rate"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "The Core Concept: Etomidate is a hemodynamically stable induction agent chosen over propofol when cardiovascular stability is the priority, and its recognized adverse effect is adrenocortical suppression.\n\nWhy the Correct Answer Wins: The patient received etomidate, and adrenocortical suppression is affirmatively described as a recognized adverse effect of etomidate, so that endocrine effect is the one to anticipate despite the drug's stable hemodynamic profile.\n\nThe Trap Identified: A learner who assumes all intravenous induction agents share propofol's hemodynamic behavior would select the dose-dependent decrease in arterial blood pressure; however, that effect is attributed to propofol acting through decreased systemic vascular resistance, whereas this patient received etomidate, which was selected precisely for its stable hemodynamic profile.\n\nWhy the Other Choices Are Wrong:\n- Dose-dependent decrease in arterial blood pressure: Propofol causes a dose-dependent decrease in arterial blood pressure predominantly through a decrease in systemic vascular resistance. This patient received etomidate, which has a stable hemodynamic profile, so this blood pressure effect is not expected here.\n- Dissociative anesthesia with nystagmus: Ketamine causes dissociative anesthesia acting through the NMDA receptor and is associated with nystagmus. This patient received etomidate, not ketamine, so this effect does not apply.\n- Compensatory increase in heart rate: A compensatory heart rate increase offsets the blood pressure drop seen with thiopental induction. Etomidate was chosen here for its stable hemodynamic profile, so no such compensatory tachycardia is the expected finding.",
+   "citation": "Clinical Anesthesia (Barash) (9th ed.), PDF pp. 1463, 1481; Miller's Anesthesia (10th ed.), PDF p. 2442; Stoelting's Pharmacology and Physiology (Flood) (6th ed.), PDF p. 623",
+   "alsoSupportedBy": [],
+   "topic": "Intravenous induction agents",
+   "sourceTitle": "AI-Generated Board Review",
+   "image": null,
+   "aiGenerated": true,
+   "author": "Generator",
+   "reasoningLevel": "recall",
+   "objective": "I.C.3",
+   "stagingDraftId": "454eb001-8a82-40d7-87ad-37b9fa101b03"
+  },
+  {
+   "id": "AIG-010",
+   "set": 11,
+   "type": "single",
+   "difficulty": "medium",
+   "stem": "A patient given an intravenous induction agent enters a trance-like cataleptic state with nystagmus, impaired recognition of painful stimuli, and profound analgesia. Which intravenous induction agent matches this patient's findings?",
+   "options": [
+    "Ketamine",
+    "Propofol",
+    "Etomidate",
+    "Dexmedetomidine"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "The Core Concept: Ketamine is a noncompetitive NMDA receptor antagonist that produces dissociative anesthesia: a trance-like cataleptic state from functional dissociation between limbic and cortical systems, with nystagmus, impaired recognition of painful stimuli, significant analgesia, and unconsciousness. This contrasts with GABA-ergic induction agents such as propofol, which enhances GABA-induced chloride currents to give rapid smooth hypnosis, an antiemetic effect, and a blood pressure fall mainly from reduced systemic vascular resistance.\n\nWhy the Correct Answer Wins: The patient's trance-like cataleptic state, nystagmus, and profound analgesia are the defining features of ketamine's dissociative anesthesia, which the sources attribute to NMDA receptor antagonism and functional dissociation between limbic and cortical systems. Propofol's profile is rapid smooth hypnosis with antiemesis and reduced systemic vascular resistance, etomidate's profile is hemodynamic stability with adrenal suppression, pain on injection, and myoclonus, and dexmedetomidine is an alpha-2 agonist sedative with limited respiratory depression; none of these produces the dissociative state described.\n\nThe Trap Identified: A learner may select propofol by assuming any intravenous induction agent that rapidly renders a patient unconscious produces this state, conflating propofol's GABA-enhancing hypnotic profile with ketamine's NMDA-mediated dissociative anesthesia. Propofol's described effects are rapid smooth hypnosis, an antiemetic effect, and a blood pressure decrease from reduced systemic vascular resistance, not catalepsy with nystagmus and profound analgesia.\n\nWhy the Other Choices Are Wrong:\n- Propofol: Propofol's described mechanism is enhancement of GABA-induced chloride currents, giving rapid onset and offset, a dose-dependent decrease in arterial blood pressure through reduced systemic vascular resistance, and a unique antiemetic effect. This patient instead shows the trance-like cataleptic state with nystagmus and profound analgesia that the sources attribute to ketamine's NMDA-mediated dissociative anesthesia.\n- Etomidate: Etomidate is described as a GABA-A receptor agonist chosen for its stable hemodynamic profile, with recognized adverse effects of adrenal suppression, pain on injection, thrombophlebitis, PONV, and myoclonus. This hemodynamically oriented induction profile differs from the NMDA-mediated dissociative anesthesia with nystagmus and significant analgesia that ketamine produces in this patient.\n- Dexmedetomidine: Dexmedetomidine is an alpha-2 agonist used for ICU sedation in mechanically ventilated patients, procedural sedation, and as an adjunct to general anesthesia, and is unique as a sedative in having limited respiratory depressant effects. This patient instead shows the trance-like cataleptic state with impaired recognition of painful stimuli that the sources attribute to ketamine's dissociative anesthesia.",
+   "citation": "Clinical Anesthesia (Barash) (9th ed.), PDF pp. 1463, 1481; Miller's Anesthesia (10th ed.), PDF pp. 2442, 12259",
+   "alsoSupportedBy": [],
+   "topic": "Intravenous induction agents",
+   "sourceTitle": "AI-Generated Board Review",
+   "image": null,
+   "aiGenerated": true,
+   "author": "Generator",
+   "reasoningLevel": "application",
+   "objective": "I.C.3",
+   "stagingDraftId": "a2a87487-78d2-4f58-8380-9f251a3867b6"
+  },
+  {
+   "id": "AIG-011",
+   "set": 11,
+   "type": "single",
+   "difficulty": "medium",
+   "stem": "A patient with psychomotor epilepsy undergoes temporal lobe resection, and activation of the seizure-producing area is needed during surgery. Which intravenous induction agent is most appropriate?",
+   "options": [
+    "Methohexital",
+    "Propofol",
+    "Thiopental",
+    "Thiamylal"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "The Core Concept: Methohexital is the only barbiturate whose pharmacodynamic effects differ sufficiently from thiopental and thiamylal to serve as an alternative IV induction agent, and it lowers the seizure threshold and induces seizure activity in patients with psychomotor epilepsy undergoing temporal lobe resection of seizure-producing areas.\n\nWhy the Correct Answer Wins: The stem requires activation of the seizure-producing area during temporal lobe resection for psychomotor epilepsy. Methohexital, but not thiopental, is effective in inducing seizure activity in exactly this patient population, and its decreased anticonvulsant effect makes it the appropriate induction agent when seizure activation is the surgical goal.\n\nThe Trap Identified: A learner who recalls that propofol sedation is widely used during awake resection of seizure foci would select propofol, but that practice suits the alternate condition of avoiding seizure precipitation. In this stem the goal is the opposite — activating the seizure-producing area — and propofol's anticonvulsant action, evidenced by shorter electroconvulsive therapy seizures than after methohexital, opposes that activation.\n\nWhy the Other Choices Are Wrong:\n- Propofol: Electroconvulsive therapy seizures are shorter after induction with propofol than with methohexital, an effect consistent with an anticonvulsant action, so propofol opposes the seizure activation sought in this case.\n- Thiopental: Methohexital is the only barbiturate whose effects differ from thiopental and thiamylal, and thiopental is not effective in inducing seizure activity, so thiopental lacks the activating effect this case needs.\n- Thiamylal: Methohexital is the only barbiturate with pharmacodynamic effects sufficiently different from thiopental and thiamylal to offer an alternative for IV induction, and it is methohexital that induces seizure activity in patients with psychomotor epilepsy undergoing temporal lobe resection.",
+   "citation": "Miller's Anesthesia (10th ed.), PDF p. 1028; Stoelting's Pharmacology and Physiology (Flood) (6th ed.), PDF pp. 615, 620",
+   "alsoSupportedBy": [],
+   "topic": "Intravenous induction agents",
+   "sourceTitle": "AI-Generated Board Review",
+   "image": null,
+   "aiGenerated": true,
+   "author": "Generator",
+   "reasoningLevel": "application",
+   "objective": "I.C.3",
+   "stagingDraftId": "322630af-dbda-4617-9cc4-bba5f9150e56"
+  },
+  {
+   "id": "AIG-012",
+   "set": 11,
+   "type": "single",
+   "difficulty": "medium",
+   "stem": "A patient with reactive airways needs an anesthetic that produces beneficial bronchodilation. Which anesthetic agent is most consistent with this requirement?",
+   "options": [
+    "Sevoflurane",
+    "Desflurane",
+    "Thiopental",
+    "Etomidate"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "The Core Concept: Volatile anesthetics differ in airway effects: sevoflurane produces measured bronchodilation after intubation, while desflurane shows an absence of bronchodilation and causes airway irritability.\n\nWhy the Correct Answer Wins: Sevoflurane is an inhaled agent whose airway resistance responses after intubation differed significantly from desflurane, reflecting measured bronchodilation, so it meets the requirement for beneficial bronchodilation in a patient with reactive airways.\n\nThe Trap Identified: Desflurane is a volatile anesthetic, so a learner who assumes all potent inhaled agents bronchodilate equally would select it; however, the cited comparison found an absence of bronchodilation during desflurane anesthesia and desflurane has a propensity to cause airway irritability, so it fails the bronchodilation requirement.\n\nWhy the Other Choices Are Wrong:\n- Desflurane: A cited study found an absence of bronchodilation during desflurane anesthesia, and desflurane also causes airway irritability, so it does not meet the bronchodilation requirement.\n- Thiopental: Thiopental causes dose-dependent respiratory depression and does not cause bronchodilation, so it fails the requirement for an agent that relaxes airway smooth muscle.\n- Etomidate: The comparative table lists etomidate with no bronchodilation effect, so it does not satisfy the requirement for beneficial bronchodilation in reactive airways.",
+   "citation": "Clinical Anesthesia (Barash) (9th ed.), PDF pp. 1431, 1438, 1504, 1507, 3706; Nagelhout's Nurse Anesthesia (7th ed.), PDF p. 135",
+   "alsoSupportedBy": [],
+   "topic": "Organ system effects of volatile anesthetics",
+   "sourceTitle": "AI-Generated Board Review",
+   "image": null,
+   "aiGenerated": true,
+   "author": "Generator",
+   "reasoningLevel": "recall",
+   "objective": "I.C.2",
+   "stagingDraftId": "3f0dd9b3-a998-4bf1-8939-1c259d9073cd"
+  },
+  {
+   "id": "AIG-013",
+   "set": 11,
+   "type": "single",
+   "difficulty": "medium",
+   "stem": "A patient inhales a single potent volatile anesthetic delivered at a high inspired concentration with no other anesthetic gas. Which effect explains the faster rise of the volatile anesthetic's alveolar concentration toward its inspired value?",
+   "options": [
+    "Concentration effect",
+    "Second-gas effect",
+    "Context-sensitive clearance",
+    "Percutaneous anesthetic loss"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "The Core Concept: The concentration effect: when a single gas is inhaled at a high inspired concentration, uptake of gas from the alveoli concentrates the remaining anesthetic in a smaller lung volume and augments tracheal inflow, so the alveolar concentration rises faster toward the inspired value.\n\nWhy the Correct Answer Wins: The stem describes one potent volatile anesthetic at a high inspired concentration with no other anesthetic gas. The concentration effect directly explains the faster alveolar rise in this single-gas case through the concentrating effect and augmented tracheal inflow described in the supplied passage. The second-gas effect instead requires high-volume uptake of a first gas to accelerate a concurrently administered companion gas, an arrangement the stem explicitly excludes.\n\nThe Trap Identified: A learner who selects the second-gas effect assumes that any accelerated alveolar rise during inhalation anesthesia reflects the second-gas mechanism, but that effect requires a concurrently administered companion gas driven by high-volume uptake of a first gas such as nitrous oxide; with a single volatile anesthetic and no other gas, the acceleration is the concentration effect of the anesthetic itself.\n\nWhy the Other Choices Are Wrong:\n- Second-gas effect: The second-gas effect requires high-volume uptake of a first gas to accelerate the alveolar rise of a concurrently administered companion gas, and this case includes no companion gas arrangement.\n- Context-sensitive clearance: Context-sensitive clearance describes the slower decline of alveolar and brain concentrations after longer exposure, not the acceleration of the alveolar rise during induction.\n- Percutaneous anesthetic loss: Percutaneous loss of inhaled anesthetics occurs but is too small to influence the rate of increase in the alveolar concentration, so it cannot explain the faster rise.",
+   "citation": "Miller's Anesthesia (10th ed.), PDF p. 1905; Stoelting's Pharmacology and Physiology (Flood) (6th ed.), PDF pp. 395, 403",
+   "alsoSupportedBy": [],
+   "topic": "Inhalation anesthetic uptake and distribution",
+   "sourceTitle": "AI-Generated Board Review",
+   "image": null,
+   "aiGenerated": true,
+   "author": "Generator",
+   "reasoningLevel": "application",
+   "objective": "I.C.2",
+   "stagingDraftId": "d79be914-450a-459a-9426-3b5b0127d22d"
+  },
+  {
+   "id": "AIG-014",
+   "set": 11,
+   "type": "single",
+   "difficulty": "medium",
+   "stem": "Three minutes after rocuronium 1.2 mg/kg for rapid sequence induction, intubation fails and the patient cannot be mask ventilated. Which reversal is most appropriate?",
+   "options": [
+    "Sugammadex 16 mg/kg",
+    "Sugammadex 4 mg/kg",
+    "Sugammadex 2 mg/kg",
+    "Neostigmine 70 mcg/kg"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "The Core Concept: Sugammadex dose rises with block depth: 2 mg/kg at four twitches with fade, 4 mg/kg from a train-of-four count of 1 to a posttetanic count of 1, and 16 mg/kg for profound block after an RSI dose.\n\nWhy the Correct Answer Wins: Reversal from profound block, such as failed intubation with inability to mask ventilate after an RSI dose of rocuronium up to 1.2 mg/kg, requires 16 mg/kg.\n\nThe Trap Identified: 4 mg/kg covers deeper block from a train-of-four count of 1 to a posttetanic count of 1; profound block after an RSI dose requires 16 mg/kg.\n\nWhy the Other Choices Are Wrong:\n- Sugammadex 4 mg/kg: 4 mg/kg covers deeper block from a train-of-four count of 1 to a posttetanic count of 1; profound block after an RSI dose requires 16 mg/kg.\n- Sugammadex 2 mg/kg: The dosing table gives 2 mg/kg for recovery with four twitches and fade, far shallower than block minutes after an RSI dose.\n- Neostigmine 70 mcg/kg: The dosing table says to delay neostigmine reversal for profound or deep block measured by posttetanic count.",
+   "citation": "Clinical Anesthesia (Barash) (9th ed.), PDF p. 1659; Nagelhout's Nurse Anesthesia (7th ed.), PDF p. 216",
+   "alsoSupportedBy": [
+    "Miller's Anesthesia, PDF p. 3414",
+    "Anesthesiologist's Manual of Surgical Procedures (Jaffe), PDF p. 1515",
+    "Anesthesiologist's Manual of Surgical Procedures (Jaffe), PDF p. 3206",
+    "Stoelting's Pharmacology and Physiology (Flood), PDF p. 1074",
+    "Miller's Anesthesia, PDF p. 3426"
+   ],
+   "topic": "Peripheral nerve stimulation: Reversal by depth",
+   "sourceTitle": "AI-Generated Board Review",
+   "image": null,
+   "aiGenerated": true,
+   "author": "Claude (chat)",
+   "reasoningLevel": "application",
+   "objective": "I.C.4",
+   "stagingDraftId": "f492bb9a-e47a-40ea-b81d-67f00996ec4f"
+  },
+  {
+   "id": "AIG-015",
+   "set": 12,
+   "type": "single",
+   "difficulty": "medium",
+   "stem": "A force transducer attached to the thumb converts the force of adductor pollicis contraction after ulnar nerve stimulation into an electrical signal. Which quantitative neuromuscular monitoring method is being used?",
+   "options": [
+    "Mechanomyography",
+    "Acceleromyography",
+    "Electromyography",
+    "Kinemyography"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "The Core Concept: Mechanomyography is the quantitative neuromuscular monitoring method that measures the force of muscle contraction after peripheral nerve stimulation, using a force transducer on the thumb that converts contraction force into an electrical signal.\n\nWhy the Correct Answer Wins: The stem describes a force transducer attached to the thumb converting the force of adductor pollicis contraction after ulnar nerve stimulation into an electrical signal, which is exactly the mechanomyographic measurement principle: MMG measures the force created by muscle contraction in response to electrical stimuli applied to peripheral nerves, with the force transducer measuring the force of thumb adduction.\n\nThe Trap Identified: Option B (Acceleromyography) is the most plausible distractor: a learner who focuses on the shared setup of ulnar nerve stimulation with a sensor on the adductor pollicis may select AMG without noticing that the stem specifies a force transducer converting contraction force, whereas acceleromyography measures the acceleration of the innervated extremity rather than its contraction force.\n\nWhy the Other Choices Are Wrong:\n- Acceleromyography: With acceleromyography, a motor nerve is stimulated and the subsequent acceleration of the innervated extremity is measured, most often the acceleration of the adductor pollicis after ulnar nerve stimulation. The case describes force measurement, not acceleration, so AMG does not fit.\n- Electromyography: EMG measures the compound muscle action potential, an evoked electrical response of the muscle. The case describes a mechanical force measurement by a transducer, not recording of electrical activity, so EMG does not fit.\n- Kinemyography: KMG is based on a flexible piezoelectric film that generates a voltage proportional to stretching or bending in response to nerve stimulation. The case describes a force transducer measuring contraction force, not a piezoelectric film generating voltage from bending, so KMG does not fit.",
+   "citation": "Clinical Anesthesia (Barash) (9th ed.), PDF pp. 1635, 2156; Miller's Anesthesia (10th ed.), PDF pp. 5751, 5763; Stoelting's Pharmacology and Physiology (Flood) (6th ed.), PDF p. 1083",
+   "alsoSupportedBy": [],
+   "topic": "Quantitative Monitoring: Mechanomyography",
+   "sourceTitle": "AI-Generated Board Review",
+   "image": null,
+   "aiGenerated": true,
+   "author": "Generator",
+   "reasoningLevel": "recall",
+   "objective": "II.C.4",
+   "stagingDraftId": "b68c177b-2bb7-428f-badd-90d6fd629f5f"
+  },
+  {
+   "id": "AIG-016",
+   "set": 12,
+   "type": "single",
+   "difficulty": "medium",
+   "stem": "Only two twitches are elicited on train-of-four stimulation. Which train-of-four criterion defines this depth of neuromuscular block?",
+   "options": [
+    "Train-of-four count of 1 to 3",
+    "Train-of-four count of 0",
+    "Train-of-four count of 4 with fade present",
+    "Train-of-four count of 4 with fade absent"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "The Core Concept: The train-of-four count grades the depth of nondepolarizing neuromuscular block: as block deepens, twitches disappear sequentially, so a count of 1 to 3 defines moderate block, while four twitches require assessment of fade to separate shallow from minimal block.\n\nWhy the Correct Answer Wins: Only two twitches are elicited, and the depth-of-block definitions classify a train-of-four count of 1 to 3 as moderate block; two elicited twitches fall squarely within that range, so option A is the matching criterion.\n\nThe Trap Identified: Option C tempts learners who recall that fade characterizes nondepolarizing block and assume the shallow-block criterion (train-of-four count of 4 with fade present) applies; however, the case elicits only two twitches, so four responses with fade cannot characterize this depth, and the correct criterion is the moderate-block count of 1 to 3.\n\nWhy the Other Choices Are Wrong:\n- Train-of-four count of 0: A train-of-four count of 0 defines deep block, but the case elicits two twitches, so the count is not zero and deep block is excluded.\n- Train-of-four count of 4 with fade present: A train-of-four count of 4 with fade present defines shallow block, but the case elicits only two twitches, so four responses with fade cannot characterize this depth.\n- Train-of-four count of 4 with fade absent: A train-of-four count of 4 with fade absent defines minimal block, but the case elicits only two twitches, so this criterion does not fit the stated depth.",
+   "citation": "Clinical Anesthesia (Barash) (9th ed.), PDF p. 1631; Miller's Anesthesia (10th ed.), PDF p. 3263",
+   "alsoSupportedBy": [],
+   "topic": "Monitoring for residual neuromuscular blockade",
+   "sourceTitle": "AI-Generated Board Review",
+   "image": null,
+   "aiGenerated": true,
+   "author": "Generator",
+   "reasoningLevel": "recall",
+   "objective": "II.C.4",
+   "stagingDraftId": "a6fc1054-b87e-40db-bf9b-cbf0f56a70d0"
+  },
+  {
+   "id": "AIG-017",
+   "set": 12,
+   "type": "single",
+   "difficulty": "medium",
+   "stem": "A constant preload keeps adductor pollicis contraction isometric, and a transducer converts the contraction into an electrical signal for display. Which quantity does this monitor directly measure?",
+   "options": [
+    "Force of isometric thumb contraction",
+    "Acceleration of the thumb",
+    "Compound muscle action potential",
+    "Resting tension applied as preload"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "The Core Concept: Mechanomyography directly measures the force of an isometric adductor pollicis contraction: a constant preload keeps the thumb contraction isometric, and a force transducer converts that contraction force into an electrical signal that is amplified, displayed, and recorded.\n\nWhy the Correct Answer Wins: Option A matches the stated setup exactly. The preload makes the contraction isometric, which the source identifies as the condition required for correct and reproducible mechanomyographic measurement, and the transducer converts the force of that isometric contraction into the displayed electrical signal. The directly measured quantity is therefore the force of the isometric thumb contraction.\n\nThe Trap Identified: Option B is the most plausible mistake: a learner who confuses acceleromyography with mechanomyography would see a transducer on the thumb converting the response into a displayed signal and choose thumb acceleration. Acceleromyography measures the acceleration of a muscle in response to nerve stimulation using a small piezoelectric transducer attached to the thumb; in this stem the transducer converts the force of the isometric contraction into the displayed electrical signal, so the displayed quantity is contraction force.\n\nWhy the Other Choices Are Wrong:\n- Acceleration of the thumb: Acceleromyography measures the acceleration of a muscle in response to nerve stimulation using a small piezoelectric transducer attached to the thumb, and it relies on the free movement of the thumb. In this stem, a constant preload keeps the contraction isometric and a transducer converts the force of that isometric contraction into an electrical signal, which is the mechanomyographic measurement of contraction force.\n- Compound muscle action potential: Electromyography measures the muscle action potential generated by contraction and involves no muscle movement being analyzed. Here the displayed signal comes from a transducer converting contraction force, not from recorded electrical activity of the muscle.\n- Resting tension applied as preload: The resting tension applied to the thumb is a preload that makes the contraction isometric for correct measurement. It is a setup condition, not the evoked response quantity that the transducer converts and displays.",
+   "citation": "Clinical Anesthesia (Barash) (9th ed.), PDF p. 2156; Miller's Anesthesia (10th ed.), PDF pp. 5751, 5753, 5758; Stoelting's Pharmacology and Physiology (Flood) (6th ed.), PDF pp. 1082, 1083, 1084",
+   "alsoSupportedBy": [],
+   "topic": "Quantitative Monitoring: Mechanomyography",
+   "sourceTitle": "AI-Generated Board Review",
+   "image": null,
+   "aiGenerated": true,
+   "author": "Generator",
+   "reasoningLevel": "recall",
+   "objective": "II.C.4",
+   "stagingDraftId": "ad4bca15-99bd-4db2-9041-3e73d5189da5"
+  },
+  {
+   "id": "AIG-018",
+   "set": 12,
+   "type": "single",
+   "difficulty": "medium",
+   "stem": "Ulnar nerve stimulation is monitored with a piezoelectric transducer on the freely moving thumb. Which neuromuscular monitoring method fits this setup?",
+   "options": [
+    "Acceleromyography",
+    "Mechanomyography",
+    "Electromyography",
+    "Subjective visual assessment"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "The Core Concept: Acceleromyography measures the acceleration of the adductor pollicis after ulnar nerve stimulation using a piezoelectric transducer on the thumb; because muscle mass is constant, acceleration serves as a surrogate for force. This technique depends on free thumb movement, distinguishing it from mechanomyography (direct force measurement), electromyography (compound action potentials without requiring motion), and subjective visual assessment.\n\nWhy the Correct Answer Wins: Option A matches every element of the setup: acceleromyography uses a small piezoelectric acceleration transducer placed on the thumb to measure the acceleration of the adductor pollicis in response to ulnar nerve stimulation, and it relies on the free movement of the thumb, exactly as described.\n\nThe Trap Identified: a learner who believes the thumb-mounted piezoelectric transducer directly records the evoked muscle force would choose mechanomyography; in fact, mechanomyography directly measures the force generated by a distal extremity and is not commercially available for clinical use, whereas the described transducer measures acceleration, with force inferred only because mass is constant.\n\nWhy the Other Choices Are Wrong:\n- Mechanomyography: Mechanomyography directly measures the force generated by a distal extremity after motor nerve stimulation, not acceleration via a thumb-mounted piezoelectric transducer, and such machines are not commercially available for clinical settings.\n- Electromyography: Electromyography measures compound action potentials with adhesive monitors and does not require actual motion of the extremity, so it does not describe a setup that measures the acceleration of a freely moving thumb.\n- Subjective visual assessment: Subjective (qualitative) evaluation uses visual or tactile assessment of the evoked response to peripheral nerve stimulation, whereas the stem describes a piezoelectric transducer that objectively measures thumb acceleration.",
+   "citation": "Clinical Anesthesia (Barash) (9th ed.), PDF pp. 2156, 2157; Miller's Anesthesia (10th ed.), PDF p. 5758; Stoelting's Pharmacology and Physiology (Flood) (6th ed.), PDF pp. 1079, 1084",
+   "alsoSupportedBy": [],
+   "topic": "Quantitative Monitoring: Acceleromyography",
+   "sourceTitle": "AI-Generated Board Review",
+   "image": null,
+   "aiGenerated": true,
+   "author": "Generator",
+   "reasoningLevel": "recall",
+   "objective": "II.C.4",
+   "stagingDraftId": "131fcac5-9e39-4672-9330-61b3e69a3c53"
+  },
+  {
+   "id": "AIG-019",
+   "set": 12,
+   "type": "single",
+   "difficulty": "medium",
+   "stem": "Before administering a nondepolarizing relaxant, the anesthesiologist records the thumb twitch response to a supramaximal stimulus. What does this recorded response represent?",
+   "options": [
+    "Baseline for comparing later single-twitch responses",
+    "Determination of the maximal stimulating current",
+    "Train-of-four ratio of the first to fourth twitch",
+    "Posttetanic count of evoked responses after tetanus"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "The Core Concept: The pre-drug single twitch recorded during supramaximal stimulation serves as the baseline against which later single-twitch or T1 responses are compared to quantify neuromuscular blockade.\n\nWhy the Correct Answer Wins: Single twitch requires a baseline before drug administration (97ac9743), and the T1% used to measure drug effect is the percentage change of the T1 response compared with the baseline T1 response during supramaximal stimulus (fdb159a9). The thumb twitch recorded before the relaxant is given is therefore the reference for later single-twitch comparison, which is exactly what option A describes.\n\nThe Trap Identified: Option B is the most plausible distractor: a learner who conflates the pre-drug baseline twitch recording with stimulator setup would select maximal current determination. However, maximal current is determined by a separate stepwise procedure in which current is sequentially increased until a maximal muscle response occurs that is not exceeded despite further increases (cba452ba); the stem instead describes recording a twitch before relaxant administration, so B is incorrect here.\n\nWhy the Other Choices Are Wrong:\n- Determination of the maximal stimulating current: Maximal current is determined by the inflection in the current-response curve where the maximal muscle response is not exceeded despite increased current (cba452ba). A pre-drug twitch recording is not that stepwise current-increase procedure.\n- Train-of-four ratio of the first to fourth twitch: The train-of-four ratio is determined by comparing T1 to T4 within a four-stimulus series (97ac9743). A single pre-drug twitch recording is not a ratio of twitches within one train.\n- Posttetanic count of evoked responses after tetanus: Posttetanic counting follows tetanic stimulation with a pause and then single twitches, used only when train-of-four and double-burst responses are absent (97ac9743). A pre-drug baseline twitch is not a posttetanic count.",
+   "citation": "Clinical Anesthesia (Barash) (9th ed.), PDF p. 1635; Miller's Anesthesia (10th ed.), PDF p. 3010; Nagelhout's Nurse Anesthesia (7th ed.), PDF p. 194",
+   "alsoSupportedBy": [],
+   "topic": "Peripheral nerve stimulator setup",
+   "sourceTitle": "AI-Generated Board Review",
+   "image": null,
+   "aiGenerated": true,
+   "author": "Generator",
+   "reasoningLevel": "recall",
+   "objective": "II.C.4",
+   "stagingDraftId": "ca1238f5-39d6-4b74-accf-103cccd9232e"
+  },
+  {
+   "id": "AIG-020",
+   "set": 12,
+   "type": "single",
+   "difficulty": "medium",
+   "stem": "Quantitative monitoring shows four twitches and a train-of-four ratio above the level where tactile fade appears but below the level restoring pharyngeal function. What does this train-of-four ratio measurement indicate?",
+   "options": [
+    "Acceptable recovery of neuromuscular function",
+    "Residual neuromuscular block is present",
+    "The adequacy of reversal cannot be determined",
+    "Moderate depth of neuromuscular block"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "The Core Concept: A quantitative train-of-four ratio below the adequate-reversal level indicates residual neuromuscular block, even when four twitches are present and subjective tactile fade is no longer detectable.\n\nWhy the Correct Answer Wins: The stem places the ratio above the level where tactile fade appears but below the level that restores pharyngeal function. Residual paralysis is defined as a train-of-four ratio below the adequate-reversal level, and significant clinical weakness persists in that range while pharyngeal function is not restored until the ratio is higher. A quantitative measurement in this range therefore indicates residual neuromuscular block is present, making B correct.\n\nThe Trap Identified: Option A is the most plausible distractor: a learner who believes that the absence of detectable tactile fade indicates adequate reversal would select acceptable recovery, ignoring that the ratio remains below the level that restores pharyngeal function and below the adequate-reversal threshold.\n\nWhy the Other Choices Are Wrong:\n- Acceptable recovery of neuromuscular function: A quantitative train-of-four ratio at or above the adequate-reversal level is the most reliable indicator of acceptable recovery. In this case the ratio falls below the level that restores pharyngeal function, so it has not reached the adequate-reversal level and recovery is not acceptable.\n- The adequacy of reversal cannot be determined: Residual block cannot be accurately identified using a peripheral nerve stimulator with subjective assessment alone, but this case provides a quantitative measurement, which is the method capable of assessing whether safe recovery has occurred. The adequacy of reversal can therefore be determined from this measurement.\n- Moderate depth of neuromuscular block: Moderate depth of block is defined by a train-of-four count of one to three elicited responses. Four twitches are present in this case, which excludes a moderate depth of block.",
+   "citation": "Clinical Anesthesia (Barash) (9th ed.), PDF p. 1631; Miller's Anesthesia (10th ed.), PDF pp. 3209, 3263, 11461",
+   "alsoSupportedBy": [],
+   "topic": "Monitoring for residual neuromuscular blockade",
+   "sourceTitle": "AI-Generated Board Review",
+   "image": null,
+   "aiGenerated": true,
+   "author": "Generator",
+   "reasoningLevel": "application",
+   "objective": "II.C.4",
+   "stagingDraftId": "5250229b-44b5-4bcb-a065-cab34904f344"
+  },
+  {
+   "id": "AIG-021",
+   "set": 12,
+   "type": "single",
+   "difficulty": "medium",
+   "stem": "A piezoelectric transducer on the volar thumb records the response to ulnar nerve stimulation while the thumb moves freely. Which signal does this monitor directly measure?",
+   "options": [
+    "Acceleration of the thumb",
+    "Isometric contraction force",
+    "Compound muscle action potential",
+    "Preload tension in the thumb"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "The Core Concept: Acceleromyography directly measures the acceleration of the freely moving thumb via a piezoelectric transducer after ulnar nerve stimulation, whereas mechanomyography measures isometric contraction force and evoked electromyography records the compound muscle action potential.\n\nWhy the Correct Answer Wins: The acceleromyography passages affirmatively state that the response to nerve stimulation is measured with a small piezoelectric acceleration transducer placed distally on the volar side of the thumb, that acceleromyography measures the acceleration of a muscle (usually the adductor pollicis) in response to ulnar nerve stimulation, and that the technique relies on free movement of the thumb. The stem describes exactly this setup: a piezoelectric transducer on the volar thumb with free thumb movement after ulnar nerve stimulation. Option A names the measured signal that these passages assign to this setup: acceleration of the thumb.\n\nThe Trap Identified: a learner who assumes any thumb transducer after ulnar nerve stimulation records contraction force selects isometric contraction force, but isometric force is the mechanomyographic signal, which requires a fixed hand and a preload so the contraction stays isometric; the stem's freely moving thumb with a piezoelectric transducer instead measures thumb acceleration.\n\nWhy the Other Choices Are Wrong:\n- Isometric contraction force: Isometric contraction force is the quantity a mechanomyographic transducer converts into an electrical signal, which requires the contraction to be isometric. The case instead describes a free-movement piezoelectric setup, so the measured quantity is not isometric force.\n- Compound muscle action potential: Evoked EMG records the compound muscle action potentials produced by stimulation of a peripheral nerve. The case describes a mechanical thumb transducer rather than recording electrodes over a motor point, so the compound action potential is not the signal being measured.\n- Preload tension in the thumb: A preload is a resting tension applied to the thumb so that mechanomyographic contraction stays isometric; it is a setup condition, not the evoked signal a monitor records. The case's transducer measures the thumb's motion-related response, not the applied preload tension.",
+   "citation": "Clinical Anesthesia (Barash) (9th ed.), PDF pp. 1635, 2156; Miller's Anesthesia (10th ed.), PDF pp. 5751, 5753, 5758; Stoelting's Pharmacology and Physiology (Flood) (6th ed.), PDF pp. 1083, 1084",
+   "alsoSupportedBy": [],
+   "topic": "Quantitative Monitoring: Mechanomyography",
+   "sourceTitle": "AI-Generated Board Review",
+   "image": null,
+   "aiGenerated": true,
+   "author": "Generator",
+   "reasoningLevel": "recall",
+   "objective": "II.C.4",
+   "stagingDraftId": "3b342dbd-1edf-4b90-88c5-9ba9d53e3b2e"
+  },
+  {
+   "id": "AIG-022",
+   "set": 12,
+   "type": "single",
+   "difficulty": "medium",
+   "stem": "Recording electrodes over the muscle body and a remote neutral electrode capture the electrical response to nerve stimulation, and no movement is analyzed. Which neuromuscular monitoring method is being used?",
+   "options": [
+    "Mechanomyography",
+    "Acceleromyography",
+    "Electromyography",
+    "Kinemyography"
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "The Core Concept: Quantitative neuromuscular monitors differ by the signal they directly measure: mechanomyography measures the force of an isometric contraction converted by a transducer into an electrical signal, acceleromyography measures the acceleration of the innervated extremity after motor nerve stimulation, and electromyography records the evoked muscle action potential with no muscle movement being analyzed.\n\nWhy the Correct Answer Wins: The stem describes recording electrodes placed over the muscle body with a remote neutral electrode capturing the electrical response to nerve stimulation, and explicitly states that no movement is analyzed. This matches electromyography, which stimulates a peripheral nerve and measures the muscle action potential generated by contraction of the innervated muscle, with active electrodes over the muscle body and a neutral electrode at a remote site. Force measurement (MMG) and acceleration measurement (AMG) are both motion- or force-based signals, so neither fits an electrode-captured electrical response with no movement analyzed.\n\nThe Trap Identified: a learner may reason that because the monitor's output is ultimately an electrical signal, the method must be mechanomyography, which converts muscle contraction into an electrical signal. However, MMG measures the force of an isometric contraction via a force-displacement transducer, whereas the stem describes recording electrodes capturing the muscle's electrical action potential with no movement analyzed, so the measured signal is the evoked action potential rather than contraction force.\n\nWhy the Other Choices Are Wrong:\n- Mechanomyography: MMG measures the force of an isometric contraction, with a transducer converting that force into an electrical signal. The case records the muscle's electrical action potential and analyzes no movement, so it does not match force measurement.\n- Acceleromyography: Acceleromyography measures the acceleration of the innervated extremity after motor nerve stimulation. The case analyzes no movement and records electrical activity, so acceleration is not the signal being captured here.\n- Kinemyography: KMG is named among the objective monitors, but the case's electrode-based recording of the muscle's electrical action potential matches the EMG definition, in which recording electrodes over the muscle capture the evoked electrical response.",
+   "citation": "Clinical Anesthesia (Barash) (9th ed.), PDF pp. 1635, 2156; Miller's Anesthesia (10th ed.), PDF pp. 5751, 5753; Stoelting's Pharmacology and Physiology (Flood) (6th ed.), PDF pp. 1082, 1083",
+   "alsoSupportedBy": [],
+   "topic": "Quantitative Monitoring: Mechanomyography",
+   "sourceTitle": "AI-Generated Board Review",
+   "image": null,
+   "aiGenerated": true,
+   "author": "Generator",
+   "reasoningLevel": "recall",
+   "objective": "II.C.4",
+   "stagingDraftId": "4cbf2f0f-eb22-4827-819d-18e095fcf6fa"
+  },
+  {
+   "id": "AIG-023",
+   "set": 12,
+   "type": "single",
+   "difficulty": "hard",
+   "stem": "A patient with Wolff-Parkinson-White syndrome develops an irregular wide-complex tachycardia at 230/min with BP 72/40. What is the best treatment?",
+   "options": [
+    "Procainamide infusion",
+    "Adenosine rapid IV push",
+    "Synchronized cardioversion",
+    "Diltiazem slow IV bolus"
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "The Core Concept: Atrial fibrillation with preexcitation causes an irregular wide-complex tachycardia above 200/min. AV nodal blockers can cause VF; procainamide is used when stable, and instability calls for synchronized cardioversion.\n\nWhy the Correct Answer Wins: Hemodynamic instability calls for synchronized cardioversion as the first treatment of a tachycardia with a pulse.\n\nThe Trap Identified: Procainamide slows both pathways in preexcited atrial fibrillation, but hemodynamic instability calls for synchronized cardioversion first.\n\nWhy the Other Choices Are Wrong:\n- Procainamide infusion: Procainamide slows both pathways in preexcited atrial fibrillation, but hemodynamic instability calls for synchronized cardioversion first.\n- Adenosine rapid IV push: Adenosine is an AV nodal blocker, and AV nodal blockers raise the risk of VF in preexcited atrial fibrillation.\n- Diltiazem slow IV bolus: Diltiazem is an AV nodal blocker; slowing the AV node speeds conduction down the accessory pathway and raises the risk of VF.",
+   "citation": "Miller's Anesthesia (10th ed.), PDF p. 4159",
+   "alsoSupportedBy": [
+    "Stoelting's Anesthesia and Co-Existing Disease, PDF p. 177",
+    "Miller's Anesthesia, PDF p. 11144"
+   ],
+   "topic": "ECG rhythms: WPW with atrial fibrillation",
+   "sourceTitle": "AI-Generated Board Review",
+   "image": null,
+   "aiGenerated": true,
+   "author": "Claude (chat)",
+   "reasoningLevel": "application",
+   "objective": "II.C.2",
+   "stagingDraftId": "e82e22a4-700a-4b89-b35c-dccbc02d76c2"
+  },
+  {
+   "id": "AIG-024",
+   "set": 12,
+   "type": "single",
+   "difficulty": "hard",
+   "stem": "At an elevation where barometric pressure is 630 mm Hg, a Tec 6 desflurane vaporizer is used. To deliver the partial pressure that a 6% setting gives at sea level, how should the dial be set?",
+   "options": [
+    "About 7.2%",
+    "6%, unchanged",
+    "About 3%",
+    "6%, with doubled fresh gas flow"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "The Core Concept: Partial pressure in the brain sets anesthetic depth. Variable bypass vaporizers hold partial pressure nearly constant at altitude, while the Tec 6 holds volume percent, so its partial pressure output falls with atmospheric pressure.\n\nWhy the Correct Answer Wins: The Tec 6 keeps the volume percent on the dial, so its partial pressure output falls as atmospheric pressure falls; holding 6% x 760 mm Hg at 630 mm Hg needs about 7.2%.\n\nThe Trap Identified: Leaving the dial alone suits a variable bypass vaporizer, which is ambient pressure compensated; the Tec 6 holds volume percent, so its partial pressure drops at altitude.\n\nWhy the Other Choices Are Wrong:\n- 6%, unchanged: Leaving the dial alone suits a variable bypass vaporizer, which is ambient pressure compensated; the Tec 6 holds volume percent, so its partial pressure drops at altitude.\n- About 3%: Turning the Tec 6 down is the hyperbaric correction, where constant volume percent output raises partial pressure; at altitude the dial must go up.\n- 6%, with doubled fresh gas flow: The Tec 6 mixes fresh gas and vapor to the concentration on the dial, so more fresh gas at the same setting gives the same volume percent and the same low partial pressure.",
+   "citation": "Clinical Anesthesia (Barash) (9th ed.), PDF p. 1989; Miller's Anesthesia (10th ed.), PDF p. 2292",
+   "alsoSupportedBy": [],
+   "topic": "Anesthesia at altitude: Desflurane vaporizer",
+   "sourceTitle": "AI-Generated Board Review",
+   "image": null,
+   "aiGenerated": true,
+   "author": "Claude (chat)",
+   "reasoningLevel": "application",
+   "objective": "II.A.4",
+   "stagingDraftId": "54108977-59f7-4451-b218-25d13d72e5e9"
+  },
+  {
+   "id": "AIG-025",
+   "set": 12,
+   "type": "single",
+   "difficulty": "medium",
+   "stem": "An arterial tracing shows a slurred upstroke and no dicrotic notch, and a fast flush returns to baseline with no oscillations. Which damping state and effect on systolic pressure best fit?",
+   "options": [
+    "Overdamped; systolic overestimated",
+    "Underdamped; systolic overestimated",
+    "Underdamped; systolic underestimated",
+    "Overdamped; systolic underestimated"
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": "The Core Concept: An underdamped line amplifies the pressure wave and overestimates systolic pressure. An overdamped line underestimates it, usually from air bubbles or an obstruction at the catheter tip.\n\nWhy the Correct Answer Wins: An overdamped system underestimates systolic pressure, usually because of air bubbles or an obstruction at the catheter tip.\n\nThe Trap Identified: An underdamped system amplifies the pressure wave and overestimates systolic pressure.\n\nWhy the Other Choices Are Wrong:\n- Overdamped; systolic overestimated: Overdamping underestimates systolic pressure; overestimation comes from an underdamped system.\n- Underdamped; systolic overestimated: An underdamped system amplifies the pressure wave and overestimates systolic pressure.\n- Underdamped; systolic underestimated: An underdamped system amplifies the pressure wave, so it overestimates systolic pressure rather than underestimating it.",
+   "citation": "Stoelting's Pharmacology and Physiology (Flood) (6th ed.), PDF p. 1184",
+   "alsoSupportedBy": [
+    "Clinical Anesthesia (Barash), PDF p. 2119"
+   ],
+   "topic": "Arterial line: Damping",
+   "sourceTitle": "AI-Generated Board Review",
+   "image": null,
+   "aiGenerated": true,
+   "author": "Claude (chat)",
+   "reasoningLevel": "application",
+   "objective": "II.C.2",
+   "stagingDraftId": "22ae7654-3735-4d36-9ae3-df5a39f34007"
+  },
+  {
+   "id": "AIG-026",
+   "set": 13,
+   "type": "single",
+   "difficulty": "medium",
+   "stem": "After induction with neuromuscular blockade, tracheal intubation fails and facemask ventilation cannot maintain oxygenation. According to the difficult airway algorithm, which airway management step is most appropriate?",
+   "options": [
+    "Bougie-guided intubation",
+    "Supraglottic airway placement",
+    "Awakening to spontaneous ventilation",
+    "Transtracheal airway access"
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": "The Core Concept: The ASA Difficult Airway Algorithm separates difficult intubation with adequate oxygenation/ventilation, the non-emergency pathway, from difficult intubation without adequate oxygenation/ventilation, the cannot intubate, cannot oxygenate scenario, and in cannot-ventilate situations management proceeds after a transtracheal airway.\n\nWhy the Correct Answer Wins: This patient has failed intubation and facemask ventilation cannot maintain oxygenation, which the ASA algorithm classifies as difficult intubation without adequate oxygenation/ventilation, the cannot intubate, cannot oxygenate scenario. In cannot-ventilate situations, management proceeds after a transtracheal airway, making transtracheal airway access the appropriate step. The bougie is an adjunct placed through the vocal cords via direct laryngoscopy, the laryngeal mask airway is used primarily for rescue of a failed intubation, and the ASA task force reduced emphasis on waking the patient when ventilation is deemed inadequate and discouraged interrupting other rescue maneuvers in anticipation of emergence.\n\nThe Trap Identified: Option B is the most plausible distractor: a learner recalls that supraglottic airway devices are recommended in the ASA algorithm for management of a difficult airway and that the laryngeal mask airway is used for rescue of a failed intubation. That reasoning overlooks the stated failure of facemask ventilation to maintain oxygenation, which places the case in the cannot intubate, cannot oxygenate scenario, where management proceeds after a transtracheal airway.\n\nWhy the Other Choices Are Wrong:\n- Bougie-guided intubation: The gum elastic bougie is an adjunct for managing a difficult airway that is placed through the vocal cords via direct laryngoscopy, with the endotracheal tube then advanced over it. This patient's facemask ventilation cannot maintain oxygenation, which the ASA algorithm classifies as difficult intubation without adequate oxygenation/ventilation, the cannot intubate, cannot oxygenate scenario, and in cannot-ventilate situations management proceeds after a transtracheal airway.\n- Supraglottic airway placement: The laryngeal mask airway is described as used primarily for rescue of a failed intubation, and supraglottic airway devices are recommended in the ASA algorithm for management of a patient with a difficult airway. This patient's facemask ventilation cannot maintain oxygenation, which the ASA algorithm classifies as the cannot intubate, cannot oxygenate scenario, and in cannot-ventilate situations management proceeds after a transtracheal airway.\n- Awakening to spontaneous ventilation: The ASA task force reduced emphasis on attempting to wake the patient when ventilation is deemed inadequate and wished to discourage the interruption of other rescue maneuvers in anticipation of the patient simply emerging from the crisis. This patient's ventilation cannot maintain oxygenation, so awaiting spontaneous ventilation is not the step the algorithm directs.",
+   "citation": "Clinical Anesthesia (Barash) (9th ed.), PDF p. 2371; Miller's Anesthesia (10th ed.), PDF pp. 5816, 8811, 9312; Nagelhout's Nurse Anesthesia (7th ed.), PDF p. 1383",
+   "alsoSupportedBy": [],
+   "topic": "Difficult airway management",
+   "sourceTitle": "AI-Generated Board Review",
+   "image": null,
+   "aiGenerated": true,
+   "author": "Generator",
+   "reasoningLevel": "application",
+   "objective": "III.H.4",
+   "stagingDraftId": "1d86c9e0-a819-4f8b-99bc-3f555785586b"
+  },
+  {
+   "id": "AIG-027",
+   "set": 13,
+   "type": "single",
+   "difficulty": "medium",
+   "stem": "A patient's thyromental distance, taken from the thyroid notch up to the tip of the mentum, is notably short. Which interpretation of this airway assessment finding is best supported?",
+   "options": [
+    "Reduced mandibular space for tongue displacement",
+    "Large tongue relative to oropharyngeal space",
+    "Restricted neck extension range",
+    "Abundant pretracheal soft tissue"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "The Core Concept: A short thyromental distance from the thyroid notch to the lower border of the chin indicates reduced mandibular space into which the tongue must be displaced during direct laryngoscopy, whereas a high Mallampati class reflects poor visibility of oropharyngeal structures attributable to a large tongue relative to the oropharyngeal space.\n\nWhy the Correct Answer Wins: The stem reports a short thyromental distance measured from the thyroid notch to the mentum, which the supplied passage identifies as indicative of reduced mandibular space; during direct laryngoscopy the tongue is displaced into this submandibular space, so a diminished space can make glottic visualization difficult. This matches option A directly.\n\nThe Trap Identified: A learner who conflates thyromental distance with Mallampati assessment would select B, reasoning that a short mandible means the tongue is too large for the oropharynx. However, a large tongue relative to the oropharyngeal space is inferred from higher Mallampati scores based on visibility of oropharyngeal structures with the mouth open and tongue protruded, not from thyromental distance, which reflects mandibular space instead.\n\nWhy the Other Choices Are Wrong:\n- Large tongue relative to oropharyngeal space: A large tongue relative to the oropharyngeal space is indicated by higher Mallampati scores based on visibility of oropharyngeal structures, not by thyromental distance. The case describes a short thyromental distance, which reflects mandibular space instead.\n- Restricted neck extension range: Head and neck mobility is assessed as the range of motion from full flexion to full extension, a distinct airway examination element, whereas thyromental distance is measured from the tip of mentum to the thyroid notch in the neck-extended position. The case finding is a short thyromental distance, which the source identifies with reduced mandibular space.\n- Abundant pretracheal soft tissue: Abundant pretracheal soft tissue is identified by ultrasonic measurement of tissue between the skin and the anterior aspect of the trachea at the level of the vocal cords, a distinct assessment from thyromental distance. The case reports a short thyromental distance, which indicates reduced mandibular space.",
+   "citation": "Clinical Anesthesia (Barash) (9th ed.), PDF p. 2306; Miller's Anesthesia (10th ed.), PDF pp. 5835, 5836, 5838, 8314",
+   "alsoSupportedBy": [],
+   "topic": "Airway assessment",
+   "sourceTitle": "AI-Generated Board Review",
+   "image": null,
+   "aiGenerated": true,
+   "author": "Generator",
+   "reasoningLevel": "application",
+   "objective": "III.H.4",
+   "stagingDraftId": "7afe2ba6-46da-465b-9eef-3e83fdbf0863"
+  },
+  {
+   "id": "AIG-028",
+   "set": 13,
+   "type": "single",
+   "difficulty": "medium",
+   "stem": "During awake intubation, topical oropharyngeal anesthesia is inadequate and the patient gags when the scope touches the posterior tongue. Which supplemental nerve block is most appropriate?",
+   "options": [
+    "Glossopharyngeal nerve block",
+    "Superior laryngeal nerve block",
+    "Translaryngeal block",
+    "Stellate ganglion block"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "The Core Concept: When topical anesthesia is inadequate during awake intubation, the supplemental nerve block should be matched to the airway territory where the trigger arises: the glossopharyngeal nerve supplies sensory innervation to the posterior third of the tongue, so a glossopharyngeal nerve block addresses a gag elicited at the posterior tongue.\n\nWhy the Correct Answer Wins: The patient gags when the scope touches the posterior tongue, and the glossopharyngeal nerve provides sensation to the posterior third of the tongue. The glossopharyngeal nerve block is one of the three most useful supplemental blocks for awake intubation, and it is the one whose sensory territory matches the site triggering this patient's gag.\n\nThe Trap Identified: A learner may select the superior laryngeal nerve block because it is listed among the most useful supplemental airway blocks, but it provides a dense block of the supraglottic region, whereas the glossopharyngeal nerve supplies the posterior third of the tongue, the site of this patient's gag.\n\nWhy the Other Choices Are Wrong:\n- Superior laryngeal nerve block: The superior laryngeal nerve block provides a dense block of the supraglottic region, whereas the glossopharyngeal nerve supplies sensory innervation to the posterior third of the tongue, the site of this patient's gag.\n- Translaryngeal block: The translaryngeal block provides anesthesia of the trachea and vocal cords, whereas the glossopharyngeal nerve supplies sensory innervation to the posterior third of the tongue, the site of this patient's gag.\n- Stellate ganglion block: The stellate ganglion block is described as a dangerous procedure with specific indications such as ventricular tachyarrhythmia from congenital long-QT syndrome, not anesthesia of the posterior tongue for awake intubation.",
+   "citation": "Miller's Anesthesia (10th ed.), PDF pp. 5829, 5857, 5858, 5862, 10940; Nagelhout's Nurse Anesthesia (7th ed.), PDF p. 540",
+   "alsoSupportedBy": [],
+   "topic": "Difficult airway management",
+   "sourceTitle": "AI-Generated Board Review",
+   "image": null,
+   "aiGenerated": true,
+   "author": "Generator",
+   "reasoningLevel": "application",
+   "objective": "III.H.4",
+   "stagingDraftId": "80bb5d6c-82ac-4b22-813e-bc5f33253d03"
+  },
+  {
+   "id": "AIG-029",
+   "set": 13,
+   "type": "single",
+   "difficulty": "medium",
+   "stem": "On preoperative airway examination, a patient has a short thyromental distance. Which airway management outcome does this finding predict?",
+   "options": [
+    "Difficult laryngoscopy",
+    "Difficult mask ventilation",
+    "Easy tracheal intubation",
+    "Difficult supraglottic airway placement"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "The Core Concept: A short thyromental distance is listed among the predictors of difficult laryngoscopy, so on preoperative airway examination this finding predicts difficult laryngoscopy.\n\nWhy the Correct Answer Wins: Option A is correct because the short thyromental distance named in the stem appears in the listed predictors of difficult laryngoscopy. The other outcomes are tied to different findings: a beard is an independent predictor of difficult bag-mask ventilation, edentulousness is predictive of easy tracheal intubation, and a restrictive mouth opening indicates difficult supraglottic airway device placement — none of which is the finding described here.\n\nThe Trap Identified: A learner who confuses predictors of difficult bag-mask ventilation with predictors of difficult laryngoscopy selects difficult mask ventilation, applying the beard predictor to a short thyromental distance; the short thyromental distance is instead listed among predictors of difficult laryngoscopy.\n\nWhy the Other Choices Are Wrong:\n- Difficult mask ventilation: A beard is identified as an independent predictor of difficult bag-mask ventilation, so it predicts difficult mask ventilation. In the original case, the short thyromental distance is instead listed among predictors of difficult laryngoscopy.\n- Easy tracheal intubation: Edentulousness is the finding stated to be predictive of easy tracheal intubation, and neither case describes an edentulous patient, so easy intubation is not the predicted outcome here.\n- Difficult supraglottic airway placement: A restrictive mouth opening is the finding described as causing difficult supraglottic airway device placement, and neither case describes a restricted interincisor gap, so this outcome is not predicted.",
+   "citation": "Miller's Anesthesia (10th ed.), PDF pp. 3836, 5837, 5906; Nagelhout's Nurse Anesthesia (7th ed.), PDF pp. 415, 529",
+   "alsoSupportedBy": [],
+   "topic": "Airway assessment",
+   "sourceTitle": "AI-Generated Board Review",
+   "image": null,
+   "aiGenerated": true,
+   "author": "Generator",
+   "reasoningLevel": "recall",
+   "objective": "III.H.4",
+   "stagingDraftId": "ef231137-e6e9-4b42-8c96-8b4ed6b33f74"
+  },
+  {
+   "id": "AIG-030",
+   "set": 13,
+   "type": "single",
+   "difficulty": "medium",
+   "stem": "After induction of general anesthesia, repeated tracheal intubation attempts fail and ventilation is deemed inadequate, though oxygenation is still maintained. Which airway management step is most appropriate?",
+   "options": [
+    "Continue rescue airway maneuvers without interrupting them",
+    "Interrupt airway efforts and await spontaneous ventilation",
+    "Awake fiberoptic intubation",
+    "Invasive surgical airway access"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "The Core Concept: The ASA Difficult Airway Algorithm routes management by scenario: a predicted difficult airway is managed before induction with awake intubation, an unanticipated difficult intubation after induction with inadequate ventilation is managed by continuing rescue maneuvers, and invasive airway access is reserved for the cannot intubate, cannot oxygenate scenario in which oxygenation is not adequate.\n\nWhy the Correct Answer Wins: After induction with failed intubation attempts and inadequate ventilation but maintained oxygenation, the updated algorithm de-emphasizes waking the patient and the Task Force specifically discouraged interrupting other rescue maneuvers in anticipation of the patient emerging from the crisis, so continuing rescue airway maneuvers without interruption is the appropriate next step.\n\nThe Trap Identified: a learner who assumes the traditional wake-the-patient approach still applies would pause airway efforts and await spontaneous ventilation; however, the updated guidance discourages interrupting other rescue maneuvers in anticipation of emergence when ventilation is inadequate, so awaiting spontaneous ventilation is not the indicated step.\n\nWhy the Other Choices Are Wrong:\n- Interrupt airway efforts and await spontaneous ventilation: Although a return to spontaneous ventilation is encouraged, the Task Force wished to discourage the interruption of other rescue maneuvers in anticipation of the patient emerging, which excludes pausing efforts in this situation.\n- Awake fiberoptic intubation: The algorithm begins by weighing awake intubation against intubation after induction, and the predicted difficult airway scenario is managed with awake intubation; this patient is already anesthetized after induction, so awake intubation is not the next step here.\n- Invasive surgical airway access: The algorithm reserves the emergency pathway of difficult intubation without adequate oxygenation, the cannot intubate, cannot oxygenate scenario, for invasive access; this patient's oxygenation is still maintained, so invasive surgical airway access is not the indicated step.",
+   "citation": "Clinical Anesthesia (Barash) (9th ed.), PDF p. 2371; Miller's Anesthesia (10th ed.), PDF p. 5816",
+   "alsoSupportedBy": [],
+   "topic": "Difficult airway management",
+   "sourceTitle": "AI-Generated Board Review",
+   "image": null,
+   "aiGenerated": true,
+   "author": "Generator",
+   "reasoningLevel": "application",
+   "objective": "III.H.4",
+   "stagingDraftId": "4961b3d0-7a30-4d5c-a71a-a68f870dbf1c"
+  },
+  {
+   "id": "AIG-031",
+   "set": 13,
+   "type": "single",
+   "difficulty": "medium",
+   "stem": "During preparation for awake fiberoptic intubation, a transtracheal block is selected to anesthetize the infraglottic airway mucosa. Which anatomic structure is pierced for this block?",
+   "options": [
+    "Cricothyroid membrane",
+    "Thyrohyoid membrane",
+    "Greater cornu of the hyoid bone",
+    "Palatine tonsil"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "The Core Concept: A transtracheal block anesthetizes the infraglottic airway mucosa by injecting local anesthetic through the cricothyroid membrane, whereas a superior laryngeal nerve block anesthetizes the supraglottic laryngeal mucosa at the thyrohyoid membrane, which the internal branch of the superior laryngeal nerve pierces.\n\nWhy the Correct Answer Wins: The selected block is a transtracheal block, which is accomplished by injecting local anesthetic through the cricothyroid membrane, so the cricothyroid membrane is the anatomic structure pierced for this block.\n\nThe Trap Identified: A learner who confuses the two airway blocks would select the thyrohyoid membrane, the site where the internal branch of the superior laryngeal nerve pierces and where a superior laryngeal nerve block deposits anesthetic, mistaking that block's entry site for the transtracheal block selected to anesthetize the infraglottic mucosa.\n\nWhy the Other Choices Are Wrong:\n- Thyrohyoid membrane: The thyrohyoid membrane is where the superior laryngeal nerve block deposits local anesthetic, because the internal branch of the superior laryngeal nerve pierces this membrane; it is not the entry site for a transtracheal block.\n- Greater cornu of the hyoid bone: To perform a superior laryngeal nerve block, the practitioner locates the greater cornu of the hyoid bone as a palpable landmark for needle insertion; the structure pierced in the selected transtracheal block is the cricothyroid membrane.\n- Palatine tonsil: The palatine tonsil is a lymphatic structure of the oropharynx forming part of Waldeyer tonsillar ring; the structure pierced in the selected transtracheal block is the cricothyroid membrane.",
+   "citation": "Miller's Anesthesia (10th ed.), PDF pp. 5858, 9725; Nagelhout's Nurse Anesthesia (7th ed.), PDF pp. 540, 541, 1153",
+   "alsoSupportedBy": [],
+   "topic": "Difficult airway management",
+   "sourceTitle": "AI-Generated Board Review",
+   "image": null,
+   "aiGenerated": true,
+   "author": "Generator",
+   "reasoningLevel": "recall",
+   "objective": "III.H.4",
+   "stagingDraftId": "8a97846f-ba1e-4e8a-93b0-129b0e381cc9"
+  },
+  {
+   "id": "AIG-032",
+   "set": 13,
+   "type": "single",
+   "difficulty": "medium",
+   "stem": "A patient at increased risk for regurgitation of gastric contents becomes apneic after induction of anesthesia for rapid airway control. Which oxygenation strategy is most appropriate for this apneic patient?",
+   "options": [
+    "Nasal oxygen insufflation during apnea",
+    "Face-mask positive-pressure ventilation",
+    "Four vital-capacity breaths of oxygen",
+    "Tidal-volume breathing of oxygen via facemask"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "The Core Concept: Selecting an oxygenation strategy for an apneic patient after induction depends on regurgitation risk: mask ventilation is relatively contraindicated when regurgitation risk is increased because it provides no protection from pulmonary aspiration of gastric contents, whereas apneic oxygenation via nasal insufflation oxygenates through a patent airway without positive-pressure ventilation.\n\nWhy the Correct Answer Wins: The patient is already apneic after induction and at increased risk for regurgitation of gastric contents. Nasal oxygen insufflation during apnea is appropriate because, assuming a patent airway, insufflated oxygen diffuses from the nose and pharynx into the alveoli during apnea, prolonging safe apnea time and helping minimize clinically significant oxygen desaturation during efforts to secure the tube. Face-mask positive-pressure ventilation is relatively contraindicated in this patient because no protection from pulmonary aspiration of gastric contents exists. The remaining options are preoxygenation techniques performed before induction while the patient is still breathing, so they do not address oxygenation of the already-apneic patient.\n\nThe Trap Identified: A learner who reasons that positive-pressure ventilation is the most reliable way to oxygenate an apneic patient selects face-mask ventilation, overlooking that this patient's increased regurgitation risk makes mask ventilation relatively contraindicated because it offers no protection from pulmonary aspiration of gastric contents.\n\nWhy the Other Choices Are Wrong:\n- Face-mask positive-pressure ventilation: Mask ventilation is relatively contraindicated when the risk for regurgitation is increased because no protection from pulmonary aspiration of gastric contents exists. This patient's increased regurgitation risk excludes face-mask positive-pressure ventilation despite its oxygenation benefit.\n- Four vital-capacity breaths of oxygen: Four vital-capacity breaths of oxygen are a time-sparing preoxygenation method performed before induction, and the time to desaturation with this method remains shorter than with traditional techniques. Preoxygenation is a procedure practiced before induction to build an apneic oxygen reservoir, so it is a pre-induction technique rather than a strategy for this patient who is already apneic after induction.\n- Tidal-volume breathing of oxygen via facemask: Tidal-volume breathing of oxygen through a facemask is the preoxygenation technique the chapter authors apply by placing the facemask on the patient on the operating room table before anesthesia begins, and preoxygenation is a procedure performed before induction to provide an apneic oxygen reservoir. This patient is already apneic after induction, so this pre-induction technique does not apply to oxygenation during the current apneic period.",
+   "citation": "Clinical Anesthesia (Barash) (9th ed.), PDF pp. 2310, 3226, 3872; Miller's Anesthesia (10th ed.), PDF pp. 5542, 5841, 5865, 5975; Nagelhout's Nurse Anesthesia (7th ed.), PDF pp. 1090, 1100, 1366; Stoelting's Pharmacology and Physiology (Flood) (6th ed.), PDF p. 2736",
+   "alsoSupportedBy": [],
+   "topic": "Aspiration risk",
+   "sourceTitle": "AI-Generated Board Review",
+   "image": null,
+   "aiGenerated": true,
+   "author": "Generator",
+   "reasoningLevel": "application",
+   "objective": "III.H.4",
+   "stagingDraftId": "2bd58146-d08e-4e41-b642-37180e198ff7"
+  },
+  {
+   "id": "AIG-033",
+   "set": 13,
+   "type": "single",
+   "difficulty": "medium",
+   "stem": "Before induction of anesthesia, a patient breathes oxygen through a tight-fitting facemask while spontaneously ventilating. Which mechanism most directly sustains this patient's oxygenation?",
+   "options": [
+    "Replacement of lung nitrogen with an oxygen reservoir",
+    "Diffusion of insufflated pharyngeal oxygen into alveoli during apnea",
+    "Positive-pressure delivery of oxygen into the lungs through the mask",
+    "Head-up positioning improving the quality of preoxygenation"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "The Core Concept: Preoxygenation before induction replaces the nitrogen volume of the lung with oxygen, creating an alveolar oxygen reservoir that sustains oxygenation during subsequent apnea; apneic oxygenation is a distinct mechanism in which insufflated pharyngeal oxygen diffuses into the alveoli only once the patient is apneic.\n\nWhy the Correct Answer Wins: The patient is spontaneously breathing oxygen through a tight-fitting facemask before induction, which is classic preoxygenation: replacing lung nitrogen with oxygen to build an apneic oxygen reservoir. Option B does not apply because the patient is not apneic and no pharyngeal insufflation is described; option C does not apply because the face mask here serves its preoxygenation role for a spontaneously ventilating patient, whose mechanism is nitrogen replacement rather than positive-pressure delivery; option D does not apply because no head-up position is stated.\n\nThe Trap Identified: a learner who conflates preoxygenation with apneic oxygenation selects pharyngeal-to-alveolar oxygen diffusion, but that mechanism requires apnea with oxygen insufflated into the nose or pharynx, whereas this patient is spontaneously ventilating through a facemask before induction, so the sustaining mechanism is the nitrogen-replacement oxygen reservoir.\n\nWhy the Other Choices Are Wrong:\n- Diffusion of insufflated pharyngeal oxygen into alveoli during apnea: Apneic oxygenation is a physiologic phenomenon in which oxygen from the oropharynx or nasopharynx diffuses down into the alveoli during apnea. In the original case the patient is not yet apneic and is breathing through a facemask, so pharyngeal diffusion during apnea is not the mechanism operating.\n- Positive-pressure delivery of oxygen into the lungs through the mask: The use of a face mask is common for preoxygenation and for providing oxygen to a spontaneously ventilating patient. In the original case the patient is a spontaneously ventilating patient receiving facemask oxygen before induction, which is preoxygenation, and preoxygenation works by replacing the nitrogen volume of the lung with oxygen to provide an apneic oxygen reservoir.\n- Head-up positioning improving the quality of preoxygenation: Head-up positioning improves the quality of preoxygenation in obese and nonobese patients. Neither the original nor the alternate case states a head-up position, so positioning cannot be the sustaining mechanism in this patient.",
+   "citation": "Clinical Anesthesia (Barash) (9th ed.), PDF pp. 2310, 3226; Miller's Anesthesia (10th ed.), PDF pp. 5841, 5865",
+   "alsoSupportedBy": [],
+   "topic": "Aspiration risk",
+   "sourceTitle": "AI-Generated Board Review",
+   "image": null,
+   "aiGenerated": true,
+   "author": "Generator",
+   "reasoningLevel": "application",
+   "objective": "III.H.4",
+   "stagingDraftId": "887e84f7-1f65-4a79-b8aa-88510f742375"
+  },
+  {
+   "id": "AIG-034",
+   "set": 13,
+   "type": "single",
+   "difficulty": "medium",
+   "stem": "Tracheal intubation is performed with a videolaryngoscope in a patient with an anticipated difficult airway. How is the glottis visualized during this intubation?",
+   "options": [
+    "Direct view of the glottis through the mouth",
+    "Reflected light carried along flexible glass fibers to an eyepiece",
+    "Video images transmitted to an external viewing screen",
+    "Glottis seen through an eyepiece mounted on a stylet handle"
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "The Core Concept: Videolaryngoscopy visualizes the glottis indirectly: the device transmits video images to an external viewing screen, and the operator performs tracheal intubation while watching that monitor rather than looking through the mouth.\n\nWhy the Correct Answer Wins: The videolaryngoscope blade transmits video images to an external viewing screen, and glottic visualization is indirectly accomplished while the operator views the external monitor, which matches option C for this anticipated difficult airway intubation.\n\nThe Trap Identified: a learner who confuses the videolaryngoscope with a flexible fiberoptic bronchoscope would select the fiber-bundle route of reflected light carried along flexible glass fibers to an eyepiece, but that mechanism describes the flexible intubation scope, not the camera-to-screen transmission used here.\n\nWhy the Other Choices Are Wrong:\n- Direct view of the glottis through the mouth: Indirect devices such as video laryngoscopes need no direct line of sight to the larynx, so a direct transoral view is not how the videolaryngoscope visualizes the glottis in this case.\n- Reflected light carried along flexible glass fibers to an eyepiece: Transmission of reflected light along flexible glass fibers to an eyepiece describes the fiberoptic bronchoscope, whereas the videolaryngoscope sends camera images to an external screen, so this route does not apply here.\n- Glottis seen through an eyepiece mounted on a stylet handle: An eyepiece on the handle describes an optical intubating stylet, not the selected device; with videolaryngoscopy the operator watches an external monitor rather than a handle-mounted eyepiece.",
+   "citation": "Miller's Anesthesia (10th ed.), PDF p. 5912; Nagelhout's Nurse Anesthesia (7th ed.), PDF p. 550",
+   "alsoSupportedBy": [],
+   "topic": "Airway devices",
+   "sourceTitle": "AI-Generated Board Review",
+   "image": null,
+   "aiGenerated": true,
+   "author": "Generator",
+   "reasoningLevel": "recall",
+   "objective": "III.H.4",
+   "stagingDraftId": "18a99e1f-7ae0-4b72-b0c1-c0b39b919d3c"
+  },
+  {
+   "id": "AIG-035",
+   "set": 13,
+   "type": "single",
+   "difficulty": "medium",
+   "stem": "During airway assessment, the seated patient opens the mouth widely and the examiner visualizes the soft palate with only the base of the uvula. Which modified Mallampati class does this airway assessment indicate?",
+   "options": [
+    "Class I",
+    "Class II",
+    "Class III",
+    "Class IV"
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "The Core Concept: The modified Mallampati classification assigns a class based on which posterior oropharyngeal structures are visualized when a seated patient opens the mouth widely: class I shows soft palate, fauces, uvula and tonsillar pillars; class II shows soft palate, fauces and uvula; class III shows soft palate with only the base of the uvula; class IV shows only the hard palate.\n\nWhy the Correct Answer Wins: The examiner visualizes the soft palate with only the base of the uvula, which is the defining finding of modified Mallampati class III. Class I would require the tonsillar pillars and full uvula, and class II would require the uvula itself, both exceeding the structures seen here. Class IV requires the soft palate not to be visible, contradicting this assessment.\n\nThe Trap Identified: A learner who confuses visualization of the soft palate with inability to see it would select class IV, but class IV is defined by only the hard palate being visualized, whereas this patient's soft palate is seen along with the base of the uvula.\n\nWhy the Other Choices Are Wrong:\n- Class I: Class I is defined by visualization of the soft palate, fauces, uvula and tonsillar pillars, which exceeds the structures seen in this case.\n- Class II: Class II requires visualization of the soft palate, fauces and uvula, but this case shows only the base of the uvula.\n- Class IV: Class IV is defined by the soft palate not being visible and only the hard palate seen, which does not match this case where the soft palate is visualized.",
+   "citation": "Clinical Anesthesia (Barash) (9th ed.), PDF p. 1755; Miller's Anesthesia (10th ed.), PDF p. 5836; Nagelhout's Nurse Anesthesia (7th ed.), PDF p. 525",
+   "alsoSupportedBy": [],
+   "topic": "Airway assessment",
+   "sourceTitle": "AI-Generated Board Review",
+   "image": null,
+   "aiGenerated": true,
+   "author": "Generator",
+   "reasoningLevel": "recall",
+   "objective": "III.H.4",
+   "stagingDraftId": "4c959f55-1496-4f12-a4d4-732855b1dc7c"
+  },
+  {
+   "id": "AIG-036",
+   "set": 13,
+   "type": "single",
+   "difficulty": "medium",
+   "stem": "The patient is unable to push the lower front teeth ahead of the upper front teeth. Which common airway assessment element is limited in this patient?",
+   "options": [
+    "Ability to prognath",
+    "Thyromental distance",
+    "Head and neck mobility",
+    "Mouth opening"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "The Core Concept: Common bedside airway assessment elements are each defined by a distinct maneuver: thyromental distance is the mentum-to-thyroid-notch measurement in the neck-extended position, mouth opening is the interincisor (or interalveolar) distance with maximal opening, head and neck mobility is the range from full flexion to full extension, and ability to prognath is the capacity to bring the lower incisors in front of the upper incisors.\n\nWhy the Correct Answer Wins: The stem describes a patient unable to push the lower front teeth ahead of the upper front teeth, which is precisely the definition of the ability to prognath, so option A is the limited element.\n\nThe Trap Identified: a learner who believes bringing the lower incisors in front of the upper incisors is part of the mouth-opening assessment would select mouth opening, but mouth opening is assessed as the interincisor distance with the mouth maximally opened, a measurement of the gap between the incisors rather than forward protrusion of the lower incisors.\n\nWhy the Other Choices Are Wrong:\n- Thyromental distance: Thyromental distance is measured from the tip of the mentum to the thyroid notch in the neck-extended position; the stem instead describes the maneuver of bringing the lower incisors in front of the upper incisors, which the source defines as the ability to prognath, so the limited element is prognathism rather than this mentum-to-thyroid-notch measurement.\n- Head and neck mobility: Head and neck mobility is assessed as the range of motion from full flexion to full extension, including whether the patient can touch the chin to the chest or extend the neck; the stem describes protrusion of the lower incisors, not neck range of motion, so this element is not the limited one.\n- Mouth opening: Mouth opening is assessed as the interincisor distance (or interalveolar distance when edentulous) with the mouth maximally opened; the stem instead describes the maneuver of pushing the lower front teeth ahead of the upper front teeth, which the source defines as the ability to prognath, so the limited element is prognathism rather than this maximal-opening measurement.",
+   "citation": "Clinical Anesthesia (Barash) (9th ed.), PDF p. 2306; Nagelhout's Nurse Anesthesia (7th ed.), PDF p. 415",
+   "alsoSupportedBy": [],
+   "topic": "Airway assessment",
+   "sourceTitle": "AI-Generated Board Review",
+   "image": null,
+   "aiGenerated": true,
+   "author": "Generator",
+   "reasoningLevel": "recall",
+   "objective": "III.H.4",
+   "stagingDraftId": "3e03685c-420b-41ee-906c-c4270dd7330c"
+  },
+  {
+   "id": "AIG-037",
+   "set": 13,
+   "type": "single",
+   "difficulty": "medium",
+   "stem": "A laryngoscope blade carries a micro video camera that transmits glottic images to an external viewing screen. Which category of laryngoscopy does this device represent?",
+   "options": [
+    "Indirect laryngoscopy",
+    "Direct laryngoscopy",
+    "Retrograde intubation",
+    "Combination technique"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "The Core Concept: Videolaryngoscopy is classified as indirect laryngoscopy because the device carries a micro video camera on the laryngoscope blade that transmits glottic images to an external viewing screen, so the operator views the glottis on a monitor rather than through a direct line of sight.\n\nWhy the Correct Answer Wins: Option A is correct: the index lists video laryngoscopes at pages 1254–1255, within the indirect laryngoscopy entry spanning pages 1252–1256 (98f9d303), and the stem describes a blade-mounted micro video camera transmitting glottic images to an external viewing screen (32e59a24), which matches the videolaryngoscope design classified under indirect laryngoscopy.\n\nThe Trap Identified: A learner assumes that because the device has a laryngoscope blade, it must be aligned for a direct line of sight view like a conventional laryngoscope, overlooking that the stem's blade-mounted camera transmits the glottic image to an external viewing screen (32e59a24), while direct laryngoscopy depends on detracting the tongue to obtain a direct line of site view (5c5e8ee0).\n\nWhy the Other Choices Are Wrong:\n- Direct laryngoscopy: Direct laryngoscopy requires detracting the tongue anteriorly away from the pharyngeal space to improve the direct line of site view (5c5e8ee0), whereas this device's blade-mounted camera transmits video images to an external viewing screen (32e59a24), so the direct technique does not describe it.\n- Retrograde intubation: Retrograde intubation is a front-of-neck access technique in which a wire or suture is inserted through the cricothyroid membrane and directed cephalad (8367ed71), whereas this device carries a blade-mounted micro video camera transmitting images to an external viewing screen (32e59a24), so retrograde intubation does not describe it.\n- Combination technique: Combination techniques are listed in the index as a distinct tracheal intubation approach on pages 1258–1259 (98f9d303), separate from the video laryngoscopes entry at pages 1254–1255 describing a single blade-mounted camera device (32e59a24), so this one device is not a combination technique.",
+   "citation": "Miller's Anesthesia (10th ed.), PDF p. 12624; Nagelhout's Nurse Anesthesia (7th ed.), PDF pp. 527, 550, 556",
+   "alsoSupportedBy": [],
+   "topic": "Airway devices",
+   "sourceTitle": "AI-Generated Board Review",
+   "image": null,
+   "aiGenerated": true,
+   "author": "Generator",
+   "reasoningLevel": "recall",
+   "objective": "III.H.4",
+   "stagingDraftId": "c8df4340-0700-43e8-8db3-79fb57e1cd2e"
+  },
+  {
+   "id": "AIG-038",
+   "set": 13,
+   "type": "single",
+   "difficulty": "medium",
+   "stem": "A patient with an anticipated difficult airway is scheduled for an awake intubation. Which technique is classified within the listed options for this approach?",
+   "options": [
+    "Videolaryngoscopy",
+    "Surgical cricothyrotomy",
+    "Needle cricothyrotomy",
+    "Percutaneous tracheostomy"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "The Core Concept: Classification of airway techniques in difficult airway management: awake intubation techniques are listed separately from invasive and elective invasive airway techniques.\n\nWhy the Correct Answer Wins: The supplied guidance lists videolaryngoscopy among awake intubation techniques, alongside flexible bronchoscope, direct laryngoscopy, combined techniques, and retrograde wire-aided intubation, so it is the option classified within the awake intubation approach requested in the stem.\n\nThe Trap Identified: A learner who focuses on the difficult airway setting rather than the specified awake intubation approach may select percutaneous tracheostomy, but the guidance classifies it among elective invasive airway techniques, not among awake intubation techniques.\n\nWhy the Other Choices Are Wrong:\n- Surgical cricothyrotomy: Surgical cricothyrotomy is listed under invasive airway techniques, not among awake intubation techniques. It does not belong to the requested awake intubation options.\n- Needle cricothyrotomy: Needle cricothyrotomy with a pressure-regulated device is classified among invasive airway techniques. It is not one of the awake intubation techniques requested here.\n- Percutaneous tracheostomy: Percutaneous tracheostomy is listed among elective invasive airway techniques. It is not classified among the awake intubation techniques requested in this case.",
+   "citation": "Clinical Anesthesia (Barash) (9th ed.), PDF p. 5116; Miller's Anesthesia (10th ed.), PDF p. 5820",
+   "alsoSupportedBy": [],
+   "topic": "Airway devices",
+   "sourceTitle": "AI-Generated Board Review",
+   "image": null,
+   "aiGenerated": true,
+   "author": "Generator",
+   "reasoningLevel": "recall",
+   "objective": "III.H.4",
+   "stagingDraftId": "2d392137-d11b-4cf6-aa26-c8d756ae684e"
+  },
+  {
+   "id": "AIG-039",
+   "set": 13,
+   "type": "single",
+   "difficulty": "medium",
+   "stem": "During direct laryngoscopy, the anesthetist seats the blade tip in the vallecula and applies a gentle lifting force that raises the epiglottis indirectly. Which laryngoscope blade matches this technique?",
+   "options": [
+    "Curved Macintosh blade",
+    "Straight Miller blade",
+    "GlideScope videolaryngoscope",
+    "C-MAC videolaryngoscope"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "The Core Concept: Direct laryngoscopy technique differs by blade type: the curved Macintosh blade is seated in the vallecula and lifted, applying tension to the hyoepiglottic ligament so the epiglottis elevates indirectly, whereas the straight Miller blade elevates the epiglottis directly.\n\nWhy the Correct Answer Wins: The stem describes vallecular placement of the blade tip with a gentle lifting force that raises the epiglottis indirectly, which is exactly the curved Macintosh technique of applying tension to the hyoepiglottic ligament.\n\nThe Trap Identified: a learner who confuses the two direct laryngoscopy techniques selects the straight Miller blade, not recognizing that the Miller technique elevates the epiglottis directly, which contradicts the vallecular placement and indirect elevation described in the stem.\n\nWhy the Other Choices Are Wrong:\n- Straight Miller blade: The straight Miller blade is placed with its tip beneath the epiglottis, and a lifting force is applied to expose the glottic aperture. The described case seats the blade in the vallecula for indirect elevation, which is not the Miller technique.\n- GlideScope videolaryngoscope: The GlideScope is listed among videolaryngoscopes in a table of airway adjuncts and alternative airway techniques, a separate column from the direct laryngoscope blades. The described vallecula-and-lift maneuver is the direct laryngoscopy blade technique, not this device.\n- C-MAC videolaryngoscope: The C-MAC is listed among videolaryngoscopes in a table of airway adjuncts and alternative airway techniques rather than direct laryngoscope blades. The case describes the direct blade maneuver of vallecula placement with ligament tension, so this device does not match.",
+   "citation": "Miller's Anesthesia (10th ed.), PDF p. 5903; Nagelhout's Nurse Anesthesia (7th ed.), PDF pp. 530, 536",
+   "alsoSupportedBy": [],
+   "topic": "Airway devices",
+   "sourceTitle": "AI-Generated Board Review",
+   "image": null,
+   "aiGenerated": true,
+   "author": "Generator",
+   "reasoningLevel": "recall",
+   "objective": "III.H.4",
+   "stagingDraftId": "b45ef839-4978-4ddd-95c6-9d7ba2520de9"
+  },
+  {
+   "id": "AIG-040",
+   "set": 13,
+   "type": "single",
+   "difficulty": "medium",
+   "stem": "An anesthetist plans to use the C-MAC device for tracheal intubation. In the airway adjunct classification, which category does this device belong to?",
+   "options": [
+    "Videolaryngoscope",
+    "Fiberoptic scope",
+    "Stylet",
+    "Cricothyrotomy device"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "The Core Concept: The supplied airway adjunct table classifies difficult-airway equipment into distinct categories, placing the C-MAC (Karl Storz) in the Videolaryngoscopes column alongside the GlideScope and McGrath, separate from the fiberoptic scopes, stylets and cricothyrotomy devices columns.\n\nWhy the Correct Answer Wins: The adjunct table lists C-MAC (Karl Storz) in the Videolaryngoscopes column, so the C-MAC device belongs to the videolaryngoscope category. The fiberoptic scopes column contains the fiberoptic bronchoscope and fiberoptic laryngoscope, the stylets column lists the Eschmann stylet (bougie), lighted stylet and tube exchangers, and the cricothyrotomy column lists the Melker and commercial retrograde wire intubation kit; the C-MAC appears in none of those columns.\n\nThe Trap Identified: a learner who believes that any device providing an indirect glottic view is a fiberoptic scope would select the fiberoptic scope category, but the table places the C-MAC in the Videolaryngoscopes column while the Fiberoptic Scopes column contains only the fiberoptic bronchoscope and fiberoptic laryngoscope.\n\nWhy the Other Choices Are Wrong:\n- Fiberoptic scope: The table places the fiberoptic bronchoscope and fiberoptic laryngoscope under Fiberoptic Scopes, a separate column that does not include the C-MAC.\n- Stylet: The table lists the Eschmann stylet (bougie), lighted stylet and tube exchangers under Stylets; the C-MAC is not listed in that column.\n- Cricothyrotomy device: The table lists the Melker and the commercial retrograde wire intubation kit under Cricothyrotomy; the C-MAC is listed in the Videolaryngoscopes column instead.",
+   "citation": "Clinical Anesthesia (Barash) (9th ed.), PDF p. 5116; Nagelhout's Nurse Anesthesia (7th ed.), PDF p. 536",
+   "alsoSupportedBy": [],
+   "topic": "Airway devices",
+   "sourceTitle": "AI-Generated Board Review",
+   "image": null,
+   "aiGenerated": true,
+   "author": "Generator",
+   "reasoningLevel": "recall",
+   "objective": "III.H.4",
+   "stagingDraftId": "a89db852-13bb-4900-aba8-88fbd05fcfff"
+  },
+  {
+   "id": "AIG-041",
+   "set": 13,
+   "type": "single",
+   "difficulty": "medium",
+   "stem": "An anesthetist performs tracheal intubation using a video laryngoscope with a camera-mounted blade. How is glottic visualization accomplished during this intubation?",
+   "options": [
+    "Indirectly, viewed on an external monitor",
+    "By direct line of sight to the laryngeal opening",
+    "Through a high-resolution eyepiece on the handle",
+    "By combined video and fiberoptic guidance"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "The Core Concept: A video laryngoscope with a camera-mounted blade transmits video images to an external viewing screen, so glottic visualization is accomplished indirectly while the operator views the monitor; direct laryngoscopy instead requires creating a direct line of sight with the laryngeal opening.\n\nWhy the Correct Answer Wins: The stem specifies a camera-mounted video laryngoscope, and the supplied source states that this device transmits video images to an external viewing screen and that glottic visualization is indirectly accomplished while the operator views the external monitor, which matches option A exactly.\n\nThe Trap Identified: Option B is the most plausible distractor: a learner who conflates video laryngoscopy with direct laryngoscopy assumes the operator still needs a direct line of sight to the laryngeal opening through the mouth, but the stem's camera-mounted blade visualizes the glottis indirectly on the monitor rather than by direct line of sight.\n\nWhy the Other Choices Are Wrong:\n- By direct line of sight to the laryngeal opening: Direct laryngoscopy requires creating a direct line of sight with the laryngeal opening, which depends on introducing the blade through the mouth opening. The case uses a video laryngoscope, which does not rely on this direct line of sight.\n- Through a high-resolution eyepiece on the handle: A high-resolution eyepiece on the handle characterizes the Shikani optical stylet, a malleable intubating fiberoptic stylet. That is a different device from the video laryngoscope used in this case.\n- By combined video and fiberoptic guidance: The case describes a single video laryngoscope with a camera-mounted blade. The supplied source states that this device transmits video images to an external viewing screen and that glottic visualization is indirectly accomplished while the operator views the external monitor, which is the monitor-based visualization described in option A rather than a combined technique.",
+   "citation": "Miller's Anesthesia (10th ed.), PDF p. 5994; Nagelhout's Nurse Anesthesia (7th ed.), PDF pp. 528, 550",
+   "alsoSupportedBy": [],
+   "topic": "Airway devices",
+   "sourceTitle": "AI-Generated Board Review",
+   "image": null,
+   "aiGenerated": true,
+   "author": "Generator",
+   "reasoningLevel": "recall",
+   "objective": "III.H.4",
+   "stagingDraftId": "7ae66b45-9852-4d84-b6d4-a67fb3350c48"
+  },
+  {
+   "id": "AIG-042",
+   "set": 13,
+   "type": "single",
+   "difficulty": "medium",
+   "stem": "A 40-year-old man with a full beard has a prominent overbite, cannot protrude his mandible, and has a Mallampati class I oropharyngeal view. Which of this patient's findings predicts difficult direct laryngoscopy?",
+   "options": [
+    "Limited mandibular protrusion",
+    "Presence of a beard",
+    "High Mallampati class",
+    "Age over 55 years"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "The Core Concept: Predictors of difficult direct laryngoscopy are distinguished from predictors of difficult bag-mask ventilation: inability to protrude the mandible and Mallampati class III or IV predict difficult laryngoscopy, while a beard, age over 55 years, edentulousness, and snoring predict difficult mask ventilation.\n\nWhy the Correct Answer Wins: The patient cannot protrude his mandible, and inability to protrude the mandible is listed among the predictors of difficult laryngoscopy. His Mallampati class I view is generally associated with easy intubation, his beard is identified as a predictor of difficult bag-mask ventilation and a difficult mask seal, and at age 40 he does not meet the age criterion identified for difficult mask ventilation.\n\nThe Trap Identified: A learner who selects the beard confuses a predictor of difficult bag-mask ventilation with the direct laryngoscopy predictor the question requests; the source identifies a beard as an independent predictor of difficult bag-mask ventilation and lists it as producing a difficult mask seal.\n\nWhy the Other Choices Are Wrong:\n- Presence of a beard: A beard was identified as an independent predictor of difficult bag-mask ventilation, and the airway physical examination table lists presence of a beard as producing a difficult mask seal; this finding therefore bears on mask ventilation, whereas the question asks which finding predicts difficult direct laryngoscopy.\n- High Mallampati class: A Mallampati class III or IV airway is expected to make intubation difficult, but this patient has a class I view, which is generally associated with easy intubation, so a high Mallampati class is not this patient's predictor.\n- Age over 55 years: Age over 55 years was identified as an independent predictor of difficult bag-mask ventilation, and this patient is 40 years old, so this criterion describes a different population and a ventilation concern rather than this patient's laryngoscopy finding.",
+   "citation": "Clinical Anesthesia (Barash) (9th ed.), PDF p. 2302; Miller's Anesthesia (10th ed.), PDF pp. 3836, 5836, 5906; Nagelhout's Nurse Anesthesia (7th ed.), PDF p. 415",
+   "alsoSupportedBy": [],
+   "topic": "Airway assessment",
+   "sourceTitle": "AI-Generated Board Review",
+   "image": null,
+   "aiGenerated": true,
+   "author": "Generator",
+   "reasoningLevel": "application",
+   "objective": "III.H.4",
+   "stagingDraftId": "19b9dd55-794b-4378-9581-6bdd2a957094"
+  },
+  {
+   "id": "AIG-043",
+   "set": 13,
+   "type": "single",
+   "difficulty": "medium",
+   "stem": "A young healthy patient develops sudden severe bradycardia shortly after a high spinal anesthetic block. What mechanism best explains the bradycardia?",
+   "options": [
+    "Blockade of preganglionic cardiac accelerator fibers from T1 to T4",
+    "Direct blockade of cardiac sodium channels by circulating local anesthetic",
+    "Increased parasympathetic tone from heightened vagal efferent activity",
+    "Loss of splanchnic vascular tone from the physiologic sympathectomy"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "The Core Concept: A high spinal block causes severe bradycardia by blocking the preganglionic cardiac accelerator fibers originating from T1 through T4, with the resulting sympathectomy reducing effective circulating volume and venous return; this neuraxial mechanism is distinct from the direct cardiac sodium-channel blockade that produces conduction abnormalities in systemic local anesthetic toxicity.\n\nWhy the Correct Answer Wins: The stated condition is a high spinal anesthetic block in a young healthy patient, and the supplied sources attribute bradycardia in that setting specifically to impeded cardioaccelerator fibers from T1 through T4, which matches option A. Option B describes the mechanism of systemic local anesthetic toxicity, which is the correct answer for the separate intravascular injection case, not for neuraxial blockade. Option C names a listed general cause of bradycardia, but the source attributes high spinal bradycardia specifically to impeded cardioaccelerator fibers from T1 through T4. Option D describes loss of tone from the splanchnic vascular beds, which the supplied passage links to hypotension from physiologic sympathectomy, while it attributes bradycardia to lesions above the cardiac accelerator fibers (T1 to T4).\n\nThe Trap Identified: A learner who conflates neuraxial bradycardia with local anesthetic cardiac toxicity will assume the injected local anesthetic directly blocks cardiac sodium channels and slows conduction, selecting B even though the stem describes a high spinal block acting on sympathetic accelerator fibers rather than intravascular drug uptake with direct myocardial effects.\n\nWhy the Other Choices Are Wrong:\n- Direct blockade of cardiac sodium channels by circulating local anesthetic: Local anesthetic toxicity blocks cardiac sodium channels, decreasing conduction in Purkinje fibers and cardiomyocytes. That direct cardiac effect is the mechanism of systemic local anesthetic toxicity, not of bradycardia from a high spinal block.\n- Increased parasympathetic tone from heightened vagal efferent activity: Increased parasympathetic tone is a listed cause of bradycardia, but the passage attributes bradycardia from a high spinal block specifically to impeded cardioaccelerator fibers from T1 through T4, so vagal tone does not explain this case.\n- Loss of splanchnic vascular tone from the physiologic sympathectomy: The supplied passage states that injuries at or above T5 produce hypotension due to physiologic sympathectomy and loss of tone from the splanchnic vascular beds, while lesions above the cardiac accelerator fibers (T1 to T4) cause bradycardia. Loss of splanchnic vascular tone therefore corresponds to the hypotension effect, whereas the bradycardia in this case arises from blockade of the T1 to T4 accelerator fibers.",
+   "citation": "Clinical Anesthesia (Barash) (9th ed.), PDF p. 4361; Miller's Anesthesia (10th ed.), PDF pp. 3595, 6017, 11501",
+   "alsoSupportedBy": [],
+   "topic": "Spinal anesthesia",
+   "sourceTitle": "AI-Generated Board Review",
+   "image": null,
+   "aiGenerated": true,
+   "author": "Generator",
+   "reasoningLevel": "application",
+   "objective": "III.I.4",
+   "stagingDraftId": "ae35fe09-0383-481b-be83-3e5fa8d5898a"
+  },
+  {
+   "id": "AIG-044",
+   "set": 13,
+   "type": "single",
+   "difficulty": "medium",
+   "stem": "A supine patient receives an intrathecal injection of a hyperbaric local anesthetic. Where does the injected solution preferentially distribute in this patient?",
+   "options": [
+    "The dependent upper thoracic region of the spine",
+    "The sacral nerve roots, as in a seated saddle block",
+    "The lumbar interspace level where the injection was placed",
+    "Evenly throughout the cerebrospinal fluid of the entire neuraxis"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "The Core Concept: Baricity and patient position govern the distribution of intrathecal local anesthetic: a hyperbaric solution is denser than CSF and flows with gravity to the dependent areas of the spine, which in a supine patient is usually the upper thoracic region.\n\nWhy the Correct Answer Wins: The patient is supine, and the supplied source states that hyperbaric local anesthetics are denser than CSF and flow with gravity to the dependent areas of the spine, usually the upper thoracic region in supine patients. Option A names exactly that dependent region for this position.\n\nThe Trap Identified: A learner may assume a hyperbaric solution always sinks to the sacral nerve roots regardless of position, but descent to the sacral nerves occurs when the patient remains seated after injection; in this supine patient the dependent region is the upper thoracic spine, not the sacral roots.\n\nWhy the Other Choices Are Wrong:\n- The sacral nerve roots, as in a seated saddle block: Seated patients allow a hyperbaric solution to descend to the sacral nerves, but this supine patient's dependent region is the upper thoracic spine, not the sacral roots.\n- The lumbar interspace level where the injection was placed: Because a hyperbaric solution flows with gravity to dependent areas, it does not remain confined to the lumbar level of injection in a supine patient.\n- Evenly throughout the cerebrospinal fluid of the entire neuraxis: Baricity is the ratio of CSF density to anesthetic density, and a hyperbaric solution is denser than CSF, so it gravitates rather than distributing evenly.",
+   "citation": "Clinical Anesthesia (Barash) (9th ed.), PDF pp. 126, 2837; Miller's Anesthesia (10th ed.), PDF p. 6037; Nagelhout's Nurse Anesthesia (7th ed.), PDF p. 1302",
+   "alsoSupportedBy": [],
+   "topic": "Spinal anesthesia",
+   "sourceTitle": "AI-Generated Board Review",
+   "image": null,
+   "aiGenerated": true,
+   "author": "Generator",
+   "reasoningLevel": "recall",
+   "objective": "III.I.4",
+   "stagingDraftId": "182bcf12-ca8b-4b66-88b3-d773cfb60f0c"
+  },
+  {
+   "id": "AIG-045",
+   "set": 13,
+   "type": "single",
+   "difficulty": "medium",
+   "stem": "A patient with normal renal function received a dose of low molecular weight heparin six hours ago. How long should neuraxial anesthesia be postponed after this dose?",
+   "options": [
+    "Proceed without postponement",
+    "Postpone for at least 4 hours",
+    "Postpone for at least 12 hours",
+    "Postpone for at least 24 hours"
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "The Core Concept: Anticoagulant dosing requires a minimum postponement interval before neuraxial anesthesia, and the interval differs by agent: at least 12 hours after low molecular weight heparin in patients with normal renal function, versus at least 4 hours after heparin injection.\n\nWhy the Correct Answer Wins: The patient received low molecular weight heparin and has normal renal function, so the recommended minimum interval before neuraxial anesthesia is 12 hours after the last dose; option C matches this guideline-supported delay.\n\nThe Trap Identified: Option B is plausible because 4 hours is a real guideline interval, but it applies after heparin injection, not after low molecular weight heparin; a learner who confuses the two agents' recommended postponement intervals would select 4 hours when this patient requires at least 12 hours.\n\nWhy the Other Choices Are Wrong:\n- Proceed without postponement: The guidelines state that neuraxial anesthesia should be postponed for a defined interval following heparin injection, so proceeding without postponement contradicts the recommended waiting period after an anticoagulant dose.\n- Postpone for at least 4 hours: A minimum of 4 hours after heparin injection is the recommended interval, but this patient received low molecular weight heparin, for which the recommended interval is at least 12 hours, so 4 hours is insufficient for this case.\n- Postpone for at least 24 hours: The recommended delay after the last low molecular weight heparin dose is 12 hours in patients with normal renal function, with a longer interval indicated for renal dysfunction, so 24 hours exceeds the interval supported for this patient.",
+   "citation": "Nagelhout's Nurse Anesthesia (7th ed.), PDF p. 1295; Stoelting's Pharmacology and Physiology (Flood) (6th ed.), PDF p. 2042",
+   "alsoSupportedBy": [],
+   "topic": "Neuraxial complications",
+   "sourceTitle": "AI-Generated Board Review",
+   "image": null,
+   "aiGenerated": true,
+   "author": "Generator",
+   "reasoningLevel": "recall",
+   "objective": "III.I.4",
+   "stagingDraftId": "c1696259-9c60-40ba-a05c-f4efe78ea913"
+  },
+  {
+   "id": "AIG-046",
+   "set": 13,
+   "type": "single",
+   "difficulty": "medium",
+   "stem": "A hemodynamically fragile patient requires neuraxial anesthesia for a lower abdominal operation. Which neuraxial technique is the best choice for this patient?",
+   "options": [
+    "Caudal anesthesia",
+    "Epidural anesthesia",
+    "Spinal anesthesia",
+    "Combined spinal-epidural anesthesia"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "The Core Concept: Selecting a neuraxial anesthetic technique based on onset characteristics: epidural anesthesia has a slower onset that may be helpful when caring for hemodynamically fragile patients, whereas spinal anesthesia provides a rapid onset of dense sensory block that is often best for surgeries of known duration.\n\nWhy the Correct Answer Wins: The supplied passage states that epidural anesthesia is slower in onset, which may be helpful when caring for hemodynamically fragile patients, and this patient is hemodynamically fragile. Subarachnoid anesthesia has a rapid onset of dense sensory block and is often the best choice for surgeries of known duration, a benefit tied to a short known surgical duration rather than to hemodynamic fragility. CSE anesthesia combines the rapid onset and density of spinal anesthesia with the flexibility of continuous epidural anesthesia, and its intrathecal component provides rapid anesthesia, so the gradual-onset characteristic the evidence links to hemodynamically fragile patients belongs to epidural anesthesia rather than to the CSE intrathecal component. In adults, the caudal approach requires approximately twice the lumbar epidural dose for a similar block and its spread is variable, while the gradual-onset benefit for hemodynamically fragile patients is stated for epidural anesthesia.\n\nThe Trap Identified: A learner may overvalue the rapid onset of dense spinal block for a lower abdominal case and overlook that the slower onset of epidural anesthesia is the feature that helps when caring for hemodynamically fragile patients.\n\nWhy the Other Choices Are Wrong:\n- Caudal anesthesia: In adults, approximately twice the lumbar epidural dose is required to achieve a similar block with the caudal approach, and the spread is variable, while the supplied passage ties the slower onset helpful for hemodynamically fragile patients to epidural anesthesia.\n- Spinal anesthesia: Subarachnoid anesthesia has a rapid onset of dense sensory block and is often the best choice for surgeries of known duration, while the slower onset of epidural anesthesia is the characteristic the supplied passage links to caring for hemodynamically fragile patients.\n- Combined spinal-epidural anesthesia: CSE anesthesia combines the rapid onset and density of spinal anesthesia with the flexibility of continuous epidural anesthesia, and its intrathecal component provides rapid anesthesia, whereas the slower onset helpful for hemodynamically fragile patients is a stated characteristic of epidural anesthesia.",
+   "citation": "Anesthesiologist's Manual of Surgical Procedures (Jaffe) (6th ed.), PDF pp. 1686, 1698; Clinical Anesthesia (Barash) (9th ed.), PDF pp. 2570, 2836, 3496; Miller's Anesthesia (10th ed.), PDF p. 6093",
+   "alsoSupportedBy": [],
+   "topic": "Epidural anesthesia",
+   "sourceTitle": "AI-Generated Board Review",
+   "image": null,
+   "aiGenerated": true,
+   "author": "Generator",
+   "reasoningLevel": "application",
+   "objective": "III.I.4",
+   "stagingDraftId": "0e61df11-dd5a-46a3-bbe4-6acbb36e65a2"
+  },
+  {
+   "id": "AIG-047",
+   "set": 13,
+   "type": "single",
+   "difficulty": "medium",
+   "stem": "Minutes after an epidural bolus, a laboring patient becomes apneic, loses consciousness, and is severely hypotensive. Which neuraxial complication best explains this patient's findings?",
+   "options": [
+    "Total spinal block",
+    "Local anesthetic systemic toxicity",
+    "Epidural hematoma",
+    "Direct spinal cord injury"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "The Core Concept: A total spinal block results from excessive cephalic spread of local anesthetic in the CSF, producing severe respiratory and cardiac compromise, and can occur from inadvertent intrathecal spread of epidural drug.\n\nWhy the Correct Answer Wins: Apnea, unconsciousness, and severe hypotension minutes after an epidural bolus match a total spinal block from inadvertent intrathecal spread with cephalic CSF spread of the anesthetic. Local anesthetic systemic toxicity presents with CNS signs such as seizure and loss of consciousness rather than this neuraxial pattern; epidural hematoma is associated with coagulopathy or anticoagulation and features such as radicular back pain, prolonged blockade, and bladder or bowel dysfunction; and direct spinal cord injury has been described with pain on injection during needle placement, which this patient did not report.\n\nThe Trap Identified: A learner who believes apnea and hypotension after an epidural bolus mean the local anesthetic was absorbed into the systemic circulation will select local anesthetic systemic toxicity, expecting its CNS signs such as seizure or loss of consciousness to explain the findings, when the immediate apnea and hypotension after a neuraxial bolus instead reflect cephalic spread of drug in the CSF.\n\nWhy the Other Choices Are Wrong:\n- Local anesthetic systemic toxicity: Local anesthetic systemic toxicity presents with CNS signs such as seizure and loss of consciousness. This patient's apnea and hypotension immediately after an epidural bolus reflect cephalic neuroaxial spread rather than systemic toxicity.\n- Epidural hematoma: Epidural hematoma results from bleeding within the vertebral canal that can compress the spinal cord, and features commonly associated with it include radicular back pain, prolonged blockade longer than the expected duration of the neuraxial technique, and bladder or bowel dysfunction; coagulopathy and anticoagulation use are risk factors. This patient's immediate apnea, unconsciousness, and hypotension after a bolus instead match excessive cephalic spread of local anesthetic in the CSF.\n- Direct spinal cord injury: Direct spinal cord injury from a neuraxial needle has been described with pain on injection. This patient had no pain on injection; her findings arose minutes after the bolus from cephalic spread of anesthetic in the CSF.",
+   "citation": "Miller's Anesthesia (10th ed.), PDF pp. 3744, 6100, 8824, 8826; Nagelhout's Nurse Anesthesia (7th ed.), PDF p. 164",
+   "alsoSupportedBy": [],
+   "topic": "Neuraxial complications",
+   "sourceTitle": "AI-Generated Board Review",
+   "image": null,
+   "aiGenerated": true,
+   "author": "Generator",
+   "reasoningLevel": "application",
+   "objective": "III.I.4",
+   "stagingDraftId": "fd6c3cca-e5d5-459f-8e7e-69243d30ded5"
+  },
+  {
+   "id": "AIG-048",
+   "set": 14,
+   "type": "single",
+   "difficulty": "medium",
+   "stem": "A spontaneously breathing patient has a variable extrathoracic upper airway obstruction. Which flow-volume loop pattern is expected?",
+   "options": [
+    "Inspiratory flow limitation with preserved expiratory flow",
+    "Expiratory flow limitation with preserved inspiratory flow",
+    "Flow limitation during both inspiration and expiration",
+    "Preserved inspiratory and expiratory flow with reduced lung volumes"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "The Core Concept: During spontaneous breathing, a variable extrathoracic upper airway obstruction is compressed by negative intratracheal pressure during inspiration and pushed open as intratracheal pressure rises during expiration, producing inspiratory flow limitation with a plateau on the inspiratory limb while expiratory flow is relatively preserved.\n\nWhy the Correct Answer Wins: A variable extrathoracic obstruction is subjected to negative intratracheal pressure during inspiration and is compressed, and an extrathoracic obstruction that causes airway compression and decreased inspiratory flow produces an inspiratory flow pattern that is abnormally affected; with a variable extrathoracic lesion the flow-volume loop shows flow limitation and a plateau on inspiration, while the reverse occurs with variable intrathoracic lesions. Option A states exactly this inspiratory limitation with preserved expiratory flow.\n\nThe Trap Identified: Option B is the most plausible error: a learner who confuses the phase of flow limitation attributes the variable intrathoracic pattern of expiratory limitation with preserved inspiratory flow to this extrathoracic lesion, reversing the pressure relationships that actually determine the loop.\n\nWhy the Other Choices Are Wrong:\n- Expiratory flow limitation with preserved inspiratory flow: Expiratory flow limitation with preserved inspiratory flow characterizes a variable intrathoracic obstruction, which is stented open by negative pleural pressure during inspiration and compressed as intrathoracic pressure rises during expiration; this is the reverse of the extrathoracic case described.\n- Flow limitation during both inspiration and expiration: Flattening of both limbs defines a fixed obstruction, which can be intra- or extrathoracic; the stem specifies a variable extrathoracic lesion, whose caliber changes with the respiratory phase rather than staying fixed.\n- Preserved inspiratory and expiratory flow with reduced lung volumes: Reduced lung volumes with preserved flows describe a restrictive pattern, not airway obstruction; in significant extrathoracic airway obstruction the inspiratory capacity is decreased and inspiratory flow is limited, so flows are not preserved.",
+   "citation": "Stoelting's Anesthesia and Co-Existing Disease (8th ed.), PDF p. 32; Anesthesiologist's Manual of Surgical Procedures (Jaffe) (6th ed.), PDF pp. 738, 739; Clinical Anesthesia (Barash) (9th ed.), PDF p. 1133; Nagelhout's Nurse Anesthesia (7th ed.), PDF p. 749",
+   "alsoSupportedBy": [],
+   "topic": "Surgical and diagnostic anesthesia, including management of complications",
+   "sourceTitle": "AI-Generated Board Review",
+   "image": null,
+   "aiGenerated": true,
+   "author": "Generator",
+   "reasoningLevel": "application",
+   "objective": "IV.A.2",
+   "stagingDraftId": "a9bd4d80-c00d-4f93-9441-05b727c60dca"
+  },
+  {
+   "id": "AIG-049",
+   "set": 14,
+   "type": "single",
+   "difficulty": "medium",
+   "stem": "A spontaneously breathing patient has a variable obstruction in the extrathoracic upper airway. During which phase of spontaneous respiration does the obstruction worsen?",
+   "options": [
+    "Worsens during inspiration",
+    "Worsens during expiration",
+    "Worsens equally during both phases",
+    "Remains unchanged across the respiratory cycle"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "The Core Concept: A variable airway obstruction changes severity with the phase of spontaneous respiration, and the phase in which it worsens identifies its location: extrathoracic lesions narrow during inspiration, intrathoracic lesions narrow during expiration.\n\nWhy the Correct Answer Wins: During spontaneous inspiration, luminal pressure in the extrathoracic airways falls below atmospheric pressure, so a variable extrathoracic obstruction is compressed and worsens; during expiration, rising intratracheal pressure pushes it open. This patient's obstruction is extrathoracic, so it worsens during inspiration.\n\nThe Trap Identified: A learner who believes airway obstruction always worsens during expiration because intrathoracic pressure rises then would select it, but that expiratory compression applies to intrathoracic lesions; this extrathoracic obstruction is instead pushed open during expiration and compressed during inspiration.\n\nWhy the Other Choices Are Wrong:\n- Worsens during expiration: Compression during expiration occurs when intrathoracic pressure rises against an intrathoracic obstruction, which does not match this patient's extrathoracic lesion; the extrathoracic obstruction is instead pushed open as intratracheal pressure rises during expiration.\n- Worsens equally during both phases: Equal worsening in both phases describes a fixed obstruction, which affects inspiratory and expiratory flow alike; this patient's obstruction is variable and extrathoracic, so its severity changes with the phase of respiration.\n- Remains unchanged across the respiratory cycle: A fixed obstruction produces a constant abnormal flow pattern across the respiratory cycle, but this patient's variable extrathoracic obstruction is dynamically compressed by the negative intratracheal pressure of inspiration and therefore does change with phase.",
+   "citation": "Stoelting's Anesthesia and Co-Existing Disease (8th ed.), PDF p. 32; Miller's Anesthesia (10th ed.), PDF pp. 1260, 1261; Nagelhout's Nurse Anesthesia (7th ed.), PDF p. 749",
+   "alsoSupportedBy": [
+    "Anesthesiologist's Manual of Surgical Procedures (Jaffe), PDF p. 3005"
+   ],
+   "topic": "Surgical and diagnostic anesthesia, including management of complications",
+   "sourceTitle": "AI-Generated Board Review",
+   "image": null,
+   "aiGenerated": true,
+   "author": "Generator",
+   "reasoningLevel": "application",
+   "objective": "IV.A.2",
+   "stagingDraftId": "8c818ae7-9af7-4db9-9e83-3558b5c113b2"
+  }
+ ]
+}
