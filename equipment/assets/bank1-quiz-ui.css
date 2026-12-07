@@ -96,3 +96,17 @@ body.mbu-bank1-ui{margin:0;padding:20px;background:var(--bg);color:var(--t);font
   .mbu-bank1-ui .mbu-choice-row{gap:7px}
   .mbu-bank1-ui .controls{padding-top:10px;margin-top:10px}
 }
+/* Readable rationale (rationale-view.js) */
+#fbText .rx{white-space:normal;display:grid;gap:12px;line-height:1.5}
+#fbText .rx p{margin:0}
+#fbText .rx-verdict{font-size:1.02rem}
+#fbText .rx-ok b{color:#166534}
+#fbText .rx-miss b{color:#b91c1c}
+#fbText .rx-h{margin:0 0 4px;font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#475569}
+#fbText .rx-trap{background:#fffbeb;border-radius:6px;padding:8px 10px}
+#fbText .rx-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#fbText .rx-list li{display:flex;gap:10px;align-items:flex-start}
+#fbText .rx-l{flex:0 0 auto;min-width:1.6em;height:1.6em;border-radius:50%;background:#e2e8f0;color:#334155;font-weight:700;font-size:.85rem;display:inline-flex;align-items:center;justify-content:center}
+#fbText .rx-list b{font-weight:600}
+#fbText .rx-cite{margin:0;padding-left:1.3em;color:#475569;font-size:.9rem;display:grid;gap:2px}
+#fbText .rx-also{font-weight:600}
