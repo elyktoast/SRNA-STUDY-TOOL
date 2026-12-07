@@ -20,7 +20,8 @@ async function buildIndex(){
     {path:'equipment/final/',course:'Equipment Final Exam'},
     {path:'basic-principles/exam-1/',course:'Basic Principles'},
     {path:'basic-principles/final/',course:'Basic Principles Final Exam'},
-    {path:'pharm/clinical-pharm/',course:'Clinical Pharmacology'}
+    {path:'pharm/clinical-pharm/',course:'Clinical Pharmacology'},
+    {path:'nce/board-questions/',course:'NCE Board Questions'}
   ];
   const courseRows=await Promise.all(roots.map(async root=>{
     const exam=new URL(root.path,runtime.appRoot||location.href),manifest=await runtime.fetchJSON(new URL('banks.json',exam),{cache:'force-cache'}),sources=[],seen=new Set();

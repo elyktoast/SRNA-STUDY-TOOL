@@ -860,7 +860,7 @@ if(/images\s*:\s*[A-Za-z_$][\w$]*\s*\|\|/.test(sharedHazardsEngine))fail('Shared
  if(boot.includes('html[data-mbu-boot="loading"] body{pointer-events:none}'))fail('Legal gate is blocked by bootstrap pointer-events');
  if(!boot.includes('body>#srna-legal-gate{visibility:visible;pointer-events:auto}'))fail('Bootstrap does not keep the legal gate visible and interactive while loading');
  const courseContext=read('equipment/assets/course-context.js');
- if(!boot.includes("loadScript('course-context.js')")||!courseContext.includes("'pharm':{label:'Pharm',exam:'clinical-pharm'}")||!boot.includes("published=['equipment/','basic-principles/','pharm/']")||!boot.includes("protectedCourse=published.some"))fail('Bootstrap: explicit published-course context/protected boundary is missing');
+ if(!boot.includes("loadScript('course-context.js')")||!courseContext.includes("'pharm':{label:'Pharm',exam:'clinical-pharm'}")||!boot.includes("published=['equipment/','basic-principles/','pharm/','nce/']")||!boot.includes("protectedCourse=published.some"))fail('Bootstrap: explicit published-course context/protected boundary is missing');
  if(boot.indexOf("loadScript('course-context.js')")>boot.indexOf("loadScript('study-intelligence.js')"))fail('Bootstrap: course context must be established before shared learner-state modules initialize');
  if(!boot.includes("sessionStorage.setItem('mbu_post_auth_target',location.href)")||!boot.includes("location.replace(home)"))fail('Bootstrap: protected deep links do not preserve destination and return guests home');
  if(!boot.includes("sessionStorage.removeItem('mbu_post_auth_target')")||!boot.includes("location.replace(target)"))fail('Bootstrap: successful authentication does not safely resume the protected destination');
@@ -1115,7 +1115,7 @@ if(/images\s*:\s*[A-Za-z_$][\w$]*\s*\|\|/.test(sharedHazardsEngine))fail('Shared
   for(const token of ['courseId,examId','questionId:calId(meta.uid)','courseId:meta.courseId','examId:meta.examId','bankId:meta.bank','topic:meta.topic'])if(!intelligence.includes(token))fail('Global CAT evidence metadata missing '+token);
   const bootstrap=read('equipment/assets/build-bootstrap.js'),home=read('index.html'),migration=read('supabase/migrations/20260927041827_add_anonymous_item_calibration.sql');
   for(const course of ['equipment','basic-principles','pharm'])if(!home.includes('href="'+course+'/" data-course-link'))fail('Home is missing published course '+course);
-  if(!bootstrap.includes("loadScript('course-context.js')")||!read('equipment/assets/course-context.js').includes("'pharm':{label:'Pharm',exam:'clinical-pharm'}")||!bootstrap.includes("published=['equipment/','basic-principles/','pharm/']")||!bootstrap.includes("protectedCourse=published.some"))fail('Published courses are not uniformly account protected');
+  if(!bootstrap.includes("loadScript('course-context.js')")||!read('equipment/assets/course-context.js').includes("'pharm':{label:'Pharm',exam:'clinical-pharm'}")||!bootstrap.includes("published=['equipment/','basic-principles/','pharm/','nce/']")||!bootstrap.includes("protectedCourse=published.some"))fail('Published courses are not uniformly account protected');
   if(!migration.includes('primary key (user_id, question_id)'))fail('CAT first-attempt uniqueness must remain one contribution per user/question');
   if(!intelligence.includes('firstAttempt=attempts===0')||!intelligence.includes('if(firstAttempt)window.MBUCalibrationOutbox?.enqueue'))fail('CAT contribution must preserve the first local answer in the durable outbox');
 

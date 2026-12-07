@@ -32,7 +32,7 @@ await loadScript('auth-refresh-gate.js');
 await loadScript('supabase-sync.js');
 if(window.MBUAuthReady&&typeof window.MBUAuthReady.then==='function')await window.MBUAuthReady;
 await window.MBUCalibrationOutbox?.flushAll?.();
-const root=MBUBuild.appRoot,path=location.pathname,published=['equipment/','basic-principles/','pharm/'],protectedCourse=published.some(x=>path.startsWith(root.pathname+x));
+const root=MBUBuild.appRoot,path=location.pathname,published=['equipment/','basic-principles/','pharm/','nce/'],protectedCourse=published.some(x=>path.startsWith(root.pathname+x));
 if(protectedCourse){
 const info=window.MBUSupabase?.status?.()||{};
 if(!(info.signedIn&&info.legalAccepted===true&&info.accessStatus==='active')&&!info.recoveryMode){

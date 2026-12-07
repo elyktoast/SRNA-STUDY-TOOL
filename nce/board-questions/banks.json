@@ -1,0 +1,67 @@
+{
+  "schema": 3,
+  "course": {
+    "id": "nce",
+    "label": "NCE Board Questions"
+  },
+  "exam": {
+    "id": "board-questions",
+    "label": "Board Questions"
+  },
+  "canonicalBank": null,
+  "banks": [],
+  "studioSources": [
+    {
+      "key": "nce1",
+      "bankId": "bank1",
+      "label": "NCE Board Questions (AI-generated)",
+      "groupLabel": "NCE Board Questions",
+      "data": "questions.json",
+      "format": "canonical",
+      "count": 80,
+      "sets": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "setLabels": {
+        "1": "Domain I: Basic Sciences",
+        "2": "Domain II: Equipment, Instrumentation, and Technology",
+        "3": "Domain III: General Principles of Anesthesia",
+        "4": "Domain IV: Surgical Procedures and Special Populations"
+      },
+      "aiGenerated": true,
+      "sourceTitleContract": "NCE Board Questions"
+    }
+  ],
+  "sync": {
+    "schema": 1,
+    "mode": "local-first",
+    "studioStorageKey": "mbu_studio_nce_board_questions_v1",
+    "metadataKey": "mbu_sync_meta_v1",
+    "deviceKey": "mbu_device_id_v1",
+    "adapterApi": "MBUSync.registerAdapter(name, adapter)"
+  },
+  "sessionEnvironment": "nce-board-questions-v1",
+  "defaultBankEngine": "canonical",
+  "bankPage": "bank.html",
+  "uidNamespace": "nce-board-questions",
+  "studio": {
+    "sourceMode": "unified",
+    "label": "NCE Board Questions",
+    "topicField": "topic",
+    "emptyTopicsMeansAll": true
+  },
+  "contentTaxonomy": {
+    "topics": [
+      "Domain I: Basic Sciences",
+      "Domain II: Equipment, Instrumentation, and Technology",
+      "Domain III: General Principles of Anesthesia",
+      "Domain IV: Surgical Procedures and Special Populations"
+    ],
+    "sourceTitles": [
+      "NCE Board Questions"
+    ]
+  }
+}

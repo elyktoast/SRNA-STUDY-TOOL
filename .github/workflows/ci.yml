@@ -43,6 +43,8 @@ jobs:
         run: node scripts/test-equipment-final.mjs
       - name: Validate Basic Principles Final Exam integration
         run: node scripts/test-basic-principles-final.mjs
+      - name: Validate NCE Board Questions integration
+        run: node scripts/test-nce-board-questions.mjs
       - name: Validate question content integrity
         run: npm run test:content
       - name: Verify content revisions and learner-history isolation
