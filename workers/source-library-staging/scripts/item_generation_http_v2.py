@@ -566,7 +566,7 @@ def create_app(*, conn_factory, resolve_admin, environment, semantic_lookup_fact
                 if generation_is_busy():
                     raise GenerationBusy("Staging generation already active")
             with conn_factory() as conn:
-                prior_topic_stems, question_angle, required_level = (), None, None
+                prior_topic_stems, question_angle, required_level, recall_room = (), None, None, False
                 semantic_lookup = (semantic_lookup_factory(conn, owner, args.textbook_id)
                                    if live and not getattr(args, "resume_completed_only", False)
                                    and semantic_lookup_factory is not None else None)
@@ -577,6 +577,7 @@ def create_app(*, conn_factory, resolve_admin, environment, semantic_lookup_fact
                     semantic_lookup, prior_topic_stems = context.lookup, context.prior_stems
                     question_angle = context.angle
                     required_level = context.level
+                    recall_room = context.recall_room
                 if batch_owner is not None and getattr(args, "resume_completed_only", False):
                     result, started_at = lookup_batch_slot(conn, owner_uid=owner,
                         textbook_id=args.textbook_id, item_id=args.item_id)
@@ -591,7 +592,7 @@ def create_app(*, conn_factory, resolve_admin, environment, semantic_lookup_fact
                 else:
                     result = execute(conn, args, environment, semantic_lookup=semantic_lookup,
                                      prior_topic_stems=prior_topic_stems,
-                                     question_angle=question_angle, required_level=required_level,
+                                     question_angle=question_angle, required_level=required_level, recall_room=recall_room,
                                      hold_duplicates_before_review=batch_owner is not None)
                 if live:
                     # Persist the same generated item in the private, owner-scoped

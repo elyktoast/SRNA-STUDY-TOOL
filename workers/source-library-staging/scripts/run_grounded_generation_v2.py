@@ -112,7 +112,7 @@ def _cited_passage_ids(item):
 
 
 def execute(conn, args, environ=None, *, semantic_lookup=None, prior_topic_stems=(), question_angle=None,
-            required_level=None,
+            required_level=None, recall_room=False,
             hold_duplicates_before_review=False, external_candidate=None, external_author=None):
     """external_candidate: a finished MC question written outside the tool (for
     example by Claude in chat). It is screened by every check, never rewritten
@@ -385,7 +385,8 @@ def execute(conn, args, environ=None, *, semantic_lookup=None, prior_topic_stems
             def editorial_once():
                 return editorial(item, lambda payload: _call_with_bounded_rate_wait(editorial_adapter, payload),
                                  counterfactual_reviewer=blind_reviewer, selected_topic=args.topic,
-                                 weak_solver=weak_solver, auditor=auditor, required_level=required_level)
+                                 weak_solver=weak_solver, auditor=auditor, required_level=required_level,
+                                 recall_room=recall_room)
             reports = {"editorial_quality": (confirm_editorial(editorial_once(), editorial_once)
                                              if env.get("AI_CONFIRM_FLAGS_OPT_IN") == "true" else editorial_once()),
                        "options_only": options_only(item, lambda payload: _call_with_bounded_rate_wait(reviewer_adapter, payload),

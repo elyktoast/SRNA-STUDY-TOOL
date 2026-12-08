@@ -273,7 +273,7 @@ def level_issue(required_level, audit_level):
 
 
 def editorial(item, reviewer, *, counterfactual_reviewer=None, selected_topic=None, weak_solver=None, auditor=None,
-              required_level=None):
+              required_level=None, recall_room=False):
     report = _editorial(item, reviewer, counterfactual_reviewer=counterfactual_reviewer,
                         selected_topic=selected_topic, weak_solver=weak_solver)
     if auditor is None:
@@ -293,7 +293,18 @@ def editorial(item, reviewer, *, counterfactual_reviewer=None, selected_topic=No
                                   "answered_correctly": True, "kept_by_audit_difficulty": result["difficulty"]}}
         if not issues and report["status"] == "flag":
             report["status"] = "pass"
-    level = level_issue(required_level, result.get("reasoning_level"))
+    # Kyle wants about a third recall. An easy question the quick model solves is a
+    # sound recall question: while the batch still has room for recall it is
+    # accepted and counted as recall instead of being held as too easy.
+    if recall_room and any(i.get("rule_id") == "R-1.4" for i in report["issues"]):
+        issues = [i for i in report["issues"] if i.get("rule_id") != "R-1.4"]
+        report = {**report, "issues": issues, "counted_as": "recall",
+                  "checks": {**report.get("checks", {}), "too_easy": "pass"},
+                  "weak_solver": {**report.get("weak_solver", {}), "status": "pass",
+                                  "answered_correctly": True, "kept_as_recall": True}}
+        if not issues and report["status"] == "flag":
+            report["status"] = "pass"
+    level = level_issue(required_level, "recall" if report.get("counted_as") == "recall" else result.get("reasoning_level"))
     if level is not None:
         report = {**report, "issues": report["issues"] + [level], "status": "flag"}
     if result["status"] == "flag":

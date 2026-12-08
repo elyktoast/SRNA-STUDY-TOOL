@@ -159,14 +159,15 @@ def enforced_level(levels, planned):
 class BatchContext(tuple):
     __slots__ = ()
 
-    def __new__(cls, lookup, prior_stems=(), repeat_index=0, task=None, level=None):
-        return super().__new__(cls, (lookup, tuple(prior_stems), repeat_index, task, level))
+    def __new__(cls, lookup, prior_stems=(), repeat_index=0, task=None, level=None, recall_room=False):
+        return super().__new__(cls, (lookup, tuple(prior_stems), repeat_index, task, level, recall_room))
 
     lookup = property(lambda self: self[0])
     prior_stems = property(lambda self: self[1])
     repeat_index = property(lambda self: self[2])
     task = property(lambda self: self[3])
     level = property(lambda self: self[4])
+    recall_room = property(lambda self: self[5])
 
     @property
     def angle(self):
@@ -187,8 +188,9 @@ def batch_draft_context(lookup, conn, owner, ids, secret, *, topic):
                 select id::text, question_json->>'item_id', question_json->>'stem', topic, status,
                    (select string_agg(o->>'text', ' | ') from jsonb_array_elements(question_json->'options') o
                      where question_json->'key' ? (o->>'id')),
-                   coalesce(screening_json->'stages'->'editorial_quality'->'audit'->>'reasoning_level',
-                            question_json->>'reasoning_level')
+                   case when screening_json->'stages'->'editorial_quality'->>'counted_as' = 'recall' then 'recall'
+                        else coalesce(screening_json->'stages'->'editorial_quality'->'audit'->>'reasoning_level',
+                            question_json->>'reasoning_level') end
                 from source_library_staging.generated_question_drafts_v2
                 where owner_uid=%s::uuid and id=any(%s::uuid[])
             """, (owner, ids))
@@ -200,8 +202,9 @@ def batch_draft_context(lookup, conn, owner, ids, secret, *, topic):
             select id::text, question_json->>'item_id', question_json->>'stem', topic, status,
                    (select string_agg(o->>'text', ' | ') from jsonb_array_elements(question_json->'options') o
                      where question_json->'key' ? (o->>'id')),
-                   coalesce(screening_json->'stages'->'editorial_quality'->'audit'->>'reasoning_level',
-                            question_json->>'reasoning_level')
+                   case when screening_json->'stages'->'editorial_quality'->>'counted_as' = 'recall' then 'recall'
+                        else coalesce(screening_json->'stages'->'editorial_quality'->'audit'->>'reasoning_level',
+                            question_json->>'reasoning_level') end
             from source_library_staging.generated_question_drafts_v2
             where owner_uid=%s::uuid and status='approved_for_bank' and question_format='MC'
               and not (id=any(%s::uuid[]))
@@ -213,8 +216,9 @@ def batch_draft_context(lookup, conn, owner, ids, secret, *, topic):
     levels = [row[6] for row in rows if row[4] == "approved_for_bank" and len(row) > 6]
     planned, task = plan_question_task(levels, len(rows))
     level = enforced_level(levels, planned)
+    room = not levels or sum(x == "recall" for x in levels) / len(levels) < RECALL_CEILING
     if not rows and not bank:
-        return BatchContext(lookup, task=task, level=level)
+        return BatchContext(lookup, task=task, level=level, recall_room=room)
     by_id = {row[0]: (row[2], row[3]) for row in rows}
     # The signed request orders drafts by queue slot. Bound the context sent
     # to the author. Held drafts still steer the author away from repeats.
@@ -240,4 +244,4 @@ def batch_draft_context(lookup, conn, owner, ids, secret, *, topic):
                **({"answer_text": answers[item_id]} if answers.get(item_id) else {})}
               for item_id, stem in prior),
         ]}
-    return BatchContext(compare, tuple(recent_stems), repeat_index, task, level)
+    return BatchContext(compare, tuple(recent_stems), repeat_index, task, level, room)

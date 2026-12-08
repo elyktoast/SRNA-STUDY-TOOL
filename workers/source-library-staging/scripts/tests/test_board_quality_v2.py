@@ -369,5 +369,24 @@ class EnforcedLevelTests(unittest.TestCase):
         self.assertIsNone(enforced_level(["recall", "recall"], "recall"))
 
 
+class RecallRoomTests(unittest.TestCase):
+    def test_easy_question_counts_as_recall_while_there_is_room(self):
+        import item_board_quality_v2 as q
+        base = {"status": "flag", "issues": [{"rule_id": "R-1.4", "field": "stem", "message": "Too easy"}],
+                "checks": {}, "weak_solver": {}}
+        audit = {"status": "pass", "issues": [], "difficulty": 3, "reasoning_level": "application"}
+        orig_editorial, orig_audit = q._editorial, q.audit
+        q._editorial = lambda *a, **k: dict(base)
+        q.audit = lambda item, auditor: audit
+        try:
+            kept = q.editorial({}, None, auditor=object(), recall_room=True)
+            held = q.editorial({}, None, auditor=object(), recall_room=False)
+        finally:
+            q._editorial, q.audit = orig_editorial, orig_audit
+        self.assertEqual((kept["status"], kept["counted_as"]), ("pass", "recall"))
+        self.assertTrue(kept["weak_solver"]["kept_as_recall"])
+        self.assertEqual(held["status"], "flag")
+
+
 if __name__ == "__main__":
     unittest.main()
