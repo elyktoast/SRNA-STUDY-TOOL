@@ -60,6 +60,37 @@ def malformed_text_issues(item):
     return issues
 
 
+_ECHO_STOP = frozenset("""
+which what when where while with without from into onto that this these those there their patient patients
+following during after before most best first likely next should would could being been have has does
+about under over between other than then most more less least each every such only also because
+""".split())
+
+
+def _echo_words(text):
+    return {w[:-1] if w.endswith("s") and not w.endswith(("ss", "us", "is")) and len(w) > 5 else w
+            for w in re.findall(r"[a-z][a-z-]{3,}", str(text).lower()) if w not in _ECHO_STOP}
+
+
+def stem_echo_issues(item):
+    """R-4.4: a choice that repeats stem words no other choice shares can be picked
+    without the tested knowledge (a video laryngoscope question answered 'on the
+    video monitor'). Flags the key when it alone echoes two or more stem words."""
+    options = item.get("options") or []
+    key = set(item.get("key") or [])
+    if item.get("format") != "MC" or len(key) != 1 or len(options) < 3:
+        return []
+    stem = _echo_words(item.get("stem", ""))
+    words = {o.get("id"): _echo_words(o.get("text", "")) & stem for o in options if isinstance(o, dict)}
+    keyed = next(iter(key))
+    others = set().union(*(w for oid, w in words.items() if oid != keyed)) if len(words) > 1 else set()
+    echoed = sorted(words.get(keyed, set()) - others)
+    if len(echoed) >= 2:
+        return [{"rule_id": "R-4.4", "field": "options",
+                 "message": "Only the answer repeats stem words (" + ", ".join(echoed) + "); reword so the stem does not point to it"}]
+    return []
+
+
 def check(item, source_texts=()):
     from item_board_quality_v2 import canonical_counterfactual, counterfactual_parts, counterfactual_edit_issues, obsolete_issues
     issues = obsolete_issues(item)
@@ -69,6 +100,7 @@ def check(item, source_texts=()):
     if not isinstance(options, list) or not all(isinstance(o, dict) and isinstance(o.get("text"), str) for o in options):
         return [{"rule_id": "R-15", "message": "Options malformed"}]
     issues.extend(malformed_text_issues(item))
+    issues.extend(stem_echo_issues(item))
     if re.search(r"\b(?:described|stated|mentioned|shown)\s+in\s+(?:the\s+)?(?:source|passage|excerpt|textbook)\b|\baccording to (?:the )?(?:source|passage|excerpt|textbook)\b",
                  str(item.get("stem", "")), re.I):
         issues.append({"rule_id":"R-4.2", "field":"stem", "message":"Question must stand alone without referring the learner to an unspecified source passage"})

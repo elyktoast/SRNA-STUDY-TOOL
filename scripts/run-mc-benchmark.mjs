@@ -75,3 +75,10 @@ console.log('Summary',JSON.stringify({id:snap?.id,status:snap?.status,reason:sna
 console.log('Coverage',JSON.stringify(snap?.coverage?.topics));
 const reasons={};for(const i of snap?.items||[])if(i.status!=='ready'&&i.reason)reasons[i.status+': '+i.reason]=(reasons[i.status+': '+i.reason]||0)+1;
 console.log('Reasons',JSON.stringify(Object.entries(reasons).sort((a,b)=>b[1]-a[1])));
+// Goals done-when measures for this batch window, from the drafts it saved.
+const starts=(snap?.items||[]).map(i=>i.startedAt).filter(Number.isFinite);
+const since=process.env.SRNA_BENCH_SINCE||(starts.length?new Date(Math.min(...starts)-60000).toISOString():'');
+if(since){
+ const rep=await post('/generation/screen-external',{mode:'batch_report',since}).catch(e=>({error:String(e.message||e)}));
+ console.log('Report',JSON.stringify(rep?.screened?.[0]??rep));
+}

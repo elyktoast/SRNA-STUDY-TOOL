@@ -188,10 +188,15 @@ def create_app(*, conn_factory, resolve_admin, environment, semantic_lookup_fact
             try:
                 length = int(environ.get("CONTENT_LENGTH", "0"))
                 data = json.loads(environ["wsgi.input"].read(length)) if 0 < length <= 256 else {}
-                if not isinstance(data, dict) or not data.keys() <= {"limit", "mode"} \
-                        or data.get("mode", "screen") not in ("screen", "recheck_cross_book", "corroborate_approved", "repeat_calibration", "repeat_sweep", "fixed_test_set"):
+                if not isinstance(data, dict) or not data.keys() <= {"limit", "mode", "since"} \
+                        or data.get("mode", "screen") not in ("screen", "recheck_cross_book", "corroborate_approved", "repeat_calibration", "repeat_sweep", "fixed_test_set", "batch_report"):
                     raise ValueError("Invalid screening request")
                 from screen_external_submissions_v2 import screen_pending, recheck_cross_book
+                if data.get("mode") == "batch_report":
+                    from batch_report_v2 import batch_report
+                    with conn_factory() as conn:
+                        result = batch_report(conn, owner, data.get("since"))
+                    return respond("200 OK", {"screened": [result], "published": False})
                 if data.get("mode") == "repeat_calibration":
                     # Read-only: similarity of same-answer pairs among approved drafts.
                     import json as _json, os as _os

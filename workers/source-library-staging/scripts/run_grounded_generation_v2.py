@@ -511,6 +511,9 @@ def execute(conn, args, environ=None, *, semantic_lookup=None, prior_topic_stems
                     lambda model: make_adapter(endpoint=endpoint, api_key=env.get("AI_PROVIDER_API_KEY", ""),
                                                model=model, transport=transport, owner_opt_in=True, staging=True))
         from item_board_quality_v2 import stamp_checks
+        if question_angle and isinstance(result.get("screening"), dict):
+            # The batch-planned task, for the type mix in the done-when report.
+            result["screening"]["question_task"] = question_angle[:200]
         result["item"] = stamp_checks(result["item"], result["screening"])
         save_payload = {"textbook_id": args.textbook_id, "topic": args.topic,
                         "mode": args.mode, "format": args.format,
