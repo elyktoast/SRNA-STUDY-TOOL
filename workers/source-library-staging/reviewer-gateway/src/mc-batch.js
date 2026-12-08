@@ -64,23 +64,26 @@ export function newSlot(request, focus, weight) {
   ...(weight > 1 ? {weight} : {})};
 }
 
-// Goals step 4: a topic stops taking replacement attempts after missLimit
-// finished attempts that were not accepted, or after evidenceLimit attempts
-// that found no textbook evidence (more tries will not find any). The budget
-// is about 4 attempts per accepted question.
+// Goals step 4: a topic stops taking replacement attempts once it has missed
+// missLimit times per question it got accepted plus one (a topic that keeps
+// producing stays open, a dead one closes after 4), or after evidenceLimit
+// attempts that found no textbook evidence. The budget is about 4 attempts per
+// accepted question.
 export const missLimit = 4, evidenceLimit = 2;
 const providerTrouble = item => item.reason === 'review_provider_unavailable' ||
  /^generation_provider_unavailable/.test(item.reason || '');
 export function closedFocuses(batch) {
- const count = batch.initialJobCount, misses = Array(count).fill(0), noEvidence = Array(count).fill(0);
+ const count = batch.initialJobCount, misses = Array(count).fill(0), noEvidence = Array(count).fill(0),
+  accepted = Array(count).fill(0);
  batch.items.forEach((item,index) => {
   const focus = Number.isInteger(item.focus) ? item.focus : index;
   if (focus < 0 || focus >= count || providerTrouble(item)) return;
-  if ((item.status === 'held' || item.status === 'failed') && item.accepted !== true) misses[focus]++;
+  if (item.accepted === true) accepted[focus]++;
+  else if (item.status === 'held' || item.status === 'failed') misses[focus]++;
   if (/NO_INDEXED_EVIDENCE/.test(item.reason || '')) noEvidence[focus]++;
  });
  return new Set(Array.from({length:count},(_,focus) => focus)
-  .filter(focus => misses[focus] >= missLimit || noEvidence[focus] >= evidenceLimit));
+  .filter(focus => misses[focus] >= missLimit * (accepted[focus] + 1) || noEvidence[focus] >= evidenceLimit));
 }
 
 // A focus whose drafts were flagged as duplicates twice has likely run out of

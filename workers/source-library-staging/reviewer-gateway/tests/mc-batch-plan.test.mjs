@@ -156,3 +156,10 @@ test('bold or highlighted topics (weight 2) may take twice the share', () => {
  assert.equal(focusCap(state,0),2 * focusCap(state,1));
  assert.equal(prepare({id:'6dc0b6a4-f536-44d3-aef8-a52e3ef9726d',count:25,confirm:true,jobs:[{...job('x'),weight:5}]}),null);
 });
+
+test('a topic that keeps producing keeps its retries', () => {
+ const items = [...Array.from({length:missLimit},() => [0,{status:'held'}]), [0,{status:'ready',accepted:true}]];
+ assert.equal(closedFocuses(batch(['a','b'],items)).has(0),false);
+ const more = [...items, ...Array.from({length:missLimit},() => [0,{status:'held'}])];
+ assert.equal(closedFocuses(batch(['a','b'],more)).has(0),true);
+});
