@@ -170,7 +170,11 @@ def main(argv):
     with psycopg.connect(os.environ["STAGING_DATABASE_URL"]) as conn, conn.cursor() as cur:
         cur.execute(SQL, (OWNER, since))
         rows = cur.fetchall()
-        data = bank(rows, title)
+        # Questions the class answers below chance are pulled until checked; see class_signals_v2.
+        from class_signals_v2 import fetch, pulls
+        signals = fetch(conn)
+        data = bank(rows, title, skip={**repeats(), **pulls(signals, [r[0] for r in rows])})
+        data["meta"]["class_signals"] = signals
     if "--audit" in argv:
         # Every approved draft, kept or not, with the raw question for review and repair.
         from item_text_checks import rationale_voice_issues
