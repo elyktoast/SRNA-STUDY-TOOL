@@ -258,7 +258,22 @@ def weak_solve_issues(item, weak_solver):
     return [], {"status": "pass", "answered_correctly": False}
 
 
-def editorial(item, reviewer, *, counterfactual_reviewer=None, selected_topic=None, weak_solver=None, auditor=None):
+LEVEL_RULE = "R-1.3"
+
+
+def level_issue(required_level, audit_level):
+    """Goals step 6: a batch slot planned as application must not come back as recall.
+    The issue goes to the one source-backed repair (the hardening step)."""
+    if required_level == "application" and audit_level == "recall":
+        return {"rule_id": LEVEL_RULE, "field": "stem",
+                "message": ("This question was planned as application but tests recall. Harden it: put the fact "
+                            "into a brief clinical case so the student must interpret a finding, choose an action "
+                            "or predict a consequence, using only facts the excerpts state.")}
+    return None
+
+
+def editorial(item, reviewer, *, counterfactual_reviewer=None, selected_topic=None, weak_solver=None, auditor=None,
+              required_level=None):
     report = _editorial(item, reviewer, counterfactual_reviewer=counterfactual_reviewer,
                         selected_topic=selected_topic, weak_solver=weak_solver)
     if auditor is None:
@@ -278,6 +293,9 @@ def editorial(item, reviewer, *, counterfactual_reviewer=None, selected_topic=No
                                   "answered_correctly": True, "kept_by_audit_difficulty": result["difficulty"]}}
         if not issues and report["status"] == "flag":
             report["status"] = "pass"
+    level = level_issue(required_level, result.get("reasoning_level"))
+    if level is not None:
+        report = {**report, "issues": report["issues"] + [level], "status": "flag"}
     if result["status"] == "flag":
         report["issues"] = report["issues"] + result["issues"]
         report["status"] = "flag"

@@ -141,13 +141,14 @@ def plan_question_task(levels, attempts):
 class BatchContext(tuple):
     __slots__ = ()
 
-    def __new__(cls, lookup, prior_stems=(), repeat_index=0, task=None):
-        return super().__new__(cls, (lookup, tuple(prior_stems), repeat_index, task))
+    def __new__(cls, lookup, prior_stems=(), repeat_index=0, task=None, level=None):
+        return super().__new__(cls, (lookup, tuple(prior_stems), repeat_index, task, level))
 
     lookup = property(lambda self: self[0])
     prior_stems = property(lambda self: self[1])
     repeat_index = property(lambda self: self[2])
     task = property(lambda self: self[3])
+    level = property(lambda self: self[4])
 
     @property
     def angle(self):
@@ -192,9 +193,9 @@ def batch_draft_context(lookup, conn, owner, ids, secret, *, topic):
     if {row[0] for row in rows} != set(ids) or any(not row[1] or not row[2] for row in rows + bank):
         raise ValueError("Batch draft comparison unavailable")
     levels = [row[6] for row in rows if row[4] == "approved_for_bank" and len(row) > 6]
-    _, task = plan_question_task(levels, len(rows))
+    level, task = plan_question_task(levels, len(rows))
     if not rows and not bank:
-        return BatchContext(lookup, task=task)
+        return BatchContext(lookup, task=task, level=level)
     by_id = {row[0]: (row[2], row[3]) for row in rows}
     # The signed request orders drafts by queue slot. Bound the context sent
     # to the author. Held drafts still steer the author away from repeats.
@@ -220,4 +221,4 @@ def batch_draft_context(lookup, conn, owner, ids, secret, *, topic):
                **({"answer_text": answers[item_id]} if answers.get(item_id) else {})}
               for item_id, stem in prior),
         ]}
-    return BatchContext(compare, tuple(recent_stems), repeat_index, task)
+    return BatchContext(compare, tuple(recent_stems), repeat_index, task, level)

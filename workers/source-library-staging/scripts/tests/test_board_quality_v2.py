@@ -346,4 +346,15 @@ class BoardQualityTests(unittest.TestCase):
         self.assertFalse(result["can_publish"])
 
 
+class LevelRequirementTests(unittest.TestCase):
+    def test_application_slot_rated_recall_goes_to_hardening(self):
+        from item_board_quality_v2 import level_issue
+        issue = level_issue("application", "recall")
+        self.assertEqual(issue["rule_id"], "R-1.3")
+        self.assertIn("clinical case", issue["message"])
+        self.assertIsNone(level_issue("application", "application"))
+        self.assertIsNone(level_issue("recall", "recall"))
+        self.assertIsNone(level_issue(None, "recall"))
+
+
 if __name__=="__main__": unittest.main()
