@@ -1,7 +1,7 @@
 {
  "meta": {
   "title": "NCE Board Questions",
-  "count": 159,
+  "count": 151,
   "sets": 4,
   "setLabels": {
    "1": "Domain I: Basic Sciences",
@@ -11,9 +11,9 @@
   },
   "aiGenerated": true,
   "note": "AI-generated questions that passed every automated check; every choice is tied to an indexed textbook passage. Not yet human-reviewed.",
-  "left_out_count": 9
+  "left_out_count": 2
  },
- "count": 159,
+ "count": 151,
  "questions": [
   {
    "id": "NCE-0710dce9",
@@ -100,34 +100,6 @@
    "stagingDraftId": "4523f213-43ed-4bce-8e97-5417b3547250"
   },
   {
-   "id": "NCE-c260915c",
-   "set": 1,
-   "type": "single",
-   "difficulty": "medium",
-   "stem": "Succinylcholine is administered to facilitate tracheal intubation. By what mechanism does this agent produce neuromuscular blockade?",
-   "options": [
-    "Sustained endplate depolarization preventing action potential generation",
-    "Competitive antagonism blocking acetylcholine receptor binding",
-    "Inhibition of acetylcholinesterase at the neuromuscular junction",
-    "Direct inhibition of muscle contractile proteins"
-   ],
-   "answer": [
-    0
-   ],
-   "explanation": "The Core Concept: Succinylcholine is a depolarizing neuromuscular blocking agent: it activates the muscle endplate like acetylcholine but is less rapidly metabolized, producing a persistent endplate depolarization that desensitizes nicotinic receptors, inactivates voltage-gated sodium channels, and increases potassium permeability, so action potential generation fails and neuromuscular block results.\n\nWhy the Correct Answer Wins: Option A directly states the supported mechanism: succinylcholine produces prolonged depolarization of the end-plate region, and the end result is failure of action potential generation and neuromuscular block. Its less rapid metabolism gives a protracted endplate depolarizing response, distinguishing it from the competitive antagonism of nondepolarizing relaxants, the enzyme inhibition of cholinesterase inhibitors, and any direct action on contractile proteins.\n\nThe Trap Identified: Option B is the most plausible distractor: a learner who conflates succinylcholine with nondepolarizing relaxants would select competitive antagonism blocking acetylcholine receptor binding. That reasoning is wrong under this stem because succinylcholine acts as an agonist that persistently depolarizes the endplate; competitive blockade of acetylcholine binding at alpha subunit sites is the mechanism of a nondepolarizing agent such as rocuronium, not of succinylcholine.\n\nWhy the Other Choices Are Wrong:\n- Competitive antagonism blocking acetylcholine receptor binding: Nondepolarizing relaxants bind to alpha subunit sites and prevent acetylcholine from binding to both sites and opening the channel; a single antagonist molecule prevents depolarization of that receptor. This competitive mechanism fits a nondepolarizing agent, not succinylcholine, which acts as an agonist producing persistent depolarization.\n- Inhibition of acetylcholinesterase at the neuromuscular junction: Cholinesterase inhibitors are used to overcome nondepolarizing blockade by sustaining cholinergic effect; they reversibly inhibit acetylcholinesterase rather than causing blockade. Succinylcholine produces block through endplate depolarization, not enzyme inhibition.\n- Direct inhibition of muscle contractile proteins: The block from succinylcholine arises at the junction: receptor desensitization, sodium channel inactivation, and increased potassium permeability lead to failure of action potential generation. Even with persistent endplate depolarization, contraction is prevented at the membrane level, not by direct inhibition of contractile proteins.",
-   "citation": "Clinical Anesthesia (Barash) (9th ed.), PDF p. 942; Miller's Anesthesia (10th ed.), PDF pp. 1171, 1199, 3214; Nagelhout's Nurse Anesthesia (7th ed.), PDF p. 970",
-   "alsoSupportedBy": [],
-   "topic": "Domain I: Basic Sciences",
-   "subtopic": "Succinylcholine",
-   "sourceTitle": "NCE Board Questions",
-   "image": null,
-   "aiGenerated": true,
-   "author": "Generator",
-   "reasoningLevel": "recall",
-   "objective": "I.C.4",
-   "stagingDraftId": "c260915c-6423-4168-b280-213fee48d476"
-  },
-  {
    "id": "NCE-3dea396f",
    "set": 1,
    "type": "single",
@@ -182,34 +154,6 @@
    "reasoningLevel": "application",
    "objective": "I.C.2",
    "stagingDraftId": "4cf9df90-2e70-4956-9f13-a1036ccb3680"
-  },
-  {
-   "id": "NCE-950483fd",
-   "set": 1,
-   "type": "single",
-   "difficulty": "medium",
-   "stem": "During induction with a highly blood-soluble inhaled anesthetic, the patient's cardiac output is increased. What is the effect on the rise of the alveolar anesthetic concentration (FA/FI) during induction?",
-   "options": [
-    "The rise of FA/FI is slowed",
-    "The rise of FA/FI is accelerated",
-    "The rise of FA/FI is largely unchanged",
-    "The maximum FA/FI is reduced"
-   ],
-   "answer": [
-    0
-   ],
-   "explanation": "The Core Concept: During induction, the rate of rise of the alveolar anesthetic concentration (FA/FI) reflects the balance between delivery of anesthetic to the alveoli and uptake of anesthetic from the alveoli into blood. Increased cardiac output increases pulmonary blood flow and thus increases uptake of a highly blood-soluble anesthetic from the alveoli into blood, which lowers Palv and slows the rise of FA/FI. Increased minute ventilation, by contrast, augments anesthetic delivery to the alveoli and accelerates the rise. The eventual maximum FA/FI depends on the drug's blood:gas solubility, not on cardiac output.\n\nWhy the Correct Answer Wins: The stem states that cardiac output is increased during induction with a highly blood-soluble agent. Initial uptake into blood increases with greater pulmonary blood flow and high blood solubility, and increased uptake slows induction by slowing the rate of rise of Palv. The extra anesthetic taken up is diverted primarily into muscle, a large-capacity compartment receiving much of the excess output, which lowers Palv. Because the agent is highly blood-soluble, the cardiac output effect on the rise is noticeable, so the rise of FA/FI is slowed (A).\n\nThe Trap Identified: A learner who confuses cardiac output with minute ventilation would select that increased pulmonary blood flow speeds the rise by augmenting anesthetic delivery, when in fact the stated condition is increased cardiac output, which increases uptake into blood, lowers Palv, and slows the rise; accelerated delivery applies only when ventilation is increased.\n\nWhy the Other Choices Are Wrong:\n- The rise of FA/FI is accelerated: The FA/FI ratio rises more rapidly when ventilation is increased, because greater ventilation augments anesthetic delivery. In this case cardiac output, not ventilation, is increased, so accelerated delivery does not apply.\n- The rise of FA/FI is largely unchanged: For the less soluble agents, changes in cardiac output do not affect the rate of rise of FA/FI to a great extent. This patient receives a highly blood-soluble agent, for which the cardiac output effect on the rise is noticeable.\n- The maximum FA/FI is reduced: The maximum FA/FI at a given inspired concentration, cardiac output, and minute ventilation depends entirely on the drug's blood:gas solubility. Increased cardiac output slows the rise but does not reduce the solubility-determined maximum.",
-   "citation": "Clinical Anesthesia (Barash) (9th ed.), PDF pp. 1391, 1396; Miller's Anesthesia (10th ed.), PDF pp. 1904, 1939",
-   "alsoSupportedBy": [],
-   "topic": "Domain I: Basic Sciences",
-   "subtopic": "Inhalation anesthetic uptake and distribution",
-   "sourceTitle": "NCE Board Questions",
-   "image": null,
-   "aiGenerated": true,
-   "author": "Generator",
-   "reasoningLevel": "application",
-   "objective": "I.C.2",
-   "stagingDraftId": "950483fd-a723-4382-b8fa-9375818f78f3"
   },
   {
    "id": "NCE-b66464d4",
@@ -1210,34 +1154,6 @@
    "stagingDraftId": "5b1c305f-241f-43b7-815f-a77a11665586"
   },
   {
-   "id": "NCE-714e6122",
-   "set": 1,
-   "type": "single",
-   "difficulty": "medium",
-   "stem": "A patient with psychomotor epilepsy undergoes temporal lobe surgery in which provoking seizures from the focus aids localization. Which barbiturate is most appropriate for this patient?",
-   "options": [
-    "Methohexital",
-    "Thiopental",
-    "Thiamylal",
-    "Phenobarbital"
-   ],
-   "answer": [
-    0
-   ],
-   "explanation": "The Core Concept: Among barbiturates, methohexital's nitrogen methyl group lowers the seizure threshold, and methohexital, but not thiopental, is effective in inducing seizure activity in patients with psychomotor epilepsy undergoing temporal lobe resection; methohexital is the only barbiturate with pharmacodynamic effects sufficiently different from thiopental and thiamylal to offer an alternative for IV induction, while phenobarbital's fifth-position phenyl group increases anticonvulsant potency.\n\nWhy the Correct Answer Wins: The patient needs a barbiturate that provokes seizures from the focus to aid intraoperative localization. Methohexital lowers the seizure threshold and is effective at inducing seizure activity in patients with psychomotor epilepsy undergoing temporal lobe resection, and it is the only barbiturate with pharmacodynamic effects sufficiently different from thiopental and thiamylal to offer an alternative for IV induction, so it meets this need among the listed barbiturates.\n\nThe Trap Identified: A learner who assumes any induction barbiturate can activate a seizure focus would select thiopental, overlooking that methohexital, but not thiopental, is effective in inducing seizure activity in patients with psychomotor epilepsy undergoing temporal lobe resection.\n\nWhy the Other Choices Are Wrong:\n- Thiopental: Methohexital, but not thiopental, is effective in inducing seizure activity in patients with psychomotor epilepsy undergoing temporal lobe resection, so thiopental does not meet this need.\n- Thiamylal: Methohexital is the only barbiturate with pharmacodynamic effects sufficiently different from thiopental and thiamylal to offer an alternative for IV induction, so thiamylal does not meet this need.\n- Phenobarbital: Phenobarbital's phenyl group at the fifth position increases anticonvulsant potency, and phenobarbital increases the seizure threshold and limits the spread of seizure activity, which opposes provoking seizures from the focus.",
-   "citation": "Stoelting's Pharmacology and Physiology (Flood) (6th ed.), PDF pp. 615, 620, 1131",
-   "alsoSupportedBy": [],
-   "topic": "Domain I: Basic Sciences",
-   "subtopic": "Intravenous induction agents",
-   "sourceTitle": "NCE Board Questions",
-   "image": null,
-   "aiGenerated": true,
-   "author": "Generator",
-   "reasoningLevel": "application",
-   "objective": "I.C.3",
-   "stagingDraftId": "714e6122-5af4-4262-a67f-c22d4319ee89"
-  },
-  {
    "id": "NCE-021e5711",
    "set": 1,
    "type": "single",
@@ -1340,7 +1256,10 @@
    ],
    "explanation": "The Core Concept: The blood-gas partition coefficient determines how much inhaled anesthetic each volume of pulmonary blood removes from alveolar gas during induction. A lower coefficient means less uptake into blood, so the alveolar concentration rises faster toward the inspired concentration and induction is more rapid. Among the listed agents, the table places desflurane lowest, nitrous oxide next, then sevoflurane, with isoflurane highest.\n\nWhy the Correct Answer Wins: The stem requests the listed agent with the lowest blood-gas partition coefficient for a rapid mask induction. The table lists desflurane with the lowest blood/gas partition coefficient of the four agents, and low blood/gas anesthetics such as nitrous oxide and desflurane achieve a lung concentration much faster than moderate-solubility agents. Desflurane therefore satisfies the requested lowest-solubility, fastest-rising selection.\n\nThe Trap Identified: a learner may select nitrous oxide because the text names it among the low blood solubility agents that achieve lung concentration quickly, without comparing the table values; the table places its blood/gas partition coefficient above desflurane's, so it is not the lowest-solubility listed agent. Option C similarly tempts through sevoflurane's low blood solubility and common mask-induction use, but its coefficient sits above both desflurane and nitrous oxide. Option D fits only the separate alternate case requesting the highest coefficient for a slow, controlled induction.\n\nWhy the Other Choices Are Wrong:\n- Nitrous oxide: Nitrous oxide has low blood solubility and rises faster than moderate-solubility agents, but the table places its blood/gas partition coefficient above desflurane's, so it is not the lowest-solubility listed agent.\n- Sevoflurane: Sevoflurane is characterized as a low blood/gas anesthetic that achieves lung concentration faster than moderate-solubility agents, yet the table shows its blood/gas partition coefficient above both desflurane and nitrous oxide, excluding it as the lowest.\n- Isoflurane: The table lists isoflurane with the highest blood/gas partition coefficient of the four agents, and the more soluble an anesthetic is in blood, the greater the capacity for each volume of blood to take up anesthetic from alveolar gases, so the alveolar concentration rises more slowly. It is therefore excluded in the original case but is the correct selection when the highest coefficient is requested.",
    "citation": "Clinical Anesthesia (Barash) (9th ed.), PDF p. 1391; Miller's Anesthesia (10th ed.), PDF pp. 1904, 1913, 1927; Nagelhout's Nurse Anesthesia (7th ed.), PDF p. 106",
-   "alsoSupportedBy": [],
+   "alsoSupportedBy": [
+    "Clinical Anesthesia (Barash), PDF p. 1403",
+    "Miller's Anesthesia, PDF p. 9918"
+   ],
    "topic": "Domain I: Basic Sciences",
    "subtopic": "Inhalation anesthetic uptake and distribution",
    "sourceTitle": "NCE Board Questions",
@@ -1406,34 +1325,6 @@
    "reasoningLevel": "application",
    "objective": "I.C.2",
    "stagingDraftId": "aec59d22-c814-40fe-8721-9e85b6a1c2c6"
-  },
-  {
-   "id": "NCE-30a20864",
-   "set": 1,
-   "type": "single",
-   "difficulty": "medium",
-   "stem": "During induction with a highly blood-soluble inhaled anesthetic, the patient has a low cardiac output. What is the effect on the rate of rise of the alveolar-to-inspired anesthetic concentration ratio?",
-   "options": [
-    "The ratio rises more rapidly.",
-    "The ratio rises more slowly.",
-    "The ratio rises at an unchanged rate.",
-    "The ratio's rise is set by fresh gas flow."
-   ],
-   "answer": [
-    0
-   ],
-   "explanation": "The Core Concept: For a highly blood-soluble inhaled anesthetic, a low cardiac output reduces uptake of anesthetic from the alveoli into pulmonary blood, so the alveolar-to-inspired concentration ratio rises more rapidly; the effect of cardiac output on this ratio is magnified for more soluble agents.\n\nWhy the Correct Answer Wins: A low cardiac output slows anesthetic uptake and increases the rate of rise of the alveolar-to-inspired ratio, and this influence of cardiac output is noticeable for the more soluble anesthetics. The stem specifies both a highly blood-soluble agent and a low cardiac output, so less anesthetic leaves the alveoli into blood and the ratio climbs faster, matching option A.\n\nThe Trap Identified: Option B is the most plausible distractor: a learner reasons that greater pulmonary blood flow carries anesthetic away from the lung to the brain faster and therefore that reduced blood flow should slow induction. That reasoning reverses the mechanism — uptake into blood increases with greater pulmonary blood flow, and increased uptake slows the rise of alveolar concentration — so under the stated low cardiac output the ratio rises more rapidly, not more slowly.\n\nWhy the Other Choices Are Wrong:\n- The ratio rises more slowly.: Uptake into blood increases with greater pulmonary blood flow, and increased uptake slows the rise of alveolar concentration. That applies to a high-output state, not to the low cardiac output described in this case.\n- The ratio rises at an unchanged rate.: Cardiac output changes produce little change in the rise of the ratio for less soluble agents, but the case specifies a highly blood-soluble anesthetic, for which the cardiac output effect is noticeable.\n- The ratio's rise is set by fresh gas flow.: The source lists cardiac output, along with solubility, minute alveolar ventilation, and inspired fraction, as a determinant of the dynamic change in the alveolar-to-inspired ratio, so the rise is not governed by fresh gas flow alone in this case.",
-   "citation": "Clinical Anesthesia (Barash) (9th ed.), PDF pp. 1391, 1395, 1396; Miller's Anesthesia (10th ed.), PDF pp. 1904, 2141",
-   "alsoSupportedBy": [],
-   "topic": "Domain I: Basic Sciences",
-   "subtopic": "Inhalation anesthetic uptake and distribution",
-   "sourceTitle": "NCE Board Questions",
-   "image": null,
-   "aiGenerated": true,
-   "author": "Generator",
-   "reasoningLevel": "application",
-   "objective": "I.C.2",
-   "stagingDraftId": "30a20864-c527-469e-ae48-52356fe46542"
   },
   {
    "id": "NCE-3f0dd9b3",
@@ -2460,37 +2351,6 @@
    "stagingDraftId": "bb99e9db-560f-4866-bea6-5ebfc9ec4cfc"
   },
   {
-   "id": "NCE-3d0ad809",
-   "set": 2,
-   "type": "single",
-   "difficulty": "medium",
-   "stem": "A patient under a nondepolarizing relaxant shows no responses to train-of-four or double-burst stimulation. Which neuromuscular monitoring test is most appropriate for this situation?",
-   "options": [
-    "Single twitch",
-    "Double-burst stimulation",
-    "Posttetanic count",
-    "Train-of-four"
-   ],
-   "answer": [
-    2
-   ],
-   "explanation": "The Core Concept: Posttetanic count is the neuromuscular monitoring test used when train-of-four and double-burst stimulation responses are absent, indicating deep blockade under a nondepolarizing relaxant.\n\nWhy the Correct Answer Wins: The patient shows no responses to train-of-four or double-burst stimulation, and the monitoring-test table states that posttetanic count is used only when train-of-four and double-burst responses are absent, making it the appropriate test for this situation.\n\nThe Trap Identified: A learner who recalls that double-burst stimulation may be easier for tactile detection of fade than train-of-four would select it, but the table designates posttetanic count for the stated situation of absent train-of-four and double-burst responses.\n\nWhy the Other Choices Are Wrong:\n- Single twitch: Single twitch is a single supramaximal stimulus that requires a baseline before drug administration and is generally used as a qualitative rather than quantitative assessment. The monitoring-test table designates posttetanic count for the situation in this patient, in which train-of-four and double-burst responses are absent.\n- Double-burst stimulation: Double-burst stimulation is similar to train-of-four, is useful during onset, maintenance, and emergence, and may be easier for tactile detection of fade than train-of-four. The stated finding in this patient is absent responses to train-of-four and double-burst stimulation, and the table designates posttetanic count for exactly that situation.\n- Train-of-four: Train-of-four reflects blockade and is useful during onset, maintenance, and emergence. The monitoring-test table designates posttetanic count for the situation in this patient, in which train-of-four and double-burst responses are absent.",
-   "citation": "Nagelhout's Nurse Anesthesia (7th ed.), PDF pp. 193, 194",
-   "alsoSupportedBy": [
-    "Clinical Anesthesia (Barash), PDF p. 1634",
-    "Clinical Anesthesia (Barash), PDF p. 1649"
-   ],
-   "topic": "Domain II: Equipment, Instrumentation, and Technology",
-   "subtopic": "Neuromuscular stimulation patterns",
-   "sourceTitle": "NCE Board Questions",
-   "image": null,
-   "aiGenerated": true,
-   "author": "Generator",
-   "reasoningLevel": "recall",
-   "objective": "II.C.4",
-   "stagingDraftId": "3d0ad809-eb3a-48ad-8918-5d8eb9edca88"
-  },
-  {
    "id": "NCE-ca1238f5",
    "set": 2,
    "type": "single",
@@ -2844,69 +2704,6 @@
    "reasoningLevel": "application",
    "objective": "II.C.4",
    "stagingDraftId": "1ef9490e-2834-4102-8f4a-9ef58e066fd1"
-  },
-  {
-   "id": "NCE-1b2c0e3b",
-   "set": 2,
-   "type": "single",
-   "difficulty": "medium",
-   "stem": "A nondepolarizing relaxant has been given, and a single supramaximal stimulus is planned at the ulnar nerve. Which neuromuscular monitoring test fits this situation?",
-   "options": [
-    "Single twitch",
-    "Train-of-four",
-    "Double-burst stimulation",
-    "Posttetanic count"
-   ],
-   "answer": [
-    0
-   ],
-   "explanation": "The Core Concept: A single twitch is a single supramaximal electrical stimulus, which matches a plan to deliver one supramaximal stimulus for neuromuscular monitoring.\n\nWhy the Correct Answer Wins: The stem describes a single planned supramaximal stimulus after a nondepolarizing relaxant, which matches the single twitch, defined as a single supramaximal electrical stimulus. Train-of-four is a series of four twitches, double-burst stimulation is two short bursts of tetanus used for tactile fade evaluation, and posttetanic count is used when train-of-four and double-burst stimulation responses are absent.\n\nThe Trap Identified: a learner might select train-of-four because it is among the most commonly used monitoring tests, but it is a series of four twitches rather than the single planned stimulus described in the stem.\n\nWhy the Other Choices Are Wrong:\n- Train-of-four: Train-of-four is a series of four twitches at 2 Hz, so it does not match a plan to deliver one supramaximal stimulus.\n- Double-burst stimulation: Double-burst stimulation consists of two short bursts of 50-Hz tetanus and may be easier to evaluate tactically for fade than train-of-four, so it does not match a plan to deliver one supramaximal stimulus.\n- Posttetanic count: Posttetanic count is used only when train-of-four and double-burst stimulation responses are absent, which is not the situation described in this case.",
-   "citation": "Nagelhout's Nurse Anesthesia (7th ed.), PDF pp. 193, 194, 195",
-   "alsoSupportedBy": [
-    "Clinical Anesthesia (Barash), PDF p. 1629",
-    "Miller's Anesthesia, PDF p. 5733"
-   ],
-   "topic": "Domain II: Equipment, Instrumentation, and Technology",
-   "subtopic": "Neuromuscular stimulation patterns",
-   "sourceTitle": "NCE Board Questions",
-   "image": null,
-   "aiGenerated": true,
-   "author": "Generator",
-   "reasoningLevel": "application",
-   "objective": "II.C.4",
-   "stagingDraftId": "1b2c0e3b-e008-43af-ba68-225805a831b1"
-  },
-  {
-   "id": "NCE-a0c9c371",
-   "set": 2,
-   "type": "single",
-   "difficulty": "medium",
-   "stem": "An evoked electromyography monitor uses surface electrodes over the thenar eminence during ulnar nerve stimulation. Which signal does this monitor record during evoked muscle contraction?",
-   "options": [
-    "Compound muscle action potentials",
-    "Evoked force at the thumb",
-    "Acceleration of the moving thumb",
-    "Train-of-four count display"
-   ],
-   "answer": [
-    0
-   ],
-   "explanation": "The Core Concept: Evoked EMG records the compound muscle action potentials produced by stimulation of a peripheral nerve; surface electrodes over the thenar eminence pick up this electrical activity, which is then processed and displayed as a train-of-four count or ratio.\n\nWhy the Correct Answer Wins: The stem specifies an evoked electromyography monitor with surface electrodes over the thenar eminence during ulnar nerve stimulation. Evoked EMG records the compound muscle action potentials produced by stimulation of a peripheral nerve, and the thenar eminence is a standard recording site for the ulnar nerve response, so the recorded signal is the compound muscle action potential. The train-of-four count is only the processed display result of that signal, not the signal itself.\n\nThe Trap Identified: Option B, evoked force at the thumb, is the most plausible distractor because a learner who confuses the electrical signal recorded by evoked EMG with the evoked force measured by a force transducer in mechanomyography would select it here; the stem's surface electrodes pick up the compound EMG signal, and evoked force is the mechanomyography principle, not the evoked EMG signal.\n\nWhy the Other Choices Are Wrong:\n- Evoked force at the thumb: In mechanomyography, the response to nerve stimulation is measured using a force transducer placed at the proximal phalanx of the thumb; the surface electrodes in this case pick up the compound EMG signal instead.\n- Acceleration of the moving thumb: Acceleromyography measures the isotonic acceleration of the stimulated muscle with a piezoelectric acceleration transducer fixed to the thumb; the surface electrodes in this case pick up the compound EMG signal instead.\n- Train-of-four count display: The signal picked up by the analyzer is processed by an amplifier, a rectifier, and an electronic integrator, and the results are displayed as a train-of-four count or ratio; the count is a displayed result, while the recorded signal itself is the compound action potential.",
-   "citation": "Miller's Anesthesia (10th ed.), PDF pp. 5752, 5753, 5756, 5758, 5759, 5796",
-   "alsoSupportedBy": [
-    "Clinical Anesthesia (Barash), PDF p. 3076",
-    "Clinical Anesthesia (Barash), PDF p. 3252",
-    "Miller's Anesthesia, PDF p. 4625"
-   ],
-   "topic": "Domain II: Equipment, Instrumentation, and Technology",
-   "subtopic": "Quantitative Monitoring: Phonomyography",
-   "sourceTitle": "NCE Board Questions",
-   "image": null,
-   "aiGenerated": true,
-   "author": "Generator",
-   "reasoningLevel": "recall",
-   "objective": "II.C.4",
-   "stagingDraftId": "a0c9c371-cf78-4e5c-b979-adb47e7c9703"
   },
   {
    "id": "NCE-10491bbc",
@@ -3373,6 +3170,34 @@
    "stagingDraftId": "9b4016a5-61d9-4ad3-b42e-057b9f093651"
   },
   {
+   "id": "NCE-e7efbf97",
+   "set": 2,
+   "type": "single",
+   "difficulty": "medium",
+   "stem": "A cyanotic newborn's ECG shows left axis deviation with a hypertrophied left ventricle and enlarged right atrium. Which cardiac condition is most likely?",
+   "options": [
+    "Tricuspid atresia",
+    "Tetralogy of Fallot",
+    "Aortic stenosis",
+    "D-transposition of the great arteries"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "The Core Concept: Distinguishing cardiac conditions by ECG axis, ventricular hypertrophy pattern, and clinical context: tricuspid atresia produces left axis deviation with left ventricular hypertrophy and right atrial enlargement in a cyanotic newborn, whereas tetralogy of Fallot and D-transposition of the great arteries produce right axis deviation with right ventricular hypertrophy, and adult aortic stenosis produces left axis deviation with left ventricular hypertrophy alongside a delayed carotid upstroke and paradoxically split second heart sound.\n\nWhy the Correct Answer Wins: The cyanotic newborn's ECG shows the exact triad described for tricuspid atresia: left axis deviation, left ventricular hypertrophy, and right atrial enlargement, with the absent tricuspid valve leaving the left ventricle as the dominant pumping chamber. The other cyanotic congenital options fail because both tetralogy of Fallot and D-transposition of the great arteries characteristically show right axis deviation with right ventricular hypertrophy, the opposite of this newborn's findings. Aortic stenosis can produce left axis deviation with left ventricular hypertrophy, but that pattern in the sources accompanies an adult systolic ejection murmur with delayed carotid upstroke and paradoxical splitting of the second heart sound, not a cyanotic neonate with right atrial enlargement.\n\nThe Trap Identified: Option C (Aortic stenosis) is the most plausible distractor because it matches the left axis deviation and left ventricular hypertrophy findings, and a learner who keys on the axis alone without checking age and associated findings would select it. It fails here because aortic stenosis presents in adults with a systolic ejection murmur, delayed carotid upstroke, and paradoxical splitting of the second heart sound, whereas this patient is a cyanotic newborn whose ECG also shows right atrial enlargement, the pattern specific to tricuspid atresia.\n\nWhy the Other Choices Are Wrong:\n- Tetralogy of Fallot: The ECG in tetralogy of Fallot typically shows right axis deviation and right ventricular hypertrophy, not the left axis deviation with left ventricular hypertrophy seen here.\n- Aortic stenosis: Aortic stenosis can produce left axis deviation with left ventricular hypertrophy, but those ECG changes accompany a systolic ejection murmur with a delayed carotid upstroke in an adult, not a cyanotic newborn whose ECG also shows right atrial enlargement typical of tricuspid atresia.\n- D-transposition of the great arteries: In D-transposition of the great arteries the ECG shows right axis deviation and right ventricular hypertrophy, which contradicts this newborn's left axis deviation with left ventricular hypertrophy.",
+   "citation": "Stoelting's Anesthesia and Co-Existing Disease (8th ed.), PDF pp. 151, 153, 154; Miller's Anesthesia (10th ed.), PDF p. 3898",
+   "alsoSupportedBy": [],
+   "topic": "Domain II: Equipment, Instrumentation, and Technology",
+   "subtopic": "left axis deviation on the ECG",
+   "sourceTitle": "NCE Board Questions",
+   "image": null,
+   "aiGenerated": true,
+   "author": "Generator",
+   "reasoningLevel": "application",
+   "objective": "II.C.2",
+   "stagingDraftId": "e7efbf97-5ff1-444c-9e78-a284f19aeae2"
+  },
+  {
    "id": "NCE-d0340340",
    "set": 3,
    "type": "single",
@@ -3837,34 +3662,6 @@
    "stagingDraftId": "d5b8e6ef-0456-49eb-a802-9dae76c15a46"
   },
   {
-   "id": "NCE-18a99e1f",
-   "set": 3,
-   "type": "single",
-   "difficulty": "medium",
-   "stem": "Tracheal intubation is performed with a videolaryngoscope in a patient with an anticipated difficult airway. How is the glottis visualized during this intubation?",
-   "options": [
-    "Direct view of the glottis through the mouth",
-    "Reflected light carried along flexible glass fibers to an eyepiece",
-    "Video images transmitted to an external viewing screen",
-    "Glottis seen through an eyepiece mounted on a stylet handle"
-   ],
-   "answer": [
-    2
-   ],
-   "explanation": "The Core Concept: Videolaryngoscopy visualizes the glottis indirectly: the device transmits video images to an external viewing screen, and the operator performs tracheal intubation while watching that monitor rather than looking through the mouth.\n\nWhy the Correct Answer Wins: The videolaryngoscope blade transmits video images to an external viewing screen, and glottic visualization is indirectly accomplished while the operator views the external monitor, which matches option C for this anticipated difficult airway intubation.\n\nThe Trap Identified: a learner who confuses the videolaryngoscope with a flexible fiberoptic bronchoscope would select the fiber-bundle route of reflected light carried along flexible glass fibers to an eyepiece, but that mechanism describes the flexible intubation scope, not the camera-to-screen transmission used here.\n\nWhy the Other Choices Are Wrong:\n- Direct view of the glottis through the mouth: Indirect devices such as video laryngoscopes need no direct line of sight to the larynx, so a direct transoral view is not how the videolaryngoscope visualizes the glottis in this case.\n- Reflected light carried along flexible glass fibers to an eyepiece: Transmission of reflected light along flexible glass fibers to an eyepiece describes the fiberoptic bronchoscope, whereas the videolaryngoscope sends camera images to an external screen, so this route does not apply here.\n- Glottis seen through an eyepiece mounted on a stylet handle: An eyepiece on the handle describes an optical intubating stylet, not the selected device; with videolaryngoscopy the operator watches an external monitor rather than a handle-mounted eyepiece.",
-   "citation": "Miller's Anesthesia (10th ed.), PDF p. 5912; Nagelhout's Nurse Anesthesia (7th ed.), PDF p. 550",
-   "alsoSupportedBy": [],
-   "topic": "Domain III: General Principles of Anesthesia",
-   "subtopic": "Airway devices",
-   "sourceTitle": "NCE Board Questions",
-   "image": null,
-   "aiGenerated": true,
-   "author": "Generator",
-   "reasoningLevel": "recall",
-   "objective": "III.H.4",
-   "stagingDraftId": "18a99e1f-7ae0-4b72-b0c1-c0b39b919d3c"
-  },
-  {
    "id": "NCE-4c959f55",
    "set": 3,
    "type": "single",
@@ -4247,34 +4044,6 @@
    "reasoningLevel": "recall",
    "objective": "III.H.4",
    "stagingDraftId": "a89db852-13bb-4900-aba8-88fbd05fcfff"
-  },
-  {
-   "id": "NCE-7ae66b45",
-   "set": 3,
-   "type": "single",
-   "difficulty": "medium",
-   "stem": "An anesthetist performs tracheal intubation using a video laryngoscope with a camera-mounted blade. How is glottic visualization accomplished during this intubation?",
-   "options": [
-    "Indirectly, viewed on an external monitor",
-    "By direct line of sight to the laryngeal opening",
-    "Through a high-resolution eyepiece on the handle",
-    "By combined video and fiberoptic guidance"
-   ],
-   "answer": [
-    0
-   ],
-   "explanation": "The Core Concept: A video laryngoscope with a camera-mounted blade transmits video images to an external viewing screen, so glottic visualization is accomplished indirectly while the operator views the monitor; direct laryngoscopy instead requires creating a direct line of sight with the laryngeal opening.\n\nWhy the Correct Answer Wins: The stem specifies a camera-mounted video laryngoscope, and this device transmits video images to an external viewing screen and glottic visualization is indirectly accomplished while the operator views the external monitor, which matches option A exactly.\n\nThe Trap Identified: Option B is the most plausible distractor: a learner who conflates video laryngoscopy with direct laryngoscopy assumes the operator still needs a direct line of sight to the laryngeal opening through the mouth, but the stem's camera-mounted blade visualizes the glottis indirectly on the monitor rather than by direct line of sight.\n\nWhy the Other Choices Are Wrong:\n- By direct line of sight to the laryngeal opening: Direct laryngoscopy requires creating a direct line of sight with the laryngeal opening, which depends on introducing the blade through the mouth opening. The case uses a video laryngoscope, which does not rely on this direct line of sight.\n- Through a high-resolution eyepiece on the handle: A high-resolution eyepiece on the handle characterizes the Shikani optical stylet, a malleable intubating fiberoptic stylet. That is a different device from the video laryngoscope used in this case.\n- By combined video and fiberoptic guidance: The case describes a single video laryngoscope with a camera-mounted blade. This device transmits video images to an external viewing screen and glottic visualization is indirectly accomplished while the operator views the external monitor, which is the monitor-based visualization described in option A rather than a combined technique.",
-   "citation": "Miller's Anesthesia (10th ed.), PDF p. 5994; Nagelhout's Nurse Anesthesia (7th ed.), PDF pp. 528, 550",
-   "alsoSupportedBy": [],
-   "topic": "Domain III: General Principles of Anesthesia",
-   "subtopic": "Airway devices",
-   "sourceTitle": "NCE Board Questions",
-   "image": null,
-   "aiGenerated": true,
-   "author": "Generator",
-   "reasoningLevel": "recall",
-   "objective": "III.H.4",
-   "stagingDraftId": "7ae66b45-9852-4d84-b6d4-a67fb3350c48"
   },
   {
    "id": "NCE-19b9dd55",
