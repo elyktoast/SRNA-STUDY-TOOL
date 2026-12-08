@@ -4,6 +4,7 @@ Requires explicit owner authorization and an injected HTTPS transport. Credentia
 and source excerpts must never be logged. Does not write to any database.
 """
 import json
+import re
 from urllib.parse import urlsplit
 
 UNCITED_SUPPORT = "__support_asserted_without_citation__"
@@ -538,7 +539,6 @@ def make_adapter(*, endpoint, api_key, model, transport, owner_opt_in=False,
                         converted = []
                         for ref in value["quote_refs"]:
                             if isinstance(ref, str):
-                                import re
                                 if not re.fullmatch(r"s[0-9]+:q[0-9]+", ref):
                                     raise ValueError("Invalid independent judgment map")
                                 pid, sid = ref.split(":")
@@ -606,6 +606,13 @@ def make_adapter(*, endpoint, api_key, model, transport, owner_opt_in=False,
                     else:
                         if not isinstance(reason,str) or not reason.strip() or len(reason)>400:
                             raise ValueError("Invalid unsupported field")
+                        if (re.search(r"counterfactual", str(fields[fid].get("label","")), re.I)
+                                and re.search(r"\bno (?:clinical )?(?:premise|claim)s?\b", reason, re.I)):
+                            # The prompt says a two-condition counterfactual asserts no
+                            # other claim and must not be flagged for that. Such a verdict
+                            # is not a judgment: the field is asked again once.
+                            expanded["unsupported"].append({"field_id":fid,"reason":UNCITED_SUPPORT})
+                            continue
                         expanded["unsupported"].append({"field_id":fid,"reason":reason.strip()})
                 parsed=expanded
         if request["step"] == "explanation_review":

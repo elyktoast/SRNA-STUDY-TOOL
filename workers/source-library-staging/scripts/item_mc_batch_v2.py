@@ -138,7 +138,7 @@ def plan_question_task(levels, attempts):
     return "application", APPLICATION_TASKS[attempts % len(APPLICATION_TASKS)]
 
 
-RECALL_CEILING = 0.40
+RECALL_CEILING = 0.35
 
 
 def enforced_level(levels, planned):

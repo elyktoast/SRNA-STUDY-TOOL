@@ -250,7 +250,8 @@ def review(item, sources, reviewer, *, batch_size=None, compact_scopes=False, pr
 
         from item_ai_provider_v2 import UNCITED_SUPPORT
         completed_batches = 0
-        rate_split_used = malformed_split_used = uncited_retry_used = False
+        rate_split_used = malformed_split_used = False
+        uncited_retried = set()
         work = list(batches)
         while work:
             batch = work.pop(0)
@@ -292,14 +293,17 @@ def review(item, sources, reviewer, *, batch_size=None, compact_scopes=False, pr
             if len(returned) != len(batch_ids) or set(returned) != batch_ids:
                 raise ValueError("Every explanatory field must be reviewed")
             uncited = [f for f in part["unsupported"] if isinstance(f, dict) and f.get("reason") == UNCITED_SUPPORT]
-            if uncited and not uncited_retry_used:
-                # Those fields received no valid judgment. Ask once more for
-                # them alone; every returned judgment above is kept.
-                uncited_retry_used = True
-                ids = {f["field_id"] for f in uncited}
-                part = {**part, "unsupported": [f for f in part["unsupported"] if f not in uncited]}
+            # Those fields received no valid judgment. Each is asked once more on
+            # its own (per field, not once per review); every returned judgment
+            # above is kept. A field that again comes back uncited is held.
+            retry = [f for f in uncited if f["field_id"] not in uncited_retried]
+            if retry:
+                ids = {f["field_id"] for f in retry}
+                uncited_retried.update(ids)
+                part = {**part, "unsupported": [f for f in part["unsupported"] if f not in retry]}
                 work.insert(0, [field for field in batch if field["id"] in ids])
-            elif uncited:
+                uncited = [f for f in uncited if f not in retry]
+            if uncited:
                 part = {**part, "unsupported": [
                     {**f, "reason": "Reviewer asserted support without citing a source span"}
                     if f in uncited else f for f in part["unsupported"]]}
