@@ -38,8 +38,8 @@ class ExportTests(unittest.TestCase):
         self.assertEqual(b["meta"]["left_out"], [{"draft_id": "d4", "reason": "same fact"}])
         self.assertEqual((b["meta"]["count"], b["count"], b["meta"]["sets"]), (3, 3, 2))
 
-    def test_hand_checked_repeat_list_loads(self):
-        self.assertGreaterEqual(len(ex.repeats()), 1)
+    def test_retired_repeat_list_leaves_nothing_out(self):
+        self.assertEqual(ex.repeats(), {})
 
 
 if __name__ == "__main__":
