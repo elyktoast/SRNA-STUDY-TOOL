@@ -358,3 +358,16 @@ class LevelRequirementTests(unittest.TestCase):
 
 
 if __name__=="__main__": unittest.main()
+
+
+class EnforcedLevelTests(unittest.TestCase):
+    def test_application_enforced_only_when_recall_reaches_forty_percent(self):
+        from item_mc_batch_v2 import enforced_level
+        self.assertIsNone(enforced_level([], "application"))
+        self.assertIsNone(enforced_level(["recall", "application", "application"], "application"))
+        self.assertEqual(enforced_level(["recall", "recall", "application"], "application"), "application")
+        self.assertIsNone(enforced_level(["recall", "recall"], "recall"))
+
+
+if __name__ == "__main__":
+    unittest.main()

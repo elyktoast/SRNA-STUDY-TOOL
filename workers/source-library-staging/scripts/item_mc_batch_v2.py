@@ -138,6 +138,24 @@ def plan_question_task(levels, attempts):
     return "application", APPLICATION_TASKS[attempts % len(APPLICATION_TASKS)]
 
 
+RECALL_CEILING = 0.40
+
+
+def enforced_level(levels, planned):
+    """The level the editorial review enforces (R-1.3 hardening), or None.
+
+    The writer is always asked for the planned task, but forcing application on
+    every slot held 43 of about 100 drafts in the first 50-question lecture run:
+    many lecture topics only support definition-style questions from the books.
+    Application is enforced only once recall already makes up RECALL_CEILING of
+    the questions accepted in this batch.
+    """
+    if planned != "application" or not levels:
+        return None
+    recall = sum(level == "recall" for level in levels)
+    return "application" if recall / len(levels) >= RECALL_CEILING else None
+
+
 class BatchContext(tuple):
     __slots__ = ()
 
@@ -193,7 +211,8 @@ def batch_draft_context(lookup, conn, owner, ids, secret, *, topic):
     if {row[0] for row in rows} != set(ids) or any(not row[1] or not row[2] for row in rows + bank):
         raise ValueError("Batch draft comparison unavailable")
     levels = [row[6] for row in rows if row[4] == "approved_for_bank" and len(row) > 6]
-    level, task = plan_question_task(levels, len(rows))
+    planned, task = plan_question_task(levels, len(rows))
+    level = enforced_level(levels, planned)
     if not rows and not bank:
         return BatchContext(lookup, task=task, level=level)
     by_id = {row[0]: (row[2], row[3]) for row in rows}
