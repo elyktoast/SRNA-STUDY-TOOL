@@ -152,8 +152,18 @@ def enforced_level(levels, planned):
     """
     if planned != "application" or not levels:
         return None
-    recall = sum(level == "recall" for level in levels)
-    return "application" if recall / len(levels) >= RECALL_CEILING else None
+    return "application" if recall_share(levels) >= RECALL_CEILING else None
+
+
+# The share is taken over at least this many accepted questions. Over a handful
+# (2 recall of the first 5 is 40%) every later slot was forced to application:
+# the PNS run held 49 of 81 drafts under R-1.3 with only 6 accepted. Three recall
+# questions are always free; after that the real share takes over.
+RECALL_MIN_SAMPLE = 9
+
+
+def recall_share(levels):
+    return sum(level == "recall" for level in levels) / max(len(levels), RECALL_MIN_SAMPLE)
 
 
 class BatchContext(tuple):
@@ -216,7 +226,7 @@ def batch_draft_context(lookup, conn, owner, ids, secret, *, topic):
     levels = [row[6] for row in rows if row[4] == "approved_for_bank" and len(row) > 6]
     planned, task = plan_question_task(levels, len(rows))
     level = enforced_level(levels, planned)
-    room = not levels or sum(x == "recall" for x in levels) / len(levels) < RECALL_CEILING
+    room = recall_share(levels) < RECALL_CEILING
     if not rows and not bank:
         return BatchContext(lookup, task=task, level=level, recall_room=room)
     by_id = {row[0]: (row[2], row[3]) for row in rows}

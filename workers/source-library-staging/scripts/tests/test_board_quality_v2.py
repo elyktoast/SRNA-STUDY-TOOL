@@ -361,11 +361,15 @@ if __name__=="__main__": unittest.main()
 
 
 class EnforcedLevelTests(unittest.TestCase):
-    def test_application_enforced_only_when_recall_reaches_forty_percent(self):
+    def test_application_enforced_only_when_recall_reaches_the_ceiling(self):
         from item_mc_batch_v2 import enforced_level
         self.assertIsNone(enforced_level([], "application"))
         self.assertIsNone(enforced_level(["recall", "application", "application"], "application"))
-        self.assertEqual(enforced_level(["recall", "recall", "application"], "application"), "application")
+        # Three recall questions are free in a small batch; a fourth starts enforcement.
+        self.assertIsNone(enforced_level(["recall", "recall", "recall", "application"], "application"))
+        self.assertEqual(enforced_level(["recall"] * 4 + ["application"], "application"), "application")
+        self.assertEqual(enforced_level(["recall"] * 4 + ["application"] * 6, "application"), "application")
+        self.assertIsNone(enforced_level(["recall"] * 4 + ["application"] * 8, "application"))
         self.assertIsNone(enforced_level(["recall", "recall"], "recall"))
 
 
