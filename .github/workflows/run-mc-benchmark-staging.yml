@@ -50,6 +50,7 @@ jobs:
           else
             case "$MESSAGE" in
               *"[mc-benchmark-status]"*) export SRNA_BENCH_ACTION=status SRNA_BENCH_COUNT=25;;
+              *"[mc-benchmark-cancel]"*) export SRNA_BENCH_ACTION=cancel SRNA_BENCH_COUNT=25;;
               *"[mc-benchmark-cns-50]"*) export SRNA_BENCH_ACTION=start SRNA_BENCH_COUNT=50 SRNA_BENCH_JOBS_FILE=workers/source-library-staging/benchmarks/cns-lecture-jobs.json;;
               *"[mc-benchmark-pns-25]"*) export SRNA_BENCH_ACTION=start SRNA_BENCH_COUNT=25 SRNA_BENCH_JOBS_FILE=workers/source-library-staging/benchmarks/pns-lecture-jobs.json;;
               *"[mc-benchmark-ekg-50]"*) export SRNA_BENCH_ACTION=start SRNA_BENCH_COUNT=50 SRNA_BENCH_JOBS_FILE=workers/source-library-staging/benchmarks/ekg-lecture-jobs.json;;

@@ -18,7 +18,7 @@ const mode=process.env.SRNA_BENCH_MODE||'NCE';
 const domain=process.env.SRNA_BENCH_DOMAIN||undefined;
 const jobsFile=process.env.SRNA_BENCH_JOBS_FILE||'';
 const waitMinutes=Number(process.env.SRNA_BENCH_WAIT_MINUTES||'280');
-assert.ok(['start','status'].includes(action),'Action is start or status');
+assert.ok(['start','status','cancel'].includes(action),'Action is start, status or cancel');
 assert.ok([25,50,100].includes(count),'Count is 25, 50 or 100');
 const key=process.env.STAGING_SUPABASE_ANON_KEY;assert.ok(key,'Staging anon key required');
 // Staging sessions last about an hour; sign in again when the gateway says 403.
@@ -30,8 +30,13 @@ const signIn=async()=>{
 };
 const headers={Origin:'https://staging.srnastudytool.com','Content-Type':'application/json'};
 await signIn();
-const post=async(path,body,retried=false)=>{const res=await fetch(gateway+path,{method:'POST',headers,redirect:'error',body:JSON.stringify(body),signal:AbortSignal.timeout(120000)});
- if(res.status===403&&!retried){await signIn();return post(path,body,true);}
+// A staging deploy restarts the gateway for a few minutes (503 batch_unavailable);
+// the batch itself is saved, so wait it out instead of failing the run.
+const post=async(path,body,retried=false,outage=0)=>{let res;
+ try{res=await fetch(gateway+path,{method:'POST',headers,redirect:'error',body:JSON.stringify(body),signal:AbortSignal.timeout(120000)});}
+ catch(error){if(outage<20){await new Promise(r=>setTimeout(r,30000));return post(path,body,retried,outage+1);}throw error;}
+ if([502,503,504].includes(res.status)&&outage<20){console.log(path+' HTTP '+res.status+'; retrying in 30 s');await new Promise(r=>setTimeout(r,30000));return post(path,body,retried,outage+1);}
+ if(res.status===403&&!retried){await signIn();return post(path,body,true,outage);}
  const data=await res.json().catch(()=>null);assert.ok(res.ok&&data,path+' failed: HTTP '+res.status+' '+JSON.stringify(data));return data;};
 if(action==='start'){
  // A lecture jobs file holds derived topic names and NCE objectives only, never lecture text.
@@ -60,6 +65,7 @@ if(action==='start'){
  assert.ok(started.batch,'Batch did not start: '+JSON.stringify(started));
  console.log('started',started.batch.id,'jobs',jobs.length);
 }
+if(action==='cancel')console.log('cancel',JSON.stringify((await post('/generation/mc-batch',{action:'cancel'})).batch?.status));
 const deadline=Date.now()+waitMinutes*60000;
 let snap;
 for(;;){
