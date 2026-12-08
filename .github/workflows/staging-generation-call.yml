@@ -6,10 +6,13 @@ on:
       mode:
         type: choice
         options: [repeat_calibration]
+  push:
+    branches: [goals/generator-goals]
 permissions:
   contents: read
 jobs:
   call:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[repeat-calibration]')
     runs-on: ubuntu-latest
     environment: source-library-staging
     timeout-minutes: 20
@@ -19,7 +22,7 @@ jobs:
         with:
           node-version: '22'
       - env:
-          SRNA_CALL_MODE: ${{ inputs.mode }}
+          SRNA_CALL_MODE: ${{ inputs.mode || 'repeat_calibration' }}
           STAGING_TEST_ADMIN_EMAIL: ${{ secrets.STAGING_TEST_ADMIN_EMAIL }}
           STAGING_TEST_ADMIN_PASSWORD: ${{ secrets.STAGING_TEST_ADMIN_PASSWORD }}
           STAGING_SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_ANON_KEY }}
