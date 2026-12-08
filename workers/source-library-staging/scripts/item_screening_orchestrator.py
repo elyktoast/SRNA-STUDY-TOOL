@@ -27,6 +27,11 @@ def screen(item, *, known_stems=(), source_texts=(), passages=None,
             stages["duplicates"] = {"status": "fail", "issues": [
                 {"rule_id": "R-12.9", "message": "Embedding screening invalid: " + str(exc)}]}
         else:
+            # Kyle, Dec 8: about 3 questions per fact are fine until the bank is
+            # large (item_repeat_check_v2.ALLOWANCE); a reworded copy never is.
+            from item_repeat_check_v2 import ALLOWANCE, COPY_THRESHOLD
+            if not any(m["similarity"] >= COPY_THRESHOLD for m in matches) and len(matches) < ALLOWANCE:
+                matches = []
             if matches:
                 repeated = all(m.get("same_answer") for m in matches)
                 stages["duplicates"] = {"status": "flag", "issues": [
