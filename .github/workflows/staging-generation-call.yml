@@ -1,0 +1,26 @@
+name: Staging generation report
+# Read-only calls to the staging generator for calibration and reports.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [repeat_calibration]
+permissions:
+  contents: read
+jobs:
+  call:
+    runs-on: ubuntu-latest
+    environment: source-library-staging
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - env:
+          SRNA_CALL_MODE: ${{ inputs.mode }}
+          STAGING_TEST_ADMIN_EMAIL: ${{ secrets.STAGING_TEST_ADMIN_EMAIL }}
+          STAGING_TEST_ADMIN_PASSWORD: ${{ secrets.STAGING_TEST_ADMIN_PASSWORD }}
+          STAGING_SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_ANON_KEY }}
+        run: node scripts/staging-generation-call.mjs

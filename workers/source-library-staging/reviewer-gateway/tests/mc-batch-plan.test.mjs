@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {coverage, focusCap, newSlot, nextReplacementFocus, saturatedDuplicates} from '../src/mc-batch.js';
+import {closedFocuses, coverage, evidenceLimit, focusCap, missLimit, newSlot, nextReplacementFocus, prepare, saturatedDuplicates} from '../src/mc-batch.js';
 
 const job = topic => ({topic,format:'MC',textbook_id:'book'});
 const batch = (topics, extra=[]) => {
@@ -118,6 +118,41 @@ test('coverage lists every topic and the ones with nothing accepted', () => {
  state.items[0] = {...state.items[0],status:'ready',accepted:true};
  state.items[1] = {...state.items[1],status:'held'};
  const report = coverage(state);
- assert.deepEqual(report.topics,[{topic:'a',attempts:1,accepted:1},{topic:'b',attempts:1,accepted:0}]);
+ assert.deepEqual(report.topics,[{topic:'a',attempts:1,accepted:1,noEvidence:0},{topic:'b',attempts:1,accepted:0,noEvidence:0}]);
+ assert.deepEqual(report.uncoveredReasons,[{topic:'b',reason:'not reached'}]);
  assert.deepEqual(report.uncovered,['b']);
+});
+
+test('a topic stops taking retries after repeated misses or missing evidence', () => {
+ const misses = Array.from({length:missLimit},() => [0,{status:'held'}]);
+ const state = batch(['a','b','c'],[...misses,[1,{status:'failed',reason:'generation_rejected:NO_INDEXED_EVIDENCE'}],
+  [1,{status:'failed',reason:'generation_rejected:NO_INDEXED_EVIDENCE'}]]);
+ assert.deepEqual([...closedFocuses(state)].sort(),[0,1]);
+ for (let index = 0; index < 4; index++) {
+  const focus = nextReplacementFocus(state);
+  assert.equal(focus,2);
+  state.items.push(newSlot(state.items[focus].request,focus));
+ }
+ assert.equal(coverage(state).uncoveredReasons.find(row => row.topic === 'b').reason,'no textbook evidence');
+ assert.equal(evidenceLimit,2);
+});
+
+test('provider outages do not count as misses', () => {
+ const outages = Array.from({length:missLimit + 2},() => [0,{status:'held',reason:'review_provider_unavailable'}]);
+ assert.equal(closedFocuses(batch(['a','b'],outages)).size,0);
+});
+
+test('when every topic is closed the batch still has somewhere to go', () => {
+ const misses = [0,1].flatMap(focus => Array.from({length:missLimit},() => [focus,{status:'held'}]));
+ assert.ok([0,1].includes(nextReplacementFocus(batch(['a','b'],misses))));
+});
+
+test('bold or highlighted topics (weight 2) may take twice the share', () => {
+ const items = prepare({id:'6dc0b6a4-f536-44d3-aef8-a52e3ef9726d',count:25,confirm:true,goal:'accepted',
+  jobs:[{...job('bold'),weight:2},job('plain')]});
+ assert.equal(items[0].weight,2);
+ assert.equal('weight' in items[0].request,false,'weight is a batch setting, not sent to the generator');
+ const state = {initialJobCount:2,requested:25,items};
+ assert.equal(focusCap(state,0),2 * focusCap(state,1));
+ assert.equal(prepare({id:'6dc0b6a4-f536-44d3-aef8-a52e3ef9726d',count:25,confirm:true,jobs:[{...job('x'),weight:5}]}),null);
 });

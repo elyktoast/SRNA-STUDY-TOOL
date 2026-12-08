@@ -189,9 +189,21 @@ def create_app(*, conn_factory, resolve_admin, environment, semantic_lookup_fact
                 length = int(environ.get("CONTENT_LENGTH", "0"))
                 data = json.loads(environ["wsgi.input"].read(length)) if 0 < length <= 256 else {}
                 if not isinstance(data, dict) or not data.keys() <= {"limit", "mode"} \
-                        or data.get("mode", "screen") not in ("screen", "recheck_cross_book", "corroborate_approved"):
+                        or data.get("mode", "screen") not in ("screen", "recheck_cross_book", "corroborate_approved", "repeat_calibration"):
                     raise ValueError("Invalid screening request")
                 from screen_external_submissions_v2 import screen_pending, recheck_cross_book
+                if data.get("mode") == "repeat_calibration":
+                    # Read-only: similarity of same-answer pairs among approved drafts.
+                    import json as _json, os as _os
+                    from item_mc_batch_v2 import _embed_stems
+                    from item_repeat_check_v2 import calibrate
+                    with open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "bank_repeats.json"), encoding="utf-8") as f:
+                        known = [(r["drop"], r["keep"]) for r in _json.load(f)["repeats"]]
+                    secret = environment.get("STAGING_RECEIPT_SIGNING_SECRET")
+                    with conn_factory() as conn:
+                        rows = calibrate(conn, owner, lambda texts: _embed_stems(owner, secret, texts), known)
+                    return respond("200 OK", {"screened": rows[:150] + [r for r in rows[150:] if r["known_repeat"]],
+                                              "published": False})
                 if data.get("mode") == "corroborate_approved":
                     from corroborate_approved_v2 import corroborate_approved
                     outcomes = corroborate_approved(conn_factory, owner, environment, limit=data.get("limit", 10))

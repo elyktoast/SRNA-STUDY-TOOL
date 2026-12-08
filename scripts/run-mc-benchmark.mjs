@@ -36,7 +36,7 @@ const post=async(path,body,retried=false)=>{const res=await fetch(gateway+path,{
 if(action==='start'){
  // A lecture jobs file holds derived topic names and NCE objectives only, never lecture text.
  const planned=jobsFile
-  ? JSON.parse(readFileSync(jobsFile,'utf8')).jobs.slice(0,count).map(({topic,mode,domain,section,objective,format})=>({body:{topic,mode,domain,section,objective,format}}))
+  ? JSON.parse(readFileSync(jobsFile,'utf8')).jobs.slice(0,count).map(({topic,mode,domain,section,objective,format,importance})=>({body:{topic,mode,domain,section,objective,format},weight:['bold','highlighted'].includes(importance)?2:1}))
   : (await post('/generation/blueprint-plan',{mode,count,...(domain?{domain}:{})})).jobs;
  assert.ok(planned.length>0,'No jobs planned');
  // Every indexed book is in scope. The primary book must hold evidence for the
@@ -44,13 +44,14 @@ if(action==='start'){
  // evidence-only preflight, which makes no model calls.
  const preflight=async body=>{const res=await fetch(gateway+'/generation/preflight',{method:'POST',headers,redirect:'error',body:JSON.stringify({...body,item_id:randomUUID()}),signal:AbortSignal.timeout(120000)});return res.ok;};
  const jobs=[];
- for(const {body} of planned){
+ for(const {body,weight} of planned){
   const {item_id:ignored,...rest}=body;
   const order=[...new Set([body.domain==='II'?books.ehrenwerth:books.miller,books.miller,books.barash,books.nagelhout,...Object.values(books)])];
   let chosen=null;
   for(const primary of order){
    const job={...rest,textbook_id:primary,textbook_ids:[primary,...Object.values(books).filter(id=>id!==primary).sort()],limit:20};
-   if(await preflight(job)){chosen=job;break;}
+   const weighted=weight===2?{...job,weight:2}:job;
+   if(await preflight(job)){chosen=weighted;break;}
   }
   if(chosen)jobs.push(chosen);else console.log('No indexed evidence in any book for',rest.topic);
  }
