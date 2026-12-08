@@ -103,8 +103,10 @@ def attempt_once(original, issues, rewrite, validate, *, counterfactual_proof=No
         request["explanation_only"] = True
         request["repair_instructions"] += (
             " EXPLANATION-ONLY REPAIR: every other check already passed. The stem, every option text, the key, "
-            "concept_card.misconception, concept_card.counterfactual and rationale.trap are LOCKED: return them exactly "
-            "unchanged and do not replace any option. Edit only the flagged explanation fields, their passage_ids and "
+            "and concept_card.counterfactual are LOCKED: return them exactly unchanged and do not replace any option. "
+            "concept_card.misconception and rationale.trap are locked too unless flagged; a flagged one may be reworded "
+            "only to what a supplied passage states, keeping the same wrong belief and the same choice it leads to. "
+            "Edit only the flagged explanation fields, their passage_ids and "
             "the matching item evidence entries. Where no supplied passage supports a flagged sentence, delete that "
             "sentence instead of rewording it.")
     if protected_alternate is not None:
