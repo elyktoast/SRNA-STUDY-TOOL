@@ -1,0 +1,185 @@
+{
+ "source": "Peripheral Nerve Stimulation lecture (38 slides). Derived topic names only; no lecture text.",
+ "jobs": [
+  {
+   "topic": "Why neuromuscular function is monitored: quantitative monitoring as standard of care",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.4",
+   "format": "MC",
+   "importance": "standard"
+  },
+  {
+   "topic": "Qualitative twitch monitor anatomy: stimulator current range and electrode array",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.4",
+   "format": "MC",
+   "importance": "standard"
+  },
+  {
+   "topic": "Electrode polarity and placement: negative distal, positive proximal along the nerve",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.4",
+   "format": "MC",
+   "importance": "bold"
+  },
+  {
+   "topic": "Ulnar nerve and adductor pollicis versus airway muscles and diaphragm",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.4",
+   "format": "MC",
+   "importance": "bold"
+  },
+  {
+   "topic": "Facial nerve sites: orbicularis oculi versus corrugator supercilii",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.4",
+   "format": "MC",
+   "importance": "bold"
+  },
+  {
+   "topic": "Posterior tibial nerve and flexor hallucis brevis monitoring",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.4",
+   "format": "MC",
+   "importance": "standard"
+  },
+  {
+   "topic": "Finding supramaximal stimulation",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.4",
+   "format": "MC",
+   "importance": "standard"
+  },
+  {
+   "topic": "When to retest train-of-four around boluses and reversal",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.4",
+   "format": "MC",
+   "importance": "bold"
+  },
+  {
+   "topic": "Single twitch and train-of-four stimulation patterns",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.4",
+   "format": "MC",
+   "importance": "bold"
+  },
+  {
+   "topic": "Double-burst and tetanic stimulation and post-tetanic count",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.4",
+   "format": "MC",
+   "importance": "bold"
+  },
+  {
+   "topic": "Train-of-four count and percent receptor blockade",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.4",
+   "format": "MC",
+   "importance": "standard"
+  },
+  {
+   "topic": "Troubleshooting a zero-twitch response",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.4",
+   "format": "MC",
+   "importance": "standard"
+  },
+  {
+   "topic": "Quantitative twitch monitor anatomy: sensors and display",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.4",
+   "format": "MC",
+   "importance": "standard"
+  },
+  {
+   "topic": "Mechanomyography as the gold standard",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.4",
+   "format": "MC",
+   "importance": "standard"
+  },
+  {
+   "topic": "Acceleromyography and the piezoelectric effect",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.4",
+   "format": "MC",
+   "importance": "bold"
+  },
+  {
+   "topic": "Electromyography: compound muscle action potentials",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.4",
+   "format": "MC",
+   "importance": "standard"
+  },
+  {
+   "topic": "Kinemyography",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.4",
+   "format": "MC",
+   "importance": "standard"
+  },
+  {
+   "topic": "Phonomyography",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.4",
+   "format": "MC",
+   "importance": "standard"
+  },
+  {
+   "topic": "Compressomyography with a modified cuff",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.4",
+   "format": "MC",
+   "importance": "standard"
+  },
+  {
+   "topic": "Train-of-four ratio and depth of block",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.4",
+   "format": "MC",
+   "importance": "bold"
+  }
+ ]
+}

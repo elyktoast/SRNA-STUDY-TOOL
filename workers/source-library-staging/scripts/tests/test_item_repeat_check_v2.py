@@ -87,27 +87,49 @@ class TwoTierTests(unittest.TestCase):
 
 
 class SweepTests(unittest.TestCase):
-    def test_later_repeat_leaves_the_bank_and_the_first_stays(self):
+    def run_sweep(self, rows):
         from item_repeat_check_v2 import sweep
-        first = item("Which finding predicts difficult mask ventilation? Cannot prognath.", "Inability to prognath")
-        again = item("A patient cannot prognath the lower jaw. Which prediction follows?", "Inability to prognath")
-        other = item("Which agent preserves SVR in a neonate?", "Ketamine")
         calls = []
 
         class Cur:
             def __enter__(s): return s
             def __exit__(s, *a): return False
             def execute(s, sql, params): calls.append((sql, params))
-            def fetchall(s): return [("d1", first), ("d2", again), ("d3", other)]
+            def fetchall(s): return rows
 
         class Conn:
             def cursor(s): return Cur()
             def commit(s): pass
 
-        found = sweep(Conn(), "owner", embed)
-        self.assertEqual([f["draft_id"] for f in found], ["d2"])
-        updates = [c for c in calls if "update" in c[0]]
-        self.assertEqual([u[1][1] for u in updates], ["d2"])
+        def near(texts):
+            # Same fact, different wording: stems about 0.8 alike, stem+answer about 0.9.
+            import math, re
+            out = {}
+            for t in texts:
+                n = int(re.search(r"Case (\d+)", t).group(1)) if "Case" in t else 0
+                # stems 0.45 rad apart (cos 0.90, below the copy line); answers 0.12 apart
+                angle = n * (0.12 if "Answer:" in t else 0.45)
+                out[t] = [math.cos(angle), math.sin(angle), 0.0]
+            return out
+        return sweep(Conn(), "owner", near), calls
+
+    def prognath(self, n):
+        return item(f"Case {n}: the patient cannot prognath. Which prediction follows?", "Inability to prognath")
+
+    def test_three_on_one_fact_stay_and_the_fourth_leaves(self):
+        rows = [(f"d{n}", self.prognath(n), "approved_for_bank") for n in range(1, 5)]
+        changes, _ = self.run_sweep(rows)
+        self.assertEqual([(c["draft_id"], c["action"]) for c in changes], [("d4", "removed")])
+
+    def test_a_question_removed_under_the_old_rule_comes_back(self):
+        rows = [("d1", self.prognath(1), "approved_for_bank"), ("d2", self.prognath(2), "needs_revision")]
+        changes, calls = self.run_sweep(rows)
+        self.assertEqual([(c["draft_id"], c["action"]) for c in changes], [("d2", "restored")])
+        self.assertTrue(any("approved_for_bank" in sql and "set status" in sql for sql, _ in calls))
+
+    def test_allowance_tightens_for_a_large_bank(self):
+        from item_repeat_check_v2 import allowance
+        self.assertEqual((allowance(171), allowance(5000)), (3, 1))
 
 
 if __name__ == "__main__":

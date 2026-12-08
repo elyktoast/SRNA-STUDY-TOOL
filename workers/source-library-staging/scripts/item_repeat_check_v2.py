@@ -18,7 +18,25 @@ from item_semantic_duplicates import answer_signature, cosine, item_answer_text
 # while different-angle pairs with the same answer reached 0.83 (ketamine for a
 # cataleptic trance versus for hemorrhagic shock). Embeddings alone cannot draw
 # that line, so the middle band goes to a reviewer model.
-STEM_THRESHOLD = 0.85       # near-identical stems: a repeat whatever the answer
+STEM_THRESHOLD = 0.85       # stems this alike count as the same fact whatever the answer
+COPY_THRESHOLD = 0.92       # a reworded copy of one question: always held
+
+# Kyle, Dec 8: up to about 3 questions on the same fact are fine until the bank
+# is large; get many questions before tightening. A candidate is held once the
+# bank already has ALLOWANCE questions on its fact, and from LARGE_BANK approved
+# questions on, the first repeat is held.
+ALLOWANCE = 3
+LARGE_BANK = 5000
+
+
+def allowance(bank_size):
+    return 1 if bank_size >= LARGE_BANK else ALLOWANCE
+
+
+def held(matches, bank_size):
+    """True when the matches make the candidate one repeat too many (or a copy)."""
+    return (any(m["similarity"] >= COPY_THRESHOLD for m in matches)
+            or len(matches) >= allowance(bank_size))
 AUTO_THRESHOLD = 0.87       # same answer and this close: a repeat
 REVIEW_THRESHOLD = 0.78     # from here up: the reviewer judges same fact, same angle
 REVIEW_LIMIT = 3
@@ -106,7 +124,7 @@ def bank_repeat_checker(conn, owner_uid, embed, reviewer=None, *, confirm=True):
         with conn.cursor() as cur:
             cur.execute(APPROVED_SQL, (owner_uid,))
             others = [(key, question) for key, question in cur.fetchall() if key != draft_id]
-        return bool(compare(item, others, embed, reviewer, confirm=confirm))
+        return held(compare(item, others, embed, reviewer, confirm=confirm), len(others) + 1)
     return check
 
 
@@ -132,8 +150,10 @@ def calibrate(conn, owner_uid, embed, known_repeats):
 
 
 SWEEP_SQL = """
-  select id::text, question_json from source_library_staging.generated_question_drafts_v2
-   where owner_uid = %s::uuid and status = 'approved_for_bank' and question_format = 'MC'
+  select id::text, question_json, status from source_library_staging.generated_question_drafts_v2
+   where owner_uid = %s::uuid and question_format = 'MC'
+     and (status = 'approved_for_bank'
+          or (status = 'needs_revision' and screening_json->>'bank_hold' = 'repeat_after_approval'))
    order by created_at, id
 """
 HOLD_SQL = """
@@ -143,25 +163,40 @@ HOLD_SQL = """
                                                                'repeat_of', %s::jsonb)
    where id = %s::uuid and owner_uid = %s::uuid and status = 'approved_for_bank'
 """
+RESTORE_SQL = """
+  update source_library_staging.generated_question_drafts_v2
+     set status = 'approved_for_bank',
+         screening_json = (screening_json - 'bank_hold' - 'repeat_of') || '{"repeat_restored": true}'::jsonb
+   where id = %s::uuid and owner_uid = %s::uuid and status = 'needs_revision'
+     and screening_json->>'bank_hold' = 'repeat_after_approval'
+"""
 
 
 def sweep(conn, owner_uid, embed, reviewer=None, *, confirm=True, write=True):
-    """Check the approved bank against itself, oldest first. A question that repeats
-    an earlier approved one leaves the bank (status needs_revision, reason recorded);
-    the earlier question stays. Returns the repeats found."""
+    """Apply the repeat rule to the bank, oldest first. A question that would be one
+    repeat too many leaves the bank (reason recorded); one an earlier sweep removed
+    that the rule now allows comes back. Returns what changed."""
+    import json
     with conn.cursor() as cur:
         cur.execute(SWEEP_SQL, (owner_uid,))
         rows = cur.fetchall()
-    kept, found = [], []
-    for draft_id, item in rows:
+    size = len(rows)
+    kept, changes = [], []
+    for draft_id, item, status in rows:
         matches = compare(item, kept, embed, reviewer, confirm=confirm) if kept else []
-        if matches:
-            found.append({"draft_id": draft_id, "repeat_of": matches})
+        if held(matches, size):
+            if status == "approved_for_bank":
+                changes.append({"draft_id": draft_id, "action": "removed", "repeat_of": matches})
+                if write:
+                    with conn.cursor() as cur:
+                        cur.execute(HOLD_SQL, (json.dumps(matches), draft_id, owner_uid))
+                    conn.commit()
+            continue
+        kept.append((draft_id, item))
+        if status != "approved_for_bank":
+            changes.append({"draft_id": draft_id, "action": "restored", "repeats": len(matches)})
             if write:
-                import json
                 with conn.cursor() as cur:
-                    cur.execute(HOLD_SQL, (json.dumps(matches), draft_id, owner_uid))
+                    cur.execute(RESTORE_SQL, (draft_id, owner_uid))
                 conn.commit()
-        else:
-            kept.append((draft_id, item))
-    return found
+    return changes
