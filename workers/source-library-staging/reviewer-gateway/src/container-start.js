@@ -47,6 +47,7 @@ export async function startReviewer(env){
      // Goals step 6: a separate small model answers application questions at a glance.
      // Cross-book check: the reviewer model judges other textbooks against the key.
      if(env.AI_CROSS_BOOK_OPT_IN==='true')envVars.AI_CROSS_BOOK_OPT_IN='true';
+     if(env.AI_REPEAT_REVIEW_OPT_IN==='true')envVars.AI_REPEAT_REVIEW_OPT_IN='true';
      // A model reviewer's flag holds a question only when a fresh re-review repeats it.
      if(env.AI_CONFIRM_FLAGS_OPT_IN==='true')envVars.AI_CONFIRM_FLAGS_OPT_IN='true';
      if(env.AI_WEAK_SOLVER_OPT_IN==='true'&&typeof env.AI_WEAK_SOLVER_MODEL==='string'&&env.AI_WEAK_SOLVER_MODEL.trim()&&env.AI_WEAK_SOLVER_MODEL!==env.AI_GENERATOR_MODEL){envVars.AI_WEAK_SOLVER_OPT_IN='true';envVars.AI_WEAK_SOLVER_MODEL=env.AI_WEAK_SOLVER_MODEL;}

@@ -5,7 +5,7 @@ import {stagingFetch as fetch} from './staging-http-request.mjs';
 const project='https://xqyasyambwdyhsjkftqu.supabase.co';
 const gateway='https://srna-source-reviewer-gateway-staging.dalley-kyle.workers.dev';
 const mode=process.env.SRNA_CALL_MODE;
-assert.ok(['repeat_calibration'].includes(mode),'Unknown mode');
+assert.ok(['repeat_calibration','repeat_sweep'].includes(mode),'Unknown mode');
 const key=process.env.STAGING_SUPABASE_ANON_KEY;assert.ok(key,'Staging anon key required');
 const s=await fetch(project+'/auth/v1/token?grant_type=password',{method:'POST',redirect:'error',headers:{apikey:key,'Content-Type':'application/json'},
  body:JSON.stringify({email:process.env.STAGING_TEST_ADMIN_EMAIL,password:process.env.STAGING_TEST_ADMIN_PASSWORD})});

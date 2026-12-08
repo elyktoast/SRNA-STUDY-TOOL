@@ -8,15 +8,20 @@ Two signals, both from bge-m3 embeddings of approved drafts:
   same fact asked from the same direction even when the stems differ in
   wording.
 
-A pair with the same correct answer is a repeat when the fact similarity reaches
-FACT_THRESHOLD. Any pair is a repeat when the stems reach STEM_THRESHOLD.
-Thresholds were set from the 9 repeats found by hand in the first 149 approved
-questions (see calibrate()); rerun calibration after changing the embedding model.
+Thresholds below were set with calibrate() against the 9 repeats found by hand
+in the first 149 approved questions; rerun it after changing the embedding model.
 """
 from item_semantic_duplicates import answer_signature, cosine, item_answer_text
 
-STEM_THRESHOLD = 0.85
-FACT_THRESHOLD = 0.80
+# Calibrated 2026-12-07 on 149 approved questions and 9 hand-found repeats:
+# hand-found repeats with the same answer scored 0.80-0.90 on fact similarity,
+# while different-angle pairs with the same answer reached 0.83 (ketamine for a
+# cataleptic trance versus for hemorrhagic shock). Embeddings alone cannot draw
+# that line, so the middle band goes to a reviewer model.
+STEM_THRESHOLD = 0.85       # near-identical stems: a repeat whatever the answer
+AUTO_THRESHOLD = 0.87       # same answer and this close: a repeat
+REVIEW_THRESHOLD = 0.78     # from here up: the reviewer judges same fact, same angle
+REVIEW_LIMIT = 3
 
 APPROVED_SQL = """
   select id::text, question_json from source_library_staging.generated_question_drafts_v2
@@ -33,31 +38,75 @@ def _vectors(embed, items):
     return embed(texts)
 
 
-def compare(candidate, others, embed):
-    """Matches between one candidate and (draft_id, item) pairs."""
+def _explanation(item):
+    r = item.get("rationale") if isinstance(item.get("rationale"), dict) else {}
+    return " ".join(str(r.get(k, "")) for k in ("core_concept", "why_key_wins")).strip()[:2400]
+
+
+def _entry(item):
+    return {"stem": item["stem"][:2500], "key_text": (item_answer_text(item) or "")[:2500],
+            "explanation": _explanation(item)}
+
+
+def ask_reviewer(candidate, banked, reviewer, *, confirm=True):
+    """Ids the reviewer calls repeats. With confirm, a repeat must be named twice."""
+    def once(fallback=False):
+        request = {"step": "repeat_review", "rules_version": "2.0", "auto_publish": False, "independent": True,
+                   "format": "MC", "candidate": _entry(candidate),
+                   "banked": [{"id": key, **_entry(item)} for key, item in banked],
+                   **({"fallback": True} if fallback else {})}
+        try:
+            response = reviewer(request)
+        except Exception:
+            response = reviewer({**request, "fallback": True})
+        verdicts = response.get("verdicts") if isinstance(response, dict) else None
+        ids = {key for key, _ in banked}
+        if (not isinstance(verdicts, list) or {v.get("id") for v in verdicts if isinstance(v, dict)} != ids
+                or any(not isinstance(v.get("repeat"), bool) for v in verdicts)):
+            raise ValueError("Repeat review returned an unusable answer")
+        return {v["id"] for v in verdicts if v["repeat"]}
+    first = once()
+    if not first or not confirm:
+        return first
+    return first & once()
+
+
+def compare(candidate, others, embed, reviewer=None, *, confirm=True):
+    """Repeat matches between one candidate and (draft_id, item) pairs."""
     if not others:
         return []
     vectors = _vectors(embed, [candidate, *(item for _, item in others)])
     answer = answer_signature(item_answer_text(candidate))
-    matches = []
+    matches, review = [], []
     for draft_id, item in others:
         stem = cosine(vectors[candidate["stem"]], vectors[item["stem"]])
         fact = cosine(vectors[fact_text(candidate)], vectors[fact_text(item)])
         same_answer = answer is not None and answer_signature(item_answer_text(item)) == answer
-        if stem >= STEM_THRESHOLD or (same_answer and fact >= FACT_THRESHOLD):
-            matches.append({"item_id": draft_id, "similarity": round(stem, 4), "fact_similarity": round(fact, 4),
-                            **({"same_answer": True} if same_answer else {})})
+        row = {"item_id": draft_id, "similarity": round(stem, 4), "fact_similarity": round(fact, 4),
+               **({"same_answer": True} if same_answer else {})}
+        if stem >= STEM_THRESHOLD or (same_answer and fact >= AUTO_THRESHOLD):
+            matches.append({**row, "decided_by": "embedding"})
+        elif fact >= REVIEW_THRESHOLD:
+            review.append((fact, draft_id, item, row))
+    review = sorted(review, key=lambda r: -r[0])[:REVIEW_LIMIT]
+    if review and reviewer is not None:
+        repeats = ask_reviewer(candidate, [(d, i) for _, d, i, _ in review], reviewer, confirm=confirm)
+        matches += [{**row, "decided_by": "reviewer"} for _, d, _, row in review if d in repeats]
+    elif review:
+        # Without a reviewer the middle band falls back to the same-answer rule.
+        matches += [{**row, "decided_by": "embedding"} for _, _, _, row in review
+                    if row.get("same_answer") and row["fact_similarity"] >= 0.80]
     return sorted(matches, key=lambda m: -m["fact_similarity"])
 
 
-def bank_repeat_checker(conn, owner_uid, embed):
+def bank_repeat_checker(conn, owner_uid, embed, reviewer=None, *, confirm=True):
     """Drop-in for the acceptance-time duplicate check: True when the candidate
-    repeats an approved question."""
+    repeats an approved question from any batch or lecture."""
     def check(item, draft_id):
         with conn.cursor() as cur:
             cur.execute(APPROVED_SQL, (owner_uid,))
             others = [(key, question) for key, question in cur.fetchall() if key != draft_id]
-        return bool(compare(item, others, embed))
+        return bool(compare(item, others, embed, reviewer, confirm=confirm))
     return check
 
 
@@ -80,3 +129,39 @@ def calibrate(conn, owner_uid, embed, known_repeats):
                         "stem": round(stem, 4), "fact": round(cosine(vectors[fact_text(a)], vectors[fact_text(b)]), 4),
                         "known_repeat": frozenset((a_id, b_id)) in known})
     return sorted(out, key=lambda r: -r["fact"])
+
+
+SWEEP_SQL = """
+  select id::text, question_json from source_library_staging.generated_question_drafts_v2
+   where owner_uid = %s::uuid and status = 'approved_for_bank' and question_format = 'MC'
+   order by created_at, id
+"""
+HOLD_SQL = """
+  update source_library_staging.generated_question_drafts_v2
+     set status = 'needs_revision',
+         screening_json = screening_json || jsonb_build_object('bank_hold', 'repeat_after_approval',
+                                                               'repeat_of', %s::jsonb)
+   where id = %s::uuid and owner_uid = %s::uuid and status = 'approved_for_bank'
+"""
+
+
+def sweep(conn, owner_uid, embed, reviewer=None, *, confirm=True, write=True):
+    """Check the approved bank against itself, oldest first. A question that repeats
+    an earlier approved one leaves the bank (status needs_revision, reason recorded);
+    the earlier question stays. Returns the repeats found."""
+    with conn.cursor() as cur:
+        cur.execute(SWEEP_SQL, (owner_uid,))
+        rows = cur.fetchall()
+    kept, found = [], []
+    for draft_id, item in rows:
+        matches = compare(item, kept, embed, reviewer, confirm=confirm) if kept else []
+        if matches:
+            found.append({"draft_id": draft_id, "repeat_of": matches})
+            if write:
+                import json
+                with conn.cursor() as cur:
+                    cur.execute(HOLD_SQL, (json.dumps(matches), draft_id, owner_uid))
+                conn.commit()
+        else:
+            kept.append((draft_id, item))
+    return found

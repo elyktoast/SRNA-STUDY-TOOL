@@ -53,23 +53,22 @@ def _proofs(screening, question):
     return proofs
 
 
-def bank_duplicate_checker(conn, owner_uid, secret):
-    """Compare a candidate with every other owner-private approved MC draft."""
-    def check(item, draft_id):
-        with conn.cursor() as cur:
-            cur.execute("""
-              select id::text, question_json->>'stem'
-              from source_library_staging.generated_question_drafts_v2
-              where owner_uid=%s::uuid and id<>%s::uuid
-                and status='approved_for_bank' and question_format='MC'
-            """, (owner_uid, draft_id))
-            rows = cur.fetchall()
-        if not rows:
-            return False
-        stem = item["stem"]
-        vectors = _embed_stems(owner_uid, secret, [stem, *(text for _, text in rows)])
-        return bool(screen(vectors[stem], [{"item_id":key, "embedding":vectors[text]} for key,text in rows]))
-    return check
+def bank_duplicate_checker(conn, owner_uid, secret, environ=None):
+    """Compare a candidate with every other owner-private approved MC draft.
+
+    Goals step 5: uses the stem and the stem-with-answer (item_repeat_check_v2).
+    Close calls go to an independent reviewer model when AI_REPEAT_REVIEW_OPT_IN
+    is on; a repeat it names must be named again when flags are confirmed.
+    """
+    import os
+    from item_repeat_check_v2 import bank_repeat_checker
+    env = os.environ if environ is None else environ
+    reviewer = None
+    if env.get("AI_REPEAT_REVIEW_OPT_IN") == "true":
+        from screen_external_submissions_v2 import default_reviewer
+        reviewer = default_reviewer(env)
+    return bank_repeat_checker(conn, owner_uid, lambda texts: _embed_stems(owner_uid, secret, texts), reviewer,
+                               confirm=env.get("AI_CONFIRM_FLAGS_OPT_IN") == "true")
 
 
 def recovered_screening(draft, checkpoint):
