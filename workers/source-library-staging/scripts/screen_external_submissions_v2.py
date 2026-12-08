@@ -164,6 +164,34 @@ WAITING_SQL = """
 """
 
 
+def model_caller(environ, model):
+    """A bounded caller for one configured staging model (reviewer, editorial, weak solver or auditor)."""
+    from urllib.parse import urlsplit
+    from item_ai_https_transport_v2 import make_transport
+    from item_ai_provider_v2 import make_adapter
+    from run_grounded_generation_v2 import _call_with_bounded_rate_wait
+    endpoint = environ.get("AI_PROVIDER_ENDPOINT", "")
+    host = urlsplit(endpoint).hostname
+    if not host or host not in set(filter(None, environ.get("AI_ALLOWED_HOSTS", "").split(","))) or not model:
+        raise ValueError("Provider endpoint and model must be configured")
+    transport = make_transport(allowed_hosts=[host], timeout_seconds=50,
+        relay_url="https://srna-source-reviewer-gateway-staging.dalley-kyle.workers.dev/internal/groq-relay",
+        relay_secret=environ.get("STAGING_RECEIPT_SIGNING_SECRET", ""))
+    adapter = make_adapter(endpoint=endpoint, api_key=environ.get("AI_PROVIDER_API_KEY", ""),
+                           model=model, transport=transport, owner_opt_in=True, staging=True)
+    return lambda payload: _call_with_bounded_rate_wait(adapter, payload)
+
+
+def live_fixed_test_set(environ):
+    """Goals step 7: run every planted case, the model-reviewed ones included, with the live staging reviewers."""
+    from fixed_test_set_v2 import load, run
+    reviewers = {"editorial_reviewer": model_caller(environ, environ.get("AI_EDITORIAL_REVIEWER_MODEL", "")),
+                 "weak_solver": model_caller(environ, environ.get("AI_WEAK_SOLVER_MODEL", "")),
+                 "auditor": model_caller(environ, environ.get("AI_AUDITOR_MODEL", "")),
+                 "corroboration_reviewer": model_caller(environ, environ.get("AI_REVIEWER_MODEL", ""))}
+    return run(load(), reviewers=reviewers)
+
+
 def default_reviewer(environ):
     """The cross-book reviewer the screening run uses, for a standalone re-check."""
     from urllib.parse import urlsplit

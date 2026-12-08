@@ -189,7 +189,7 @@ def create_app(*, conn_factory, resolve_admin, environment, semantic_lookup_fact
                 length = int(environ.get("CONTENT_LENGTH", "0"))
                 data = json.loads(environ["wsgi.input"].read(length)) if 0 < length <= 256 else {}
                 if not isinstance(data, dict) or not data.keys() <= {"limit", "mode"} \
-                        or data.get("mode", "screen") not in ("screen", "recheck_cross_book", "corroborate_approved", "repeat_calibration", "repeat_sweep"):
+                        or data.get("mode", "screen") not in ("screen", "recheck_cross_book", "corroborate_approved", "repeat_calibration", "repeat_sweep", "fixed_test_set"):
                     raise ValueError("Invalid screening request")
                 from screen_external_submissions_v2 import screen_pending, recheck_cross_book
                 if data.get("mode") == "repeat_calibration":
@@ -204,6 +204,9 @@ def create_app(*, conn_factory, resolve_admin, environment, semantic_lookup_fact
                         rows = calibrate(conn, owner, lambda texts: _embed_stems(owner, secret, texts), known)
                     return respond("200 OK", {"screened": rows[:150] + [r for r in rows[150:] if r["known_repeat"]],
                                               "published": False})
+                if data.get("mode") == "fixed_test_set":
+                    from screen_external_submissions_v2 import live_fixed_test_set
+                    return respond("200 OK", {"screened": live_fixed_test_set(environment), "published": False})
                 if data.get("mode") == "repeat_sweep":
                     # Goals step 5 on the existing bank: later repeats leave it.
                     from item_mc_batch_v2 import _embed_stems
