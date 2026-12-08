@@ -68,8 +68,6 @@ jobs:
           name: all-course-question-quality
           path: reports/all-course-question-quality.json
           retention-days: 30
-      - name: Simulate precalibration CAT behavior
-        run: npm run test:cat
       - name: Verify account-aware question coverage
         run: npm run test:coverage
       - name: Build clean question JSON export
@@ -83,10 +81,24 @@ jobs:
           path: exports/srna-question-data-no-difficulty.json
           retention-days: 30
 
+  # The CAT simulation scores every question for each pick (about 9,000 x 2,500 picks),
+  # so it runs alone with room to spare instead of sharing the 5-minute quality job.
+  cat-simulation:
+    name: Simulate precalibration CAT behavior
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Simulate precalibration CAT behavior
+        run: npm run test:cat
+
   # Run browser regressions on PRs so Exam 2 is tested before merging.
   browser:
     name: Browser regression (${{ matrix.shard }})
-    needs: quality
+    needs: [quality, cat-simulation]
     strategy:
       fail-fast: false
       matrix:
