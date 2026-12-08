@@ -75,6 +75,8 @@ def attempt_once(original, issues, rewrite, validate, *, counterfactual_proof=No
             "For a measurement method, state the quantity or signal established in the source rather than an unsupported exclusion about what the method cannot measure. "
             "If a comparison asserts two clinical facts, cite passages for both in that same choice's passage_ids. "
             "Use identical corrected text in rationale.distractor_breakdown and distractor_evidence.explanation. "
+            "When the flagged claim says what a choice cannot do, lacks or does not show, replace it with what a "
+            "supplied passage says that choice does measure, cause or indicate, set against what the stem asks. "
             + request["repair_instructions"])
     if concept_source_repair:
         request["allow_concept_evidence_additions"] = True

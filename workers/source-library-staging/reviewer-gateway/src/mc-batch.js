@@ -70,6 +70,9 @@ export function newSlot(request, focus, weight) {
 // attempts that found no textbook evidence. The budget is about 4 attempts per
 // accepted question.
 export const missLimit = 4, evidenceLimit = 2;
+// A topic with nothing accepted yet gets a few more tries before it closes: at a
+// 15% acceptance rate, 4 tries leave over half of real topics uncovered.
+export const uncoveredMissLimit = 6;
 const providerTrouble = item => item.reason === 'review_provider_unavailable' ||
  /^generation_provider_unavailable/.test(item.reason || '');
 export function closedFocuses(batch) {
@@ -83,7 +86,8 @@ export function closedFocuses(batch) {
   if (/NO_INDEXED_EVIDENCE/.test(item.reason || '')) noEvidence[focus]++;
  });
  return new Set(Array.from({length:count},(_,focus) => focus)
-  .filter(focus => misses[focus] >= missLimit * (accepted[focus] + 1) || noEvidence[focus] >= evidenceLimit));
+  .filter(focus => misses[focus] >= (accepted[focus] ? missLimit * (accepted[focus] + 1) : uncoveredMissLimit)
+   || noEvidence[focus] >= evidenceLimit));
 }
 
 // A focus whose drafts were flagged as duplicates twice has likely run out of
@@ -141,7 +145,13 @@ export function nextReplacementFocus(batch) {
  const fresh = (open.length ? open : order).filter(focus => duplicates[focus] < saturatedDuplicates);
  const underCap = list => list.filter(focus => accepted[focus] < focusCap(batch,focus));
  const pool = open.length ? open : order;
- const choices = underCap(fresh).length ? underCap(fresh) : underCap(pool).length ? underCap(pool) : fresh.length ? fresh : pool;
+ const capped = underCap(fresh).length ? underCap(fresh) : underCap(pool).length ? underCap(pool) : fresh.length ? fresh : pool;
+ // Coverage first (goals: every slide gets a question): while any open topic has
+ // nothing accepted, replacements go to those topics, fewest attempts first.
+ const uncovered = capped.filter(focus => accepted[focus] === 0);
+ if (uncovered.length) return uncovered.reduce((best,focus) =>
+  attempts[focus] + duplicates[focus] < attempts[best] + duplicates[best] ? focus : best);
+ const choices = capped;
  return choices.reduce((best,focus) => {
   const difference = share(focus) - share(best);
   if (Math.abs(difference) > 1e-9) return difference > 0 ? focus : best;

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {closedFocuses, coverage, evidenceLimit, focusCap, missLimit, newSlot, nextReplacementFocus, prepare, saturatedDuplicates} from '../src/mc-batch.js';
+import {closedFocuses, coverage, evidenceLimit, focusCap, missLimit, uncoveredMissLimit, newSlot, nextReplacementFocus, prepare, saturatedDuplicates} from '../src/mc-batch.js';
 
 const job = topic => ({topic,format:'MC',textbook_id:'book'});
 const batch = (topics, extra=[]) => {
@@ -65,21 +65,21 @@ test('legacy slots without a focus count toward their initial job by position', 
  assert.equal(nextReplacementFocus(state),1);
 });
 
-test('replacement attempts go to the objectives that are producing accepted questions', () => {
+test('uncovered topics get replacements first, then productive objectives', () => {
  const outline = (topic,objective) => ({topic,objective,format:'MC',textbook_id:'book'});
  const items = [newSlot(outline('monitor','II.C.4')),newSlot(outline('block','I.C.4')),newSlot(outline('spinal','III.I.4'))];
  items[0] = {...items[0],status:'held',duplicate:true};
  items[1] = {...items[1],status:'held'};
  items[2] = {...items[2],status:'ready',accepted:true};
  const state = {initialJobCount:3,items};
- assert.equal(nextReplacementFocus(state),2);
- // Two held drafts there bring it below an objective with no finished attempts yet.
- state.items.push({...newSlot(items[2].request,2),status:'held'},{...newSlot(items[2].request,2),status:'held'});
- state.items.push(newSlot(outline('airway','III.H.4')));
- state.initialJobCount = 3;
- assert.equal(nextReplacementFocus(state),2);
- state.items.push({...newSlot(items[2].request,2),status:'held'});
- assert.notEqual(nextReplacementFocus(state),2);
+ // Goals: every slide gets a question, so a topic with nothing accepted comes first,
+ // the one with fewer attempts and duplicate flags among them.
+ assert.equal(nextReplacementFocus(state),1);
+ state.items.push({...newSlot(items[1].request,1),status:'ready',accepted:true});
+ state.items.push({...newSlot(items[0].request,0),status:'ready',accepted:true});
+ // Everything covered: the objective with the best acceptance share wins again.
+ state.items.push({...newSlot(items[0].request,0),status:'held'},{...newSlot(items[0].request,0),status:'held'});
+ assert.notEqual(nextReplacementFocus(state),0);
 });
 
 test('a focus at its accepted cap stops taking replacements', () => {
@@ -124,7 +124,7 @@ test('coverage lists every topic and the ones with nothing accepted', () => {
 });
 
 test('a topic stops taking retries after repeated misses or missing evidence', () => {
- const misses = Array.from({length:missLimit},() => [0,{status:'held'}]);
+ const misses = Array.from({length:uncoveredMissLimit},() => [0,{status:'held'}]);
  const state = batch(['a','b','c'],[...misses,[1,{status:'failed',reason:'generation_rejected:NO_INDEXED_EVIDENCE'}],
   [1,{status:'failed',reason:'generation_rejected:NO_INDEXED_EVIDENCE'}]]);
  assert.deepEqual([...closedFocuses(state)].sort(),[0,1]);

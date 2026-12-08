@@ -12,7 +12,7 @@ _CLAIM_FILLER = re.compile(
     r"missing|statement|states?|stating|that|this|these|those|the|a|an|in|on|of|for|to|as|is|are|be|"
     r"confirms?|confirming|supports?|supported|links?|linking|identif(?:y|ies)|refutes?|refuting|"
     r"discuss(?:es)?|mentions?|establish(?:es)?|shows?|says?|case|claim|premise|only|with|by|it|its|"
-    r"can|could|may|from|about|between|whether|which|while|but|and|or|nor|clinical|asserted|indexed|affirmative)\b", re.I)
+    r"can|cannot|could|may|fails?|lacks?|from|about|between|whether|which|while|but|and|or|nor|clinical|asserted|indexed|affirmative)\b", re.I)
 
 
 def claim_query(message):
