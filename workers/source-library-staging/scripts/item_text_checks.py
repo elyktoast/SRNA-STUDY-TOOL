@@ -64,6 +64,8 @@ _ECHO_STOP = frozenset("""
 which what when where while with without from into onto that this these those there their patient patients
 following during after before most best first likely next should would could being been have has does
 about under over between other than then most more less least each every such only also because
+anesthesia anesthetic anesthetics general intraoperative perioperative postoperative preoperative surgery
+surgical procedure monitoring monitored clinical
 """.split())
 
 
