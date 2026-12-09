@@ -5,7 +5,10 @@ name: Refresh NCE Board Questions
 # step refuses to shrink the course by more than a quarter at once.
 on:
   schedule:
+    # GitHub can start a scheduled run hours late or skip it; a second daily
+    # slot covers that. A run with nothing new changes nothing.
     - cron: '23 7 * * *'
+    - cron: '23 19 * * *'
   workflow_dispatch:
 permissions:
   contents: write
@@ -87,5 +90,23 @@ jobs:
           gh api "repos/${GITHUB_REPOSITORY}/merges" -f base=main -f head="$branch" \
             -f commit_message="Merge ${branch}: ${{ steps.apply.outputs.summary }}" > /dev/null
           gh api -X DELETE "repos/${GITHUB_REPOSITORY}/git/refs/heads/${branch}" > /dev/null || true
-          gh workflow run ci.yml --ref main
-          echo "Merged and started the deploy."
+          # Deploy main and wait. A GitHub Pages artifact error is usually
+          # transient (Dec 9): one fresh deploy run is started if the first fails.
+          for attempt in 1 2; do
+            started=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+            gh workflow run ci.yml --ref main
+            run=""
+            for i in $(seq 1 30); do
+              sleep 10
+              run=$(gh run list --workflow ci.yml --branch main --event workflow_dispatch --limit 1 \
+                --json databaseId,createdAt --jq ".[] | select(.createdAt >= \"$started\") | .databaseId")
+              [ -n "$run" ] && break
+            done
+            [ -n "$run" ] || { echo "Deploy run did not start"; exit 1; }
+            if gh run watch "$run" --exit-status --interval 30 > /dev/null; then
+              echo "Merged and deployed."; exit 0
+            fi
+            echo "Deploy run $run failed (attempt $attempt)"
+            sleep 120
+          done
+          exit 1
