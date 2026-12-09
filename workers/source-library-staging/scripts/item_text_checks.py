@@ -9,6 +9,40 @@ FOREIGN_SCRIPT = re.compile(r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud
 DANGLING_END = re.compile(r"(?:\b(?:a|an|the|of|to|and|or|with|from|by|for|in|on|at|that|which|than|as|into|between|during)|[,;:(\-])\s*$")
 
 
+BOOK_VOICE = re.compile(
+    r"\b(?:Barash|Miller|Nagelhout|Stoelting|Flood|Hines|Jaffe|Ehrenwerth|Gropper|Elisha|"
+    r"the (?:textbook|text|source|passage|excerpt|book|author|lecture)s?)(?:'s)?\s+"
+    r"(?:states?|says|notes?|reports?|describes?|explains?|indicates?|advises?|recommends?|adds?|mentions?)\b", re.I)
+POINTS_TO_KEY = re.compile(r"\bthe correct answer is\b|^\s*(?:too (?:narrow|broad)|not true|incorrect|wrong)\s*[.;:]?\s*$", re.I)
+
+
+def _explanations(item):
+    rationale = item.get("rationale") if isinstance(item.get("rationale"), dict) else {}
+    out = [("rationale." + k, v) for k, v in rationale.items() if isinstance(v, str)]
+    out += [("rationale.distractor_breakdown." + k, v)
+            for k, v in (rationale.get("distractor_breakdown") or {}).items() if isinstance(v, str)]
+    out += [("distractor_evidence." + k, (v or {}).get("explanation"))
+            for k, v in (item.get("distractor_evidence") or {}).items()
+            if isinstance(v, dict) and isinstance(v.get("explanation"), str)]
+    return out
+
+
+def rationale_voice_issues(item):
+    """Explanations teach the fact; citations carry the source (goals: multi-source rationales)."""
+    issues, key = [], set(item.get("key") or [])
+    voiced = sorted({field for field, text in _explanations(item) if BOOK_VOICE.search(text)})
+    if voiced:
+        issues.append({"rule_id": "R-9.4", "field": voiced[0],
+                       "message": "Explanation credits one book or the lecture in the sentence ('X states'); state the fact and let the citations show the sources"})
+    lazy = sorted({field for field, text in _explanations(item)
+                   if field.rsplit(".", 1)[-1] not in key and field.rsplit(".", 1)[-1] not in ("core_concept", "why_key_wins", "trap")
+                   and POINTS_TO_KEY.search(text)})
+    if lazy:
+        issues.append({"rule_id": "R-9.5", "field": lazy[0],
+                       "message": "A wrong-choice explanation only points to the key; give the specific reason that choice fails"})
+    return issues
+
+
 def malformed_text_issues(item):
     """Generation glitches that no reviewer needs to pay to discover."""
     issues = []
@@ -26,6 +60,39 @@ def malformed_text_issues(item):
     return issues
 
 
+_ECHO_STOP = frozenset("""
+which what when where while with without from into onto that this these those there their patient patients
+following during after before most best first likely next should would could being been have has does
+about under over between other than then most more less least each every such only also because
+anesthesia anesthetic anesthetics general intraoperative perioperative postoperative preoperative surgery
+surgical procedure monitoring monitored clinical
+""".split())
+
+
+def _echo_words(text):
+    return {w[:-1] if w.endswith("s") and not w.endswith(("ss", "us", "is")) and len(w) > 5 else w
+            for w in re.findall(r"[a-z][a-z-]{3,}", str(text).lower()) if w not in _ECHO_STOP}
+
+
+def stem_echo_issues(item):
+    """R-4.4: a choice that repeats stem words no other choice shares can be picked
+    without the tested knowledge (a video laryngoscope question answered 'on the
+    video monitor'). Flags the key when it alone echoes two or more stem words."""
+    options = item.get("options") or []
+    key = set(item.get("key") or [])
+    if item.get("format") != "MC" or len(key) != 1 or len(options) < 3:
+        return []
+    stem = _echo_words(item.get("stem", ""))
+    words = {o.get("id"): _echo_words(o.get("text", "")) & stem for o in options if isinstance(o, dict)}
+    keyed = next(iter(key))
+    others = set().union(*(w for oid, w in words.items() if oid != keyed)) if len(words) > 1 else set()
+    echoed = sorted(words.get(keyed, set()) - others)
+    if len(echoed) >= 2:
+        return [{"rule_id": "R-4.4", "field": "options",
+                 "message": "Only the answer repeats stem words (" + ", ".join(echoed) + "); reword so the stem does not point to it"}]
+    return []
+
+
 def check(item, source_texts=()):
     from item_board_quality_v2 import canonical_counterfactual, counterfactual_parts, counterfactual_edit_issues, obsolete_issues
     issues = obsolete_issues(item)
@@ -35,6 +102,7 @@ def check(item, source_texts=()):
     if not isinstance(options, list) or not all(isinstance(o, dict) and isinstance(o.get("text"), str) for o in options):
         return [{"rule_id": "R-15", "message": "Options malformed"}]
     issues.extend(malformed_text_issues(item))
+    issues.extend(stem_echo_issues(item))
     if re.search(r"\b(?:described|stated|mentioned|shown)\s+in\s+(?:the\s+)?(?:source|passage|excerpt|textbook)\b|\baccording to (?:the )?(?:source|passage|excerpt|textbook)\b",
                  str(item.get("stem", "")), re.I):
         issues.append({"rule_id":"R-4.2", "field":"stem", "message":"Question must stand alone without referring the learner to an unspecified source passage"})
@@ -56,17 +124,11 @@ def check(item, source_texts=()):
                     and re.match(r"(?:Which|What|How|Why|When|Where|Who)\b", stem[len(condition):].lstrip())):
                 issues.append({"rule_id": "R-4.2", "field": "stem",
                                "message": "Complete the clinical case as a sentence before the standalone question"})
-    import json
-    authored = json.dumps([item.get("stem", ""), options, item.get("concept_card", {}), item.get("rationale", {})], ensure_ascii=False)
-    if item.get("numbers_verified_against_page_image") is not True and re.search(
-            r"\b\d+(?:\.\d+)?\s*(?:%|(?:mcg|mg|mL|IU|units?)(?:/kg|/mL)?\b)", authored, re.I):
-        issues.append({"rule_id":"R-8.5", "field":"content", "message":"Dose, concentration or percentage requires original-page-image verification; text-only generation cannot certify it"})
-    if item.get("numbers_verified_against_page_image") is not True and re.search(
-            r"\b\d+(?:\.\d+)?\s*(?:cm\s*H[2₂]O|mm\s*Hg)\b", authored, re.I):
-        issues.append({"rule_id":"R-8.5", "field":"content", "message":"Authored pressure values require original-page-image verification; use qualitative findings for this text-only draft"})
-    if item.get("numbers_verified_against_page_image") is not True and re.search(
-            r"\b(?:divided by|multiplied by)\b|\bcalculated\s+(?:as|from|by)\b|\b(?:calculate\w*|formula|equation)\b.{0,180}[=/÷×]", authored, re.I):
-        issues.append({"rule_id":"R-8.5", "field":"content", "message":"An authored equation requires original-page-image verification, including equations expressed in words"})
+    issues.extend(rationale_voice_issues(item))
+    # R-8.5: numbers pass when grounded in a cited passage, a stem case value
+    # or a recomputed calculation; see item_numeric_grounding.
+    from item_numeric_grounding import issues as numeric_issues
+    issues.extend(numeric_issues(item, source_texts))
     raw_key = item.get("key")
     key = set(raw_key) if isinstance(raw_key, list) and all(isinstance(k, str) for k in raw_key) else set()
     lengths = [(o["id"], len(o["text"].split())) for o in options if isinstance(o.get("id"), str)]

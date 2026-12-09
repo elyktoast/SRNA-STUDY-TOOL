@@ -341,8 +341,13 @@ def generate_and_screen(adapter, *, mode, domain, section, objective, evidence,
                            ("pass", "not_applicable", "pending") if name == "duplicates" else ("pass", "not_applicable"))
                        for name, stage in stages.items() if name not in open_ok)):
             return result
+        # The trap and misconception are teaching sentences the editorial review
+        # also reads. They may be repaired here too; when either changes, the
+        # editorial review is simply run again on the result (its inputs differ),
+        # which is still far cheaper than discarding the draft and writing another.
         editable = ("concept_card.mechanism", "concept_card.relevance", "rationale.core_concept",
-                    "rationale.why_key_wins", "rationale.distractor_breakdown.", "distractor_evidence.")
+                    "rationale.why_key_wins", "rationale.distractor_breakdown.", "distractor_evidence.",
+                    "rationale.trap", "concept_card.misconception")
         issues = [issue for issue in report.get("issues", []) if isinstance(issue, dict)]
         if not issues or any(not isinstance(issue.get("field"), str)
                              or not any(issue["field"] == f or (f.endswith(".") and issue["field"].startswith(f))
@@ -350,7 +355,8 @@ def generate_and_screen(adapter, *, mode, domain, section, objective, evidence,
             return result
         current = result["item"]
         def locked(candidate):
-            return (_editorial_inputs(candidate) == _editorial_inputs(current)
+            # Stem, choices, key, level, blueprint and counterfactual stay fixed.
+            return (_editorial_inputs(candidate)[:7] == _editorial_inputs(current)[:7]
                     and candidate.get("format") == current.get("format"))
         def verify_text_only(candidate):
             problems = verify(candidate)

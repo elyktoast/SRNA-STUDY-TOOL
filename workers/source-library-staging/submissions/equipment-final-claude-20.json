@@ -1,0 +1,2313 @@
+[
+ {
+  "topic": "Anesthesia at altitude: Desflurane vaporizer",
+  "item": {
+   "item_id": null,
+   "rules_version": "2.0",
+   "model": "claude-chat",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "A",
+   "objective": "II.A.4",
+   "format": "MC",
+   "reasoning_level": "application",
+   "population": "adult",
+   "crisis_scenario": false,
+   "concept_card": {
+    "objective": "II.A.4",
+    "mechanism": "The Tec 6 holds volume percent constant, so its partial pressure output falls in proportion to barometric pressure; variable bypass vaporizers are ambient pressure compensated.",
+    "relevance": "Anesthetic depth follows partial pressure, so desflurane settings must rise at altitude.",
+    "misconception": "Assuming the Tec 6 compensates for altitude like a variable bypass vaporizer.",
+    "counterfactual": "If \"a Tec 6 desflurane vaporizer is used\" is replaced by \"a variable bypass sevoflurane vaporizer is used\", the best response changes to option(s) B.",
+    "evidence_ids": [
+     "b1d1d042-69c5-48cc-b613-8f8781dfc26e",
+     "9db1e017-d35a-4b38-b040-32cf41830036",
+     "7b815c83-b925-4838-beaa-8003da78634e"
+    ]
+   },
+   "stem": "At an elevation where barometric pressure is 630 mm Hg, a Tec 6 desflurane vaporizer is used. To deliver the partial pressure that a 6% setting gives at sea level, how should the dial be set?",
+   "select_count": null,
+   "options": [
+    {
+     "id": "A",
+     "text": "About 7.2%",
+     "error_pattern": null
+    },
+    {
+     "id": "B",
+     "text": "6%, unchanged",
+     "error_pattern": "applies variable bypass altitude compensation to the Tec 6"
+    },
+    {
+     "id": "C",
+     "text": "About 5%",
+     "error_pattern": "uses the hyperbaric correction at altitude"
+    },
+    {
+     "id": "D",
+     "text": "6%, with doubled fresh gas flow",
+     "error_pattern": "expects higher flow to restore partial pressure"
+    }
+   ],
+   "sa": null,
+   "dd": null,
+   "hs": null,
+   "key": [
+    "A"
+   ],
+   "rationale": {
+    "core_concept": "Variable bypass vaporizers (sevo, iso) are ambient pressure compensated: vol% rises at altitude but partial pressure, which sets anesthetic depth, stays the same. The Tec 6 desflurane vaporizer holds vol% constant, so its partial pressure output falls in proportion to barometric pressure.",
+    "why_key_wins": "The Tec 6 holds volume percent constant, so partial pressure falls at altitude. Required setting = 6% x 760/630, about 7.2%.",
+    "trap": "Option B: This is how a variable bypass vaporizer behaves, since it is pressure compensated. The Tec 6 is a gas blender that keeps vol% constant, not partial pressure.",
+    "distractor_breakdown": {
+     "A": "The Tec 6 holds volume percent constant, so partial pressure falls at altitude. Required setting = 6% x 760/630, about 7.2%.",
+     "B": "This is how a variable bypass vaporizer behaves, since it is pressure compensated. The Tec 6 is a gas blender that keeps vol% constant, not partial pressure.",
+     "C": "Turning the dial down is the correction for hyperbaric conditions, where Tec 6 partial pressure output rises.",
+     "D": "Raising fresh gas flow at the same dial setting keeps the Tec 6 output concentration the same, so partial pressure stays low."
+    }
+   },
+   "evidence": [
+    {
+     "passage_id": "b1d1d042-69c5-48cc-b613-8f8781dfc26e"
+    },
+    {
+     "passage_id": "9db1e017-d35a-4b38-b040-32cf41830036"
+    },
+    {
+     "passage_id": "7b815c83-b925-4838-beaa-8003da78634e"
+    }
+   ],
+   "distractor_evidence": {
+    "A": {
+     "verdict": "supports_key",
+     "passage_ids": [
+      "b1d1d042-69c5-48cc-b613-8f8781dfc26e",
+      "9db1e017-d35a-4b38-b040-32cf41830036"
+     ],
+     "explanation": "The Tec 6 holds volume percent constant, so partial pressure falls at altitude. Required setting = 6% x 760/630, about 7.2%."
+    },
+    "B": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "b1d1d042-69c5-48cc-b613-8f8781dfc26e"
+     ],
+     "explanation": "This is how a variable bypass vaporizer behaves, since it is pressure compensated. The Tec 6 is a gas blender that keeps vol% constant, not partial pressure."
+    },
+    "C": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "7b815c83-b925-4838-beaa-8003da78634e"
+     ],
+     "explanation": "Turning the dial down is the correction for hyperbaric conditions, where Tec 6 partial pressure output rises."
+    },
+    "D": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "9db1e017-d35a-4b38-b040-32cf41830036"
+     ],
+     "explanation": "Raising fresh gas flow at the same dial setting keeps the Tec 6 output concentration the same, so partial pressure stays low."
+    }
+   },
+   "numbers_verified_against_page_image": false,
+   "enemy_ids": [],
+   "self_check": {},
+   "status": "draft",
+   "audit": [],
+   "stats": {},
+   "calculation": {
+    "steps": {
+     "operation": "divide",
+     "operands": [
+      {
+       "operation": "multiply",
+       "operands": [
+        6,
+        760
+       ]
+      },
+      630
+     ]
+    },
+    "unit": "%",
+    "tolerance": 0.05
+   }
+  }
+ },
+ {
+  "topic": "Anesthesia at altitude: Flowmeters",
+  "item": {
+   "item_id": null,
+   "rules_version": "2.0",
+   "model": "claude-chat",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "A",
+   "objective": "II.A.3",
+   "format": "MC",
+   "reasoning_level": "recall",
+   "population": "adult",
+   "crisis_scenario": false,
+   "concept_card": {
+    "objective": "II.A.3",
+    "mechanism": "Variable-orifice flowmeters are calibrated at sea level; less dense gas at altitude makes the float under-read the true flow.",
+    "relevance": "Flowmeter readings drift with barometric pressure, so the oxygen analyzer confirms delivery.",
+    "misconception": "Assuming everything at altitude delivers less oxygen, including the flowmeter reading.",
+    "counterfactual": "If \"During anesthesia at high altitude\" is replaced by \"During anesthesia in a hyperbaric chamber\", the best response changes to option(s) A.",
+    "evidence_ids": [
+     "b11341dd-26eb-4d3a-b6ae-10f6316d7782",
+     "40b85931-ef16-48c5-ac7f-673d429b68f2",
+     "da89872e-cdda-4109-89c3-a85019ecc069",
+     "637e8e65-2a83-40be-8079-1f38596ea6ce"
+    ]
+   },
+   "stem": "During anesthesia at high altitude, a variable-orifice (Thorpe tube) oxygen flowmeter reads 2 L/min. Compared with the displayed value, the actual oxygen flow is most likely:",
+   "select_count": null,
+   "options": [
+    {
+     "id": "A",
+     "text": "Lower than 2 L/min",
+     "error_pattern": "reverses the direction of the density error"
+    },
+    {
+     "id": "B",
+     "text": "Unchanged from the 2 L/min reading",
+     "error_pattern": "assumes flowmeters read the same at any pressure"
+    },
+    {
+     "id": "C",
+     "text": "Higher than 2 L/min",
+     "error_pattern": null
+    },
+    {
+     "id": "D",
+     "text": "Lower at low flow rates",
+     "error_pattern": "places the density error at laminar low flows"
+    }
+   ],
+   "sa": null,
+   "dd": null,
+   "hs": null,
+   "key": [
+    "C"
+   ],
+   "rationale": {
+    "core_concept": "Thorpe tubes are calibrated at sea level. At altitude the gas is less dense, so the float sits lower than the true flow would put it at sea level.",
+    "why_key_wins": "Lower barometric pressure lowers gas density, and floating flowmeters under-read, with errors up to about 21%.",
+    "trap": "Option A: This reverses the error. Lower gas density makes the float read below the true flow, not above it.",
+    "distractor_breakdown": {
+     "A": "This reverses the error. Lower gas density makes the float read below the true flow, not above it.",
+     "B": "Flowmeters rely on gas density to measure flow, so readings change with barometric pressure and delivered oxygen should be confirmed with a gas analyzer.",
+     "C": "Lower barometric pressure lowers gas density, and floating flowmeters under-read, with errors up to about 21%.",
+     "D": "Low flows are laminar and depend on viscosity, so altitude has little effect there; the density error shows at higher, turbulent flows."
+    }
+   },
+   "evidence": [
+    {
+     "passage_id": "b11341dd-26eb-4d3a-b6ae-10f6316d7782"
+    },
+    {
+     "passage_id": "40b85931-ef16-48c5-ac7f-673d429b68f2"
+    },
+    {
+     "passage_id": "da89872e-cdda-4109-89c3-a85019ecc069"
+    },
+    {
+     "passage_id": "637e8e65-2a83-40be-8079-1f38596ea6ce"
+    }
+   ],
+   "distractor_evidence": {
+    "A": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "b11341dd-26eb-4d3a-b6ae-10f6316d7782"
+     ],
+     "explanation": "This reverses the error. Lower gas density makes the float read below the true flow, not above it."
+    },
+    "B": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "b11341dd-26eb-4d3a-b6ae-10f6316d7782",
+      "40b85931-ef16-48c5-ac7f-673d429b68f2"
+     ],
+     "explanation": "Flowmeters rely on gas density to measure flow, so readings change with barometric pressure and delivered oxygen should be confirmed with a gas analyzer."
+    },
+    "C": {
+     "verdict": "supports_key",
+     "passage_ids": [
+      "b11341dd-26eb-4d3a-b6ae-10f6316d7782"
+     ],
+     "explanation": "Lower barometric pressure lowers gas density, and floating flowmeters under-read, with errors up to about 21%."
+    },
+    "D": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "da89872e-cdda-4109-89c3-a85019ecc069",
+      "637e8e65-2a83-40be-8079-1f38596ea6ce"
+     ],
+     "explanation": "Low flows are laminar and depend on viscosity, so altitude has little effect there; the density error shows at higher, turbulent flows."
+    }
+   },
+   "numbers_verified_against_page_image": false,
+   "enemy_ids": [],
+   "self_check": {},
+   "status": "draft",
+   "audit": [],
+   "stats": {}
+  }
+ },
+ {
+  "topic": "Anesthesia in the MRI suite: Burns",
+  "item": {
+   "item_id": null,
+   "rules_version": "2.0",
+   "model": "claude-chat",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.4",
+   "format": "MC",
+   "reasoning_level": "application",
+   "population": "pediatric",
+   "crisis_scenario": false,
+   "concept_card": {
+    "objective": "II.C.4",
+    "mechanism": "The MRI field induces current in coiled leads, wire-reinforced devices and tissue loops, which can burn the skin.",
+    "relevance": "Lead layout and patient positioning are the anesthetist's controllable burn risks in MRI.",
+    "misconception": "Believing only metal objects, not lead layout or body position, cause MRI burns.",
+    "counterfactual": "If \"Which setup most reduces the risk of a radiofrequency burn?\" is replaced by \"Which setup forms the tissue loop that MRI guidance warns can carry induced current?\", the best response changes to option(s) D.",
+    "evidence_ids": [
+     "321ffef1-2954-44c4-922d-4580b687ab52"
+    ]
+   },
+   "stem": "A child is anesthetized for an MRI. Which setup most reduces the risk of a radiofrequency burn?",
+   "select_count": null,
+   "options": [
+    {
+     "id": "A",
+     "text": "Extra ECG cable coiled beside the patient",
+     "error_pattern": "thinks coiling extra cable keeps it safely away"
+    },
+    {
+     "id": "B",
+     "text": "Leads and lines straight, off the skin",
+     "error_pattern": null
+    },
+    {
+     "id": "C",
+     "text": "Wire-reinforced flexible LMA for the airway",
+     "error_pattern": "assumes any LMA is MRI safe"
+    },
+    {
+     "id": "D",
+     "text": "Hands clasped together on the abdomen",
+     "error_pattern": "misses that touching hands form a conductive loop"
+    }
+   ],
+   "sa": null,
+   "dd": null,
+   "hs": null,
+   "key": [
+    "B"
+   ],
+   "rationale": {
+    "core_concept": "MRI burns come from conductive loops: coiled cables, wire-wound devices, or skin-to-skin contact that closes a loop. Prevention is straight, insulated leads and no loops.",
+    "why_key_wins": "Intense magnetic fields induce current in coiled leads or tubing; leads should stay in straight alignment and isolated from the skin.",
+    "trap": "Option A: Coiled leads are exactly what the field induces current in, causing severe burns.",
+    "distractor_breakdown": {
+     "A": "Coiled leads are exactly what the field induces current in, causing severe burns.",
+     "B": "Intense magnetic fields induce current in coiled leads or tubing; leads should stay in straight alignment and isolated from the skin.",
+     "C": "Flexible LMAs and ETTs with wire windings are themselves sources of burns in the MRI.",
+     "D": "Hands touching create a large tissue loop, which the American College of Radiology specifically warns can carry induced current."
+    }
+   },
+   "evidence": [
+    {
+     "passage_id": "321ffef1-2954-44c4-922d-4580b687ab52"
+    }
+   ],
+   "distractor_evidence": {
+    "A": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "321ffef1-2954-44c4-922d-4580b687ab52"
+     ],
+     "explanation": "Coiled leads are exactly what the field induces current in, causing severe burns."
+    },
+    "B": {
+     "verdict": "supports_key",
+     "passage_ids": [
+      "321ffef1-2954-44c4-922d-4580b687ab52"
+     ],
+     "explanation": "Intense magnetic fields induce current in coiled leads or tubing; leads should stay in straight alignment and isolated from the skin."
+    },
+    "C": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "321ffef1-2954-44c4-922d-4580b687ab52"
+     ],
+     "explanation": "Flexible LMAs and ETTs with wire windings are themselves sources of burns in the MRI."
+    },
+    "D": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "321ffef1-2954-44c4-922d-4580b687ab52"
+     ],
+     "explanation": "Hands touching create a large tissue loop, which the American College of Radiology specifically warns can carry induced current."
+    }
+   },
+   "numbers_verified_against_page_image": false,
+   "enemy_ids": [],
+   "self_check": {},
+   "status": "draft",
+   "audit": [],
+   "stats": {}
+  }
+ },
+ {
+  "topic": "Peripheral nerve stimulation: Electrode placement",
+  "item": {
+   "item_id": null,
+   "rules_version": "2.0",
+   "model": "claude-chat",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.4",
+   "format": "MC",
+   "reasoning_level": "recall",
+   "population": "adult",
+   "crisis_scenario": false,
+   "concept_card": {
+    "objective": "II.C.4",
+    "mechanism": "The negative electrode sits distally over the ulnar nerve at the wrist and depolarizes the nerve; the positive electrode sits proximally.",
+    "relevance": "Correct electrode placement gives a reliable train-of-four at the adductor pollicis.",
+    "misconception": "Placing the negative electrode proximally because it is listed second.",
+    "counterfactual": "If \"the negative (black) electrode\" is replaced by \"the positive (red) electrode\", the best response changes to option(s) A.",
+    "evidence_ids": [
+     "15a11b47-866d-4f18-9f02-c7bb58eec091",
+     "90cf90ba-5f7d-4f8b-ab08-70f482925cc4",
+     "ee6e234a-b589-4e2b-962f-66b6c02851c4"
+    ]
+   },
+   "stem": "For ulnar nerve stimulation to monitor the adductor pollicis, where is the negative (black) electrode placed?",
+   "select_count": null,
+   "options": [
+    {
+     "id": "A",
+     "text": "Proximally over the ulnar nerve, 3 to 6 cm up",
+     "error_pattern": "swaps the positive and negative electrode sites"
+    },
+    {
+     "id": "B",
+     "text": "Directly over the adductor pollicis muscle",
+     "error_pattern": "stimulates the measured muscle instead of the nerve"
+    },
+    {
+     "id": "C",
+     "text": "Distally over the median nerve at the wrist",
+     "error_pattern": "uses the wrong nerve for the adductor pollicis"
+    },
+    {
+     "id": "D",
+     "text": "Distally over the ulnar nerve at the wrist",
+     "error_pattern": null
+    }
+   ],
+   "sa": null,
+   "dd": null,
+   "hs": null,
+   "key": [
+    "D"
+   ],
+   "rationale": {
+    "core_concept": "Black distal, red proximal. The negative electrode is the most efficient at depolarizing the nerve, so it sits closest to the muscle along the nerve path.",
+    "why_key_wins": "The negative electrode is distal to the positive electrode over the ulnar nerve; it depolarizes the nerve directly.",
+    "trap": "Option A: That is the positive (red) electrode position, which completes the circuit.",
+    "distractor_breakdown": {
+     "A": "That is the positive (red) electrode position, which completes the circuit.",
+     "B": "The ulnar nerve-adductor pollicis pairing works because the stimulated nerve and the measured muscle are separated, lowering the risk of direct muscle stimulation.",
+     "C": "The adductor pollicis is driven by the ulnar nerve, so electrodes go along the ulnar nerve path.",
+     "D": "The negative electrode is distal to the positive electrode over the ulnar nerve; it depolarizes the nerve directly."
+    }
+   },
+   "evidence": [
+    {
+     "passage_id": "15a11b47-866d-4f18-9f02-c7bb58eec091"
+    },
+    {
+     "passage_id": "90cf90ba-5f7d-4f8b-ab08-70f482925cc4"
+    },
+    {
+     "passage_id": "ee6e234a-b589-4e2b-962f-66b6c02851c4"
+    }
+   ],
+   "distractor_evidence": {
+    "A": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "15a11b47-866d-4f18-9f02-c7bb58eec091"
+     ],
+     "explanation": "That is the positive (red) electrode position, which completes the circuit."
+    },
+    "B": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "90cf90ba-5f7d-4f8b-ab08-70f482925cc4"
+     ],
+     "explanation": "The ulnar nerve-adductor pollicis pairing works because the stimulated nerve and the measured muscle are separated, lowering the risk of direct muscle stimulation."
+    },
+    "C": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "ee6e234a-b589-4e2b-962f-66b6c02851c4"
+     ],
+     "explanation": "The adductor pollicis is driven by the ulnar nerve, so electrodes go along the ulnar nerve path."
+    },
+    "D": {
+     "verdict": "supports_key",
+     "passage_ids": [
+      "15a11b47-866d-4f18-9f02-c7bb58eec091",
+      "ee6e234a-b589-4e2b-962f-66b6c02851c4"
+     ],
+     "explanation": "The negative electrode is distal to the positive electrode over the ulnar nerve; it depolarizes the nerve directly."
+    }
+   },
+   "numbers_verified_against_page_image": false,
+   "enemy_ids": [],
+   "self_check": {},
+   "status": "draft",
+   "audit": [],
+   "stats": {}
+  }
+ },
+ {
+  "topic": "Peripheral nerve stimulation: Monitoring sites",
+  "item": {
+   "item_id": null,
+   "rules_version": "2.0",
+   "model": "claude-chat",
+   "mode": "NCE",
+   "domain": "I",
+   "section": "C",
+   "objective": "I.C.4",
+   "format": "MC",
+   "reasoning_level": "application",
+   "population": "adult",
+   "crisis_scenario": false,
+   "concept_card": {
+    "objective": "I.C.4",
+    "mechanism": "Central muscles such as the larynx reach block 1 to 2 minutes before the adductor pollicis, and the corrugator supercilii reflects laryngeal block better than the thumb.",
+    "relevance": "Choosing the monitoring site tells the anesthetist when intubating conditions are reached.",
+    "misconception": "Waiting for loss of the thumb twitch before judging intubating conditions.",
+    "counterfactual": "If \"the corrugator supercilii shows no response\" is replaced by \"the orbicularis oculi shows no response\", the best response changes to option(s) A.",
+    "evidence_ids": [
+     "317c06e1-e620-4901-ace8-8adef208d584",
+     "9946d8b4-73fd-472c-a167-3d531b3b1db8",
+     "41dc098f-b17d-4093-a6f4-dbc526fa64d7"
+    ]
+   },
+   "stem": "After rocuronium, the corrugator supercilii shows no response to facial nerve stimulation while the adductor pollicis still twitches. What does this finding best indicate?",
+   "select_count": null,
+   "options": [
+    {
+     "id": "A",
+     "text": "Wait for thumb loss before judging the larynx",
+     "error_pattern": "treats the thumb as the guide to laryngeal onset"
+    },
+    {
+     "id": "B",
+     "text": "The diaphragm is the most sensitive muscle",
+     "error_pattern": "confuses fast diaphragm onset with sensitivity"
+    },
+    {
+     "id": "C",
+     "text": "The laryngeal muscles are likely relaxed",
+     "error_pattern": null
+    },
+    {
+     "id": "D",
+     "text": "Direct muscle stimulation is unlikely at the face",
+     "error_pattern": "thinks facial muscles resist direct stimulation"
+    }
+   ],
+   "sa": null,
+   "dd": null,
+   "hs": null,
+   "key": [
+    "C"
+   ],
+   "rationale": {
+    "core_concept": "Central muscles (larynx, diaphragm, corrugator) block and recover faster than the adductor pollicis. The corrugator tracks the larynx; the thumb tracks recovery.",
+    "why_key_wins": "The corrugator supercilii reflects block at the laryngeal adductors better than the adductor pollicis, and laryngeal onset is 1 to 2 minutes faster than at the thumb.",
+    "trap": "Option A: The adductor pollicis lags the central muscles at onset, so it is a poor guide to laryngeal relaxation.",
+    "distractor_breakdown": {
+     "A": "The adductor pollicis lags the central muscles at onset, so it is a poor guide to laryngeal relaxation.",
+     "B": "The diaphragm is among the most resistant muscles, needing 1.4 to 2 times the dose for the same block, even though its onset is fast.",
+     "C": "The corrugator supercilii reflects block at the laryngeal adductors better than the adductor pollicis, and laryngeal onset is 1 to 2 minutes faster than at the thumb.",
+     "D": "The facial nerve lies right next to the facial muscles, so the risk of direct muscle stimulation there is significant."
+    }
+   },
+   "evidence": [
+    {
+     "passage_id": "317c06e1-e620-4901-ace8-8adef208d584"
+    },
+    {
+     "passage_id": "9946d8b4-73fd-472c-a167-3d531b3b1db8"
+    },
+    {
+     "passage_id": "41dc098f-b17d-4093-a6f4-dbc526fa64d7"
+    }
+   ],
+   "distractor_evidence": {
+    "A": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "317c06e1-e620-4901-ace8-8adef208d584",
+      "9946d8b4-73fd-472c-a167-3d531b3b1db8"
+     ],
+     "explanation": "The adductor pollicis lags the central muscles at onset, so it is a poor guide to laryngeal relaxation."
+    },
+    "B": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "9946d8b4-73fd-472c-a167-3d531b3b1db8"
+     ],
+     "explanation": "The diaphragm is among the most resistant muscles, needing 1.4 to 2 times the dose for the same block, even though its onset is fast."
+    },
+    "C": {
+     "verdict": "supports_key",
+     "passage_ids": [
+      "9946d8b4-73fd-472c-a167-3d531b3b1db8",
+      "317c06e1-e620-4901-ace8-8adef208d584"
+     ],
+     "explanation": "The corrugator supercilii reflects block at the laryngeal adductors better than the adductor pollicis, and laryngeal onset is 1 to 2 minutes faster than at the thumb."
+    },
+    "D": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "41dc098f-b17d-4093-a6f4-dbc526fa64d7"
+     ],
+     "explanation": "The facial nerve lies right next to the facial muscles, so the risk of direct muscle stimulation there is significant."
+    }
+   },
+   "numbers_verified_against_page_image": false,
+   "enemy_ids": [],
+   "self_check": {},
+   "status": "draft",
+   "audit": [],
+   "stats": {}
+  }
+ },
+ {
+  "topic": "Peripheral nerve stimulation: Reversal by depth",
+  "item": {
+   "item_id": null,
+   "rules_version": "2.0",
+   "model": "claude-chat",
+   "mode": "NCE",
+   "domain": "I",
+   "section": "C",
+   "objective": "I.C.4",
+   "format": "MC",
+   "reasoning_level": "application",
+   "population": "adult",
+   "crisis_scenario": false,
+   "concept_card": {
+    "objective": "I.C.4",
+    "mechanism": "Sugammadex dose scales with block depth: 2 mg/kg once twitches return, 4 mg/kg for deep block with a posttetanic count, 16 mg/kg for immediate reversal.",
+    "relevance": "Matching reversal to measured depth prevents residual paralysis.",
+    "misconception": "Using the standard 2 mg/kg sugammadex dose regardless of block depth.",
+    "counterfactual": "If \"At the end of a case after rocuronium, the train-of-four count is 0 and the posttetanic count is 2.\" is replaced by \"Three minutes after an intubating dose of rocuronium 1.2 mg/kg, the case is cancelled and block must be reversed.\", the best response changes to option(s) D.",
+    "evidence_ids": [
+     "b5f1fe3b-07a7-4520-88bd-094714e4de7f",
+     "6980b581-f6a2-45f0-9f46-1af703b87fc1"
+    ]
+   },
+   "stem": "At the end of a case after rocuronium, the train-of-four count is 0 and the posttetanic count is 2. Which reversal plan is most appropriate?",
+   "select_count": null,
+   "options": [
+    {
+     "id": "A",
+     "text": "Sugammadex 4 mg/kg",
+     "error_pattern": null
+    },
+    {
+     "id": "B",
+     "text": "Sugammadex 2 mg/kg",
+     "error_pattern": "uses the moderate-block dose for deep block"
+    },
+    {
+     "id": "C",
+     "text": "Neostigmine 70 mcg/kg",
+     "error_pattern": "gives neostigmine for block with no twitches"
+    },
+    {
+     "id": "D",
+     "text": "Sugammadex 16 mg/kg",
+     "error_pattern": "uses the immediate-reversal dose for deep block"
+    }
+   ],
+   "sa": null,
+   "dd": null,
+   "hs": null,
+   "key": [
+    "A"
+   ],
+   "rationale": {
+    "core_concept": "TOF 0 with PTC of 1 or more is deep block. Neostigmine cannot reverse it; sugammadex can, at a dose matched to depth.",
+    "why_key_wins": "Deeper block needs a higher sugammadex dose: 4 mg/kg covers deep block with a posttetanic count of 1 or more.",
+    "trap": "Option B: 2 mg/kg is the dose for shallower block, once twitches have returned (TOF count 4 with fade, or a TOF ratio below 0.9).",
+    "distractor_breakdown": {
+     "A": "Deeper block needs a higher sugammadex dose: 4 mg/kg covers deep block with a posttetanic count of 1 or more.",
+     "B": "2 mg/kg is the dose for shallower block, once twitches have returned (TOF count 4 with fade, or a TOF ratio below 0.9).",
+     "C": "For deep block by posttetanic count, the reversal table says delay neostigmine reversal; 70 mcg/kg is for TOF count 1 to 4.",
+     "D": "16 mg/kg is for profound block, such as immediate reversal after an RSI dose of rocuronium."
+    }
+   },
+   "evidence": [
+    {
+     "passage_id": "b5f1fe3b-07a7-4520-88bd-094714e4de7f"
+    },
+    {
+     "passage_id": "6980b581-f6a2-45f0-9f46-1af703b87fc1"
+    }
+   ],
+   "distractor_evidence": {
+    "A": {
+     "verdict": "supports_key",
+     "passage_ids": [
+      "b5f1fe3b-07a7-4520-88bd-094714e4de7f",
+      "6980b581-f6a2-45f0-9f46-1af703b87fc1"
+     ],
+     "explanation": "Deeper block needs a higher sugammadex dose: 4 mg/kg covers deep block with a posttetanic count of 1 or more."
+    },
+    "B": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "6980b581-f6a2-45f0-9f46-1af703b87fc1"
+     ],
+     "explanation": "2 mg/kg is the dose for shallower block, once twitches have returned (TOF count 4 with fade, or a TOF ratio below 0.9)."
+    },
+    "C": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "6980b581-f6a2-45f0-9f46-1af703b87fc1"
+     ],
+     "explanation": "For deep block by posttetanic count, the reversal table says delay neostigmine reversal; 70 mcg/kg is for TOF count 1 to 4."
+    },
+    "D": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "b5f1fe3b-07a7-4520-88bd-094714e4de7f"
+     ],
+     "explanation": "16 mg/kg is for profound block, such as immediate reversal after an RSI dose of rocuronium."
+    }
+   },
+   "numbers_verified_against_page_image": false,
+   "enemy_ids": [],
+   "self_check": {},
+   "status": "draft",
+   "audit": [],
+   "stats": {}
+  }
+ },
+ {
+  "topic": "Peripheral nerve stimulation: Block patterns",
+  "item": {
+   "item_id": null,
+   "rules_version": "2.0",
+   "model": "claude-chat",
+   "mode": "NCE",
+   "domain": "I",
+   "section": "C",
+   "objective": "I.C.4",
+   "format": "MC",
+   "reasoning_level": "recall",
+   "population": "adult",
+   "crisis_scenario": false,
+   "concept_card": {
+    "objective": "I.C.4",
+    "mechanism": "Phase I depolarizing block shows equal reduction without fade, sustained tetanus and no posttetanic potentiation; phase II and nondepolarizing block show fade and potentiation.",
+    "relevance": "Recognizing the pattern tells the anesthetist whether a succinylcholine block has changed character.",
+    "misconception": "Assuming any reduced train-of-four after succinylcholine shows fade.",
+    "counterfactual": "If \"four equally reduced twitches, tetanus is sustained, and there is no posttetanic potentiation\" is replaced by \"fade on train-of-four and tetanus with posttetanic potentiation after a prolonged succinylcholine infusion\", the best response changes to option(s) A.",
+    "evidence_ids": [
+     "8b81a58b-9a98-4326-a5d7-20d25cc0ad71"
+    ]
+   },
+   "stem": "After succinylcholine, the train-of-four shows four equally reduced twitches, tetanus is sustained, and there is no posttetanic potentiation. Which block does this describe?",
+   "select_count": null,
+   "options": [
+    {
+     "id": "A",
+     "text": "Phase II block",
+     "error_pattern": "mistakes phase I block for phase II"
+    },
+    {
+     "id": "B",
+     "text": "Nondepolarizing block",
+     "error_pattern": "expects fade in a depolarizing block"
+    },
+    {
+     "id": "C",
+     "text": "Recovery from a nondepolarizer",
+     "error_pattern": "assumes reduced twitches mean recovery"
+    },
+    {
+     "id": "D",
+     "text": "Phase I depolarizing block",
+     "error_pattern": null
+    }
+   ],
+   "sa": null,
+   "dd": null,
+   "hs": null,
+   "key": [
+    "D"
+   ],
+   "rationale": {
+    "core_concept": "The marker of phase I block is the absence of fade: every twitch is reduced equally.",
+    "why_key_wins": "Phase I block shows a sustained response to tetanus, no posttetanic potentiation, and no fade to TOF, tetanus or DBS.",
+    "trap": "Option A: Phase II block behaves like a nondepolarizing block, with fade and posttetanic potentiation.",
+    "distractor_breakdown": {
+     "A": "Phase II block behaves like a nondepolarizing block, with fade and posttetanic potentiation.",
+     "B": "Nondepolarizing block shows fade on TOF, DBS and tetanus, with posttetanic potentiation.",
+     "C": "A recovering nondepolarizing block still shows fade, so the four twitches would not be equal.",
+     "D": "Phase I block shows a sustained response to tetanus, no posttetanic potentiation, and no fade to TOF, tetanus or DBS."
+    }
+   },
+   "evidence": [
+    {
+     "passage_id": "8b81a58b-9a98-4326-a5d7-20d25cc0ad71"
+    }
+   ],
+   "distractor_evidence": {
+    "A": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "8b81a58b-9a98-4326-a5d7-20d25cc0ad71"
+     ],
+     "explanation": "Phase II block behaves like a nondepolarizing block, with fade and posttetanic potentiation."
+    },
+    "B": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "8b81a58b-9a98-4326-a5d7-20d25cc0ad71"
+     ],
+     "explanation": "Nondepolarizing block shows fade on TOF, DBS and tetanus, with posttetanic potentiation."
+    },
+    "C": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "8b81a58b-9a98-4326-a5d7-20d25cc0ad71"
+     ],
+     "explanation": "A recovering nondepolarizing block still shows fade, so the four twitches would not be equal."
+    },
+    "D": {
+     "verdict": "supports_key",
+     "passage_ids": [
+      "8b81a58b-9a98-4326-a5d7-20d25cc0ad71"
+     ],
+     "explanation": "Phase I block shows a sustained response to tetanus, no posttetanic potentiation, and no fade to TOF, tetanus or DBS."
+    }
+   },
+   "numbers_verified_against_page_image": false,
+   "enemy_ids": [],
+   "self_check": {},
+   "status": "draft",
+   "audit": [],
+   "stats": {}
+  }
+ },
+ {
+  "topic": "Peripheral nerve stimulation: Quantitative monitors",
+  "item": {
+   "item_id": null,
+   "rules_version": "2.0",
+   "model": "claude-chat",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.4",
+   "format": "MC",
+   "reasoning_level": "recall",
+   "population": "adult",
+   "crisis_scenario": false,
+   "concept_card": {
+    "objective": "II.C.4",
+    "mechanism": "Acceleromyography applies Newton's second law with a piezoelectric transducer on the thumb; mechanomyography measures force, EMG electrical activity, kinemyography bending.",
+    "relevance": "Knowing what each monitor measures explains its limits at the bedside.",
+    "misconception": "Thinking every piezoelectric monitor measures acceleration.",
+    "counterfactual": "If \"uses a piezoelectric transducer on the thumb to measure acceleration and is the most widely used clinically\" is replaced by \"measures isometric thumb force under a constant preload and is the research gold standard\", the best response changes to option(s) A.",
+    "evidence_ids": [
+     "15a11b47-866d-4f18-9f02-c7bb58eec091",
+     "ee6e234a-b589-4e2b-962f-66b6c02851c4",
+     "b0bb0b09-ed4d-4fa8-8901-d103664718df",
+     "bb1db170-a11c-4379-9564-faab5394fa8e",
+     "0cabb87d-f45e-4735-ae77-203d0ebedc7f",
+     "af4bdfb9-63ec-4ce2-a06d-cc1b89dc9ff2"
+    ]
+   },
+   "stem": "Which quantitative neuromuscular monitor uses a piezoelectric transducer on the thumb to measure acceleration and is the most widely used clinically?",
+   "select_count": null,
+   "options": [
+    {
+     "id": "A",
+     "text": "Mechanomyography",
+     "error_pattern": "confuses force measurement with acceleration"
+    },
+    {
+     "id": "B",
+     "text": "Acceleromyography",
+     "error_pattern": null
+    },
+    {
+     "id": "C",
+     "text": "Electromyography",
+     "error_pattern": "confuses the electrical signal with acceleration"
+    },
+    {
+     "id": "D",
+     "text": "Kinemyography",
+     "error_pattern": "confuses bending of a strip with acceleration"
+    }
+   ],
+   "sa": null,
+   "dd": null,
+   "hs": null,
+   "key": [
+    "B"
+   ],
+   "rationale": {
+    "core_concept": "Gold standard = MMG (force). Most common = AMG (acceleration, F = ma, piezoelectric).",
+    "why_key_wins": "AMG applies Newton's second law with a piezoelectric acceleration transducer on the thumb, and it was developed for clinical use and is widely practiced.",
+    "trap": "Option D: KMG also uses a piezoelectric element, but as a strip that bends between thumb and index finger, measuring bending, not acceleration.",
+    "distractor_breakdown": {
+     "A": "MMG measures force with a transducer and needs a constant preload; it is the gold standard but used mainly for research.",
+     "B": "AMG applies Newton's second law with a piezoelectric acceleration transducer on the thumb, and it was developed for clinical use and is widely practiced.",
+     "C": "EMG records the muscle's compound action potential, an electrical signal, rather than acceleration.",
+     "D": "KMG also uses a piezoelectric element, but as a strip that bends between thumb and index finger, measuring bending, not acceleration."
+    }
+   },
+   "evidence": [
+    {
+     "passage_id": "15a11b47-866d-4f18-9f02-c7bb58eec091"
+    },
+    {
+     "passage_id": "ee6e234a-b589-4e2b-962f-66b6c02851c4"
+    },
+    {
+     "passage_id": "b0bb0b09-ed4d-4fa8-8901-d103664718df"
+    },
+    {
+     "passage_id": "bb1db170-a11c-4379-9564-faab5394fa8e"
+    },
+    {
+     "passage_id": "0cabb87d-f45e-4735-ae77-203d0ebedc7f"
+    },
+    {
+     "passage_id": "af4bdfb9-63ec-4ce2-a06d-cc1b89dc9ff2"
+    }
+   ],
+   "distractor_evidence": {
+    "A": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "15a11b47-866d-4f18-9f02-c7bb58eec091"
+     ],
+     "explanation": "MMG measures force with a transducer and needs a constant preload; it is the gold standard but used mainly for research."
+    },
+    "B": {
+     "verdict": "supports_key",
+     "passage_ids": [
+      "ee6e234a-b589-4e2b-962f-66b6c02851c4",
+      "b0bb0b09-ed4d-4fa8-8901-d103664718df"
+     ],
+     "explanation": "AMG applies Newton's second law with a piezoelectric acceleration transducer on the thumb, and it was developed for clinical use and is widely practiced."
+    },
+    "C": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "bb1db170-a11c-4379-9564-faab5394fa8e"
+     ],
+     "explanation": "EMG records the muscle's compound action potential, an electrical signal, rather than acceleration."
+    },
+    "D": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "0cabb87d-f45e-4735-ae77-203d0ebedc7f",
+      "af4bdfb9-63ec-4ce2-a06d-cc1b89dc9ff2"
+     ],
+     "explanation": "KMG also uses a piezoelectric element, but as a strip that bends between thumb and index finger, measuring bending, not acceleration."
+    }
+   },
+   "numbers_verified_against_page_image": false,
+   "enemy_ids": [],
+   "self_check": {},
+   "status": "draft",
+   "audit": [],
+   "stats": {}
+  }
+ },
+ {
+  "topic": "Evoked potentials: SSEP warning criteria",
+  "item": {
+   "item_id": null,
+   "rules_version": "2.0",
+   "model": "claude-chat",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.1",
+   "format": "MC",
+   "reasoning_level": "application",
+   "population": "adult",
+   "crisis_scenario": false,
+   "concept_card": {
+    "objective": "II.C.1",
+    "mechanism": "A 50% fall in amplitude or a 10% rise in latency suggests possible ischemia and must be reported to the surgical team.",
+    "relevance": "Prompt reporting lets the surgeon reverse a cause of spinal cord ischemia.",
+    "misconception": "Treating a threshold-level SSEP change as artifact to watch.",
+    "counterfactual": "If \"SSEP amplitude falls 55% from baseline and latency rises 12%\" is replaced by \"SSEP amplitude falls 20% from baseline and latency rises 4%\", the best response changes to option(s) C.",
+    "evidence_ids": [
+     "a6d0bd7a-f6d5-40cf-97f2-14d5c37d1983"
+    ]
+   },
+   "stem": "During posterior spinal fusion with stable anesthetic depth, SSEP amplitude falls 55% from baseline and latency rises 12%. What is the best first action?",
+   "select_count": null,
+   "options": [
+    {
+     "id": "A",
+     "text": "Deepen the volatile anesthetic",
+     "error_pattern": "deepens the agent that depresses evoked potentials"
+    },
+    {
+     "id": "B",
+     "text": "Alert the surgeon to possible ischemia",
+     "error_pattern": null
+    },
+    {
+     "id": "C",
+     "text": "Recheck in 15 minutes, below alarm range",
+     "error_pattern": "misses that both warning thresholds are met"
+    },
+    {
+     "id": "D",
+     "text": "Add propofol to the volatile anesthetic",
+     "error_pattern": "adds a second depressant to the anesthetic"
+    }
+   ],
+   "sa": null,
+   "dd": null,
+   "hs": null,
+   "key": [
+    "B"
+   ],
+   "rationale": {
+    "core_concept": "SSEP red flag: amplitude down more than 50% or latency up more than 10%. With anesthetic depth stable, treat it as real until proven otherwise.",
+    "why_key_wins": "A 50% fall in amplitude or a 10% rise in latency suggests possible ischemia, and the surgical team should be made aware.",
+    "trap": "Option C: The change already meets both warning thresholds (50% amplitude, 10% latency).",
+    "distractor_breakdown": {
+     "A": "Inhalation agents depress EP waveforms in a dose-dependent way, so deepening would worsen the signal and hide the change.",
+     "B": "A 50% fall in amplitude or a 10% rise in latency suggests possible ischemia, and the surgical team should be made aware.",
+     "C": "The change already meets both warning thresholds (50% amplitude, 10% latency).",
+     "D": "Inhalation and intravenous agents combined have a synergistic depressant effect on SSEP waveforms, which would deepen the change rather than address it."
+    }
+   },
+   "evidence": [
+    {
+     "passage_id": "a6d0bd7a-f6d5-40cf-97f2-14d5c37d1983"
+    }
+   ],
+   "distractor_evidence": {
+    "A": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "a6d0bd7a-f6d5-40cf-97f2-14d5c37d1983"
+     ],
+     "explanation": "Inhalation agents depress EP waveforms in a dose-dependent way, so deepening would worsen the signal and hide the change."
+    },
+    "B": {
+     "verdict": "supports_key",
+     "passage_ids": [
+      "a6d0bd7a-f6d5-40cf-97f2-14d5c37d1983"
+     ],
+     "explanation": "A 50% fall in amplitude or a 10% rise in latency suggests possible ischemia, and the surgical team should be made aware."
+    },
+    "C": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "a6d0bd7a-f6d5-40cf-97f2-14d5c37d1983"
+     ],
+     "explanation": "The change already meets both warning thresholds (50% amplitude, 10% latency)."
+    },
+    "D": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "a6d0bd7a-f6d5-40cf-97f2-14d5c37d1983"
+     ],
+     "explanation": "Inhalation and intravenous agents combined have a synergistic depressant effect on SSEP waveforms, which would deepen the change rather than address it."
+    }
+   },
+   "numbers_verified_against_page_image": false,
+   "enemy_ids": [],
+   "self_check": {},
+   "status": "draft",
+   "audit": [],
+   "stats": {}
+  }
+ },
+ {
+  "topic": "Evoked potentials: MEP anesthetic plan",
+  "item": {
+   "item_id": null,
+   "rules_version": "2.0",
+   "model": "claude-chat",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.1",
+   "format": "MC",
+   "reasoning_level": "application",
+   "population": "adult",
+   "crisis_scenario": false,
+   "concept_card": {
+    "objective": "II.C.1",
+    "mechanism": "MEPs are extremely sensitive to anesthetics and cannot be monitored with significant neuromuscular block.",
+    "relevance": "The anesthetic plan decides whether the MEP signal is usable during scoliosis repair.",
+    "misconception": "Assuming TIVA alone protects MEPs even with an ongoing relaxant.",
+    "counterfactual": "If \"with motor evoked potentials as the priority signal\" is replaced by \"with only somatosensory evoked potentials and continued paralysis requested\", the best response changes to option(s) A.",
+    "evidence_ids": [
+     "f054797f-e145-41e0-985f-1818bbabeac9",
+     "4984587b-2982-4314-90e2-bdf54d52fc68"
+    ]
+   },
+   "stem": "Evoked potentials will be monitored during scoliosis repair with motor evoked potentials as the priority signal. After intubation with rocuronium, which maintenance plan best preserves the monitored signal?",
+   "select_count": null,
+   "options": [
+    {
+     "id": "A",
+     "text": "Propofol TIVA with a rocuronium infusion",
+     "error_pattern": "keeps a relaxant running during MEP monitoring"
+    },
+    {
+     "id": "B",
+     "text": "Sevoflurane 1 MAC with a rocuronium infusion",
+     "error_pattern": "pairs a full MAC volatile with a relaxant"
+    },
+    {
+     "id": "C",
+     "text": "Propofol-remifentanil TIVA, no relaxant",
+     "error_pattern": null
+    },
+    {
+     "id": "D",
+     "text": "Sevoflurane 1 MAC with 50% nitrous oxide",
+     "error_pattern": "uses full MAC volatile plus nitrous oxide"
+    }
+   ],
+   "sa": null,
+   "dd": null,
+   "hs": null,
+   "key": [
+    "C"
+   ],
+   "rationale": {
+    "core_concept": "MEPs need a muscle response, so no relaxant after intubation, and minimal anesthetic depression, so TIVA.",
+    "why_key_wins": "MEPs are extremely sensitive to anesthetics and cannot be monitored with significant drug-induced neuromuscular block, so TIVA without further relaxant fits.",
+    "trap": "Option A: TIVA is right, but MEPs cannot be monitored in the presence of significant neuromuscular block, and nondepolarizing relaxants should be avoided for scoliosis monitoring.",
+    "distractor_breakdown": {
+     "A": "TIVA is right, but MEPs cannot be monitored in the presence of significant neuromuscular block, and nondepolarizing relaxants should be avoided for scoliosis monitoring.",
+     "B": "MEPs are extremely sensitive to anesthetic depression, and the relaxant abolishes them.",
+     "C": "MEPs are extremely sensitive to anesthetics and cannot be monitored with significant drug-induced neuromuscular block, so TIVA without further relaxant fits.",
+     "D": "MEPs are extremely sensitive to anesthetic depression, so a full MAC of volatile agent plus nitrous oxide is likely to abolish the signal."
+    }
+   },
+   "evidence": [
+    {
+     "passage_id": "f054797f-e145-41e0-985f-1818bbabeac9"
+    },
+    {
+     "passage_id": "4984587b-2982-4314-90e2-bdf54d52fc68"
+    }
+   ],
+   "distractor_evidence": {
+    "A": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "f054797f-e145-41e0-985f-1818bbabeac9",
+      "4984587b-2982-4314-90e2-bdf54d52fc68"
+     ],
+     "explanation": "TIVA is right, but MEPs cannot be monitored in the presence of significant neuromuscular block, and nondepolarizing relaxants should be avoided for scoliosis monitoring."
+    },
+    "B": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "f054797f-e145-41e0-985f-1818bbabeac9"
+     ],
+     "explanation": "MEPs are extremely sensitive to anesthetic depression, and the relaxant abolishes them."
+    },
+    "C": {
+     "verdict": "supports_key",
+     "passage_ids": [
+      "f054797f-e145-41e0-985f-1818bbabeac9"
+     ],
+     "explanation": "MEPs are extremely sensitive to anesthetics and cannot be monitored with significant drug-induced neuromuscular block, so TIVA without further relaxant fits."
+    },
+    "D": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "f054797f-e145-41e0-985f-1818bbabeac9"
+     ],
+     "explanation": "MEPs are extremely sensitive to anesthetic depression, so a full MAC of volatile agent plus nitrous oxide is likely to abolish the signal."
+    }
+   },
+   "numbers_verified_against_page_image": false,
+   "enemy_ids": [],
+   "self_check": {},
+   "status": "draft",
+   "audit": [],
+   "stats": {}
+  }
+ },
+ {
+  "topic": "ICP monitoring: ICP waveform",
+  "item": {
+   "item_id": null,
+   "rules_version": "2.0",
+   "model": "claude-chat",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.1",
+   "format": "MC",
+   "reasoning_level": "application",
+   "population": "adult",
+   "crisis_scenario": false,
+   "concept_card": {
+    "objective": "II.C.1",
+    "mechanism": "P1 is normally tallest; as compliance falls and ICP rises, P2 and P3 rise and surpass P1.",
+    "relevance": "Waveform shape warns of falling compliance before ICP numbers climb.",
+    "misconception": "Assuming the tallest ICP peak is always the systolic percussion wave.",
+    "counterfactual": "If \"the second peak (P2) is now taller than the first (P1)\" is replaced by \"the first peak (P1) is the tallest, with P2 and P3 smaller\", the best response changes to option(s) B.",
+    "evidence_ids": [
+     "6a7a7a22-067e-4e32-95d7-d7f0668f739b"
+    ]
+   },
+   "stem": "An ICP waveform changes so that the second peak (P2) is now taller than the first (P1). What does this most likely indicate?",
+   "select_count": null,
+   "options": [
+    {
+     "id": "A",
+     "text": "Falling intracranial compliance",
+     "error_pattern": null
+    },
+    {
+     "id": "B",
+     "text": "A normal waveform with good compliance",
+     "error_pattern": "reads a P2-dominant waveform as normal"
+    },
+    {
+     "id": "C",
+     "text": "A rise in transmitted systolic pressure",
+     "error_pattern": "attributes P2 to transmitted systolic pressure"
+    },
+    {
+     "id": "D",
+     "text": "Aortic valve closure dominating the trace",
+     "error_pattern": "attributes P2 to aortic valve closure"
+    }
+   ],
+   "sa": null,
+   "dd": null,
+   "hs": null,
+   "key": [
+    "A"
+   ],
+   "rationale": {
+    "core_concept": "P1 percussion (arterial), P2 tidal (compliance), P3 dicrotic (aortic valve closure). Normal: P1 > P2 > P3. P2 > P1 means compliance is falling.",
+    "why_key_wins": "P1 is normally the tallest; as ICP rises, P2 and P3 rise and eventually surpass P1.",
+    "trap": "Option C: Transmitted systolic pressure is P1, the percussion wave. A rise there would make P1, not P2, more prominent.",
+    "distractor_breakdown": {
+     "A": "P1 is normally the tallest; as ICP rises, P2 and P3 rise and eventually surpass P1.",
+     "B": "With normal compliance P1 is the tallest peak, and P2 and P3 are smaller.",
+     "C": "Transmitted systolic pressure is P1, the percussion wave. A rise there would make P1, not P2, more prominent.",
+     "D": "Aortic valve closure relates to P3 (the dicrotic wave and its notch), not P2."
+    }
+   },
+   "evidence": [
+    {
+     "passage_id": "6a7a7a22-067e-4e32-95d7-d7f0668f739b"
+    }
+   ],
+   "distractor_evidence": {
+    "A": {
+     "verdict": "supports_key",
+     "passage_ids": [
+      "6a7a7a22-067e-4e32-95d7-d7f0668f739b"
+     ],
+     "explanation": "P1 is normally the tallest; as ICP rises, P2 and P3 rise and eventually surpass P1."
+    },
+    "B": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "6a7a7a22-067e-4e32-95d7-d7f0668f739b"
+     ],
+     "explanation": "With normal compliance P1 is the tallest peak, and P2 and P3 are smaller."
+    },
+    "C": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "6a7a7a22-067e-4e32-95d7-d7f0668f739b"
+     ],
+     "explanation": "Transmitted systolic pressure is P1, the percussion wave. A rise there would make P1, not P2, more prominent."
+    },
+    "D": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "6a7a7a22-067e-4e32-95d7-d7f0668f739b"
+     ],
+     "explanation": "Aortic valve closure relates to P3 (the dicrotic wave and its notch), not P2."
+    }
+   },
+   "numbers_verified_against_page_image": false,
+   "enemy_ids": [],
+   "self_check": {},
+   "status": "draft",
+   "audit": [],
+   "stats": {}
+  }
+ },
+ {
+  "topic": "ICP monitoring: EVD handling",
+  "item": {
+   "item_id": null,
+   "rules_version": "2.0",
+   "model": "claude-chat",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.1",
+   "format": "MC",
+   "reasoning_level": "application",
+   "population": "adult",
+   "crisis_scenario": false,
+   "concept_card": {
+    "objective": "II.C.1",
+    "mechanism": "An EVD is leveled at the tragus, set to the ordered height, then opened; drains are closed only for transport.",
+    "relevance": "Opening an unleveled drain can overdrain CSF.",
+    "misconception": "Leveling a ventricular drain at the phlebostatic axis like an arterial line.",
+    "counterfactual": "If \"A patient arrives in the OR with an external ventricular drain clamped for transport.\" is replaced by \"A patient arrives with an external ventricular drain clamped, and the surgeon orders it to stay closed for the case.\", the best response changes to option(s) C.",
+    "evidence_ids": [
+     "ed6d8b94-c329-41ec-9f0d-6287f2869b38",
+     "433c59dd-e384-4999-8c5d-8a49a3ae59ba"
+    ]
+   },
+   "stem": "A patient arrives in the OR with an external ventricular drain clamped for transport. What is the correct sequence before draining CSF?",
+   "select_count": null,
+   "options": [
+    {
+     "id": "A",
+     "text": "Open the drain, then level it at the tragus",
+     "error_pattern": "opens the drain before setting its height"
+    },
+    {
+     "id": "B",
+     "text": "Level at the phlebostatic axis, then open",
+     "error_pattern": "levels the drain to the heart, not the ventricle"
+    },
+    {
+     "id": "C",
+     "text": "Keep it clamped until the end of the case",
+     "error_pattern": "leaves the drain closed when drainage is ordered"
+    },
+    {
+     "id": "D",
+     "text": "Level at the tragus, set height, then open",
+     "error_pattern": null
+    }
+   ],
+   "sa": null,
+   "dd": null,
+   "hs": null,
+   "key": [
+    "D"
+   ],
+   "rationale": {
+    "core_concept": "The EVD zero is the tragus (foramen of Monro). Level, set the height, then open, and report output to the surgeons.",
+    "why_key_wins": "On arrival, level the drain at the tragus, set the height relative to the tragus as requested, then open it.",
+    "trap": "Option B: The phlebostatic axis (right atrium) is the reference for arterial and venous lines, not the ventricular system.",
+    "distractor_breakdown": {
+     "A": "Opening before leveling lets CSF drain at an unknown height; leveling and setting height come first.",
+     "B": "The phlebostatic axis (right atrium) is the reference for arterial and venous lines, not the ventricular system.",
+     "C": "Drains are closed for transport, then leveled and opened in the OR, with drainage volume reported to the surgeons.",
+     "D": "On arrival, level the drain at the tragus, set the height relative to the tragus as requested, then open it."
+    }
+   },
+   "evidence": [
+    {
+     "passage_id": "ed6d8b94-c329-41ec-9f0d-6287f2869b38"
+    },
+    {
+     "passage_id": "433c59dd-e384-4999-8c5d-8a49a3ae59ba"
+    }
+   ],
+   "distractor_evidence": {
+    "A": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "ed6d8b94-c329-41ec-9f0d-6287f2869b38"
+     ],
+     "explanation": "Opening before leveling lets CSF drain at an unknown height; leveling and setting height come first."
+    },
+    "B": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "ed6d8b94-c329-41ec-9f0d-6287f2869b38",
+      "433c59dd-e384-4999-8c5d-8a49a3ae59ba"
+     ],
+     "explanation": "The phlebostatic axis (right atrium) is the reference for arterial and venous lines, not the ventricular system."
+    },
+    "C": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "ed6d8b94-c329-41ec-9f0d-6287f2869b38"
+     ],
+     "explanation": "Drains are closed for transport, then leveled and opened in the OR, with drainage volume reported to the surgeons."
+    },
+    "D": {
+     "verdict": "supports_key",
+     "passage_ids": [
+      "ed6d8b94-c329-41ec-9f0d-6287f2869b38"
+     ],
+     "explanation": "On arrival, level the drain at the tragus, set the height relative to the tragus as requested, then open it."
+    }
+   },
+   "numbers_verified_against_page_image": false,
+   "enemy_ids": [],
+   "self_check": {},
+   "status": "draft",
+   "audit": [],
+   "stats": {}
+  }
+ },
+ {
+  "topic": "ECG rhythms: WPW with atrial fibrillation",
+  "item": {
+   "item_id": null,
+   "rules_version": "2.0",
+   "model": "claude-chat",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.2",
+   "format": "MC",
+   "reasoning_level": "application",
+   "population": "adult",
+   "crisis_scenario": true,
+   "concept_card": {
+    "objective": "II.C.2",
+    "mechanism": "Unstable tachycardia with a pulse needs synchronized cardioversion; procainamide treats stable preexcited AF, and AV nodal blockers can precipitate VF.",
+    "relevance": "Choosing the wrong drug in WPW with AF can cause ventricular fibrillation.",
+    "misconception": "Treating preexcited atrial fibrillation like ordinary AF with AV nodal blockers.",
+    "counterfactual": "If \"BP 72/40\" is replaced by \"BP 128/76 and normal mentation\", the best response changes to option(s) A.",
+    "evidence_ids": [
+     "739a8c78-2882-42a4-bcb1-23dba57200a8"
+    ]
+   },
+   "stem": "A patient with Wolff-Parkinson-White syndrome develops an irregular wide-complex tachycardia at 230/min with BP 72/40. What is the best treatment?",
+   "select_count": null,
+   "options": [
+    {
+     "id": "A",
+     "text": "Procainamide infusion",
+     "error_pattern": "treats an unstable patient with a drug"
+    },
+    {
+     "id": "B",
+     "text": "Adenosine rapid IV push",
+     "error_pattern": "gives an AV nodal blocker in preexcited AF"
+    },
+    {
+     "id": "C",
+     "text": "Synchronized cardioversion",
+     "error_pattern": null
+    },
+    {
+     "id": "D",
+     "text": "Diltiazem slow IV bolus",
+     "error_pattern": "slows the AV node in preexcited AF"
+    }
+   ],
+   "sa": null,
+   "dd": null,
+   "hs": null,
+   "key": [
+    "C"
+   ],
+   "rationale": {
+    "core_concept": "Irregular wide-complex tachycardia over 200/min in WPW is preexcited AF. Never slow the AV node. Unstable: shock. Stable: procainamide.",
+    "why_key_wins": "Hemodynamic instability prompts synchronized cardioversion for tachycardia with a pulse.",
+    "trap": "Option B: AV nodal blockers, including adenosine, are contraindicated in preexcited AF because they can precipitate VF.",
+    "distractor_breakdown": {
+     "A": "Procainamide is the recommended drug for preexcited AF when the patient is stable; this patient is hypotensive.",
+     "B": "AV nodal blockers, including adenosine, are contraindicated in preexcited AF because they can precipitate VF.",
+     "C": "Hemodynamic instability prompts synchronized cardioversion for tachycardia with a pulse.",
+     "D": "Slowing the AV node pushes conduction down the accessory pathway, raising the risk of VF."
+    }
+   },
+   "evidence": [
+    {
+     "passage_id": "739a8c78-2882-42a4-bcb1-23dba57200a8"
+    }
+   ],
+   "distractor_evidence": {
+    "A": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "739a8c78-2882-42a4-bcb1-23dba57200a8"
+     ],
+     "explanation": "Procainamide is the recommended drug for preexcited AF when the patient is stable; this patient is hypotensive."
+    },
+    "B": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "739a8c78-2882-42a4-bcb1-23dba57200a8"
+     ],
+     "explanation": "AV nodal blockers, including adenosine, are contraindicated in preexcited AF because they can precipitate VF."
+    },
+    "C": {
+     "verdict": "supports_key",
+     "passage_ids": [
+      "739a8c78-2882-42a4-bcb1-23dba57200a8"
+     ],
+     "explanation": "Hemodynamic instability prompts synchronized cardioversion for tachycardia with a pulse."
+    },
+    "D": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "739a8c78-2882-42a4-bcb1-23dba57200a8"
+     ],
+     "explanation": "Slowing the AV node pushes conduction down the accessory pathway, raising the risk of VF."
+    }
+   },
+   "numbers_verified_against_page_image": false,
+   "enemy_ids": [],
+   "self_check": {},
+   "status": "draft",
+   "audit": [],
+   "stats": {}
+  }
+ },
+ {
+  "topic": "ECG rhythms: AV blocks",
+  "item": {
+   "item_id": null,
+   "rules_version": "2.0",
+   "model": "claude-chat",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.2",
+   "format": "MC",
+   "reasoning_level": "application",
+   "population": "adult",
+   "crisis_scenario": false,
+   "concept_card": {
+    "objective": "II.C.2",
+    "mechanism": "Mobitz II keeps PR and RR constant and drops a QRS without warning; Mobitz I lengthens PR first.",
+    "relevance": "Mobitz II signals His-Purkinje disease that can progress to complete block.",
+    "misconception": "Calling any dropped beat Wenckebach.",
+    "counterfactual": "If \"the same PR interval on every conducted beat, then a P wave with no QRS, with no PR lengthening beforehand\" is replaced by \"a PR interval that lengthens with each beat until a P wave has no QRS\", the best response changes to option(s) A.",
+    "evidence_ids": [
+     "1ba14629-f657-49fe-9214-a0a947d658f6",
+     "06505e81-eea9-46a2-8944-08ec049ae96f",
+     "ae2e3e20-6298-4a37-88d2-9beff551de3e"
+    ]
+   },
+   "stem": "A rhythm strip shows the same PR interval on every conducted beat, then a P wave with no QRS, with no PR lengthening beforehand. Which block is this?",
+   "select_count": null,
+   "options": [
+    {
+     "id": "A",
+     "text": "Second-degree AV block, Mobitz I",
+     "error_pattern": "expects a dropped beat without PR lengthening in Mobitz I"
+    },
+    {
+     "id": "B",
+     "text": "Second-degree AV block, Mobitz II",
+     "error_pattern": null
+    },
+    {
+     "id": "C",
+     "text": "Third-degree AV block",
+     "error_pattern": "confuses fixed-PR conduction with AV dissociation"
+    },
+    {
+     "id": "D",
+     "text": "First-degree AV block",
+     "error_pattern": "misses the dropped QRS"
+    }
+   ],
+   "sa": null,
+   "dd": null,
+   "hs": null,
+   "key": [
+    "B"
+   ],
+   "rationale": {
+    "core_concept": "Dropped beat + constant PR = Mobitz II. Dropped beat + lengthening PR = Mobitz I.",
+    "why_key_wins": "In Mobitz II the PR and RR intervals are constant and the QRS drops without warning.",
+    "trap": "Option A: Mobitz I shows progressive PR lengthening before the dropped beat, which this strip lacks.",
+    "distractor_breakdown": {
+     "A": "Mobitz I shows progressive PR lengthening before the dropped beat, which this strip lacks.",
+     "B": "In Mobitz II the PR and RR intervals are constant and the QRS drops without warning.",
+     "C": "Complete heart block is complete dissociation of atrial and ventricular activity, so no P wave conducts with a fixed PR interval.",
+     "D": "First-degree block is defined by a prolonged PR interval, with a QRS after every P wave; this strip drops a beat."
+    }
+   },
+   "evidence": [
+    {
+     "passage_id": "1ba14629-f657-49fe-9214-a0a947d658f6"
+    },
+    {
+     "passage_id": "06505e81-eea9-46a2-8944-08ec049ae96f"
+    },
+    {
+     "passage_id": "ae2e3e20-6298-4a37-88d2-9beff551de3e"
+    }
+   ],
+   "distractor_evidence": {
+    "A": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "1ba14629-f657-49fe-9214-a0a947d658f6"
+     ],
+     "explanation": "Mobitz I shows progressive PR lengthening before the dropped beat, which this strip lacks."
+    },
+    "B": {
+     "verdict": "supports_key",
+     "passage_ids": [
+      "1ba14629-f657-49fe-9214-a0a947d658f6",
+      "06505e81-eea9-46a2-8944-08ec049ae96f"
+     ],
+     "explanation": "In Mobitz II the PR and RR intervals are constant and the QRS drops without warning."
+    },
+    "C": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "06505e81-eea9-46a2-8944-08ec049ae96f"
+     ],
+     "explanation": "Complete heart block is complete dissociation of atrial and ventricular activity, so no P wave conducts with a fixed PR interval."
+    },
+    "D": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "ae2e3e20-6298-4a37-88d2-9beff551de3e",
+      "06505e81-eea9-46a2-8944-08ec049ae96f"
+     ],
+     "explanation": "First-degree block is defined by a prolonged PR interval, with a QRS after every P wave; this strip drops a beat."
+    }
+   },
+   "numbers_verified_against_page_image": false,
+   "enemy_ids": [],
+   "self_check": {},
+   "status": "draft",
+   "audit": [],
+   "stats": {}
+  }
+ },
+ {
+  "topic": "ECG ischemia: STEMI localization",
+  "item": {
+   "item_id": null,
+   "rules_version": "2.0",
+   "model": "claude-chat",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.2",
+   "format": "MC",
+   "reasoning_level": "application",
+   "population": "adult",
+   "crisis_scenario": false,
+   "concept_card": {
+    "objective": "II.C.2",
+    "mechanism": "Leads II, III and aVF face the inferior wall; I and aVL face the lateral wall, V2 to V4 the anterior wall.",
+    "relevance": "Localizing the wall points to the involved coronary artery.",
+    "misconception": "Localizing infarction to the leads with ST depression.",
+    "counterfactual": "If \"ST elevation in II, III and aVF with ST depression in I and aVL\" is replaced by \"ST elevation in V2 to V4\", the best response changes to option(s) B.",
+    "evidence_ids": [
+     "ebbcebd5-8a13-4734-ab70-70cc29fd581c",
+     "82ee3127-731e-4fe6-b89e-6ab485c41699"
+    ]
+   },
+   "stem": "An intraoperative 12-lead shows ST elevation in II, III and aVF with ST depression in I and aVL. Which wall is most likely infarcting?",
+   "select_count": null,
+   "options": [
+    {
+     "id": "A",
+     "text": "Lateral wall",
+     "error_pattern": "reads reciprocal depression as the infarct site"
+    },
+    {
+     "id": "B",
+     "text": "Anterior wall",
+     "error_pattern": "assigns limb-lead changes to the precordial wall"
+    },
+    {
+     "id": "C",
+     "text": "Anterolateral wall",
+     "error_pattern": "reads reciprocal I and aVL depression as anterolateral injury"
+    },
+    {
+     "id": "D",
+     "text": "Inferior wall",
+     "error_pattern": null
+    }
+   ],
+   "sa": null,
+   "dd": null,
+   "hs": null,
+   "key": [
+    "D"
+   ],
+   "rationale": {
+    "core_concept": "ST elevation localizes the injury; ST depression in the opposite leads is reciprocal and does not localize.",
+    "why_key_wins": "Inferior MI shows Q waves and ST and T elevation in II, III and aVF.",
+    "trap": "Option A: Lateral MI shows changes in V5, V6, I and aVL as elevation; depression in I and aVL here is reciprocal.",
+    "distractor_breakdown": {
+     "A": "Lateral MI shows changes in V5, V6, I and aVL as elevation; depression in I and aVL here is reciprocal.",
+     "B": "Anterior MI shows changes in the precordial leads (V2 to V4), which are not involved here.",
+     "C": "Anterolateral MI shows changes in V4 to V6, I and aVL; here I and aVL show depression, and II, III and aVF show elevation.",
+     "D": "Inferior MI shows Q waves and ST and T elevation in II, III and aVF."
+    }
+   },
+   "evidence": [
+    {
+     "passage_id": "ebbcebd5-8a13-4734-ab70-70cc29fd581c"
+    },
+    {
+     "passage_id": "82ee3127-731e-4fe6-b89e-6ab485c41699"
+    }
+   ],
+   "distractor_evidence": {
+    "A": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "ebbcebd5-8a13-4734-ab70-70cc29fd581c"
+     ],
+     "explanation": "Lateral MI shows changes in V5, V6, I and aVL as elevation; depression in I and aVL here is reciprocal."
+    },
+    "B": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "ebbcebd5-8a13-4734-ab70-70cc29fd581c"
+     ],
+     "explanation": "Anterior MI shows changes in the precordial leads (V2 to V4), which are not involved here."
+    },
+    "C": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "ebbcebd5-8a13-4734-ab70-70cc29fd581c"
+     ],
+     "explanation": "Anterolateral MI shows changes in V4 to V6, I and aVL; here I and aVL show depression, and II, III and aVF show elevation."
+    },
+    "D": {
+     "verdict": "supports_key",
+     "passage_ids": [
+      "82ee3127-731e-4fe6-b89e-6ab485c41699",
+      "ebbcebd5-8a13-4734-ab70-70cc29fd581c"
+     ],
+     "explanation": "Inferior MI shows Q waves and ST and T elevation in II, III and aVF."
+    }
+   },
+   "numbers_verified_against_page_image": false,
+   "enemy_ids": [],
+   "self_check": {},
+   "status": "draft",
+   "audit": [],
+   "stats": {}
+  }
+ },
+ {
+  "topic": "ECG rhythms: Escape rhythms",
+  "item": {
+   "item_id": null,
+   "rules_version": "2.0",
+   "model": "claude-chat",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.2",
+   "format": "MC",
+   "reasoning_level": "recall",
+   "population": "adult",
+   "crisis_scenario": false,
+   "concept_card": {
+    "objective": "II.C.2",
+    "mechanism": "Junctional escape runs 40 to 60/min with P waves absent, before or after the QRS; ventricular escape is slower and wide.",
+    "relevance": "Escape rate and QRS width locate the pacemaker and guide treatment.",
+    "misconception": "Assuming every slow narrow rhythm is sinus bradycardia.",
+    "counterfactual": "If \"a regular narrow-complex rhythm at 48/min takes over, with P waves absent or just after the QRS\" is replaced by \"a regular wide-complex rhythm at 32/min takes over with no P waves\", the best response changes to option(s) B.",
+    "evidence_ids": [
+     "f65f16db-50d8-408e-a418-c4e4ae30bfd5",
+     "7f385645-6552-4253-9c9e-ba5cf68af701",
+     "ae2e3e20-6298-4a37-88d2-9beff551de3e",
+     "2fa23a6e-d128-4bd3-98e1-378d8c5af9d6"
+    ]
+   },
+   "stem": "The sinus node stops firing and a regular narrow-complex rhythm at 48/min takes over, with P waves absent or just after the QRS. Where does this rhythm most likely originate?",
+   "select_count": null,
+   "options": [
+    {
+     "id": "A",
+     "text": "AV junction",
+     "error_pattern": null
+    },
+    {
+     "id": "B",
+     "text": "Ventricles",
+     "error_pattern": "places a narrow 48/min escape in the ventricles"
+    },
+    {
+     "id": "C",
+     "text": "Sinus node with first-degree AV block",
+     "error_pattern": "assumes a P wave precedes each QRS"
+    },
+    {
+     "id": "D",
+     "text": "Sinus node, as sinus bradycardia",
+     "error_pattern": "keeps the sinus node as pacemaker"
+    }
+   ],
+   "sa": null,
+   "dd": null,
+   "hs": null,
+   "key": [
+    "A"
+   ],
+   "rationale": {
+    "core_concept": "Escape rates: atrial 60 to 80, junctional 40 to 60, ventricular 20 to 40. A narrow QRS with missing or retrograde P waves points to the junction.",
+    "why_key_wins": "Junctional pacemakers usually fire at 40 to 60/min, often as an escape rhythm, with P waves absent, before or after the QRS.",
+    "trap": "Option D: Sinus bradycardia has a normal-appearing P wave before each QRS; here the sinus node has stopped.",
+    "distractor_breakdown": {
+     "A": "Junctional pacemakers usually fire at 40 to 60/min, often as an escape rhythm, with P waves absent, before or after the QRS.",
+     "B": "A ventricular escape rhythm runs 20 to 40/min, with a wide QRS.",
+     "C": "First-degree block is a prolonged PR after a normal P wave before every QRS; here P waves are absent or follow the QRS.",
+     "D": "Sinus bradycardia has a normal-appearing P wave before each QRS; here the sinus node has stopped."
+    }
+   },
+   "evidence": [
+    {
+     "passage_id": "f65f16db-50d8-408e-a418-c4e4ae30bfd5"
+    },
+    {
+     "passage_id": "7f385645-6552-4253-9c9e-ba5cf68af701"
+    },
+    {
+     "passage_id": "ae2e3e20-6298-4a37-88d2-9beff551de3e"
+    },
+    {
+     "passage_id": "2fa23a6e-d128-4bd3-98e1-378d8c5af9d6"
+    }
+   ],
+   "distractor_evidence": {
+    "A": {
+     "verdict": "supports_key",
+     "passage_ids": [
+      "f65f16db-50d8-408e-a418-c4e4ae30bfd5"
+     ],
+     "explanation": "Junctional pacemakers usually fire at 40 to 60/min, often as an escape rhythm, with P waves absent, before or after the QRS."
+    },
+    "B": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "7f385645-6552-4253-9c9e-ba5cf68af701"
+     ],
+     "explanation": "A ventricular escape rhythm runs 20 to 40/min, with a wide QRS."
+    },
+    "C": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "f65f16db-50d8-408e-a418-c4e4ae30bfd5",
+      "ae2e3e20-6298-4a37-88d2-9beff551de3e"
+     ],
+     "explanation": "First-degree block is a prolonged PR after a normal P wave before every QRS; here P waves are absent or follow the QRS."
+    },
+    "D": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "2fa23a6e-d128-4bd3-98e1-378d8c5af9d6"
+     ],
+     "explanation": "Sinus bradycardia has a normal-appearing P wave before each QRS; here the sinus node has stopped."
+    }
+   },
+   "numbers_verified_against_page_image": false,
+   "enemy_ids": [],
+   "self_check": {},
+   "status": "draft",
+   "audit": [],
+   "stats": {}
+  }
+ },
+ {
+  "topic": "Arterial line: Transducer height",
+  "item": {
+   "item_id": null,
+   "rules_version": "2.0",
+   "model": "claude-chat",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.2",
+   "format": "MC",
+   "reasoning_level": "application",
+   "population": "adult",
+   "crisis_scenario": false,
+   "concept_card": {
+    "objective": "II.C.2",
+    "mechanism": "A transducer below the heart reads high; 13.6 cm of water equals 10 mm Hg, so 20 cm adds about 15 mm Hg.",
+    "relevance": "Moving the table without moving the transducer creates a false pressure change.",
+    "misconception": "Believing a zeroed transducer stays accurate after the table moves.",
+    "counterfactual": "If \"The table is raised 20 cm\" is replaced by \"The table is lowered 20 cm\", the best response changes to option(s) A.",
+    "evidence_ids": [
+     "433c59dd-e384-4999-8c5d-8a49a3ae59ba",
+     "68a71083-c329-4999-9cd8-aa3654f86ced"
+    ]
+   },
+   "stem": "A radial arterial line transducer is fixed to an IV pole at the phlebostatic axis. The table is raised 20 cm and the transducer is not moved. How will the displayed MAP change?",
+   "select_count": null,
+   "options": [
+    {
+     "id": "A",
+     "text": "It falls by about 15 mm Hg",
+     "error_pattern": "reverses the hydrostatic error"
+    },
+    {
+     "id": "B",
+     "text": "It rises by about 15 mm Hg",
+     "error_pattern": null
+    },
+    {
+     "id": "C",
+     "text": "It rises by about 20 mm Hg",
+     "error_pattern": "treats centimeters of water as mm Hg"
+    },
+    {
+     "id": "D",
+     "text": "It does not change, since it was zeroed",
+     "error_pattern": "thinks zeroing corrects a height change"
+    }
+   ],
+   "sa": null,
+   "dd": null,
+   "hs": null,
+   "key": [
+    "B"
+   ],
+   "rationale": {
+    "core_concept": "Zeroing and leveling are separate steps. A transducer below the heart reads high by the height difference, converted at 10 mm Hg per 13.6 cm H2O.",
+    "why_key_wins": "The transducer now sits 20 cm below the heart, so the reading rises. 10 mm Hg = 13.6 cm H2O, so 20 cm is about 15 mm Hg.",
+    "trap": "Option D: Zeroing to atmosphere does not fix a height change; a sudden rise after moving the table is a hydrostatic error.",
+    "distractor_breakdown": {
+     "A": "A falsely low reading comes from a transducer above the heart. Raising the table puts the heart above the transducer, so the reading rises.",
+     "B": "The transducer now sits 20 cm below the heart, so the reading rises. 10 mm Hg = 13.6 cm H2O, so 20 cm is about 15 mm Hg.",
+     "C": "This treats 20 cm of fluid as 20 mm Hg. Because 13.6 cm H2O equals 10 mm Hg, 20 cm is only about 15 mm Hg.",
+     "D": "Zeroing to atmosphere does not fix a height change; a sudden rise after moving the table is a hydrostatic error."
+    }
+   },
+   "evidence": [
+    {
+     "passage_id": "433c59dd-e384-4999-8c5d-8a49a3ae59ba"
+    },
+    {
+     "passage_id": "68a71083-c329-4999-9cd8-aa3654f86ced"
+    }
+   ],
+   "distractor_evidence": {
+    "A": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "433c59dd-e384-4999-8c5d-8a49a3ae59ba"
+     ],
+     "explanation": "A falsely low reading comes from a transducer above the heart. Raising the table puts the heart above the transducer, so the reading rises."
+    },
+    "B": {
+     "verdict": "supports_key",
+     "passage_ids": [
+      "433c59dd-e384-4999-8c5d-8a49a3ae59ba",
+      "68a71083-c329-4999-9cd8-aa3654f86ced"
+     ],
+     "explanation": "The transducer now sits 20 cm below the heart, so the reading rises. 10 mm Hg = 13.6 cm H2O, so 20 cm is about 15 mm Hg."
+    },
+    "C": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "68a71083-c329-4999-9cd8-aa3654f86ced"
+     ],
+     "explanation": "This treats 20 cm of fluid as 20 mm Hg. Because 13.6 cm H2O equals 10 mm Hg, 20 cm is only about 15 mm Hg."
+    },
+    "D": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "433c59dd-e384-4999-8c5d-8a49a3ae59ba"
+     ],
+     "explanation": "Zeroing to atmosphere does not fix a height change; a sudden rise after moving the table is a hydrostatic error."
+    }
+   },
+   "numbers_verified_against_page_image": false,
+   "enemy_ids": [],
+   "self_check": {},
+   "status": "draft",
+   "audit": [],
+   "stats": {},
+   "calculation": {
+    "steps": {
+     "operation": "divide",
+     "operands": [
+      {
+       "operation": "multiply",
+       "operands": [
+        20,
+        10
+       ]
+      },
+      13.6
+     ]
+    },
+    "unit": "mm Hg",
+    "tolerance": 0.5
+   }
+  }
+ },
+ {
+  "topic": "Arterial line: Damping",
+  "item": {
+   "item_id": null,
+   "rules_version": "2.0",
+   "model": "claude-chat",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.2",
+   "format": "MC",
+   "reasoning_level": "application",
+   "population": "adult",
+   "crisis_scenario": false,
+   "concept_card": {
+    "objective": "II.C.2",
+    "mechanism": "An overdamped system, usually from air or a clot, underestimates systolic pressure; underdamping from long stiff tubing overestimates it.",
+    "relevance": "Reading the flush test tells the anesthetist whether to trust the systolic value.",
+    "misconception": "Confusing the direction of overdamping and underdamping errors.",
+    "counterfactual": "If \"a slurred upstroke and no dicrotic notch, and a fast flush returns to baseline with no oscillations\" is replaced by \"a sharp systolic peak, and a fast flush is followed by several oscillations\", the best response changes to option(s) B.",
+    "evidence_ids": [
+     "103c787d-e688-421e-9288-0a65ee32e9c1"
+    ]
+   },
+   "stem": "An arterial tracing shows a slurred upstroke and no dicrotic notch, and a fast flush returns to baseline with no oscillations. Which damping state and effect on systolic pressure best fit?",
+   "select_count": null,
+   "options": [
+    {
+     "id": "A",
+     "text": "Overdamped; systolic overestimated",
+     "error_pattern": "reverses the effect of overdamping"
+    },
+    {
+     "id": "B",
+     "text": "Underdamped; systolic overestimated",
+     "error_pattern": "reads a slurred tracing as underdamped"
+    },
+    {
+     "id": "C",
+     "text": "Underdamped; systolic underestimated",
+     "error_pattern": "reverses the effect of underdamping"
+    },
+    {
+     "id": "D",
+     "text": "Overdamped; systolic underestimated",
+     "error_pattern": null
+    }
+   ],
+   "sa": null,
+   "dd": null,
+   "hs": null,
+   "key": [
+    "D"
+   ],
+   "rationale": {
+    "core_concept": "An overdamped arterial line blunts the waveform and underestimates systolic pressure, most often from air bubbles or an obstruction at the catheter tip. An underdamped line amplifies the wave and overestimates it.",
+    "why_key_wins": "An overdamped system underestimates systolic pressure, usually because of air bubbles or an obstruction at the catheter tip.",
+    "trap": "Option A: Overdamping lowers the systolic reading; it is underdamping that overestimates it.",
+    "distractor_breakdown": {
+     "A": "Overdamping lowers the systolic reading; it is underdamping that overestimates it.",
+     "B": "Underdamping amplifies the pressure wave and overestimates systolic pressure, which does not fit a slurred tracing.",
+     "C": "Underdamping amplifies the pressure wave, so it overestimates systolic pressure rather than underestimating it.",
+     "D": "An overdamped system underestimates systolic pressure, usually because of air bubbles or an obstruction at the catheter tip."
+    }
+   },
+   "evidence": [
+    {
+     "passage_id": "103c787d-e688-421e-9288-0a65ee32e9c1"
+    }
+   ],
+   "distractor_evidence": {
+    "A": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "103c787d-e688-421e-9288-0a65ee32e9c1"
+     ],
+     "explanation": "Overdamping lowers the systolic reading; it is underdamping that overestimates it."
+    },
+    "B": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "103c787d-e688-421e-9288-0a65ee32e9c1"
+     ],
+     "explanation": "Underdamping amplifies the pressure wave and overestimates systolic pressure, which does not fit a slurred tracing."
+    },
+    "C": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "103c787d-e688-421e-9288-0a65ee32e9c1"
+     ],
+     "explanation": "Underdamping amplifies the pressure wave, so it overestimates systolic pressure rather than underestimating it."
+    },
+    "D": {
+     "verdict": "supports_key",
+     "passage_ids": [
+      "103c787d-e688-421e-9288-0a65ee32e9c1"
+     ],
+     "explanation": "An overdamped system underestimates systolic pressure, usually because of air bubbles or an obstruction at the catheter tip."
+    }
+   },
+   "numbers_verified_against_page_image": false,
+   "enemy_ids": [],
+   "self_check": {},
+   "status": "draft",
+   "audit": [],
+   "stats": {}
+  }
+ },
+ {
+  "topic": "Noninvasive BP: Cuff size",
+  "item": {
+   "item_id": null,
+   "rules_version": "2.0",
+   "model": "claude-chat",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.2",
+   "format": "MC",
+   "reasoning_level": "recall",
+   "population": "adult",
+   "crisis_scenario": false,
+   "concept_card": {
+    "objective": "II.C.2",
+    "mechanism": "A cuff that is too narrow overestimates blood pressure; one that is too large underestimates it.",
+    "relevance": "Cuff selection changes the pressure used for treatment decisions.",
+    "misconception": "Thinking a smaller cuff squeezes less and reads low.",
+    "counterfactual": "If \"too narrow\" is replaced by \"too wide\", the best response changes to option(s) B.",
+    "evidence_ids": [
+     "93e90797-b7d6-4841-926e-a94991516db6",
+     "103c787d-e688-421e-9288-0a65ee32e9c1"
+    ]
+   },
+   "stem": "A blood pressure cuff that is too narrow for the patient's arm will most likely cause the measured blood pressure to be:",
+   "select_count": null,
+   "options": [
+    {
+     "id": "A",
+     "text": "Falsely high",
+     "error_pattern": null
+    },
+    {
+     "id": "B",
+     "text": "Falsely low",
+     "error_pattern": "reverses the cuff-size error"
+    },
+    {
+     "id": "C",
+     "text": "Unchanged if oscillometric",
+     "error_pattern": "thinks oscillometry ignores cuff width"
+    },
+    {
+     "id": "D",
+     "text": "Low for systolic, high for diastolic",
+     "error_pattern": "confuses cuff error with arterial line damping"
+    }
+   ],
+   "sa": null,
+   "dd": null,
+   "hs": null,
+   "key": [
+    "A"
+   ],
+   "rationale": {
+    "core_concept": "Cuff too small reads high; cuff too large reads low. Ideal width is 20% to 50% greater than the limb diameter.",
+    "why_key_wins": "If the cuff is too narrow, the blood pressure will be overestimated.",
+    "trap": "Option B: Underestimation comes from a cuff that is too large.",
+    "distractor_breakdown": {
+     "A": "If the cuff is too narrow, the blood pressure will be overestimated.",
+     "B": "Underestimation comes from a cuff that is too large.",
+     "C": "Cuff width affects measurements; the error is not limited to the auscultatory method.",
+     "D": "That split pattern describes overdamping of an arterial line, not cuff size, which shifts the reading upward."
+    }
+   },
+   "evidence": [
+    {
+     "passage_id": "93e90797-b7d6-4841-926e-a94991516db6"
+    },
+    {
+     "passage_id": "103c787d-e688-421e-9288-0a65ee32e9c1"
+    }
+   ],
+   "distractor_evidence": {
+    "A": {
+     "verdict": "supports_key",
+     "passage_ids": [
+      "93e90797-b7d6-4841-926e-a94991516db6"
+     ],
+     "explanation": "If the cuff is too narrow, the blood pressure will be overestimated."
+    },
+    "B": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "93e90797-b7d6-4841-926e-a94991516db6"
+     ],
+     "explanation": "Underestimation comes from a cuff that is too large."
+    },
+    "C": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "93e90797-b7d6-4841-926e-a94991516db6"
+     ],
+     "explanation": "Cuff width affects measurements; the error is not limited to the auscultatory method."
+    },
+    "D": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "103c787d-e688-421e-9288-0a65ee32e9c1",
+      "93e90797-b7d6-4841-926e-a94991516db6"
+     ],
+     "explanation": "That split pattern describes overdamping of an arterial line, not cuff size, which shifts the reading upward."
+    }
+   },
+   "numbers_verified_against_page_image": false,
+   "enemy_ids": [],
+   "self_check": {},
+   "status": "draft",
+   "audit": [],
+   "stats": {}
+  }
+ },
+ {
+  "topic": "Dynamic volume parameters: Pulse pressure variation",
+  "item": {
+   "item_id": null,
+   "rules_version": "2.0",
+   "model": "claude-chat",
+   "mode": "NCE",
+   "domain": "III",
+   "section": "E",
+   "objective": "III.E.3",
+   "format": "MC",
+   "reasoning_level": "application",
+   "population": "adult",
+   "crisis_scenario": false,
+   "concept_card": {
+    "objective": "III.E.3",
+    "mechanism": "Pulse pressure variation above about 12% to 15% predicts fluid responsiveness with a closed chest and adequate tidal volume.",
+    "relevance": "PPV guides the choice between fluid and vasopressor for hypotension.",
+    "misconception": "Thinking PPV is invalid during mechanical ventilation.",
+    "counterfactual": "If \"pulse pressure variation of 18%\" is replaced by \"pulse pressure variation of 6%\", the best response changes to option(s) A.",
+    "evidence_ids": [
+     "4dd86102-37e5-469b-9d84-1a41f908eb25"
+    ]
+   },
+   "stem": "A mechanically ventilated patient with a closed chest, adequate tidal volume and sinus rhythm has a MAP of 58 and a pulse pressure variation of 18%. What is the best interpretation?",
+   "select_count": null,
+   "options": [
+    {
+     "id": "A",
+     "text": "Unlikely fluid responsive; start a vasopressor",
+     "error_pattern": "reverses the PPV threshold"
+    },
+    {
+     "id": "B",
+     "text": "Not valid during controlled ventilation",
+     "error_pattern": "thinks PPV needs spontaneous breathing"
+    },
+    {
+     "id": "C",
+     "text": "Likely fluid responsive; give a bolus",
+     "error_pattern": null
+    },
+    {
+     "id": "D",
+     "text": "Normal variation; no change needed",
+     "error_pattern": "treats 18% as normal variation"
+    }
+   ],
+   "sa": null,
+   "dd": null,
+   "hs": null,
+   "key": [
+    "C"
+   ],
+   "rationale": {
+    "core_concept": "Dynamic parameters (PPV, SVV, SPV) need controlled ventilation, a closed chest, adequate tidal volume and a regular rhythm. High variation predicts a cardiac output rise with fluid.",
+    "why_key_wins": "Respiratory variation above 12% to 15% generally indicates fluid responsiveness when the chest is closed and tidal volume is adequate.",
+    "trap": "Option B: PPV is measured during mechanical ventilation; that is when it predicts fluid responsiveness.",
+    "distractor_breakdown": {
+     "A": "Variation below the threshold favors a vasopressor; 18% is above it.",
+     "B": "PPV is measured during mechanical ventilation; that is when it predicts fluid responsiveness.",
+     "C": "Respiratory variation above 12% to 15% generally indicates fluid responsiveness when the chest is closed and tidal volume is adequate.",
+     "D": "Variation above 12% to 15% indicates fluid responsiveness, so 18% is not a normal finding."
+    }
+   },
+   "evidence": [
+    {
+     "passage_id": "4dd86102-37e5-469b-9d84-1a41f908eb25"
+    }
+   ],
+   "distractor_evidence": {
+    "A": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "4dd86102-37e5-469b-9d84-1a41f908eb25"
+     ],
+     "explanation": "Variation below the threshold favors a vasopressor; 18% is above it."
+    },
+    "B": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "4dd86102-37e5-469b-9d84-1a41f908eb25"
+     ],
+     "explanation": "PPV is measured during mechanical ventilation; that is when it predicts fluid responsiveness."
+    },
+    "C": {
+     "verdict": "supports_key",
+     "passage_ids": [
+      "4dd86102-37e5-469b-9d84-1a41f908eb25"
+     ],
+     "explanation": "Respiratory variation above 12% to 15% generally indicates fluid responsiveness when the chest is closed and tidal volume is adequate."
+    },
+    "D": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "4dd86102-37e5-469b-9d84-1a41f908eb25"
+     ],
+     "explanation": "Variation above 12% to 15% indicates fluid responsiveness, so 18% is not a normal finding."
+    }
+   },
+   "numbers_verified_against_page_image": false,
+   "enemy_ids": [],
+   "self_check": {},
+   "status": "draft",
+   "audit": [],
+   "stats": {}
+  }
+ }
+]

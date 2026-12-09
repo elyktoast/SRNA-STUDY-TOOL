@@ -32,7 +32,7 @@ export async function semanticEmbeddings(payload,env){
 // Deliberately no public backend URL, receipt, or approval routes.
 const ORIGIN = 'https://staging.srnastudytool.com';
 const PROJECT = 'https://xqyasyambwdyhsjkftqu.supabase.co';
-const paths = new Set(['/review/manifest', '/review/page.png', '/review/acknowledge', '/review/approve', '/generation/preflight', '/generation/lecture-plan', '/generation/lecture-file-plan', '/generation/one', '/generation/provider-check', '/generation/index-readiness', '/generation/checkpoint-readiness', '/generation/textbooks']);
+const paths = new Set(['/review/manifest', '/review/page.png', '/review/acknowledge', '/review/approve', '/generation/preflight', '/generation/lecture-plan', '/generation/lecture-file-plan', '/generation/blueprint-plan', '/generation/screen-external', '/generation/one', '/generation/provider-check', '/generation/index-readiness', '/generation/checkpoint-readiness', '/generation/textbooks']);
 const draftPath = /^\/generation\/drafts(?:\/[0-9a-fA-F-]{36}(?:\/review|\/revalidate|\/revisions|\/complete-options)?)?$/;
 const common = {'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','X-Review-Approval-Enabled':'false'};
 function respond(status,origin,body=''){
@@ -131,13 +131,13 @@ async function relayGroq(request,env){
   &&env.AI_REVIEWER_CALIBRATION_MODEL==='openai/gpt-oss-120b'
   &&payload?.model===env.AI_REVIEWER_CALIBRATION_MODEL&&calibrationTag==='fixed-controls-v1';
  if(calibrationTag!==undefined&&!candidateCalibration)return respond(400,null,'{"error":"invalid_calibration"}');
- if(!([env.AI_GENERATOR_MODEL, ...((env.AI_BLIND_REVIEW_OPT_IN==='true'||env.AI_OPTION_REVIEW_OPT_IN==='true'||env.AI_EXPLANATION_REVIEW_OPT_IN==='true')?[env.AI_REVIEWER_MODEL]:[]),...(env.AI_EXPLANATION_REVIEW_OPT_IN==='true'?[env.AI_EDITORIAL_REVIEWER_MODEL]:[]),...(candidateCalibration?[env.AI_REVIEWER_CALIBRATION_MODEL]:[])].includes(payload?.model))||!Array.isArray(payload.messages)||payload.messages.length!==2||payload.messages[0]?.role!=='system'||payload.messages[1]?.role!=='user'||typeof payload.messages[1]?.content!=='string'||payload.messages[1].content.length>300000||!Number.isInteger(payload.max_tokens)||payload.max_tokens<256||payload.max_tokens>8192||payload.temperature!==0.2)return respond(400,null,'{"error":"invalid_provider_payload"}');
+ if(!([env.AI_GENERATOR_MODEL, ...((env.AI_BLIND_REVIEW_OPT_IN==='true'||env.AI_OPTION_REVIEW_OPT_IN==='true'||env.AI_EXPLANATION_REVIEW_OPT_IN==='true')?[env.AI_REVIEWER_MODEL]:[]),...(env.AI_EXPLANATION_REVIEW_OPT_IN==='true'?[env.AI_EDITORIAL_REVIEWER_MODEL]:[]),...(candidateCalibration?[env.AI_REVIEWER_CALIBRATION_MODEL]:[]),...(env.AI_WEAK_SOLVER_OPT_IN==='true'?[env.AI_WEAK_SOLVER_MODEL]:[]),...(env.AI_AUDIT_OPT_IN==='true'?[env.AI_AUDITOR_MODEL]:[])].includes(payload?.model))||!Array.isArray(payload.messages)||payload.messages.length!==2||payload.messages[0]?.role!=='system'||payload.messages[1]?.role!=='user'||typeof payload.messages[1]?.content!=='string'||payload.messages[1].content.length>300000||!Number.isInteger(payload.max_tokens)||payload.max_tokens<256||payload.max_tokens>8192||payload.temperature!==0.2&&payload.temperature!==0)return respond(400,null,'{"error":"invalid_provider_payload"}');
  let step;try{step=JSON.parse(payload.messages[1].content)}catch{return respond(400,null,'{"error":"invalid_step"}')}
  if(candidateCalibration&&(!['blind_review','explanation_review'].includes(step?.step)
   ||payload.max_tokens>1800||payload.messages[1].content.length>20000))return respond(400,null,'{"error":"invalid_calibration"}');
  const activeReviewerModel=candidateCalibration?env.AI_REVIEWER_CALIBRATION_MODEL:env.AI_REVIEWER_MODEL;
  delete payload.srna_reviewer_calibration;
- if(!['retrieval_plan','concept_card','item_draft','rationale','rewrite','blind_review','option_review','explanation_review','editorial_review','options_only_review'].includes(step?.step)||step.rules_version!=='2.0'||step.auto_publish!==false||(step.step==='rewrite'&&env.AI_REWRITE_OPT_IN!=='true')||(['blind_review','options_only_review'].includes(step.step)&&env.AI_BLIND_REVIEW_OPT_IN!=='true')||(step.step==='option_review'&&env.AI_OPTION_REVIEW_OPT_IN!=='true')||(step.step==='explanation_review'&&(env.AI_EXPLANATION_REVIEW_OPT_IN!=='true'||step.independent!==true||payload.model!==activeReviewerModel||payload.model===env.AI_GENERATOR_MODEL))||(step.step==='editorial_review'&&(env.AI_EXPLANATION_REVIEW_OPT_IN!=='true'||step.independent!==true||payload.model!==env.AI_EDITORIAL_REVIEWER_MODEL||payload.model===env.AI_GENERATOR_MODEL))||(['blind_review','option_review','options_only_review'].includes(step.step)&&(payload.model!==activeReviewerModel||payload.model===env.AI_GENERATOR_MODEL||(step.step==='options_only_review'?step.independent!==true:step.blind!==true)))||(!['blind_review','option_review','explanation_review','editorial_review','options_only_review'].includes(step.step)&&payload.model!==env.AI_GENERATOR_MODEL))return respond(400,null,'{"error":"invalid_step"}');
+ if(!['retrieval_plan','concept_card','item_draft','rationale','rewrite','blind_review','option_review','explanation_review','editorial_review','options_only_review','weak_solve','audit_review','corroboration_review','repeat_review'].includes(step?.step)||step.rules_version!=='2.0'||step.auto_publish!==false||(step.step==='rewrite'&&env.AI_REWRITE_OPT_IN!=='true')||(['blind_review','options_only_review'].includes(step.step)&&env.AI_BLIND_REVIEW_OPT_IN!=='true')||(step.step==='option_review'&&env.AI_OPTION_REVIEW_OPT_IN!=='true')||(step.step==='explanation_review'&&(env.AI_EXPLANATION_REVIEW_OPT_IN!=='true'||step.independent!==true||payload.model!==activeReviewerModel||payload.model===env.AI_GENERATOR_MODEL))||(step.step==='editorial_review'&&(env.AI_EXPLANATION_REVIEW_OPT_IN!=='true'||step.independent!==true||payload.model!==env.AI_EDITORIAL_REVIEWER_MODEL||payload.model===env.AI_GENERATOR_MODEL))||(step.step==='audit_review'&&(env.AI_AUDIT_OPT_IN!=='true'||step.independent!==true||payload.model!==env.AI_AUDITOR_MODEL||[env.AI_GENERATOR_MODEL,env.AI_REVIEWER_MODEL,env.AI_EDITORIAL_REVIEWER_MODEL].includes(payload.model)))||(step.step==='corroboration_review'&&(env.AI_CROSS_BOOK_OPT_IN!=='true'||step.independent!==true||payload.model!==activeReviewerModel||payload.model===env.AI_GENERATOR_MODEL||payload.max_tokens>1400))||(step.step==='repeat_review'&&(env.AI_REPEAT_REVIEW_OPT_IN!=='true'||step.independent!==true||payload.model!==activeReviewerModel||payload.model===env.AI_GENERATOR_MODEL||payload.max_tokens>700))||(step.step==='weak_solve'&&(env.AI_WEAK_SOLVER_OPT_IN!=='true'||step.independent!==true||payload.model!==env.AI_WEAK_SOLVER_MODEL||payload.model===env.AI_GENERATOR_MODEL))||(['blind_review','option_review','options_only_review'].includes(step.step)&&(payload.model!==activeReviewerModel||payload.model===env.AI_GENERATOR_MODEL||(step.step==='options_only_review'?step.independent!==true:step.blind!==true)))||(!['blind_review','option_review','explanation_review','editorial_review','options_only_review','weak_solve','audit_review','corroboration_review','repeat_review'].includes(step.step)&&payload.model!==env.AI_GENERATOR_MODEL))return respond(400,null,'{"error":"invalid_step"}');
  if(step.step==='retrieval_plan'&&(env.AI_SOURCE_DISCOVERY_OPT_IN!=='true'||step.format!=='MC'||typeof step.topic!=='string'||(!step.topic.trim()||step.topic.length>500)||payload.max_tokens>512||Object.keys(step).sort().join(',')!=='auto_publish,format,rules_version,step,topic'))return respond(400,null,'{"error":"invalid_step"}');
  const tagged=Object.hasOwn(payload,'srna_item_id');
  const itemId=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(payload.srna_item_id||'') ? payload.srna_item_id : undefined;
@@ -225,7 +225,7 @@ async function relayGroq(request,env){
    schema:{type:'object',properties:{focus_query:{type:'string',minLength:2,maxLength:100},
     alternative_queries:{type:'array',minItems:1,maxItems:3,items:{type:'string',minLength:2,maxLength:100}}},
     required:['focus_query','alternative_queries'],additionalProperties:false}}};
-  if(step.step==='options_only_review'){
+  if(step.step==='options_only_review'||step.step==='weak_solve'){
    const ids=Array.isArray(step.options)?step.options.map(o=>o?.id):[];
    const count=step.select_count;
    if(!['MC','MS'].includes(step.format)||ids.length<4||ids.length>6||new Set(ids).size!==ids.length||!ids.every(id=>typeof id==='string'&&/^[A-F]$/.test(id))||!Number.isInteger(count)||(step.format==='MC'?count!==1:![2,3].includes(count)))return respond(400,null,'{"error":"invalid_step"}');
@@ -320,7 +320,27 @@ async function relayGroq(request,env){
   };
   let upstream;
   let fallbackCooldown;
-  if(useReviewerFallback&&(cooldowns.get(payload.model)||0)>Date.now()){
+  // Groq lists Qwen 3.8 as a preview model. With AI_EDITORIAL_PROVIDER set to
+  // cloudflare, editorial review goes to the same model on Workers AI first.
+  const editorialOnCloudflare=editorialFallback&&provider==='groq'&&!candidateCalibration
+   &&env.AI_EDITORIAL_PROVIDER==='cloudflare'&&env.AI_CLOUDFLARE_ACCOUNT_ID&&env.AI_CLOUDFLARE_API_TOKEN;
+  // Goals step 7: the independent auditor runs on Workers AI (a different
+  // company's model from the writer and every reviewer).
+  // The cross-book check runs there too: on Groq it shared the reviewer's rate
+  // limit and most first-run checks ended PROVIDER_RATE_LIMIT.
+  // A cross-book retry after a Workers AI failure asks for Groq instead.
+  const auditOnCloudflare=(step.step==='audit_review'||(['corroboration_review','repeat_review'].includes(step.step)&&step.fallback!==true))&&env.AI_CLOUDFLARE_ACCOUNT_ID&&env.AI_CLOUDFLARE_API_TOKEN;
+  if(auditOnCloudflare){
+   provider='cloudflare-review';
+   activeProvider='cloudflare';activeModel='@cf/'+payload.model;
+   upstream=await fetch('https://api.cloudflare.com/client/v4/accounts/'+encodeURIComponent(env.AI_CLOUDFLARE_ACCOUNT_ID)+'/ai/v1/chat/completions',{
+    method:'POST',redirect:'manual',signal:controller.signal,
+    headers:{Authorization:'Bearer '+env.AI_CLOUDFLARE_API_TOKEN,'Content-Type':'application/json'},
+    body:JSON.stringify({model:activeModel,messages:payload.messages,max_tokens:payload.max_tokens,
+     temperature:payload.temperature,response_format:{type:'json_object'},
+     ...(payload.model.startsWith('deepseek-ai/')?{reasoning_effort:'none'}:{})}),
+   });
+  }else if(editorialOnCloudflare||(useReviewerFallback&&(cooldowns.get(payload.model)||0)>Date.now())){
    upstream=await fallbackRequest();
   }else if(provider==='gemini'){
    // No ListModels calls on the generation hot path. Model IDs must be verified
@@ -427,8 +447,11 @@ export default {
   if(approval&&env.STAGING_PAGE_APPROVAL_ENABLED!=='true')return respond(403,origin,'{"error":"approval_disabled"}');
   if(acknowledgment&&env.STAGING_ACKNOWLEDGMENT_ENABLED!=='true')return respond(403,origin,'{"error":"acknowledgment_disabled"}');
   const generation=url.pathname==='/generation/preflight';
-  const lecturePlan=url.pathname==='/generation/lecture-plan';
+  // The blueprint plan (goals step 12) passes the same planning-only safety checks.
+  const lecturePlan=url.pathname==='/generation/lecture-plan'||url.pathname==='/generation/blueprint-plan';
   const lectureFile=url.pathname==='/generation/lecture-file-plan';
+  // Screens questions written outside the tool (Claude in chat); never publishes.
+  const screenExternal=url.pathname==='/generation/screen-external';
   const generateOne=url.pathname==='/generation/one';
   const providerCheck=url.pathname==='/generation/provider-check';
   const checkpointCheck=url.pathname==='/generation/checkpoint-readiness';
@@ -438,26 +461,26 @@ export default {
   const completeOptions=url.pathname.endsWith('/complete-options');
   const draftPostAllowed=url.pathname==='/generation/drafts'||url.pathname.endsWith('/review')||url.pathname.endsWith('/revisions')||completeOptions;
   const draftRead=draftPath.test(url.pathname)&&!url.pathname.endsWith('/review')&&!completeOptions;
-    const allowedMethods=(acknowledgment||approval||generation||generateOne||lecturePlan||lectureFile)?'POST':draftPath.test(url.pathname)?((url.pathname.endsWith('/review')||completeOptions)?'POST':draftPostAllowed?'GET, POST':'GET'):'GET';
+    const allowedMethods=(acknowledgment||approval||generation||generateOne||lecturePlan||lectureFile||screenExternal)?'POST':draftPath.test(url.pathname)?((url.pathname.endsWith('/review')||completeOptions)?'POST':draftPostAllowed?'GET, POST':'GET'):'GET';
   if(request.method==='OPTIONS'){
    const requestedHeaders=(request.headers.get('Access-Control-Request-Headers')||'').toLowerCase().replace(/\s/g,'');
    if(!allowedMethods.split(', ').includes(request.headers.get('Access-Control-Request-Method'))||
-      !((acknowledgment||approval||generation||generateOne||lecturePlan||lectureFile||draftWrite)?['authorization,content-type','content-type,authorization'].includes(requestedHeaders):requestedHeaders==='authorization'))
+      !((acknowledgment||approval||generation||generateOne||lecturePlan||lectureFile||screenExternal||draftWrite)?['authorization,content-type','content-type,authorization'].includes(requestedHeaders):requestedHeaders==='authorization'))
     return respond(403,origin,'{"error":"forbidden_preflight"}');
    const response=respond(204,origin);
    response.headers.set('Access-Control-Allow-Methods',allowedMethods);
-   response.headers.set('Access-Control-Allow-Headers',(acknowledgment||approval||generation||generateOne||lecturePlan||lectureFile||draftWrite)?'Authorization, Content-Type':'Authorization');
+   response.headers.set('Access-Control-Allow-Headers',(acknowledgment||approval||generation||generateOne||lecturePlan||lectureFile||screenExternal||draftWrite)?'Authorization, Content-Type':'Authorization');
    response.headers.set('Access-Control-Max-Age','300');
    return response;
   }
   if(!batch&&!allowedMethods.split(', ').includes(request.method))return respond(405,origin,'{"error":"method_not_allowed"}');
   if((acknowledgment||approval||generation||draftRead||providerCheck||checkpointCheck||indexCheck||textbookList)&&url.search)return respond(400,origin,'{"error":"invalid_query"}');
-  if((acknowledgment||approval||generation||generateOne||lecturePlan||lectureFile||draftWrite)&&Number(request.headers.get('Content-Length')||0)>(lectureFile?36*1024*1024:lecturePlan?16384:8192))return respond(413,origin,'{"error":"request_too_large"}');
-  if((acknowledgment||approval||generation||generateOne||lecturePlan||lectureFile||draftWrite)&&(url.search||!/^application\/json(?:;|$)/i.test(request.headers.get('Content-Type')||'')))return respond(400,origin,'{"error":"invalid_request"}');
-  if(url.search.length>2048||(!batch&&!acknowledgment&&!approval&&!generation&&!generateOne&&!lecturePlan&&!lectureFile&&!draftWrite&&request.headers.get('Content-Length'))||request.headers.get('Transfer-Encoding'))
+  if((acknowledgment||approval||generation||generateOne||lecturePlan||lectureFile||screenExternal||draftWrite)&&Number(request.headers.get('Content-Length')||0)>(lectureFile?36*1024*1024:lecturePlan?16384:8192))return respond(413,origin,'{"error":"request_too_large"}');
+  if((acknowledgment||approval||generation||generateOne||lecturePlan||lectureFile||screenExternal||draftWrite)&&(url.search||!/^application\/json(?:;|$)/i.test(request.headers.get('Content-Type')||'')))return respond(400,origin,'{"error":"invalid_request"}');
+  if(url.search.length>2048||(!batch&&!acknowledgment&&!approval&&!generation&&!generateOne&&!lecturePlan&&!lectureFile&&!screenExternal&&!draftWrite&&request.headers.get('Content-Length'))||request.headers.get('Transfer-Encoding'))
    return respond(400,origin,'{"error":"invalid_request"}');
   const params=[...url.searchParams.keys()];
-  if(!batch&&!acknowledgment&&!approval&&!generation&&!generateOne&&!lecturePlan&&!lectureFile&&!draftRead&&!draftWrite&&!providerCheck&&!checkpointCheck&&!indexCheck&&!textbookList&&(params.length!==(url.pathname==='/review/manifest'?1:2)||
+  if(!batch&&!acknowledgment&&!approval&&!generation&&!generateOne&&!lecturePlan&&!lectureFile&&!screenExternal&&!draftRead&&!draftWrite&&!providerCheck&&!checkpointCheck&&!indexCheck&&!textbookList&&(params.length!==(url.pathname==='/review/manifest'?1:2)||
      !params.includes('path')||(url.pathname==='/review/page.png'&&!params.includes('page'))||
      new Set(params).size!==params.length))return respond(400,origin,'{"error":"invalid_query"}');
   const token=request.headers.get('Authorization')||'';
@@ -515,7 +538,7 @@ export default {
    const container=await startReviewer(env);
    containerStage='upstream_request';
    let body;
-   if(acknowledgment||approval||generation||generateOne||lecturePlan||lectureFile||draftWrite){
+   if(acknowledgment||approval||generation||generateOne||lecturePlan||lectureFile||screenExternal||draftWrite){
     const reader=request.body?.getReader();
     if(!reader)return respond(400,origin,'{"error":"invalid_request"}');
     const chunks=[];let total=0;
@@ -544,10 +567,10 @@ export default {
     }
    }
    const upstream=await container.fetch(new Request('http://reviewer.internal'+url.pathname+url.search,{
-    method:(acknowledgment||approval||generation||generateOne||lecturePlan||lectureFile||draftWrite)?'POST':'GET',headers:{Authorization:token,Origin:ORIGIN,...((acknowledgment||approval||generation||generateOne||lecturePlan||lectureFile||draftWrite)?{'Content-Type':'application/json'}:{})},...((acknowledgment||approval||generation||generateOne||lecturePlan||lectureFile||draftWrite)?{body}:{})
+    method:(acknowledgment||approval||generation||generateOne||lecturePlan||lectureFile||screenExternal||draftWrite)?'POST':'GET',headers:{Authorization:token,Origin:ORIGIN,...((acknowledgment||approval||generation||generateOne||lecturePlan||lectureFile||screenExternal||draftWrite)?{'Content-Type':'application/json'}:{})},...((acknowledgment||approval||generation||generateOne||lecturePlan||lectureFile||screenExternal||draftWrite)?{body}:{})
    }));
    containerStage='upstream_response';
-   if(upstream.status===500 && (generation||generateOne||lecturePlan||lectureFile)){
+   if(upstream.status===500 && (generation||generateOne||lecturePlan||lectureFile||screenExternal)){
     // Never log upstream response text: it could contain source excerpts or secrets.
     const contentType=(upstream.headers.get('Content-Type')||'').toLowerCase();
     const body=contentType.startsWith('application/json')?await upstream.clone().json().catch(()=>null):null;
@@ -590,7 +613,7 @@ export default {
    }
    // A challenge is visible only with a successfully verified page response.
    // Never copy it from errors, manifests, generation responses, or acknowledgments.
-   if(!approval&&!generation&&!generateOne&&!lecturePlan&&!lectureFile&&!draftRead&&!draftWrite&&!providerCheck&&!checkpointCheck&&!indexCheck&&!textbookList&&upstream.headers.get('X-Review-Approval-Enabled')!=='false')return respond(502,origin,'{"error":"unsafe_upstream"}');
+   if(!approval&&!generation&&!generateOne&&!lecturePlan&&!lectureFile&&!screenExternal&&!draftRead&&!draftWrite&&!providerCheck&&!checkpointCheck&&!indexCheck&&!textbookList&&upstream.headers.get('X-Review-Approval-Enabled')!=='false')return respond(502,origin,'{"error":"unsafe_upstream"}');
    if(upstream.ok&&indexCheck){
     const data=await upstream.clone().json().catch(()=>null);
     const counts=['expected_count','indexed_count','missing_count','unexpected_count','stale_count'];
@@ -611,6 +634,10 @@ export default {
     if(!(upstream.headers.get('Content-Type')||'').startsWith('application/json')||data?.ready!==true||
        data?.check!=='checkpoint_database_readiness'||data?.generation_performed!==false||data?.database_writes!==false||
        Object.keys(data).some(k=>!allowed.includes(k)))return respond(502,origin,'{"error":"unsafe_checkpoint_response"}');
+   }
+   if(upstream.ok&&screenExternal){
+    const data=await upstream.clone().json().catch(()=>null);
+    if(!(upstream.headers.get('Content-Type')||'').startsWith('application/json')||!data||data.published!==false||!Array.isArray(data.screened))return respond(502,origin,'{"error":"unsafe_screening_response"}');
    }
    if(upstream.ok&&lectureFile){
     const data=await upstream.clone().json().catch(()=>null);
@@ -666,7 +693,7 @@ export default {
     const data=await upstream.clone().json().catch(()=>null);
     if(!(upstream.headers.get('Content-Type')||'').startsWith('application/json')||!data||typeof data!=='object'||data.published===true||typeof data.draft_id!=='string'||!data.draft_id) return respond(502,origin,'{"error":"unsafe_draft_write"}');
    }
-   if(upstream.ok&&!acknowledgment&&!approval&&!generation&&!generateOne&&!lecturePlan&&!lectureFile&&!draftRead&&!draftWrite&&!providerCheck&&!checkpointCheck&&!indexCheck&&!textbookList){
+   if(upstream.ok&&!acknowledgment&&!approval&&!generation&&!generateOne&&!lecturePlan&&!lectureFile&&!screenExternal&&!draftRead&&!draftWrite&&!providerCheck&&!checkpointCheck&&!indexCheck&&!textbookList){
     const digest=upstream.headers.get('X-Verified-Source-SHA256')||'';
     const type=(upstream.headers.get('Content-Type')||'').toLowerCase();
     if(!/^[a-f0-9]{64}$/.test(digest))return respond(502,origin,'{"error":"missing_source_integrity"}');

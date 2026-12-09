@@ -51,8 +51,76 @@ def _call_with_bounded_rate_wait(adapter, payload):
             waited += wait
 
 
+def _cross_book(conn, args, env, result, evidence, external, waited, adapter_for):
+    """Goals: check the key's fact against the other indexed books.
+
+    Runs for MC when AI_CROSS_BOOK_OPT_IN is true. A generated question runs it
+    only once every other stage has passed, because acceptance already needs
+    those; an externally written question always runs it so its author sees
+    every reason at once. The stage joins the screening, so any flag or
+    pending result blocks bank acceptance like every other stage.
+    """
+    screening = result.get("screening")
+    if (env.get("AI_CROSS_BOOK_OPT_IN") != "true" or args.format != "MC"
+            or not isinstance(screening, dict) or not isinstance(screening.get("stages"), dict)
+            or not isinstance(result.get("item"), dict)):
+        return
+    stages = screening["stages"]
+    blocked = any(isinstance(r, dict) and r.get("status") in ("fail", "flag", "pending")
+                  for name, r in stages.items() if name != "human_review")
+    if blocked and not external:
+        stages["cross_book"] = {"status": "pending", "issues": [], "reason": "not_run_after_earlier_hold",
+                                "can_publish": False, "human_review_required": True, "clinical_truth_verified": False}
+    else:
+        from item_cross_book_v2 import cross_book_stage
+        from search_passages import search_many
+        model = env.get("AI_REVIEWER_MODEL", "")
+        stages["cross_book"] = cross_book_stage(
+            result["item"], topic=args.topic, evidence_sources=evidence["sources"],
+            search_many=lambda owner, requests: search_many(conn, owner, requests),
+            owner_uid=args.owner_uid, reviewer=waited(adapter_for(model)),
+            confirm=env.get("AI_CONFIRM_FLAGS_OPT_IN") == "true")
+    report = stages["cross_book"]
+    if report.get("corroboration") == "corroborated":
+        # Quote-checked support from other books travels with the question, so
+        # the rationale can list every book that backs the answer.
+        result["item"] = {**result["item"], "corroborating_sources": [
+            {k: s[k] for k in ("passage_id", "textbook_id", "source", "quote")}
+            for s in report.get("sources", []) if s.get("relation") == "supports"]}
+    if report["status"] in ("flag", "pending"):
+        screening["screening_complete"] = False
+        if screening.get("next_state") != "needs_source_review":
+            screening["next_state"] = "needs_editorial_review"
+        if report["status"] == "pending":
+            screening.setdefault("pending_verifications", []).append("cross_book")
+
+
+def _external_ready(candidate, sources, item_id):
+    """Fill book, page and quote for citations given as passage IDs only, and
+    give the question the run's item ID, as the generator does for its own."""
+    from item_generation_runner_v2 import _hydrate_indexed_citations
+    from item_mc_choice_plan_v2 import with_case_sources
+    return with_case_sources(_hydrate_indexed_citations({**candidate, "item_id": item_id}, sources))
+
+
+def _cited_passage_ids(item):
+    ids = [c.get("passage_id") for c in item.get("evidence", []) if isinstance(c, dict)]
+    for entry in (item.get("distractor_evidence") or {}).values():
+        if isinstance(entry, dict) and isinstance(entry.get("passage_ids"), list):
+            ids.extend(entry["passage_ids"])
+    return [i for i in ids if isinstance(i, str)]
+
+
 def execute(conn, args, environ=None, *, semantic_lookup=None, prior_topic_stems=(), question_angle=None,
-            hold_duplicates_before_review=False):
+            required_level=None, recall_room=False,
+            hold_duplicates_before_review=False, external_candidate=None, external_author=None):
+    """external_candidate: a finished MC question written outside the tool (for
+    example by Claude in chat). It is screened by every check, never rewritten
+    by the tool's writer, and stored with external_author as its model."""
+    if external_candidate is not None and (
+            not isinstance(external_candidate, dict) or external_candidate.get("format") != "MC"
+            or not isinstance(external_author, str) or not external_author.strip()):
+        raise ValueError("External screening needs an MC question and its author")
     env = os.environ if environ is None else environ
     if semantic_lookup is not None and not callable(semantic_lookup):
         raise ValueError("Trusted semantic lookup callback required")
@@ -75,14 +143,20 @@ def execute(conn, args, environ=None, *, semantic_lookup=None, prior_topic_stems
         raise ValueError("Blind review requires explicit paid generation opt-in")
     if args.execute and env.get("AI_REWRITE_OPT_IN") == "true" and not (args.confirm_paid_calls and env.get("AI_GENERATION_OPT_IN") == "true"):
         raise ValueError("Rewrite requires explicit paid generation opt-in")
-    if args.execute and env.get("AI_GENERATION_CHECKPOINTS_ENABLED") == "true" and not args.textbook_id:
+    if (args.execute and env.get("AI_GENERATION_CHECKPOINTS_ENABLED") == "true" and not args.textbook_id
+            and external_candidate is None):
         raise ValueError("Checkpointed generation requires an explicit textbook ID")
-    evidence = build_evidence(conn, args.owner_uid, args.topic,
-                              textbook_id=args.textbook_id, limit=args.limit,
-                              section_id=args.section_id,
-                              include_subsections=args.include_subsections,
-                              page_start=args.page_start, page_end=args.page_end,
-                              **({'textbook_ids': books} if books else {}))
+    if external_candidate is not None:
+        from build_question_evidence import evidence_from_passages
+        evidence = evidence_from_passages(conn, args.owner_uid, args.topic,
+                                          _cited_passage_ids(external_candidate))
+    else:
+      evidence = build_evidence(conn, args.owner_uid, args.topic,
+                                textbook_id=args.textbook_id, limit=args.limit,
+                                section_id=args.section_id,
+                                include_subsections=args.include_subsections,
+                                page_start=args.page_start, page_end=args.page_end,
+                                **({'textbook_ids': books} if books else {}))
     if not evidence["can_generate_grounded_questions"]:
         raise ValueError("No indexed textbook evidence found")
     summary = {"authoring_contract": "2026-12-05-v55", "topic": evidence["topic"], "passage_count": evidence["evidence_count"],
@@ -188,7 +262,7 @@ def execute(conn, args, environ=None, *, semantic_lookup=None, prior_topic_stems
                 conn, owner_uid=args.owner_uid, textbook_id=args.textbook_id,
                 request_hash=request_hash, evidence_hash=evidence_hash)
         return summary
-    checkpoint_enabled = env.get("AI_GENERATION_CHECKPOINTS_ENABLED") == "true"
+    checkpoint_enabled = env.get("AI_GENERATION_CHECKPOINTS_ENABLED") == "true" and external_candidate is None
     if checkpoint_enabled:
         recovered = recover_completed(
             conn, owner_uid=args.owner_uid, textbook_id=args.textbook_id,
@@ -249,7 +323,7 @@ def execute(conn, args, environ=None, *, semantic_lookup=None, prior_topic_stems
             from item_generation_attempt_v2 import GenerationAlreadyStarted
             raise GenerationAlreadyStarted('Partial generation replay is blocked')
         discovery = None
-        if args.format == "MC" and env.get("AI_SOURCE_DISCOVERY_OPT_IN") == "true":
+        if args.format == "MC" and env.get("AI_SOURCE_DISCOVERY_OPT_IN") == "true" and external_candidate is None:
             from item_mc_source_discovery_v2 import discover
             evidence, discovery = discover(conn,args,evidence,
                 lambda payload:_call_with_bounded_rate_wait(adapter,payload))
@@ -273,10 +347,16 @@ def execute(conn, args, environ=None, *, semantic_lookup=None, prior_topic_stems
             return [{**j, "contradiction_found": j["source_conflict_found"]} for j in judgments]
         def explanation_review(item, prior=None):
             from item_explanation_review_v2 import review
-            report = review(item, evidence["sources"],
-                            lambda payload: _call_with_bounded_rate_wait(reviewer_adapter, payload), batch_size=6,
-                            compact_scopes=args.format == "MC" and reviewer_model_id == "openai/gpt-oss-120b",
-                            prior=prior)
+            def once(earlier):
+                return review(item, evidence["sources"],
+                              lambda payload: _call_with_bounded_rate_wait(reviewer_adapter, payload), batch_size=6,
+                              compact_scopes=args.format == "MC" and reviewer_model_id == "openai/gpt-oss-120b",
+                              prior=earlier)
+            report = once(prior)
+            if env.get("AI_CONFIRM_FLAGS_OPT_IN") == "true":
+                # A flag holds the question only if a fresh full review repeats it.
+                from item_review_confirmation_v2 import confirm_explanation
+                report = confirm_explanation(report, lambda: once(None))
             return {**report, "generator_model_id": generator_id, "reviewer_model_id": reviewer_model_id}
         explanation_review.accepts_prior = True
         def quality_review(item):
@@ -285,8 +365,30 @@ def execute(conn, args, environ=None, *, semantic_lookup=None, prior_topic_stems
                 model=editorial_model, transport=transport, owner_opt_in=True, staging=True)
             if parallel_reviews:
                 editorial_adapter = bounded(editorial_adapter)
-            reports = {"editorial_quality": editorial(item, lambda payload: _call_with_bounded_rate_wait(editorial_adapter, payload),
-                    counterfactual_reviewer=blind_reviewer, selected_topic=args.topic),
+            # Goals step 6: a small model answers each application question at a
+            # glance; a correct answer marks the question too easy.
+            weak_solver = None
+            weak_model = env.get("AI_WEAK_SOLVER_MODEL", "")
+            if env.get("AI_WEAK_SOLVER_OPT_IN") == "true" and weak_model and weak_model != generator_id:
+                weak_adapter = make_adapter(endpoint=endpoint, api_key=env.get("AI_PROVIDER_API_KEY", ""),
+                    model=weak_model, transport=transport, owner_opt_in=True, staging=True)
+                weak_solver = lambda payload: _call_with_bounded_rate_wait(weak_adapter, payload)
+            # Goals step 7: an independent auditor from another company grades the item.
+            auditor = None
+            audit_model = env.get("AI_AUDITOR_MODEL", "")
+            if (env.get("AI_AUDIT_OPT_IN") == "true" and audit_model
+                    and audit_model not in (generator_id, reviewer_model_id, editorial_model)):
+                audit_adapter = make_adapter(endpoint=endpoint, api_key=env.get("AI_PROVIDER_API_KEY", ""),
+                    model=audit_model, transport=transport, owner_opt_in=True, staging=True)
+                auditor = lambda payload: _call_with_bounded_rate_wait(audit_adapter, payload)
+            from item_review_confirmation_v2 import confirm_editorial
+            def editorial_once():
+                return editorial(item, lambda payload: _call_with_bounded_rate_wait(editorial_adapter, payload),
+                                 counterfactual_reviewer=blind_reviewer, selected_topic=args.topic,
+                                 weak_solver=weak_solver, auditor=auditor, required_level=required_level,
+                                 recall_room=recall_room)
+            reports = {"editorial_quality": (confirm_editorial(editorial_once(), editorial_once)
+                                             if env.get("AI_CONFIRM_FLAGS_OPT_IN") == "true" else editorial_once()),
                        "options_only": options_only(item, lambda payload: _call_with_bounded_rate_wait(reviewer_adapter, payload),
                                                     parallel=parallel_reviews)}
             return {name: {**report, "generator_model_id": generator_id,
@@ -294,7 +396,9 @@ def execute(conn, args, environ=None, *, semantic_lookup=None, prior_topic_stems
                     for name, report in reports.items()}
         # A rewrite is an additional paid provider call. It is disabled by default
         # and requires a separate explicit staging opt-in.
-        rewrite_enabled = env.get("AI_REWRITE_OPT_IN") == "true"
+        # An external question is revised by its author and resubmitted, never
+        # rewritten by the tool's writer model.
+        rewrite_enabled = env.get("AI_REWRITE_OPT_IN") == "true" and external_candidate is None
         repair_sources = []
         def rewrite(request):
             import copy
@@ -350,10 +454,14 @@ def execute(conn, args, environ=None, *, semantic_lookup=None, prior_topic_stems
                                "Rewording the same problem or changing incidental details is insufficient.")}
             if question_angle and payload.get("step") == "concept_card" and payload.get("format") == "MC":
                 payload = {**payload, "instructions": payload["instructions"] + (
-                    " Earlier questions on this focus already exist. For this question, the assessed task is to "
+                    " For this question, the assessed task is to "
                     + question_angle + ". Use this task only if the indexed excerpts directly support it; "
-                    "otherwise choose another assessed task the excerpts support that differs from the earlier "
-                    "questions. Never add clinical facts that the excerpts do not state.")}
+                    + ("otherwise choose another application task the excerpts support (interpret a finding, choose "
+                       "an action, or predict a consequence in a brief case); do not write a plain recall question. "
+                       if required_level == "application" else
+                       "otherwise choose another assessed task the excerpts support that differs from any earlier "
+                       "questions on this focus. ")
+                    + "Never add clinical facts that the excerpts do not state.")}
             value = _call_with_bounded_rate_wait(adapter, payload)
             if authoring_provider == "cloudflare" and payload.get("step") == "concept_card" and payload.get("format") == "MC":
                 concept = value.get("concept_card") if isinstance(value, dict) and set(value) == {"concept_card"} else value
@@ -384,7 +492,9 @@ def execute(conn, args, environ=None, *, semantic_lookup=None, prior_topic_stems
                                          explanation_review=explanation_review if explanation_requested else None,
                                          quality_review=quality_review if quality_requested else None,
                                          review_executor=review_executor,
-                                         hold_duplicates_before_review=hold_duplicates_before_review is True)
+                                         hold_duplicates_before_review=hold_duplicates_before_review is True,
+                                         verified_candidate=(None if external_candidate is None else
+                                             _external_ready(external_candidate, evidence["sources"], args.item_id)))
         if discovery is not None:
             result["screening"]["source_discovery"] = discovery
         if repair_sources:
@@ -396,13 +506,23 @@ def execute(conn, args, environ=None, *, semantic_lookup=None, prior_topic_stems
                 "source_packet_sha256": fingerprint(repair_sources),
                 "initial_evidence_hash": evidence_hash,
                 "model_calls": 0, "database_writes": False}
+        _cross_book(conn, args, env, result, evidence, external_candidate is not None,
+                    lambda adapter: (lambda payload: _call_with_bounded_rate_wait(adapter, payload)),
+                    lambda model: make_adapter(endpoint=endpoint, api_key=env.get("AI_PROVIDER_API_KEY", ""),
+                                               model=model, transport=transport, owner_opt_in=True, staging=True))
         from item_board_quality_v2 import stamp_checks
+        if question_angle and isinstance(result.get("screening"), dict):
+            # The batch-planned task, for the type mix in the done-when report.
+            result["screening"]["question_task"] = question_angle[:200]
         result["item"] = stamp_checks(result["item"], result["screening"])
         save_payload = {"textbook_id": args.textbook_id, "topic": args.topic,
                         "mode": args.mode, "format": args.format,
                         "domain": args.domain, "section": args.section,
-                        "objective": args.objective, "provider": "api.cloudflare.com" if authoring_provider == "cloudflare" else host,
-                        "model": env["AI_GENERATOR_MODEL"], "question": result["item"],
+                        "objective": args.objective,
+                        "provider": ("claude-chat" if external_candidate is not None else
+                                     "api.cloudflare.com" if authoring_provider == "cloudflare" else host),
+                        "model": external_author if external_candidate is not None else env["AI_GENERATOR_MODEL"],
+                        "question": result["item"],
                         "screening": result["screening"] or {"next_state": result["next_state"],
                             "generator_issues": result["generator_issues"]},
                         "evidence": [{"passage_id": p["passage_id"],

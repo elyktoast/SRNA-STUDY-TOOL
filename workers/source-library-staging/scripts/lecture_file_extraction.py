@@ -73,6 +73,27 @@ def _pdf_emphasis(page, drawings):
             "planning_highlights": planning_highlights[:30]}
 
 
+SLIDE_AREA = 0.15  # a picture covering this share of the page is a slide, not a logo
+
+
+def _slide_regions(page):
+    """Page areas holding one slide picture each, top to bottom, each extended down
+    to the next picture so the notes printed under a slide stay with it."""
+    import fitz
+    area = page.rect.width * page.rect.height
+    boxes = []
+    for info in page.get_image_info():
+        r = fitz.Rect(info["bbox"]) & page.rect
+        if r.width * r.height >= SLIDE_AREA * area:
+            boxes.append(r)
+    boxes.sort(key=lambda r: (r.y0, r.x0))
+    regions = []
+    for n, r in enumerate(boxes):
+        bottom = boxes[n + 1].y0 if n + 1 < len(boxes) else page.rect.y1
+        regions.append(fitz.Rect(page.rect.x0, r.y0, page.rect.x1, max(bottom, r.y1)))
+    return regions
+
+
 def extract_lecture(data, filename, *, enable_ocr=False):
     if not isinstance(data, bytes) or not 0 < len(data) <= MAX_LECTURE_BYTES:
         raise ValueError("Lecture file is empty or exceeds 25 MB")
@@ -98,6 +119,26 @@ def extract_lecture(data, filename, *, enable_ocr=False):
                 # PDF charts and diagrams can be vector drawings, not raster images.
                 drawings = page.get_drawings()
                 vectors = len(drawings)
+                slides = _slide_regions(page) if enable_ocr and images else []
+                if slides:
+                    # Handouts print slides as pictures (often 2 per page) with typed
+                    # notes beneath; the notes alone used to skip OCR. Read each slide
+                    # picture with the notes under it as its own slide.
+                    try:
+                        ocr_page = page.get_textpage_ocr(language="eng", dpi=200, full=True)
+                        texts = [page.get_text("text", textpage=ocr_page, clip=rect, sort=True).strip()
+                                 for rect in slides]
+                    except (RuntimeError, OSError):
+                        texts = []  # Missing Tesseract or failed OCR remains flagged for review.
+                    texts = [t for t in texts if t]
+                    if texts:
+                        emphasis = _pdf_emphasis(page, drawings)
+                        for n, text in enumerate(texts, 1):
+                            pages.append({"page": i + 1, "slide_on_page": n, "text": text,
+                                          "needs_visual_review": True, "ocr": True,
+                                          "image_count": images, "vector_count": vectors,
+                                          "emphasis": emphasis if n == 1 else {}})
+                        continue
                 if enable_ocr and (not value or (images and len(value) < 100)):
                     try:
                         ocr_page = page.get_textpage_ocr(language="eng", dpi=180, full=False)

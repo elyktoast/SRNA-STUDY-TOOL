@@ -1,0 +1,255 @@
+{
+ "source": "EKG Interpretation lecture (83 slides). Derived topic names and slide numbers only; no lecture text.",
+ "jobs": [
+  {
+   "topic": "Describe basic electrophysiology of the heart and concepts of electrocardiography.",
+   "mode": "NCE",
+   "domain": "I",
+   "section": "A",
+   "objective": "I.A.1",
+   "format": "MC",
+   "importance": "learning_objective",
+   "slide": "slide/page 1"
+  },
+  {
+   "topic": "Identify and describe the parts of the EKG waveform.",
+   "mode": "NCE",
+   "domain": "I",
+   "section": "A",
+   "objective": "I.A.1",
+   "format": "MC",
+   "importance": "learning_objective",
+   "slide": "slide/page 1"
+  },
+  {
+   "topic": "Discuss methods for calculating heart rate.",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.2",
+   "format": "MC",
+   "importance": "learning_objective",
+   "slide": "slide/page 1"
+  },
+  {
+   "topic": "Identify and describe sinus rhythm, atrial and ventricular arrhythmias, and conduction blocks.",
+   "mode": "NCE",
+   "domain": "I",
+   "section": "B",
+   "objective": "I.B.1",
+   "format": "MC",
+   "importance": "learning_objective",
+   "slide": "slide/page 1"
+  },
+  {
+   "topic": "Recognize normal and abnormal axis on 12-lead EKG.",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.2",
+   "format": "MC",
+   "importance": "learning_objective",
+   "slide": "slide/page 1"
+  },
+  {
+   "topic": "List characteristics of atrial dilatation and ventricular hypertrophy.",
+   "mode": "NCE",
+   "domain": "I",
+   "section": "B",
+   "objective": "I.B.1",
+   "format": "MC",
+   "importance": "learning_objective",
+   "slide": "slide/page 1"
+  },
+  {
+   "topic": "Interpret Q waves, ST segment deviation, and T wave abnormalities on 12-lead EKG.",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.2",
+   "format": "MC",
+   "importance": "learning_objective",
+   "slide": "slide/page 1"
+  },
+  {
+   "topic": "Interpret 12-lead EKGs.",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.2",
+   "format": "MC",
+   "importance": "learning_objective",
+   "slide": "slide/page 1"
+  },
+  {
+   "topic": "left axis deviation on the ECG",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.2",
+   "format": "MC",
+   "importance": "bold",
+   "slide": "slide/page 14"
+  },
+  {
+   "topic": "right axis deviation on the ECG",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.2",
+   "format": "MC",
+   "importance": "bold",
+   "slide": "slide/page 14"
+  },
+  {
+   "topic": "Premature Beats on the ECG",
+   "mode": "NCE",
+   "domain": "I",
+   "section": "B",
+   "objective": "I.B.1",
+   "format": "MC",
+   "importance": "bold",
+   "slide": "slide/page 31"
+  },
+  {
+   "topic": "Sick sinus syndrome on the ECG",
+   "mode": "NCE",
+   "domain": "I",
+   "section": "B",
+   "objective": "I.B.1",
+   "format": "MC",
+   "importance": "bold",
+   "slide": "slide/page 34"
+  },
+  {
+   "topic": "Tachy-Brady Syndrome on the ECG",
+   "mode": "NCE",
+   "domain": "I",
+   "section": "B",
+   "objective": "I.B.1",
+   "format": "MC",
+   "importance": "bold",
+   "slide": "slide/page 34"
+  },
+  {
+   "topic": "LAFB LPFB on the ECG",
+   "mode": "NCE",
+   "domain": "I",
+   "section": "B",
+   "objective": "I.B.1",
+   "format": "MC",
+   "importance": "bold",
+   "slide": "slide/page 53"
+  },
+  {
+   "topic": "First degree AV block",
+   "mode": "NCE",
+   "domain": "I",
+   "section": "B",
+   "objective": "I.B.1",
+   "format": "MC",
+   "importance": "bold",
+   "slide": "slide/page 55"
+  },
+  {
+   "topic": "delta wave on the ECG",
+   "mode": "NCE",
+   "domain": "I",
+   "section": "B",
+   "objective": "I.B.1",
+   "format": "MC",
+   "importance": "bold",
+   "slide": "slide/page 61"
+  },
+  {
+   "topic": "old myocardial infarction on the ECG",
+   "mode": "NCE",
+   "domain": "I",
+   "section": "B",
+   "objective": "I.B.1",
+   "format": "MC",
+   "importance": "bold",
+   "slide": "slide/page 74"
+  },
+  {
+   "topic": "Depolarization on the ECG",
+   "mode": "NCE",
+   "domain": "I",
+   "section": "A",
+   "objective": "I.A.1",
+   "format": "MC",
+   "importance": "standard",
+   "slide": "slide/page 3"
+  },
+  {
+   "topic": "Clinical Application: Axis on the ECG",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.2",
+   "format": "MC",
+   "importance": "standard",
+   "slide": "slide/page 14"
+  },
+  {
+   "topic": "Sinus Rhythm on the ECG",
+   "mode": "NCE",
+   "domain": "I",
+   "section": "B",
+   "objective": "I.B.1",
+   "format": "MC",
+   "importance": "standard",
+   "slide": "slide/page 23"
+  },
+  {
+   "topic": "Accelerated Idioventricular Rhythm on the ECG",
+   "mode": "NCE",
+   "domain": "I",
+   "section": "B",
+   "objective": "I.B.1",
+   "format": "MC",
+   "importance": "standard",
+   "slide": "slide/page 30"
+  },
+  {
+   "topic": "Conduction from AV node to Purkinje fibers",
+   "mode": "NCE",
+   "domain": "I",
+   "section": "A",
+   "objective": "I.A.1",
+   "format": "MC",
+   "importance": "standard",
+   "slide": "slide/page 39"
+  },
+  {
+   "topic": "Intraventricular Conduction Delay on the ECG",
+   "mode": "NCE",
+   "domain": "I",
+   "section": "B",
+   "objective": "I.B.1",
+   "format": "MC",
+   "importance": "standard",
+   "slide": "slide/page 49"
+  },
+  {
+   "topic": "Sinus Rhythm with Wolff-Parkinson-White",
+   "mode": "NCE",
+   "domain": "I",
+   "section": "B",
+   "objective": "I.B.1",
+   "format": "MC",
+   "importance": "standard",
+   "slide": "slide/page 61"
+  },
+  {
+   "topic": "ST Elevation: Injury on the ECG",
+   "mode": "NCE",
+   "domain": "I",
+   "section": "B",
+   "objective": "I.B.1",
+   "format": "MC",
+   "importance": "standard",
+   "slide": "slide/page 73"
+  }
+ ]
+}

@@ -49,6 +49,30 @@ def lecture_focus_queries(heading, point):
     return list(dict.fromkeys([focus, *(" ".join(anchor + terms[i:i+2]) for i in starts)]))
 
 
+# Lecture and blueprint wording that the indexed books spell another way.
+SYNONYMS = ((re.compile(r"\bEKGs?\b", re.I), "ECG"),)
+_GENERIC = frozenset("""
+basic concept concepts characteristics clinical application applications common general interpretation
+interpret principles principle overview types type parts part methods method including management
+identify describe list discuss recognize explain
+""".split())
+
+
+def normalize_terms(query):
+    for pattern, replacement in SYNONYMS:
+        query = pattern.sub(replacement, query)
+    return query
+
+
+def plain_query(query):
+    """The same topic without generic and teaching words ('basic', 'concepts',
+    'parts', 'identify and describe'). Every clinical term stays, so the search
+    is not broadened; lecture objectives rarely appear word for word in a book."""
+    words = re.findall(r"[^\W_][\w'-]*", normalize_terms(query))
+    kept = [w for w in words if w.casefold() not in _GENERIC]
+    return " ".join(kept) if len(kept) >= 2 and len(kept) < len(words) else None
+
+
 def _source_records(rows):
     sources = []
     for row in rows:
@@ -69,7 +93,7 @@ def _source_records(rows):
 def build_evidence(conn, owner_uid, topic, *, textbook_id=None, limit=8,
                    section_id=None, include_subsections=False,
                    page_start=None, page_end=None, textbook_ids=None, balance_books=False):
-    query = topic_search_query(topic)
+    query = normalize_terms(topic_search_query(topic))
     queries = [query]
     if " — " in query:
         heading, focus = query.split(" — ", 1)
@@ -80,6 +104,9 @@ def build_evidence(conn, owner_uid, topic, *, textbook_id=None, limit=8,
                           topic_search_query(heading.rsplit(":", 1)[-1].strip())):
             if len(candidate) >= 5 and candidate not in queries:
                 queries.append(candidate)
+    plain = plain_query(query)
+    if plain and plain not in queries:
+        queries.append(plain)
     def scoped_search(**scope):
         for candidate in queries:
             rows = search(conn, candidate, owner_uid, limit=limit, **scope)
@@ -140,6 +167,38 @@ def build_evidence(conn, owner_uid, topic, *, textbook_id=None, limit=8,
             "are location references, not verified printed textbook citations."
         ),
     }
+
+
+def evidence_from_passages(conn, owner_uid, topic, passage_ids):
+    """Evidence packet for a question written outside the tool (goals: Claude-written questions).
+
+    Uses exactly the passages the question cites, in citation order, with the
+    same owner and ready-textbook checks as search. Unknown or foreign IDs fail.
+    """
+    ids = list(dict.fromkeys(passage_ids))
+    if not ids or len(ids) > 30 or any(not isinstance(i, str) or not UUID_RE.fullmatch(i) for i in ids):
+        raise ValueError("Cite 1 to 30 indexed passage IDs")
+    if not isinstance(owner_uid, str) or not UUID_RE.fullmatch(owner_uid):
+        raise ValueError("Invalid owner UUID")
+    with conn.cursor() as cur:
+        cur.execute("""
+          select p.id::text, p.textbook_id::text, t.filename, p.page_start, p.page_end,
+                 left(p.content, 6000), s.heading, t.edition
+            from source_library_staging.passages p
+            join source_library_staging.textbooks t on t.id = p.textbook_id
+            left join source_library_staging.sections s on s.id = p.section_id
+           where p.id = any(%s::uuid[]) and t.owner_uid = %s::uuid and t.status = 'ready'
+        """, (ids, owner_uid))
+        found = {r[0]: r for r in cur.fetchall()}
+    if set(found) != set(ids):
+        raise ValueError("Every cited passage must be indexed in a ready textbook you own")
+    rows = [{"passage_id": r[0], "textbook_id": r[1], "filename": r[2], "pdf_page_start": r[3],
+             "pdf_page_end": r[4], "excerpt": r[5], "section_heading": r[6], "edition": r[7]}
+            for r in (found[i] for i in ids)]
+    sources = _source_records(rows)
+    return {"topic": topic.strip(), "evidence_count": len(sources),
+            "can_generate_grounded_questions": bool(sources), "sources": sources,
+            "instructions": "Externally written question: evidence is the passages it cites."}
 
 
 def main():

@@ -26,6 +26,49 @@ class LectureFileExtractionTests(unittest.TestCase):
         self.assertFalse(result['extraction_complete'])
         self.assertFalse(result['database_writes'])
 
+    def _handout(self):
+        import fitz
+        def slide_png(title):
+            src = fitz.open()
+            pg = src.new_page(width=480, height=270)
+            pg.insert_text((30, 60), title, fontsize=26)
+            pg.insert_text((30, 120), "Monitors cortical activity", fontsize=18)
+            return src[0].get_pixmap(dpi=150).tobytes("png")
+        doc = fitz.open()
+        page = doc.new_page(width=612, height=792)
+        page.insert_image(fitz.Rect(100, 40, 512, 272), stream=slide_png("Bispectral Index"))
+        page.insert_text((100, 300), "Greater number means more awake")
+        page.insert_image(fitz.Rect(100, 420, 512, 652), stream=slide_png("Evoked Potentials"))
+        page.insert_text((100, 680), "Opioids preferred for evoked potentials")
+        return doc
+
+    def test_handout_page_splits_into_one_region_per_slide_with_its_notes(self):
+        try:
+            import fitz
+        except ImportError:
+            self.skipTest('PyMuPDF not installed')
+        from lecture_file_extraction import _slide_regions
+        doc = self._handout()
+        regions = _slide_regions(doc[0])
+        self.assertEqual(len(regions), 2)
+        self.assertLess(regions[0].y1, regions[1].y0 + 1)
+        self.assertTrue(regions[0].contains(fitz.Point(110, 300)), 'notes under slide 1 stay with it')
+
+    def test_handout_notes_no_longer_skip_ocr_of_slide_pictures(self):
+        try:
+            import fitz
+        except ImportError:
+            self.skipTest('PyMuPDF not installed')
+        import shutil
+        if not shutil.which('tesseract'):
+            self.skipTest('Tesseract not installed')
+        result = extract_lecture(self._handout().tobytes(), 'handout.pdf', enable_ocr=True)
+        slides = [p for p in result['pages'] if p.get('slide_on_page')]
+        self.assertEqual([p['slide_on_page'] for p in slides], [1, 2])
+        self.assertIn('Bispectral', slides[0]['text'])
+        self.assertIn('Evoked', slides[1]['text'])
+        self.assertIn('Opioids preferred', slides[1]['text'])
+
     def test_pdf_detects_bold_annotation_and_flattened_yellow_highlight(self):
         try:
             import fitz

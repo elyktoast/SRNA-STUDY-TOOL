@@ -53,8 +53,16 @@ class BoardQualityTests(unittest.TestCase):
         from item_text_checks import check
         q=item()
         for pressure in ("30 cm H2O", "30\u202fcm\u202fH₂O", "90 mmHg"):
-            q["stem"]="The measured pressure is "+pressure+". Which finding fits?"
+            # A pressure asserted in an answer choice needs a source.
+            q["options"]=[dict(o) for o in q["options"]]
+            q["options"][1]["text"]="Plateau above "+pressure
             self.assertIn("R-8.5",{i["rule_id"] for i in check(q)})
+            # The same value given as a case finding in the stem is the scenario, not a sourced fact.
+            q["stem"]="The measured pressure is "+pressure+". Which finding fits?"
+            q["options"][1]["text"]="Plateau above "+pressure
+            self.assertNotIn("R-8.5",{i["rule_id"] for i in check(q)})
+            q["stem"]="Which finding fits?"
+        q=item()
         q["stem"]="Static compliance is normal while dynamic compliance is reduced. Which finding fits?"
         q["evidence"]=[{"excerpt":"Pressure was 30 cm H2O in this source."}]
         self.assertNotIn("R-8.5",{i["rule_id"] for i in check(q)})
@@ -252,7 +260,7 @@ class BoardQualityTests(unittest.TestCase):
     def test_standalone_stem_and_unverified_concentration_guards(self):
         from item_text_checks import check
         q=item();q["stem"]="Which strategy addresses the cause described in the source?"
-        q["options"][0]["text"]="Give 40% oxygen"
+        q["options"][[o["id"] for o in q["options"]].index(q["key"][0])]["text"]="Give 40% oxygen"
         rules={i["rule_id"] for i in check(q)}
         self.assertTrue({"R-4.2","R-8.5"}.issubset(rules))
         q=item();q["stem"]="Which source of bleeding explains this finding?"
@@ -338,4 +346,51 @@ class BoardQualityTests(unittest.TestCase):
         self.assertFalse(result["can_publish"])
 
 
+class LevelRequirementTests(unittest.TestCase):
+    def test_application_slot_rated_recall_goes_to_hardening(self):
+        from item_board_quality_v2 import level_issue
+        issue = level_issue("application", "recall")
+        self.assertEqual(issue["rule_id"], "R-1.3")
+        self.assertIn("clinical case", issue["message"])
+        self.assertIsNone(level_issue("application", "application"))
+        self.assertIsNone(level_issue("recall", "recall"))
+        self.assertIsNone(level_issue(None, "recall"))
+
+
 if __name__=="__main__": unittest.main()
+
+
+class EnforcedLevelTests(unittest.TestCase):
+    def test_application_enforced_only_when_recall_reaches_the_ceiling(self):
+        from item_mc_batch_v2 import enforced_level
+        self.assertIsNone(enforced_level([], "application"))
+        self.assertIsNone(enforced_level(["recall", "application", "application"], "application"))
+        # Three recall questions are free in a small batch; a fourth starts enforcement.
+        self.assertIsNone(enforced_level(["recall", "recall", "recall", "application"], "application"))
+        self.assertEqual(enforced_level(["recall"] * 4 + ["application"], "application"), "application")
+        self.assertEqual(enforced_level(["recall"] * 4 + ["application"] * 6, "application"), "application")
+        self.assertIsNone(enforced_level(["recall"] * 4 + ["application"] * 8, "application"))
+        self.assertIsNone(enforced_level(["recall", "recall"], "recall"))
+
+
+class RecallRoomTests(unittest.TestCase):
+    def test_easy_question_counts_as_recall_while_there_is_room(self):
+        import item_board_quality_v2 as q
+        base = {"status": "flag", "issues": [{"rule_id": "R-1.4", "field": "stem", "message": "Too easy"}],
+                "checks": {}, "weak_solver": {}}
+        audit = {"status": "pass", "issues": [], "difficulty": 3, "reasoning_level": "application"}
+        orig_editorial, orig_audit = q._editorial, q.audit
+        q._editorial = lambda *a, **k: dict(base)
+        q.audit = lambda item, auditor: audit
+        try:
+            kept = q.editorial({}, None, auditor=object(), recall_room=True)
+            held = q.editorial({}, None, auditor=object(), recall_room=False)
+        finally:
+            q._editorial, q.audit = orig_editorial, orig_audit
+        self.assertEqual((kept["status"], kept["counted_as"]), ("pass", "recall"))
+        self.assertTrue(kept["weak_solver"]["kept_as_recall"])
+        self.assertEqual(held["status"], "flag")
+
+
+if __name__ == "__main__":
+    unittest.main()

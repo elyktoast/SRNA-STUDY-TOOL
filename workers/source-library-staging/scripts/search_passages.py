@@ -18,6 +18,7 @@ UUID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{
 BACK_MATTER_ORDER_SQL = r"""case when
     coalesce(s.heading, '') ~* '^[[:space:]]*(index|references|bibliography)[[:space:]]*$'
     or p.content ~* '^[[:space:]]*(references|bibliography)([[:space:]]|$)'
+    or coalesce(p.reference_entries, 0) >= 3
     then 1 else 0 end"""
 
 
@@ -43,7 +44,7 @@ def _search_statement(query, owner_uid, limit=10, textbook_id=None, section_id=N
       select p.id::text, t.id::text, t.filename, p.chunk_index,
              p.page_start, p.page_end, s.id::text, s.heading,
              ts_rank_cd(p.content_search, websearch_to_tsquery('english', %s)) as rank,
-             left(p.content, 1600) as excerpt
+             left(p.content, 1600) as excerpt, t.edition
         from source_library_staging.passages p
         join source_library_staging.textbooks t on t.id=p.textbook_id
         left join source_library_staging.sections s on s.id=p.section_id
@@ -89,7 +90,7 @@ def _passages(rows):
         {"passage_id": r[0], "textbook_id": r[1], "filename": r[2],
          "chunk_index": r[3], "pdf_page_start": r[4], "pdf_page_end": r[5],
          "section_id": r[6], "section_heading": r[7],
-         "rank": float(r[8]), "excerpt": r[9],
+         "rank": float(r[8]), "excerpt": r[9], "edition": r[10] if len(r) > 10 else None,
          "citation_verified": False, "page_numbering": "physical_pdf_page_1_based"}
         for r in rows
     ]

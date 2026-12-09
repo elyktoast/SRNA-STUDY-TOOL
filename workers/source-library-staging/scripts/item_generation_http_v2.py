@@ -102,12 +102,14 @@ def create_app(*, conn_factory, resolve_admin, environment, semantic_lookup_fact
 
         draft_match = re.fullmatch(r"/generation/drafts/([0-9a-fA-F-]{36})(/review|/revalidate|/revisions|/complete-options)?", path)
         lecture_plan = path == "/generation/lecture-plan"
+        blueprint_plan = path == "/generation/blueprint-plan"
+        screen_external = path == "/generation/screen-external"
         lecture_file = path == "/generation/lecture-file-plan"
         textbook_list = path == "/generation/textbooks"
         readiness = path == "/generation/index-readiness"
         checkpoint_readiness = path == "/generation/checkpoint-readiness"
         diagnostic = path == "/generation/provider-check"
-        if path not in ("/generation/preflight", "/generation/one", "/generation/drafts", "/generation/provider-check", "/generation/index-readiness", "/generation/checkpoint-readiness", "/generation/textbooks", "/generation/lecture-plan", "/generation/lecture-file-plan") and not draft_match:
+        if path not in ("/generation/preflight", "/generation/one", "/generation/drafts", "/generation/provider-check", "/generation/index-readiness", "/generation/checkpoint-readiness", "/generation/textbooks", "/generation/lecture-plan", "/generation/lecture-file-plan", "/generation/blueprint-plan", "/generation/screen-external") and not draft_match:
             return respond("404 Not Found", {"error": "not_found"})
         if environ.get("HTTP_ORIGIN") != "https://staging.srnastudytool.com":
             return respond("403 Forbidden", {"error": "forbidden_origin"})
@@ -176,6 +178,97 @@ def create_app(*, conn_factory, resolve_admin, environment, semantic_lookup_fact
                 import logging
                 logging.getLogger(__name__).exception("lecture_file_planning_unavailable exception_type=%s", type(exc).__name__)
                 return respond("503 Service Unavailable", {"error": "lecture_file_planning_unavailable"})
+        if screen_external:
+            # Questions written outside the tool (Claude in chat) are queued in
+            # external_question_submissions and screened here by every stage.
+            if method != "POST":
+                return respond("405 Method Not Allowed", {"error": "method_not_allowed"})
+            if environment.get("AI_GENERATION_OPT_IN") != "true":
+                return respond("403 Forbidden", {"error": "generation_disabled"})
+            try:
+                length = int(environ.get("CONTENT_LENGTH", "0"))
+                data = json.loads(environ["wsgi.input"].read(length)) if 0 < length <= 256 else {}
+                if not isinstance(data, dict) or not data.keys() <= {"limit", "mode", "since"} \
+                        or data.get("mode", "screen") not in ("screen", "recheck_cross_book", "corroborate_approved", "repeat_calibration", "repeat_sweep", "fixed_test_set", "batch_report"):
+                    raise ValueError("Invalid screening request")
+                from screen_external_submissions_v2 import screen_pending, recheck_cross_book
+                if data.get("mode") == "batch_report":
+                    from batch_report_v2 import batch_report
+                    with conn_factory() as conn:
+                        result = batch_report(conn, owner, data.get("since"))
+                    return respond("200 OK", {"screened": [result], "published": False})
+                if data.get("mode") == "repeat_calibration":
+                    # Read-only: similarity of same-answer pairs among approved drafts.
+                    import json as _json, os as _os
+                    from item_mc_batch_v2 import _embed_stems
+                    from item_repeat_check_v2 import calibrate
+                    with open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "bank_repeats.json"), encoding="utf-8") as f:
+                        known = [(r["drop"], r["keep"]) for r in _json.load(f)["repeats"]]
+                    secret = environment.get("STAGING_RECEIPT_SIGNING_SECRET")
+                    with conn_factory() as conn:
+                        rows = calibrate(conn, owner, lambda texts: _embed_stems(owner, secret, texts), known)
+                    return respond("200 OK", {"screened": rows[:150] + [r for r in rows[150:] if r["known_repeat"]],
+                                              "published": False})
+                if data.get("mode") == "fixed_test_set":
+                    from screen_external_submissions_v2 import live_fixed_test_set
+                    return respond("200 OK", {"screened": live_fixed_test_set(environment), "published": False})
+                if data.get("mode") == "repeat_sweep":
+                    # Goals step 5 on the existing bank: later repeats leave it.
+                    from item_mc_batch_v2 import _embed_stems
+                    from item_repeat_check_v2 import sweep
+                    from screen_external_submissions_v2 import default_reviewer
+                    secret = environment.get("STAGING_RECEIPT_SIGNING_SECRET")
+                    reviewer = default_reviewer(environment) if environment.get("AI_REPEAT_REVIEW_OPT_IN") == "true" else None
+                    with conn_factory() as conn:
+                        found = sweep(conn, owner, lambda texts: _embed_stems(owner, secret, texts), reviewer,
+                                      confirm=environment.get("AI_CONFIRM_FLAGS_OPT_IN") == "true")
+                    return respond("200 OK", {"screened": found, "published": False})
+                if data.get("mode") == "corroborate_approved":
+                    from corroborate_approved_v2 import corroborate_approved
+                    outcomes = corroborate_approved(conn_factory, owner, environment, limit=data.get("limit", 10))
+                    return respond("200 OK", {"screened": outcomes, "published": False})
+                if data.get("mode") == "recheck_cross_book":
+                    outcomes = recheck_cross_book(conn_factory, owner, environment,
+                                                  environment.get("STAGING_RECEIPT_SIGNING_SECRET", ""),
+                                                  limit=data.get("limit", 5))
+                    return respond("200 OK", {"screened": outcomes, "published": False})
+                outcomes = screen_pending(conn_factory, owner, environment,
+                                          environment.get("STAGING_RECEIPT_SIGNING_SECRET", ""),
+                                          limit=data.get("limit", 1),
+                                          semantic_lookup_factory=semantic_lookup_factory)
+                return respond("200 OK", {"screened": outcomes, "published": False})
+            except (ValueError, TypeError, json.JSONDecodeError):
+                return respond("400 Bad Request", {"error": "invalid_screening_request"})
+            except Exception as exc:
+                import logging
+                logging.getLogger(__name__).exception("external_screening_unavailable exception_type=%s", type(exc).__name__)
+                return respond("503 Service Unavailable", {"error": "external_screening_unavailable"})
+        if blueprint_plan:
+            # Goals step 12: plan a batch from an NCE/SEE domain by official
+            # domain weights. Planning only: no model calls, no writes.
+            if method != "POST":
+                return respond("405 Method Not Allowed", {"error": "method_not_allowed"})
+            try:
+                length = int(environ.get("CONTENT_LENGTH", "0"))
+                if not 1 <= length <= 2048:
+                    raise ValueError("Invalid blueprint request length")
+                data = json.loads(environ["wsgi.input"].read(length))
+                if (not isinstance(data, dict) or not {"mode", "count"} <= data.keys()
+                        or not data.keys() <= {"mode", "count", "domain", "section", "textbook_id"}):
+                    raise ValueError("Invalid blueprint request")
+                book = data.get("textbook_id", "all")
+                if not isinstance(book, str) or not 1 <= len(book) <= 200:
+                    raise ValueError("Invalid blueprint textbook")
+                from blueprint_plan import blueprint_jobs
+                jobs = blueprint_jobs(data["mode"], data["count"], domain=data.get("domain"),
+                                      section=data.get("section"), textbook_id=book)
+                return respond("200 OK", {"requested": data["count"], "count": len(jobs),
+                                          "jobs": [{"path": "/generation/preflight", "body": job} for job in jobs],
+                                          "auto_generate": False, "auto_publish": False,
+                                          "database_writes": False, "paid_calls_requested": False,
+                                          "weights": "NBCRNA domain weights"})
+            except (ValueError, TypeError, KeyError, UnicodeError, json.JSONDecodeError):
+                return respond("400 Bad Request", {"error": "invalid_blueprint_request"})
         if lecture_plan:
             if method != "POST":
                 return respond("405 Method Not Allowed", {"error": "method_not_allowed"})
@@ -478,7 +571,7 @@ def create_app(*, conn_factory, resolve_admin, environment, semantic_lookup_fact
                 if generation_is_busy():
                     raise GenerationBusy("Staging generation already active")
             with conn_factory() as conn:
-                prior_topic_stems, question_angle = (), None
+                prior_topic_stems, question_angle, required_level, recall_room = (), None, None, False
                 semantic_lookup = (semantic_lookup_factory(conn, owner, args.textbook_id)
                                    if live and not getattr(args, "resume_completed_only", False)
                                    and semantic_lookup_factory is not None else None)
@@ -488,6 +581,8 @@ def create_app(*, conn_factory, resolve_admin, environment, semantic_lookup_fact
                         semantic_lookup, conn, owner, previous_drafts, secret, topic=args.topic)
                     semantic_lookup, prior_topic_stems = context.lookup, context.prior_stems
                     question_angle = context.angle
+                    required_level = context.level
+                    recall_room = context.recall_room
                 if batch_owner is not None and getattr(args, "resume_completed_only", False):
                     result, started_at = lookup_batch_slot(conn, owner_uid=owner,
                         textbook_id=args.textbook_id, item_id=args.item_id)
@@ -502,7 +597,7 @@ def create_app(*, conn_factory, resolve_admin, environment, semantic_lookup_fact
                 else:
                     result = execute(conn, args, environment, semantic_lookup=semantic_lookup,
                                      prior_topic_stems=prior_topic_stems,
-                                     question_angle=question_angle,
+                                     question_angle=question_angle, required_level=required_level, recall_room=recall_room,
                                      hold_duplicates_before_review=batch_owner is not None)
                 if live:
                     # Persist the same generated item in the private, owner-scoped

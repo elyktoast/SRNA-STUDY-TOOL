@@ -3,6 +3,9 @@
 This establishes traceability, not clinical truth. A human reviewer must verify
 that passages genuinely prove the key and disprove alternatives.
 """
+from reference_matter import is_reference_passage
+
+
 def check(item, trusted_passages):
     if not isinstance(item, dict) or not isinstance(trusted_passages, list):
         raise ValueError("Item and indexed passages required")
@@ -40,6 +43,10 @@ def check(item, trusted_passages):
         if isinstance(refs, list) and any(pid not in cited_ids for pid in refs):
             issues.append({"rule_id": "R-12.4", "message":
                            "Option " + str(option_id) + " references evidence absent from item citations"})
+        if (isinstance(refs, list) and refs and all(pid in indexed for pid in refs)
+                and all(is_reference_passage(indexed[pid].get("excerpt")) for pid in refs)):
+            issues.append({"rule_id": "R-12.4", "message":
+                           "Option " + str(option_id) + " is supported only by reference-list text"})
         if not isinstance(explanation, str) or not explanation.strip():
             issues.append({"rule_id": "R-12.4", "message": "Missing option justification for " + str(option_id)})
         elif option_id not in keys and any(phrase in explanation.casefold() for phrase in (

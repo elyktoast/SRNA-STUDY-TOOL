@@ -1,0 +1,29 @@
+name: Staging generation report
+# Read-only calls to the staging generator for calibration and reports.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [repeat_calibration, repeat_sweep, fixed_test_set]
+  push:
+    branches: [goals/generator-goals]
+permissions:
+  contents: read
+jobs:
+  call:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[repeat-calibration]') || contains(github.event.head_commit.message, '[repeat-sweep]') || contains(github.event.head_commit.message, '[fixed-test-set]')
+    runs-on: ubuntu-latest
+    environment: source-library-staging
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - env:
+          SRNA_CALL_MODE: ${{ inputs.mode || (contains(github.event.head_commit.message, '[fixed-test-set]') && 'fixed_test_set' || contains(github.event.head_commit.message, '[repeat-sweep]') && 'repeat_sweep' || 'repeat_calibration') }}
+          STAGING_TEST_ADMIN_EMAIL: ${{ secrets.STAGING_TEST_ADMIN_EMAIL }}
+          STAGING_TEST_ADMIN_PASSWORD: ${{ secrets.STAGING_TEST_ADMIN_PASSWORD }}
+          STAGING_SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_ANON_KEY }}
+        run: node scripts/staging-generation-call.mjs

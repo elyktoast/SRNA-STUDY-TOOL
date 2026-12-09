@@ -1,0 +1,35 @@
+import collections
+import unittest
+from blueprint_plan import blueprint_jobs
+from item_board_quality_v2 import classification
+
+
+class BlueprintPlanTests(unittest.TestCase):
+    def test_nce_batch_follows_official_domain_weights(self):
+        jobs = blueprint_jobs("NCE", 100)
+        self.assertEqual(len(jobs), 100)
+        counts = collections.Counter(job["domain"] for job in jobs)
+        self.assertEqual(counts, {"I": 20, "II": 20, "III": 35, "IV": 25})
+
+    def test_see_batch_is_even_across_domains(self):
+        counts = collections.Counter(job["domain"] for job in blueprint_jobs("SEE", 50))
+        self.assertEqual(sorted(counts.values()), [12, 12, 13, 13])
+
+    def test_every_job_has_a_valid_classification(self):
+        for job in blueprint_jobs("NCE", 100):
+            classification(job["domain"], job["section"], job["objective"])
+
+    def test_domain_and_section_filters(self):
+        jobs = blueprint_jobs("NCE", 25, domain="II", section="C")
+        self.assertEqual({(j["domain"], j["section"]) for j in jobs}, {("II", "C")})
+        self.assertEqual(len({j["objective"] for j in jobs}), 4)
+
+    def test_rejects_unclassifiable_requests(self):
+        with self.assertRaises(ValueError):
+            blueprint_jobs("NCE", 25, domain="III", section="A")
+        with self.assertRaises(ValueError):
+            blueprint_jobs("ABC", 25)
+
+
+if __name__ == "__main__":
+    unittest.main()
