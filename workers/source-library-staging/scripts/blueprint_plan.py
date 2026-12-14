@@ -23,11 +23,16 @@ def _even(total, keys):
     return {key: base + (1 if index < extra else 0) for index, key in enumerate(keys)}
 
 
-def blueprint_jobs(mode, count, *, domain=None, section=None, textbook_id="all"):
+def blueprint_jobs(mode, count, *, domain=None, section=None, textbook_id="all", bank_counts=None):
     """Return MC batch jobs: topic, mode, domain, section, objective, format, textbook_id.
 
     domain and section are optional Roman numeral and letter filters.
+    bank_counts maps objective codes ("II.C.4") to approved questions already in
+    the bank. Within each section, objectives with the fewest come first, so
+    repeated batches spread across the whole outline instead of always opening
+    with each section's first objectives.
     """
+    bank_counts = bank_counts or {}
     if mode not in BLUEPRINTS:
         raise ValueError("Mode must be NCE or SEE")
     if type(count) is not int or not 1 <= count <= 100:
@@ -49,8 +54,10 @@ def blueprint_jobs(mode, count, *, domain=None, section=None, textbook_id="all")
             sections = [section]
         for letter, n in _even(share, sections).items():
             labels = OBJECTIVES[name][letter]
+            numbers = sorted(range(1, len(labels) + 1),
+                             key=lambda k: (bank_counts.get(f"{ROMAN[name]}.{letter}.{k}", 0), k))
             for index in range(n):
-                number = index % len(labels) + 1
+                number = numbers[index % len(numbers)]
                 jobs.append({
                     "topic": SECTIONS[name][letter] + " — " + labels[number - 1],
                     "mode": mode, "domain": ROMAN[name], "section": letter,

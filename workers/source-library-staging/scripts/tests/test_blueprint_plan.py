@@ -33,3 +33,13 @@ class BlueprintPlanTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class BankCoverageOrderTests(unittest.TestCase):
+    def test_least_covered_objectives_come_first(self):
+        from blueprint_plan import blueprint_jobs
+        plain = [j["objective"] for j in blueprint_jobs("NCE", 4, domain="II", section="C")]
+        counts = {code: 10 for code in plain[:2]}
+        ordered = [j["objective"] for j in blueprint_jobs("NCE", 4, domain="II", section="C", bank_counts=counts)]
+        self.assertFalse(set(plain[:2]) & set(ordered[:2]))
+        self.assertEqual(len(ordered), 4)

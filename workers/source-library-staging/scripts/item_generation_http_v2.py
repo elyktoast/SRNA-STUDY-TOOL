@@ -260,13 +260,25 @@ def create_app(*, conn_factory, resolve_admin, environment, semantic_lookup_fact
                 if not isinstance(book, str) or not 1 <= len(book) <= 200:
                     raise ValueError("Invalid blueprint textbook")
                 from blueprint_plan import blueprint_jobs
+                bank_counts = {}
+                try:  # Coverage of the bank so far; planning still works without it.
+                    with conn_factory() as conn:
+                        with conn.cursor() as cur:
+                            cur.execute("""select question_json->>'objective', count(*)
+                                             from source_library_staging.generated_question_drafts_v2
+                                            where owner_uid = %s and status = 'approved_for_bank'
+                                              and question_json->>'objective' is not null group by 1""", (owner,))
+                            bank_counts = {code: n for code, n in cur.fetchall()}
+                except Exception:
+                    bank_counts = {}
                 jobs = blueprint_jobs(data["mode"], data["count"], domain=data.get("domain"),
-                                      section=data.get("section"), textbook_id=book)
+                                      section=data.get("section"), textbook_id=book, bank_counts=bank_counts)
                 return respond("200 OK", {"requested": data["count"], "count": len(jobs),
                                           "jobs": [{"path": "/generation/preflight", "body": job} for job in jobs],
                                           "auto_generate": False, "auto_publish": False,
                                           "database_writes": False, "paid_calls_requested": False,
-                                          "weights": "NBCRNA domain weights"})
+                                          "weights": "NBCRNA domain weights",
+                                          "objectives_least_covered_first": bool(bank_counts)})
             except (ValueError, TypeError, KeyError, UnicodeError, json.JSONDecodeError):
                 return respond("400 Bad Request", {"error": "invalid_blueprint_request"})
         if lecture_plan:
