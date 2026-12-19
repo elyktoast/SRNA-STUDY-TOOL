@@ -138,6 +138,91 @@
     return '6';
   }
 
+
+  const WNAME = { TBW: 'actual weight', LBW: 'lean weight', IBW: 'ideal weight' };
+  function fmt(x) { return x >= 100 ? String(Math.round(x)) : x >= 10 ? String(C.round(x, 0)) : String(C.round(x, 1)); }
+  function doseFor(use, w, ctx, extra = {}) {
+    const unit = use.unit || 'mg';
+    if (use.rate) return { text: use.rate, basis: use.weight === 'fixed' ? '' : 'mcg/kg/min on ' + (WNAME[use.weight] || 'weight') + (w[use.weight] ? ' (' + fmt(w[use.weight]) + ' kg)' : '') };
+    if (use.ratio != null) {
+      if (!extra.neoRange) return { text: use.label, basis: '' };
+      return { text: fmt(extra.neoRange[0] * use.ratio) + ' to ' + fmt(extra.neoRange[1] * use.ratio) + ' ' + unit, basis: '0.2 mg per 1 mg neostigmine' };
+    }
+    if (use.fixed !== undefined) {
+      let f = use.fixed;
+      if (use.reducedFixed && ctx.ketorolacReduced) f = use.reducedFixed;
+      if (!f) return { text: 'dose pending', basis: '', pending: true };
+      return { text: (f[0] === f[1] ? fmt(f[0]) : fmt(f[0]) + ' to ' + fmt(f[1])) + ' ' + unit, basis: 'fixed dose' + (use.reducedFixed && ctx.ketorolacReduced ? ' (reduced: age 65+, renal or under 50 kg)' : '') };
+    }
+    if (use.perKg) {
+      let key = use.weight, kg = w[key];
+      let fallback = '';
+      if (!kg && w.TBW) { kg = w.TBW; fallback = ' (lean weight unavailable; actual weight used)'; key = 'TBW'; }
+      if (!kg) return { text: use.perKg[0] + (use.perKg[1] !== use.perKg[0] ? ' to ' + use.perKg[1] : '') + ' ' + unit + '/kg', basis: 'enter weight for a dose' };
+      let lo = use.perKg[0] * kg, hi = use.perKg[1] * kg, cap = '';
+      if (use.maxTotal != null && hi > use.maxTotal) { hi = use.maxTotal; lo = Math.min(lo, hi); cap = ', capped at ' + use.maxTotal + ' ' + unit; }
+      if (use.singleMax != null && hi > use.singleMax) { hi = use.singleMax; lo = Math.min(lo, hi); cap = ', capped at ' + use.singleMax + ' ' + unit + ' per dose'; }
+      const range = lo === hi ? fmt(lo) : fmt(lo) + ' to ' + fmt(hi);
+      const typ = use.typicalPerKg ? '; typical ' + fmt(use.typicalPerKg * kg) + ' ' + unit : '';
+      return { text: range + ' ' + unit + typ, basis: use.perKg[0] + (use.perKg[1] !== use.perKg[0] ? ' to ' + use.perKg[1] : '') + ' ' + unit + '/kg x ' + fmt(kg) + ' kg ' + (WNAME[key] || '') + fallback + cap, lo, hi };
+    }
+    return { text: use.label, basis: '' };
+  }
+
+  function drugPlan(data, f, ctx, tech, w, extraFacts) {
+    const byId = Object.fromEntries((data.drugs || []).map(d => [d.id, d]));
+    if (!data.drugs || !data.drugs.length) return [];
+    const order = { avoid: 0, caution: 1, consider: 2 };
+    const flagsOf = d => (d.flags || []).filter(x => test(x.when, f)).map(x => ({ level: x.level, text: x.text, sourceIds: x.src || [] })).sort((a, b) => order[a.level] - order[b.level]);
+    const avoid = id => flagsOf(byId[id]).some(x => x.level === 'avoid');
+    const out = [];
+    const add = (role, id, useId, note, extra) => {
+      const d = byId[id]; if (!d) return null;
+      const use = d.uses.find(u => u.use === useId) || d.uses[0];
+      const item = { role, drugId: id, name: d.name, use: use.label, weightSrc: use.weightSrc || null, dose: doseFor(use, w, ctx, extra), onset: use.onset || null, duration: use.duration || null, why: use.why || '', note: [use.note, note].filter(Boolean).join(' '), flags: flagsOf(d), sourceIds: use.src || d.sourceIds };
+      out.push(item); return item;
+    };
+    const general = ['ett', 'ett_rsi', 'lma', 'ett_fallback'].includes(tech.chosen.id);
+    if (tech.chosen.id === 'mac') {
+      add('Sedation', 'propofol', 'mac');
+      add('Sedation', 'midazolam', 'sedation');
+      add('Analgesia', 'fentanyl', 'induction');
+    } else if (general) {
+      add('Premedication', 'midazolam', 'sedation');
+      const order1 = ctx.hemoRisk ? ['etomidate', 'ketamine', 'propofol'] : ['propofol', 'etomidate', 'ketamine'];
+      const pick = order1.find(id => !avoid(id)) || order1[0];
+      for (const id of order1) {
+        const it = add('Induction', id, id === 'propofol' && ctx.propofolReduced ? 'induction_reduced' : 'induction', id === pick ? '' : 'Alternative.');
+        if (it) it.recommended = id === pick;
+      }
+      add('Opioid', 'fentanyl', 'induction');
+      if (tech.chosen.id === 'ett_rsi') {
+        const sAvoid = avoid('succinylcholine');
+        const s = add('Muscle relaxant', 'succinylcholine', 'intubation'); if (s) s.recommended = !sAvoid;
+        const r = add('Muscle relaxant', 'rocuronium', 'rsi'); if (r) r.recommended = sAvoid;
+      } else if (['ett', 'ett_fallback'].includes(tech.chosen.id)) {
+        const r = add('Muscle relaxant', 'rocuronium', 'intubation'); if (r) r.recommended = true;
+      }
+      if (['ett', 'ett_rsi', 'ett_fallback'].includes(tech.chosen.id)) {
+        const sg = add('Reversal', 'sugammadex', 'ptc'); if (sg) sg.recommended = !avoid('sugammadex');
+        const sg2 = add('Reversal', 'sugammadex', 't2');
+        const neo = add('Reversal', 'neostigmine', 'reversal'); if (neo) neo.recommended = avoid('sugammadex');
+        add('Reversal', 'glycopyrrolate', 'with_neostigmine', '', { neoRange: neo && neo.dose.lo != null ? [neo.dose.lo, neo.dose.hi] : null });
+        if (sg2) sg2.recommended = false;
+      }
+    } else if (tech.chosen.id === 'regional') {
+      add('Sedation', 'midazolam', 'sedation');
+      add('Sedation', 'propofol', 'mac');
+    }
+    add('Hypotension', 'phenylephrine', 'bolus');
+    add('Hypotension', 'ephedrine', 'bolus');
+    add('PONV', 'ondansetron', 'ponv');
+    add('PONV', 'dexamethasone', 'ponv');
+    add('Analgesia', 'ketorolac', 'single');
+    if (general) add('Analgesia', 'hydromorphone', 'analgesia');
+    return out;
+  }
+
   function buildPlan(input, data, now = new Date()) {
     const m = C.toMetric(input);
     const sex = input.sex, age = C.num(input.age);
@@ -178,6 +263,9 @@
       npoNotMet: npo.met === false, glp1HighRisk, aspirationRisk: aspirationWhy.length > 0, aspirationWhy,
       stopBangHigh: sb.risk === 'high', kHigh: C.num(input.labK) != null && C.num(input.labK) > 5.5
     };
+    ctx.ageOver60 = age != null && age > 60;
+    ctx.ageOver65 = age != null && age >= 65;
+    ctx.obstetric = !!surgery?.tags?.includes('obstetric');
     const airway = airwayScore(input, ctx);
     ctx.airwayHigh = airway.level === 'high';
     ctx.airwayModerate = airway.level === 'moderate';
@@ -189,6 +277,10 @@
     }
     const tech = technique(input, ctx, surgery);
 
+    const efVal = C.num(input.ef);
+    ctx.hemoRisk = conds.has('severe_valve') || conds.has('sepsis') || conds.has('ischemia_ongoing') || (conds.has('chf') && efVal != null && efVal < 30);
+    ctx.propofolReduced = (age != null && age >= 65) || asa.asa >= 3;
+    ctx.ketorolacReduced = (age != null && age >= 65) || (m.weightKg != null && m.weightKg < 50) || conds.has('ckd') || conds.has('esrd_dialysis') || conds.has('esrd_no_dialysis');
     const f = facts(input, data, ctx);
     const srcById = Object.fromEntries(data.sources.map(s => [s.id, s]));
     const flags = data.rules.filter(rule => test(rule.when, f)).map(rule => ({
@@ -259,6 +351,18 @@
     if (paralysis) addC('Residual neuromuscular blockade', 'Quantitative TOF before extubation; reverse fully', ['asa-nmb']);
     if (tech.chosen.id === 'lma') addC('Laryngospasm', 'Remove stimulus, 100% O2 with CPAP, deepen with propofol; succinylcholine if it persists', ['core-texts']);
 
+    const equipment = ['Machine check, suction on, backup oxygen and bag-valve mask'];
+    if (usesEtt) equipment.push('Laryngoscope with blade, ETT plus a half size smaller, stylet, 10 mL syringe, tape, oral airways');
+    if (tech.chosen.id === 'lma' || tech.backup?.id === 'lma' || tech.backup?.id === 'sga_rescue') equipment.push('Supraglottic airway size ' + (lmaSize(m.weightKg) || '?') + ' and one size each way');
+    if (airway.level !== 'low') equipment.push('Video laryngoscope and bougie in the room');
+    if (airway.level === 'high') equipment.push('Difficult airway cart; fiberoptic scope; front-of-neck access kit');
+    equipment.push('IV access (' + (surgery?.ebl === 'large' ? 'two large-bore IVs' : 'one working IV') + '), fluid warmer and forced-air warmer');
+    if (surgery?.ebl === 'large') equipment.push('Type and crossmatch; rapid infuser; consider cell saver');
+    if (hasTag('mh')) equipment.push('MH cart with dantrolene in the room; machine flushed of volatile agent per your facility protocol');
+    if (tech.chosen.id === 'regional') equipment.push('Ultrasound, block needles, local anesthetic, lipid emulsion available');
+    if (paralysis) equipment.push('Quantitative TOF monitor');
+    equipment.push('Emergency drugs drawn up: phenylephrine, ephedrine' + (usesEtt ? ', plus your rescue relaxant' : ''));
+    const drugs = drugPlan(data, f, ctx, tech, { TBW: m.weightKg, LBW: weights.lbw, IBW: weights.ibw });
     const medGuidance = data.medClasses.filter(mc => meds.has(mc.id)).map(mc => ({ label: mc.label, guidance: mc.guidance, sourceIds: mc.sourceIds }));
 
     const topIssues = [];
@@ -280,11 +384,11 @@
         vent, maint: r0(maint), npoHours: r1(npoHours), deficit: maint && npoHours != null ? r0(maint * npoHours) : null,
         ebv: r0(ebv), abl: r0(abl), hgbTarget, apfel: apfelScore, apfelRisk: C.apfelRisk(apfelScore), stopBang: sb, rcri: rcriScore
       },
-      npo, monitors, airwayPlan, emergence, pacu, complications, medGuidance,
+      npo, monitors, airwayPlan, emergence, pacu, complications, medGuidance, drugs, equipment,
       usesGeneral, paralysis,
       adultOnly: age != null && age < 18
     };
   }
 
-  return { buildPlan, asaSuggest, airwayScore, technique, test, lmaSize };
+  return { buildPlan, asaSuggest, airwayScore, technique, test, lmaSize, doseFor };
 });

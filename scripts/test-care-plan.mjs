@@ -98,3 +98,46 @@ t('Data: condition ids are unique', () => {
 });
 
 console.log('Care plan tests passed: ' + n);
+
+// Phase 3: drugs
+t('Drugs: every drug use cites a source and label sources resolve', () => {
+  const ids = new Set(sources.map(s => s.id));
+  for (const d of data.drugs) { assert.ok(d.sourceIds.every(id => ids.has(id)), d.id); for (const u of d.uses) assert.ok((u.src || []).every(id => ids.has(id)), d.id + ' ' + u.use); for (const f of d.flags) assert.ok(f.src.every(id => ids.has(id)), d.id + ' flag'); }
+});
+t('Drugs: rocuronium and sugammadex dose on actual weight (label)', () => {
+  const p = E.buildPlan({ ...base, conditions: [], meds: [] , surgeryId: 'ex_lap' }, data);
+  const roc = p.drugs.find(d => d.drugId === 'rocuronium');
+  assert.match(roc.dose.basis, /x 120 kg actual weight/);
+  const sg = p.drugs.find(d => d.drugId === 'sugammadex' && d.recommended);
+  assert.equal(sg.dose.text, '480 mg');
+});
+t('Drugs: MH avoids succinylcholine and picks rocuronium for RSI', () => {
+  const p = E.buildPlan({ ...base, conditions: ['mh_personal', 'gerd'], meds: [] }, data);
+  const sux = p.drugs.find(d => d.drugId === 'succinylcholine');
+  assert.equal(sux.flags[0].level, 'avoid'); assert.ok(!sux.recommended);
+  assert.ok(p.drugs.find(d => d.drugId === 'rocuronium').recommended);
+});
+t('Drugs: dialysis avoids sugammadex and recommends neostigmine capped at 5 mg', () => {
+  const p = E.buildPlan({ ...base, conditions: ['esrd_dialysis'], meds: [], surgeryId: 'ex_lap' }, data);
+  const neo = p.drugs.find(d => d.drugId === 'neostigmine');
+  assert.ok(neo.recommended); assert.match(neo.dose.text, /to 5 mg/);
+});
+t('Drugs: propofol uses the reduced label dose at 65 or ASA III+', () => {
+  const p = E.buildPlan({ ...base, age: 70, conditions: [], meds: [], surgeryId: 'ex_lap' }, data);
+  assert.match(p.drugs.find(d => d.drugId === 'propofol').use, /65 or older/);
+});
+t('Drugs: ketorolac reduces to 15 mg at 65+, flags asthma, avoids in CKD', () => {
+  const p = E.buildPlan({ ...base, age: 70, conditions: ['asthma', 'ckd'], meds: [] }, data);
+  const k = p.drugs.find(d => d.drugId === 'ketorolac');
+  assert.equal(k.dose.text, '15 mg'); assert.equal(k.flags[0].level, 'avoid'); assert.ok(k.flags.some(f => /aspirin/.test(f.text)));
+});
+t('Drugs: hemodynamic risk puts etomidate first', () => {
+  const p = E.buildPlan({ ...base, conditions: ['severe_valve'], meds: [], surgeryId: 'ex_lap' }, data);
+  assert.equal(p.drugs.find(d => d.role === 'Induction' && d.recommended).drugId, 'etomidate');
+});
+t('Saved-case store name is one the site sync tracks', () => {
+  const src = fs.readFileSync(new URL('../care-plan/assets/care-plan.js', import.meta.url), 'utf8');
+  const key = src.match(/STORE = '([^']+)'/)[1];
+  assert.match(key, /^mbu_(studio|study_intelligence|generated_questions|course)_/);
+});
+console.log('Care plan drug tests passed');

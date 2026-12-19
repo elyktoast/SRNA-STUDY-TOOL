@@ -1,4 +1,1144 @@
 {
-  "note": "Filled in Phase 3. Each drug lists dosing weight per use, dose range, onset, peak, duration, MOA, why it is given, side effects with treatment, reversal, renal and hepatic notes, and sourceIds. No value goes in until it is checked against its FDA label and a core text.",
-  "drugs": []
+ "note": "Adult drug cards. Dose ranges, onset, duration and contraindications come from the FDA label in sourceIds. 'moa' and dosing-weight choices marked core-texts still need a textbook page cited. 'flags' use the same fact syntax as rules.json. Values not on the label stay null.",
+ "drugs": [
+  {
+   "id": "propofol",
+   "name": "Propofol",
+   "class": "IV sedative-hypnotic",
+   "group": "induction",
+   "moa": "Potentiates GABA-A receptor chloride current",
+   "moaSrc": "core-texts",
+   "uses": [
+    {
+     "use": "induction",
+     "label": "Induction, adult under 65, ASA I-II",
+     "perKg": [
+      2,
+      2.5
+     ],
+     "unit": "mg",
+     "weight": "LBW",
+     "onset": null,
+     "duration": null,
+     "why": "Fast, smooth induction with quick wake-up; lowers PONV",
+     "src": [
+      "label-propofol"
+     ],
+     "weightSrc": "core-texts"
+    },
+    {
+     "use": "induction_reduced",
+     "label": "Induction, 65 or older, debilitated or ASA III-IV",
+     "perKg": [
+      1,
+      1.5
+     ],
+     "unit": "mg",
+     "weight": "LBW",
+     "why": "Same, at the reduced label dose",
+     "src": [
+      "label-propofol"
+     ],
+     "weightSrc": "core-texts"
+    },
+    {
+     "use": "maintenance",
+     "label": "Maintenance infusion",
+     "rate": "100 to 200 mcg/kg/min variable rate; 50 to 100 mcg/kg/min generally reached",
+     "weight": "TBW",
+     "src": [
+      "label-propofol"
+     ],
+     "weightSrc": "core-texts"
+    },
+    {
+     "use": "mac",
+     "label": "MAC sedation",
+     "rate": "Start 100 to 150 mcg/kg/min for 3 to 5 min, then 25 to 75 mcg/kg/min",
+     "weight": "TBW",
+     "src": [
+      "label-propofol"
+     ],
+     "weightSrc": "core-texts"
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Hypotension",
+     "treat": "Smaller dose in older or unstable patients; fluids; phenylephrine or ephedrine"
+    },
+    {
+     "effect": "Apnea",
+     "treat": "Support ventilation"
+    },
+    {
+     "effect": "Pain on injection",
+     "treat": "Lidocaine before injection, per label instructions"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "cond:egg_soy"
+      ]
+     },
+     "level": "caution",
+     "text": "This label lists a history of anaphylaxis to eggs, egg products, soybeans or soy products as a contraindication. Ask what reaction the patient had.",
+     "src": [
+      "label-propofol"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "label-propofol"
+   ]
+  },
+  {
+   "id": "etomidate",
+   "name": "Etomidate",
+   "class": "IV sedative-hypnotic (imidazole)",
+   "group": "induction",
+   "moa": "Potentiates GABA-A receptor",
+   "moaSrc": "core-texts",
+   "uses": [
+    {
+     "use": "induction",
+     "label": "Induction",
+     "perKg": [
+      0.2,
+      0.6
+     ],
+     "typicalPerKg": 0.3,
+     "unit": "mg",
+     "weight": "LBW",
+     "onset": "Within 1 min",
+     "duration": "3 to 5 min at 0.3 mg/kg",
+     "why": "Little effect on cardiac output and circulation at induction doses; choice when hemodynamics are fragile",
+     "src": [
+      "label-etomidate"
+     ],
+     "weightSrc": "core-texts"
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Adrenal suppression: cortisol stays low about 6 to 8 h after 0.3 mg/kg",
+     "treat": "Avoid repeat doses or infusions; consider stress-dose steroid if shock persists"
+    },
+    {
+     "effect": "Myoclonus",
+     "treat": "Label notes fentanyl about 0.1 mg IV 1 to 2 min before induction shortens it"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "cond:sepsis",
+       "cond:chronic_steroids"
+      ]
+     },
+     "level": "caution",
+     "text": "Etomidate suppresses cortisol for about 6 to 8 h after induction; weigh this in sepsis or adrenal insufficiency.",
+     "src": [
+      "label-etomidate"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "label-etomidate"
+   ]
+  },
+  {
+   "id": "ketamine",
+   "name": "Ketamine",
+   "class": "Dissociative anesthetic",
+   "group": "induction",
+   "moa": "NMDA receptor antagonist",
+   "moaSrc": "core-texts",
+   "uses": [
+    {
+     "use": "induction",
+     "label": "Induction, IV over 60 s",
+     "perKg": [
+      1,
+      4.5
+     ],
+     "typicalPerKg": 2,
+     "unit": "mg",
+     "weight": "IBW",
+     "onset": "Surgical anesthesia within 30 s at 2 mg/kg",
+     "duration": "5 to 10 min at 2 mg/kg",
+     "why": "Keeps blood pressure and airway reflexes up; bronchodilates; analgesic",
+     "src": [
+      "label-ketamine"
+     ],
+     "weightSrc": "core-texts"
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Raised blood pressure and heart rate",
+     "treat": "Avoid where a BP rise is dangerous"
+    },
+    {
+     "effect": "Salivation",
+     "treat": "Label advises an antisialagogue before induction"
+    },
+    {
+     "effect": "Emergence reactions",
+     "treat": "Quiet emergence; a benzodiazepine can reduce them"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "cond:htn_poor",
+       "tag:ihd",
+       "cond:cva_recent",
+       "cond:pheo",
+       "cond:severe_valve"
+      ]
+     },
+     "level": "avoid",
+     "text": "Label contraindication: patients in whom a significant rise in blood pressure would be a serious hazard.",
+     "src": [
+      "label-ketamine"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "label-ketamine"
+   ]
+  },
+  {
+   "id": "midazolam",
+   "name": "Midazolam",
+   "class": "Benzodiazepine",
+   "group": "premed",
+   "moa": "Enhances GABA-A receptor (benzodiazepine site)",
+   "moaSrc": "core-texts",
+   "uses": [
+    {
+     "use": "sedation",
+     "label": "IV sedation, initial dose",
+     "fixed": [
+      1,
+      2.5
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "onset": "3 to 5 min IV",
+     "duration": null,
+     "why": "Anxiolysis and amnesia before induction or during MAC",
+     "note": "Label: initial dose may be as little as 1 mg, not over 2.5 mg in a healthy adult; lower doses over age 60, when debilitated, or with opioids",
+     "src": [
+      "label-midazolam"
+     ]
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Respiratory depression, worse with opioids (boxed warning)",
+     "treat": "Titrate slowly over at least 2 min; flumazenil for reversal"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "tag:osa",
+       "fact:stopBangHigh",
+       "fact:ageOver60"
+      ]
+     },
+     "level": "caution",
+     "text": "Reduce or skip: OSA, high STOP-BANG, or age over 60 raises the risk of respiratory depression.",
+     "src": [
+      "label-midazolam",
+      "asa-osa"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "label-midazolam"
+   ]
+  },
+  {
+   "id": "fentanyl",
+   "name": "Fentanyl",
+   "class": "Opioid agonist",
+   "group": "opioid",
+   "moa": "Mu-opioid receptor agonist",
+   "moaSrc": "core-texts",
+   "uses": [
+    {
+     "use": "induction",
+     "label": "Adult starting dose",
+     "fixed": [
+      50,
+      100
+     ],
+     "unit": "mcg",
+     "weight": "fixed",
+     "onset": null,
+     "duration": null,
+     "why": "Blunts the response to laryngoscopy; intraoperative analgesia",
+     "src": [
+      "label-fentanyl"
+     ]
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Respiratory depression",
+     "treat": "Support ventilation; naloxone"
+    },
+    {
+     "effect": "Chest wall rigidity with rapid large doses",
+     "treat": "Neuromuscular blocker and ventilation"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "tag:osa",
+       "fact:stopBangHigh"
+      ]
+     },
+     "level": "caution",
+     "text": "OSA: use the lowest effective opioid dose and favor multimodal analgesia.",
+     "src": [
+      "asa-osa"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "label-fentanyl"
+   ]
+  },
+  {
+   "id": "hydromorphone",
+   "name": "Hydromorphone",
+   "class": "Opioid agonist",
+   "group": "opioid",
+   "moa": "Mu-opioid receptor agonist",
+   "moaSrc": "core-texts",
+   "uses": [
+    {
+     "use": "analgesia",
+     "label": "IV starting dose, every 2 to 3 h as needed",
+     "fixed": [
+      0.2,
+      1
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "onset": null,
+     "duration": null,
+     "why": "Longer-acting opioid for postoperative pain",
+     "note": "Give slowly over at least 2 to 3 min; lower starting dose in older, debilitated, hepatic or renal patients",
+     "src": [
+      "label-hydromorphone"
+     ]
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Respiratory depression",
+     "treat": "Naloxone; monitor with continuous pulse oximetry in OSA"
+    },
+    {
+     "effect": "Nausea, pruritus",
+     "treat": "Antiemetic; low-dose naloxone"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "tag:osa",
+       "fact:stopBangHigh"
+      ]
+     },
+     "level": "caution",
+     "text": "OSA: lowest effective opioid dose, continuous pulse oximetry after surgery.",
+     "src": [
+      "asa-osa"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "cond:esrd_dialysis",
+       "cond:esrd_no_dialysis",
+       "cond:ckd",
+       "cond:cirrhosis"
+      ]
+     },
+     "level": "caution",
+     "text": "Start lower in renal or hepatic impairment (label).",
+     "src": [
+      "label-hydromorphone"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "label-hydromorphone"
+   ]
+  },
+  {
+   "id": "succinylcholine",
+   "name": "Succinylcholine",
+   "class": "Depolarizing neuromuscular blocker",
+   "group": "nmb",
+   "moa": "Depolarizes the motor end-plate at the nicotinic ACh receptor, then blocks",
+   "moaSrc": "core-texts",
+   "uses": [
+    {
+     "use": "intubation",
+     "label": "Intubation, average 0.6 mg/kg (range 0.3 to 1.1)",
+     "perKg": [
+      0.3,
+      1.1
+     ],
+     "typicalPerKg": 0.6,
+     "unit": "mg",
+     "weight": "TBW",
+     "onset": "About 1 min",
+     "duration": "Recovery within 4 to 6 min",
+     "why": "Fastest onset and shortest duration for RSI",
+     "note": "Label gives 0.3 to 1.1 mg/kg; many RSI references use 1 to 1.5 mg/kg (textbook page to be cited). Dosing weight per core texts.",
+     "src": [
+      "label-quelicin"
+     ],
+     "weightSrc": "core-texts"
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Hyperkalemia, arrhythmia, cardiac arrest",
+     "treat": "Calcium, insulin with glucose, hyperventilation; avoid in at-risk patients"
+    },
+    {
+     "effect": "Malignant hyperthermia trigger",
+     "treat": "Dantrolene and MH protocol"
+    },
+    {
+     "effect": "Bradycardia, especially with a second dose",
+     "treat": "Atropine"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "tag:mh"
+      ]
+     },
+     "level": "avoid",
+     "text": "Label contraindication: known or suspected MH susceptibility.",
+     "src": [
+      "label-succinylcholine"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "cond:muscular_dystrophy"
+      ]
+     },
+     "level": "avoid",
+     "text": "Label contraindication: skeletal muscle myopathies.",
+     "src": [
+      "label-succinylcholine"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "cond:sci"
+      ]
+     },
+     "level": "avoid",
+     "text": "Label contraindication after the acute phase of upper motor neuron injury or extensive denervation: severe hyperkalemia risk.",
+     "src": [
+      "label-succinylcholine"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "fact:kHigh"
+      ]
+     },
+     "level": "avoid",
+     "text": "Potassium over 5.5: label warns of hyperkalemic arrhythmia and arrest.",
+     "src": [
+      "label-succinylcholine"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "cond:pseudocholinesterase"
+      ]
+     },
+     "level": "avoid",
+     "text": "Pseudocholinesterase deficiency: prolonged paralysis.",
+     "src": [
+      "core-texts"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "label-succinylcholine",
+    "label-quelicin"
+   ]
+  },
+  {
+   "id": "rocuronium",
+   "name": "Rocuronium",
+   "class": "Nondepolarizing neuromuscular blocker (aminosteroid)",
+   "group": "nmb",
+   "moa": "Competes with ACh at motor end-plate nicotinic receptors",
+   "moaSrc": "label-rocuronium",
+   "uses": [
+    {
+     "use": "intubation",
+     "label": "Routine intubation",
+     "perKg": [
+      0.6,
+      0.6
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "onset": "80% block in a median 1 min (0.4 to 6)",
+     "duration": "About 33 min (14 to 85) at 0.6 to 0.85 mg/kg",
+     "why": "Intubating conditions without succinylcholine risks",
+     "src": [
+      "label-rocuronium"
+     ],
+     "weightSrc": "label-rocuronium"
+    },
+    {
+     "use": "rsi",
+     "label": "Rapid sequence intubation",
+     "perKg": [
+      0.6,
+      1.2
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "onset": "Good conditions in under 2 min",
+     "duration": "About 67 min (38 to 160) at 1.2 mg/kg",
+     "why": "RSI when succinylcholine is contraindicated; reversible with sugammadex",
+     "src": [
+      "label-rocuronium"
+     ],
+     "weightSrc": "label-rocuronium"
+    },
+    {
+     "use": "maintenance",
+     "label": "Maintenance, at 25% T1 recovery",
+     "perKg": [
+      0.1,
+      0.2
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "duration": "Median 12 to 24 min",
+     "src": [
+      "label-rocuronium"
+     ],
+     "weightSrc": "label-rocuronium"
+    }
+   ],
+   "notes": "Label: dose obese patients by actual body weight. Some texts dose by IBW; the label is used here.",
+   "sideEffects": [
+    {
+     "effect": "Residual blockade",
+     "treat": "Quantitative TOF; sugammadex or neostigmine with glycopyrrolate"
+    },
+    {
+     "effect": "Anaphylaxis",
+     "treat": "Epinephrine, anaphylaxis protocol"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "cond:cirrhosis"
+      ]
+     },
+     "level": "caution",
+     "text": "Hepatic impairment: duration about 1.5 times longer, and onset may be incomplete at 0.6 mg/kg.",
+     "src": [
+      "label-rocuronium"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "fact:ageOver65"
+      ]
+     },
+     "level": "consider",
+     "text": "Age 65 or more: duration slightly longer (median 46 min at 0.6 mg/kg).",
+     "src": [
+      "label-rocuronium"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "cond:myasthenia"
+      ]
+     },
+     "level": "caution",
+     "text": "Myasthenia gravis: very sensitive to nondepolarizers; small doses and quantitative TOF.",
+     "src": [
+      "core-texts"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "label-rocuronium"
+   ]
+  },
+  {
+   "id": "sugammadex",
+   "name": "Sugammadex",
+   "class": "Selective relaxant binding agent",
+   "group": "reversal",
+   "moa": "Modified gamma cyclodextrin that encapsulates rocuronium or vecuronium",
+   "moaSrc": "label-sugammadex",
+   "uses": [
+    {
+     "use": "t2",
+     "label": "Reversal at reappearance of T2 (TOF)",
+     "perKg": [
+      2,
+      2
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "why": "Moderate block",
+     "src": [
+      "label-sugammadex"
+     ],
+     "weightSrc": "label-sugammadex"
+    },
+    {
+     "use": "ptc",
+     "label": "Reversal at 1 to 2 post-tetanic counts, no TOF twitches",
+     "perKg": [
+      4,
+      4
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "why": "Deep block",
+     "src": [
+      "label-sugammadex"
+     ],
+     "weightSrc": "label-sugammadex"
+    },
+    {
+     "use": "immediate",
+     "label": "Immediate reversal about 3 min after 1.2 mg/kg rocuronium",
+     "perKg": [
+      16,
+      16
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "why": "Cannot intubate, cannot ventilate after rocuronium RSI",
+     "src": [
+      "label-sugammadex"
+     ],
+     "weightSrc": "label-sugammadex"
+    }
+   ],
+   "notes": "Label: dose by actual body weight.",
+   "sideEffects": [
+    {
+     "effect": "Marked bradycardia, rarely arrest, within minutes",
+     "treat": "Atropine; monitor hemodynamics"
+    },
+    {
+     "effect": "Anaphylaxis",
+     "treat": "Be ready to treat"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "cond:esrd_dialysis",
+       "cond:esrd_no_dialysis"
+      ]
+     },
+     "level": "avoid",
+     "text": "Label: not recommended in severe renal impairment, including dialysis. Use neostigmine with glycopyrrolate.",
+     "src": [
+      "label-sugammadex"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "med:hormonal_contraception"
+      ]
+     },
+     "level": "caution",
+     "text": "Hormonal contraception: use a non-hormonal backup method for 7 days (label). Tell the patient.",
+     "src": [
+      "label-sugammadex"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "label-sugammadex"
+   ]
+  },
+  {
+   "id": "neostigmine",
+   "name": "Neostigmine",
+   "class": "Cholinesterase inhibitor",
+   "group": "reversal",
+   "moa": "Inhibits acetylcholinesterase, raising ACh at the junction",
+   "moaSrc": "core-texts",
+   "uses": [
+    {
+     "use": "reversal",
+     "label": "0.03 mg/kg (shorter-acting blockers like rocuronium, or T1 well above 10% or T2 present) to 0.07 mg/kg (longer-acting blockers or weak T1)",
+     "perKg": [
+      0.03,
+      0.07
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "maxTotal": 5,
+     "onset": "TOF ratio 0.9 generally within 10 to 20 min",
+     "why": "Reversal when sugammadex is not suitable",
+     "note": "Maximum 0.07 mg/kg or 5 mg, whichever is less. Give an anticholinergic before or with it.",
+     "src": [
+      "label-neostigmine"
+     ],
+     "weightSrc": "core-texts"
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Bradycardia",
+     "treat": "Glycopyrrolate or atropine before or with the dose"
+    },
+    {
+     "effect": "Bronchospasm, secretions, GI activity",
+     "treat": "Anticholinergic"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "cond:bowel_obstruction"
+      ]
+     },
+     "level": "avoid",
+     "text": "Label contraindication: peritonitis or mechanical obstruction of the intestinal or urinary tract.",
+     "src": [
+      "label-neostigmine"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "tag:ihd",
+       "cond:afib",
+       "cond:myasthenia"
+      ]
+     },
+     "level": "caution",
+     "text": "Label: use with caution in CAD, arrhythmias, recent ACS or myasthenia gravis.",
+     "src": [
+      "label-neostigmine"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "label-neostigmine"
+   ]
+  },
+  {
+   "id": "glycopyrrolate",
+   "name": "Glycopyrrolate",
+   "class": "Anticholinergic (antimuscarinic)",
+   "group": "reversal",
+   "moa": "Muscarinic receptor antagonist; quaternary, does not cross the blood-brain barrier",
+   "moaSrc": "core-texts",
+   "uses": [
+    {
+     "use": "with_neostigmine",
+     "label": "0.2 mg for each 1 mg of neostigmine",
+     "ratio": 0.2,
+     "unit": "mg",
+     "weight": "fixed",
+     "why": "Blocks the muscarinic effects of neostigmine",
+     "src": [
+      "label-glycopyrrolate"
+     ]
+    },
+    {
+     "use": "intraop",
+     "label": "Intraoperative, 0.004 mg/kg, not over 0.1 mg per dose, repeat every 2 to 3 min",
+     "perKg": [
+      0.004,
+      0.004
+     ],
+     "singleMax": 0.1,
+     "unit": "mg",
+     "weight": "TBW",
+     "why": "Bradycardia or secretions",
+     "src": [
+      "label-glycopyrrolate"
+     ],
+     "weightSrc": "core-texts"
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Tachycardia, urinary retention, dry mouth",
+     "treat": "Usually supportive"
+    }
+   ],
+   "flags": [],
+   "sourceIds": [
+    "label-glycopyrrolate"
+   ]
+  },
+  {
+   "id": "phenylephrine",
+   "name": "Phenylephrine",
+   "class": "Alpha-1 adrenergic agonist",
+   "group": "pressor",
+   "moa": "Alpha-1 agonist: arterial vasoconstriction",
+   "moaSrc": "core-texts",
+   "uses": [
+    {
+     "use": "bolus",
+     "label": "Bolus every 1 to 2 min as needed",
+     "fixed": [
+      40,
+      100
+     ],
+     "unit": "mcg",
+     "weight": "fixed",
+     "why": "Hypotension from vasodilation during anesthesia",
+     "note": "Not over 200 mcg per bolus",
+     "src": [
+      "label-phenylephrine"
+     ]
+    },
+    {
+     "use": "infusion",
+     "label": "Infusion",
+     "rate": "10 to 35 mcg/min, titrated, not over 200 mcg/min",
+     "weight": "fixed",
+     "src": [
+      "label-phenylephrine"
+     ]
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Reflex bradycardia",
+     "treat": "Switch to ephedrine or give glycopyrrolate"
+    }
+   ],
+   "flags": [],
+   "sourceIds": [
+    "label-phenylephrine"
+   ]
+  },
+  {
+   "id": "ephedrine",
+   "name": "Ephedrine",
+   "class": "Mixed alpha and beta agonist",
+   "group": "pressor",
+   "moa": "Alpha- and beta-adrenergic agonist and norepinephrine-releasing agent",
+   "moaSrc": "label-ephedrine",
+   "uses": [
+    {
+     "use": "bolus",
+     "label": "Bolus as needed",
+     "fixed": [
+      5,
+      10
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "maxTotal": 50,
+     "why": "Hypotension during anesthesia, especially with a low heart rate",
+     "note": "Total not over 50 mg",
+     "src": [
+      "label-ephedrine"
+     ]
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Tachycardia, hypertension",
+     "treat": "Smaller doses"
+    },
+    {
+     "effect": "Tachyphylaxis with repeat doses",
+     "treat": "Switch to phenylephrine"
+    }
+   ],
+   "flags": [],
+   "sourceIds": [
+    "label-ephedrine"
+   ]
+  },
+  {
+   "id": "ondansetron",
+   "name": "Ondansetron",
+   "class": "5-HT3 antagonist",
+   "group": "ponv",
+   "moa": "Selective 5-HT3 receptor antagonist; not a dopamine antagonist",
+   "moaSrc": "label-ondansetron",
+   "uses": [
+    {
+     "use": "ponv",
+     "label": "PONV prevention",
+     "fixed": [
+      4,
+      4
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "why": "PONV prophylaxis",
+     "note": "Label timing: immediately before induction, or postoperatively for nausea within 2 h. Give IV over at least 30 s, preferably 2 to 5 min. Many consensus protocols give it at the end of surgery.",
+     "src": [
+      "label-ondansetron"
+     ]
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "QT prolongation, dose dependent",
+     "treat": "Avoid in congenital long QT"
+    },
+    {
+     "effect": "Serotonin syndrome with serotonergic drugs",
+     "treat": "Stop the drug; supportive care"
+    },
+    {
+     "effect": "Headache",
+     "treat": "Supportive"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "med:ssri",
+       "med:maoi"
+      ]
+     },
+     "level": "caution",
+     "text": "Serotonergic home medication: watch for serotonin syndrome (label).",
+     "src": [
+      "label-ondansetron"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "cond:cirrhosis"
+      ]
+     },
+     "level": "caution",
+     "text": "Severe hepatic impairment: total daily dose not over 8 mg.",
+     "src": [
+      "label-ondansetron"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "label-ondansetron"
+   ]
+  },
+  {
+   "id": "dexamethasone",
+   "name": "Dexamethasone",
+   "class": "Glucocorticoid",
+   "group": "ponv",
+   "moa": "Glucocorticoid receptor agonist; antiemetic mechanism not fully defined",
+   "moaSrc": "core-texts",
+   "uses": [
+    {
+     "use": "ponv",
+     "label": "PONV prevention at induction",
+     "fixed": null,
+     "unit": "mg",
+     "weight": "fixed",
+     "why": "PONV prophylaxis; longer-acting than ondansetron",
+     "note": "PONV dosing is not on the FDA label; dose to be taken from the Fifth Consensus Guidelines (pending)",
+     "src": [
+      "ponv-5"
+     ]
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Perineal burning or tingling after IV injection",
+     "treat": "Give to an anesthetized patient or inject slowly"
+    },
+    {
+     "effect": "Raised blood glucose",
+     "treat": "Check glucose in diabetics"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "tag:dm",
+       "cond:insulin"
+      ]
+     },
+     "level": "caution",
+     "text": "Diabetes: expect a glucose rise after dexamethasone; check glucose in PACU.",
+     "src": [
+      "core-texts"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "label-dexamethasone"
+   ]
+  },
+  {
+   "id": "ketorolac",
+   "name": "Ketorolac",
+   "class": "NSAID",
+   "group": "analgesic",
+   "moa": "Prostaglandin synthesis (COX) inhibition",
+   "moaSrc": "label-ketorolac",
+   "uses": [
+    {
+     "use": "single",
+     "label": "Single IV dose",
+     "fixed": [
+      30,
+      30
+     ],
+     "reducedFixed": [
+      15,
+      15
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "onset": "About 30 min; peak 1 to 2 h",
+     "duration": "4 to 6 h",
+     "why": "Opioid-sparing analgesia",
+     "note": "15 mg if 65 or older, renally impaired, or under 50 kg. Daily max 120 mg (60 mg in those groups). Label contraindicates it as a prophylactic analgesic before major surgery, so give it near the end of the case.",
+     "src": [
+      "label-ketorolac"
+     ]
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "GI bleeding, ulceration",
+     "treat": "Avoid with ulcer history"
+    },
+    {
+     "effect": "Bleeding (platelet inhibition)",
+     "treat": "Avoid with bleeding risk"
+    },
+    {
+     "effect": "Kidney injury",
+     "treat": "Avoid with renal impairment or low volume"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "cond:asthma"
+      ]
+     },
+     "level": "caution",
+     "text": "Label contraindication: asthma, urticaria or allergic-type reactions after aspirin or other NSAIDs. Ask whether NSAIDs trigger this patient's asthma.",
+     "src": [
+      "label-ketorolac"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "cond:esrd_dialysis",
+       "cond:esrd_no_dialysis",
+       "cond:ckd"
+      ]
+     },
+     "level": "avoid",
+     "text": "Label contraindication: advanced renal impairment or risk of renal failure.",
+     "src": [
+      "label-ketorolac"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "med:doac",
+       "med:warfarin",
+       "med:antiplatelet"
+      ]
+     },
+     "level": "caution",
+     "text": "Label contraindicates use with high bleeding risk and with current aspirin or NSAID use.",
+     "src": [
+      "label-ketorolac"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "cond:cva_recent",
+       "cond:cva_remote"
+      ]
+     },
+     "level": "caution",
+     "text": "Label contraindication: suspected or confirmed cerebrovascular bleeding. Confirm the stroke type.",
+     "src": [
+      "label-ketorolac"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "fact:obstetric"
+      ]
+     },
+     "level": "avoid",
+     "text": "Label contraindication: labor and delivery.",
+     "src": [
+      "label-ketorolac"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "label-ketorolac"
+   ]
+  }
+ ]
 }

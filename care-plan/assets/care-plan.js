@@ -57,7 +57,7 @@
       const s = src[id]; if (!s) return '';
       if (id === 'tool-cutoff') return '<span class="cp-src">[tool cutoff]</span>';
       if (!s.url || !s.lastChecked) return '<span class="cp-pending">source pending</span>';
-      return '<span class="cp-src">[<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.org + ' ' + (s.version.match(/\d{4}/)?.[0] || '')) + '</a>]</span>';
+      return '<span class="cp-src">[<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc((s.org + ' ' + (s.version.match(/\d{4}/)?.[0] || '')).trim()) + '</a>]</span>';
     }).join(' ');
   }
   const li = (text, ids) => '<li>' + esc(text) + cite(ids) + '</li>';
@@ -83,13 +83,14 @@
       sec(1, 'Red flags', flags),
       sec(2, 'Anesthetic plan', '<ul><li><strong>' + esc(t.chosen.label) + '</strong>: ' + esc(t.chosen.why) + cite(t.chosen.sourceIds) + '</li><li>Backup: ' + esc(t.backup.label) + '. ' + esc(t.backup.why) + cite(t.backup.sourceIds) + '</li>' + altList + '</ul>'),
       sec(3, 'Airway', '<p>Predicted difficulty: <strong>' + esc(p.airway.level) + '</strong> (LEMON ' + p.airway.lemon + ', MOANS ' + p.airway.moans + ', RODS ' + p.airway.rods + ', SMART ' + p.airway.smart + ')' + cite(p.airway.sourceIds) + '</p><ul>' + p.airwayPlan.map(x => li(x, ['core-texts'])).join('') + '</ul>'),
-      sec(4, 'Induction and dosing weights', weights + (c.ibwNote ? '<p class="cp-small">' + esc(c.ibwNote) + '</p>' : '') + '<p class="cp-small">Drug cards with doses for this patient arrive in the next release, each checked against its FDA label and a core text.</p>'),
+      sec(4, 'Medications and doses', weights + (c.ibwNote ? '<p class="cp-small">' + esc(c.ibwNote) + '</p>' : '') + drugTable(p.drugs)),
       sec(5, 'Maintenance and ventilation', p.usesGeneral && c.vent ? '<ul>' + li('Tidal volume ' + c.vent.tvLow + ' to ' + c.vent.tvHigh + ' mL (6 to 8 mL/kg IBW)', ['core-texts']) + li('RR 10 to 14, adjusted to EtCO2 35 to 45 mmHg', ['core-texts']) + li('PEEP 5 cmH2O' + ((c.bmi >= 40 || t.laparoscopic) ? '; expect to need more and consider recruitment (BMI 40+ or laparoscopy)' : ''), ['core-texts']) + li('Plateau pressure under 30 cmH2O', ['core-texts']) + '</ul>' : '<p class="cp-empty">' + (p.usesGeneral ? 'Add height and sex for vent settings.' : 'No ventilator settings for this technique.') + '</p>'),
-      sec(6, 'Monitors and access', '<ul>' + p.monitors.map(m => li(m.text, m.sourceIds)).join('') + '</ul>'),
+      sec(6, 'Monitors and access', '<ul>' + p.monitors.map(m => li(m.text, m.sourceIds)).join('') + '</ul>' + '<p class="cp-small"><strong>Equipment:</strong></p><ul>' + p.equipment.map(x => li(x, ['core-texts'])).join('') + '</ul>'),
       sec(7, 'Fluids and blood', kv([['Maintenance', c.maint && c.maint + ' mL/h'], ['NPO deficit', c.deficit != null && c.deficit + ' mL'], ['EBV', c.ebv && c.ebv + ' mL'], ['Allowable loss', c.abl != null && c.abl + ' mL']]) + '<p class="cp-small">Deficit uses 4-2-1 times hours since last intake; a teaching value, since full replacement is often skipped now. Allowable loss uses a trigger Hgb of ' + esc(c.hgbTarget) + ' g/dL.</p>'),
       sec(8, 'Emergence', '<ul>' + p.emergence.map(x => li(x.text, x.sourceIds)).join('') + '</ul>'),
       sec(9, 'PACU', '<ul>' + p.pacu.map(x => li(x.text, x.sourceIds)).join('') + '</ul>'),
       sec(10, 'Anticipated complications', p.complications.length ? '<ul>' + p.complications.map(x => '<li><strong>' + esc(x.what) + ':</strong> ' + esc(x.treat) + cite(x.sourceIds) + '</li>').join('') + '</ul>' : '<p class="cp-empty">None flagged yet.</p>'),
+      p.drugs.length ? '<details><summary>Reference: drug cards</summary>' + drugCards(p.drugs) + '</details>' : '',
       '<details><summary>Reference: calculations and scores</summary>' + kv([['Height', c.heightCm && c.heightCm + ' cm'], ['Weight', c.weightKg && c.weightKg + ' kg'], ['BMI', c.bmi], ['Weight class', c.bmiClass], ['Apfel', c.apfel + ' of 4'], ['STOP-BANG', c.stopBang.score + ' (' + c.stopBang.risk + ')'], ['RCRI', c.rcri + ' of 6']]) + '</details>',
       '<details><summary>Reference: ASA class reasoning</summary><p><strong>' + esc(p.asa.label) + '</strong>' + (p.asa.overridden ? ' (your override)' : ' (suggested)') + '</p><ul>' + (p.asa.reasons.length ? p.asa.reasons.map(x => li('ASA ' + x.asa + ': ' + x.why, [x.src])).join('') : li('No condition raises the class above ASA I.', ['asa-ps'])) + '</ul></details>',
       '<details><summary>Reference: airway findings</summary><ul>' + Object.entries(p.airway.findings).map(([k, v]) => '<li><strong>' + k + ':</strong> ' + (v.length ? esc(v.join('; ')) : 'none') + '</li>').join('') + '</ul><p class="cp-small">' + esc(p.airway.note) + '</p></details>',
@@ -100,6 +101,31 @@
     return html.join('');
   }
 
+
+  function drugTable(list) {
+    if (!list || !list.length) return '<p class="cp-empty">No drug data loaded.</p>';
+    const roles = [...new Set(list.map(d => d.role))];
+    return roles.map(role => '<div class="cp-drole"><h4>' + esc(role) + '</h4>' + list.filter(d => d.role === role).map(d => {
+      const worst = d.flags[0]?.level;
+      return '<div class="cp-drug' + (d.recommended ? ' rec' : '') + (worst === 'avoid' ? ' avoid' : '') + '"><div class="cp-drug-top"><strong>' + esc(d.name) + '</strong>' + (d.recommended ? ' <span class="cp-tag">plan</span>' : '') + (worst === 'avoid' ? ' <span class="cp-tag red">avoid</span>' : '') + '<span class="cp-dose">' + esc(d.dose.text) + '</span></div>' +
+        '<div class="cp-small">' + esc(d.use) + (d.dose.basis ? ' · ' + esc(d.dose.basis) : '') + (d.weightSrc ? cite([d.weightSrc]).replace('source pending', 'weight choice: source pending') : '') + cite(d.sourceIds) + '</div>' +
+        d.flags.map(fl => '<div class="cp-dflag ' + fl.level + '">' + esc(fl.text) + cite(fl.sourceIds) + '</div>').join('') + '</div>';
+    }).join('') + '</div>').join('');
+  }
+  function drugCards(list) {
+    const seen = new Set(), cards = [];
+    for (const d of list || []) {
+      if (seen.has(d.drugId)) continue; seen.add(d.drugId);
+      const x = data.drugs.find(y => y.id === d.drugId); if (!x) continue;
+      cards.push('<details class="cp-card"><summary>' + esc(x.name) + ' <span class="cp-small">' + esc(x.class) + '</span></summary><ul>' +
+        '<li><strong>Mechanism:</strong> ' + esc(x.moa) + cite([x.moaSrc]) + '</li>' +
+        x.uses.map(u => '<li><strong>' + esc(u.label) + ':</strong> ' + esc(u.perKg ? u.perKg[0] + (u.perKg[1] !== u.perKg[0] ? ' to ' + u.perKg[1] : '') + ' ' + u.unit + '/kg' : u.fixed ? u.fixed[0] + (u.fixed[1] !== u.fixed[0] ? ' to ' + u.fixed[1] : '') + ' ' + u.unit : u.rate || (u.ratio ? u.ratio + ' mg per mg neostigmine' : 'dose pending')) + (u.onset ? '; onset ' + esc(u.onset) : '') + (u.duration ? '; duration ' + esc(u.duration) : '') + (u.why ? '. Why: ' + esc(u.why) : '') + (u.note ? '. ' + esc(u.note) : '') + cite(u.src) + '</li>').join('') +
+        (x.notes ? '<li>' + esc(x.notes) + '</li>' : '') +
+        '<li><strong>Watch for:</strong><ul>' + x.sideEffects.map(se => '<li>' + esc(se.effect) + ': ' + esc(se.treat) + '</li>').join('') + '</ul>' + cite(x.sourceIds) + '</li></ul></details>');
+    }
+    return cards.join('');
+  }
+
   function onePager(p) {
     const c = p.calc, t = p.technique, L = a => '<ul>' + a.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>';
     const s = (title, body) => '<section><h3>' + esc(title) + '</h3>' + body + '</section>';
@@ -108,6 +134,7 @@
       s('Plan', L([t.chosen.label + ': ' + t.chosen.why, 'Backup: ' + t.backup.label])),
       s('Airway (' + p.airway.level + ' risk)', L(p.airwayPlan)),
       s('Weights', L(['TBW ' + (c.weightKg ?? '?') + ' kg, IBW ' + (c.ibw ?? '?') + ' kg, LBW ' + (c.lbw ?? '?') + ' kg' + (c.adjBw ? ', adjusted ' + c.adjBw + ' kg' : ''), 'BMI ' + (c.bmi ?? '?') + (c.bmiClass ? ' (' + c.bmiClass + ')' : '')])),
+      p.drugs.length ? s('Drugs (plan)', L(p.drugs.filter(d => d.recommended || ['Opioid', 'Hypotension', 'PONV', 'Analgesia', 'Sedation', 'Premedication'].includes(d.role)).filter(d => !(d.flags[0]?.level === 'avoid')).map(d => d.name + ': ' + d.dose.text + (d.flags.length ? ' (' + d.flags[0].level + ')' : '')))) : '',
       p.usesGeneral && c.vent ? s('Vent', L(['TV ' + c.vent.tvLow + ' to ' + c.vent.tvHigh + ' mL, RR 10 to 14, PEEP 5, plateau under 30'])) : '',
       s('Monitors', L(p.monitors.map(m => m.text))),
       s('Fluids', L(['Maintenance ' + (c.maint ?? '?') + ' mL/h' + (c.deficit != null ? ', deficit ' + c.deficit + ' mL' : ''), 'EBV ' + (c.ebv ?? '?') + ' mL' + (c.abl != null ? ', allowable loss ' + c.abl + ' mL' : '')])),

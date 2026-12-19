@@ -1,19 +1,315 @@
 {
-  "note": "Ranked source registry. Tier 1 = society guidelines and standards, 2 = FDA labels, 3 = core texts, 4 = peer-reviewed journals. Higher tier wins when sources disagree. Re-check every entry at least every 12 months.",
-  "sources": [
-    {"id":"asa-monitoring","tier":1,"org":"ASA","title":"Standards for Basic Anesthetic Monitoring","version":"Last amended Oct 15, 2025","url":"https://www.asahq.org/standards-and-practice-parameters/standards-for-basic-anesthetic-monitoring","lastChecked":"2026-12-19","reviewEveryMonths":12},
-    {"id":"asa-ps","tier":1,"org":"ASA","title":"ASA Physical Status Classification System","version":"Last amended Dec 13, 2020","url":"https://asahq.org/resources/clinical-information/asa-physical-status-classification-system","lastChecked":"2026-12-19","reviewEveryMonths":12},
-    {"id":"asa-difficult-airway","tier":1,"org":"ASA","title":"Practice Guidelines for Management of the Difficult Airway","version":"2022 (Anesthesiology 136:31-81)","url":"https://pubmed.ncbi.nlm.nih.gov/34762729/","lastChecked":"2026-12-19","reviewEveryMonths":12},
-    {"id":"asa-fasting","tier":1,"org":"ASA","title":"Practice Guidelines for Preoperative Fasting","version":"2017, with 2023 modular update","url":"https://www.pubmed.gov/36629465/","lastChecked":"2026-12-19","reviewEveryMonths":12},
-    {"id":"asa-nmb","tier":1,"org":"ASA","title":"Practice Guidelines for Monitoring and Antagonism of Neuromuscular Blockade","version":"2023 (Anesthesiology 138:13-41)","url":"https://pubmed.ncbi.nlm.nih.gov/36520073/","lastChecked":"2026-12-19","reviewEveryMonths":12},
-    {"id":"asa-osa","tier":1,"org":"ASA","title":"Practice Guidelines for the Perioperative Management of Patients with Obstructive Sleep Apnea","version":"2014","url":"https://guidelinecentral.com/guideline/8780","lastChecked":"2026-12-19","reviewEveryMonths":12},
-    {"id":"asra-anticoag","tier":1,"org":"ASRA","title":"Regional Anesthesia in the Patient Receiving Antithrombotic or Thrombolytic Therapy","version":"Fifth edition, 2025","url":"https://asra.com/news-publications/asra-updates/blog-landing/guidelines/2025/01/31/regional-anesthesia-in-the-patient-receiving-antithrombotic-or-thrombolytic-therapy-american-society-of-regional-anesthesia-and-pain-medicine-evidence-based-guidelines-(fifth-edition)","lastChecked":"2026-12-19","reviewEveryMonths":12},
-    {"id":"asra-last","tier":1,"org":"ASRA","title":"Checklist for Treatment of Local Anesthetic Systemic Toxicity","version":"2020","url":"https://asra.com/advisory-guidelines/article/3/local-anesthetic-systemic-toxicity","lastChecked":"2026-12-19","reviewEveryMonths":12},
-    {"id":"ponv-5","tier":1,"org":"ASER/SAMBA panel","title":"Fifth Consensus Guidelines for the Management of Postoperative Nausea and Vomiting","version":"2025 (Anesth Analg)","url":"https://scholars.duke.edu/publication/1693341","lastChecked":"2026-12-19","reviewEveryMonths":12},
-    {"id":"aha-acc-periop","tier":1,"org":"AHA/ACC","title":"Guideline for Perioperative Cardiovascular Management for Noncardiac Surgery","version":"2024","url":"https://pubmed.ncbi.nlm.nih.gov/39316661/","lastChecked":"2026-12-19","reviewEveryMonths":12},
-    {"id":"glp1-multisociety","tier":1,"org":"ASA, AGA, ASMBS, ISPCOP, SAGES","title":"Multisociety Clinical Practice Guidance for the Safe Use of GLP-1 Receptor Agonists in the Perioperative Period","version":"Oct 29, 2024","url":"https://guidelinecentral.com/guideline/4050576","lastChecked":"2026-12-19","reviewEveryMonths":6},
-    {"id":"fda-sglt2","tier":2,"org":"FDA","title":"SGLT2 inhibitor labeling change: stop before scheduled surgery","version":"2020, page revised 2022","url":"https://www.fda.gov/drugs/drug-safety-and-availability/fda-revises-labels-sglt2-inhibitors-diabetes-include-warnings-about-too-much-acid-blood-and-serious","lastChecked":"2026-12-19","reviewEveryMonths":12},
-    {"id":"core-texts","tier":3,"org":"Textbooks","title":"Nagelhout, Barash, Miller, Stoelting (editions to confirm)","version":"Pending check","url":"","lastChecked":"","reviewEveryMonths":12},
-    {"id":"tool-cutoff","tier":0,"org":"This tool","title":"Teaching cutoff chosen by this tool, not taken from a guideline","version":"Review with preceptor","url":"","lastChecked":"2026-12-19","reviewEveryMonths":12}
-  ]
+ "note": "Ranked source registry. Tier 1 = society guidelines and standards, 2 = FDA labels, 3 = core texts, 4 = peer-reviewed journals. Higher tier wins when sources disagree. Re-check every entry at least every 12 months.",
+ "sources": [
+  {
+   "id": "asa-monitoring",
+   "tier": 1,
+   "org": "ASA",
+   "title": "Standards for Basic Anesthetic Monitoring",
+   "version": "Last amended Oct 15, 2025",
+   "url": "https://www.asahq.org/standards-and-practice-parameters/standards-for-basic-anesthetic-monitoring",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "asa-ps",
+   "tier": 1,
+   "org": "ASA",
+   "title": "ASA Physical Status Classification System",
+   "version": "Last amended Dec 13, 2020",
+   "url": "https://asahq.org/resources/clinical-information/asa-physical-status-classification-system",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "asa-difficult-airway",
+   "tier": 1,
+   "org": "ASA",
+   "title": "Practice Guidelines for Management of the Difficult Airway",
+   "version": "2022 (Anesthesiology 136:31-81)",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/34762729/",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "asa-fasting",
+   "tier": 1,
+   "org": "ASA",
+   "title": "Practice Guidelines for Preoperative Fasting",
+   "version": "2017, with 2023 modular update",
+   "url": "https://www.pubmed.gov/36629465/",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "asa-nmb",
+   "tier": 1,
+   "org": "ASA",
+   "title": "Practice Guidelines for Monitoring and Antagonism of Neuromuscular Blockade",
+   "version": "2023 (Anesthesiology 138:13-41)",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/36520073/",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "asa-osa",
+   "tier": 1,
+   "org": "ASA",
+   "title": "Practice Guidelines for the Perioperative Management of Patients with Obstructive Sleep Apnea",
+   "version": "2014",
+   "url": "https://guidelinecentral.com/guideline/8780",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "asra-anticoag",
+   "tier": 1,
+   "org": "ASRA",
+   "title": "Regional Anesthesia in the Patient Receiving Antithrombotic or Thrombolytic Therapy",
+   "version": "Fifth edition, 2025",
+   "url": "https://asra.com/news-publications/asra-updates/blog-landing/guidelines/2025/01/31/regional-anesthesia-in-the-patient-receiving-antithrombotic-or-thrombolytic-therapy-american-society-of-regional-anesthesia-and-pain-medicine-evidence-based-guidelines-(fifth-edition)",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "asra-last",
+   "tier": 1,
+   "org": "ASRA",
+   "title": "Checklist for Treatment of Local Anesthetic Systemic Toxicity",
+   "version": "2020",
+   "url": "https://asra.com/advisory-guidelines/article/3/local-anesthetic-systemic-toxicity",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "ponv-5",
+   "tier": 1,
+   "org": "ASER/SAMBA panel",
+   "title": "Fifth Consensus Guidelines for the Management of Postoperative Nausea and Vomiting",
+   "version": "2025 (Anesth Analg)",
+   "url": "https://scholars.duke.edu/publication/1693341",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "aha-acc-periop",
+   "tier": 1,
+   "org": "AHA/ACC",
+   "title": "Guideline for Perioperative Cardiovascular Management for Noncardiac Surgery",
+   "version": "2024",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/39316661/",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "glp1-multisociety",
+   "tier": 1,
+   "org": "ASA, AGA, ASMBS, ISPCOP, SAGES",
+   "title": "Multisociety Clinical Practice Guidance for the Safe Use of GLP-1 Receptor Agonists in the Perioperative Period",
+   "version": "Oct 29, 2024",
+   "url": "https://guidelinecentral.com/guideline/4050576",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 6
+  },
+  {
+   "id": "fda-sglt2",
+   "tier": 2,
+   "org": "FDA",
+   "title": "SGLT2 inhibitor labeling change: stop before scheduled surgery",
+   "version": "2020, page revised 2022",
+   "url": "https://www.fda.gov/drugs/drug-safety-and-availability/fda-revises-labels-sglt2-inhibitors-diabetes-include-warnings-about-too-much-acid-blood-and-serious",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-propofol",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Propofol injectable emulsion",
+   "version": "Revised 10/2025",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3acf8e6c-827d-11e2-9e96-0800200c9a66",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-etomidate",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Etomidate injection",
+   "version": "DailyMed current",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d07efb9e-5264-461d-96d8-e11fa71c5751",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-ketamine",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Ketamine hydrochloride injection",
+   "version": "Ketalar 2026",
+   "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/016812s057lbl.pdf",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-midazolam",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Midazolam injection",
+   "version": "Hospira current",
+   "url": "https://labeling.pfizer.com/ShowLabeling.aspx?id=4530",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-fentanyl",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Fentanyl citrate injection",
+   "version": "FDA label",
+   "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2019/016619s043lbl.pdf",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-hydromorphone",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Hydromorphone hydrochloride injection",
+   "version": "Current",
+   "url": "https://www.pfizermedicalinformation.com/hydromorphone-1",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-succinylcholine",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Succinylcholine chloride injection",
+   "version": "Updated Oct 2025",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b94ff0a2-a770-47a6-e053-2995a90a7fbc",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-quelicin",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Quelicin (succinylcholine) dosing",
+   "version": "Current",
+   "url": "https://www.pfizermedical.com/quelicin/dosage-admin",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-rocuronium",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Rocuronium bromide injection",
+   "version": "DailyMed current",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=818f7cc6-2c3f-1788-e053-2991aa0a4c6a",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-sugammadex",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Bridion (sugammadex)",
+   "version": "Merck current",
+   "url": "https://www.merck.com/product/usa/pi_circulars/b/bridion/bridion_pi.pdf",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-neostigmine",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Neostigmine methylsulfate injection",
+   "version": "Updated Jun 2024",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=856c3775-8925-4bd5-a93d-604829e73440",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-glycopyrrolate",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Glycopyrrolate injection",
+   "version": "DailyMed current",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=83d70378-011b-4ce3-e053-2991aa0a22be",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-phenylephrine",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Phenylephrine hydrochloride injection",
+   "version": "Current",
+   "url": "https://xellia.com/us/-/media/xellia/products/phenylephrine-hcl-injection/package-inserts/phenylephrine-hcl-pi.ashx",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-ephedrine",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Ephedrine sulfate injection",
+   "version": "DailyMed current",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c021fe1b-3ac3-4577-b780-f6a3070908a1",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-ondansetron",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Ondansetron injection",
+   "version": "Revised 8/2025",
+   "url": "https://labeling.pfizer.com/ShowLabeling.aspx?id=21254",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-dexamethasone",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Dexamethasone sodium phosphate injection",
+   "version": "Label text",
+   "url": "https://drugcentral.org/label/3fcb106c-f729-17d9-e054-00144ff8d46c/view",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-ketorolac",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Ketorolac tromethamine injection",
+   "version": "DailyMed current",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8accbb78-fc64-45d5-69b0-35c23a1d2a2e",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "core-texts",
+   "tier": 3,
+   "org": "Textbooks",
+   "title": "Nagelhout, Barash, Miller, Stoelting (editions to confirm)",
+   "version": "Pending check",
+   "url": "",
+   "lastChecked": "",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "tool-cutoff",
+   "tier": 0,
+   "org": "This tool",
+   "title": "Teaching cutoff chosen by this tool, not taken from a guideline",
+   "version": "Review with preceptor",
+   "url": "",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  }
+ ]
 }
