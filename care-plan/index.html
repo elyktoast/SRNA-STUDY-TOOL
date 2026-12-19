@@ -33,6 +33,8 @@
     <label class="cp-file">Import cases<input id="caseImport" type="file" accept="application/json,.json"></label>
     <span id="caseMsg" role="status"></span>
   </div>
+  <p id="caseSync" class="cp-small cp-sync"></p>
+  <p class="cp-small cp-sync">Case labels and procedure names are free text: describe the case, never the patient.</p>
 </section>
 
 <div class="cp-grid">
@@ -40,7 +42,7 @@
 
   <details open><summary>Patient</summary>
     <div class="cp-fields">
-      <label>Age (years)<input id="age" type="number" min="18" max="110" inputmode="numeric"></label>
+      <label>Age (years)<input id="age" type="number" min="18" max="120" inputmode="numeric" title="Ages over 89 are recorded as 90"></label>
       <label>Sex<select id="sex"><option value="">Select</option><option value="female">Female</option><option value="male">Male</option></select></label>
       <label>Height<span class="cp-unit"><input id="height" type="number" min="0" step="0.1" inputmode="decimal"><select id="heightUnit" aria-label="Height unit"><option value="cm">cm</option><option value="in">in</option></select></span></label>
       <label>Weight<span class="cp-unit"><input id="weight" type="number" min="0" step="0.1" inputmode="decimal"><select id="weightUnit" aria-label="Weight unit"><option value="kg">kg</option><option value="lb">lb</option></select></span></label>

@@ -57,6 +57,7 @@ input,select{font:inherit;font-size:16px;padding:7px 9px;border:1px solid var(--
 .cp-plan details summary{font-weight:700;color:var(--navy);cursor:pointer}
 .cp-sources li{font-size:13px}
 .cp-foot{margin-top:18px;font-size:13px;color:var(--muted)}
+.cp-sync{margin:0}
 #caseMsg{font-weight:600;color:var(--navy)}
 .cp-onepager{display:none}
 .cp-jump{display:none;position:fixed;right:14px;bottom:14px;z-index:20;background:var(--navy);color:#fff;text-decoration:none;font-weight:700;border-radius:999px;padding:12px 18px;box-shadow:0 4px 14px rgba(0,0,0,.25);min-height:44px;align-items:center}

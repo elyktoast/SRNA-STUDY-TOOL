@@ -3,7 +3,9 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-  const STORE = 'srna.carePlan.cases.v1';
+  // Store name starts with mbu_course_ so the site's existing account sync (app-core + supabase-sync)
+  // backs it up and syncs it across devices for signed-in users, with version history.
+  const STORE = 'mbu_course_care_plan_cases_v1', OLD_STORE = 'srna.carePlan.cases.v1', MAX_CASES = 300;
   const FIELDS = ['age', 'sex', 'height', 'heightUnit', 'weight', 'weightUnit', 'ef', 'glp1Escalation', 'glp1GiSymptoms',
     'surgeryId', 'surgeryOther', 'durationMin', 'laparoscopic', 'emergency', 'regionalPreferred', 'postopOpioids',
     'labHgb', 'hgbTarget', 'labK', 'labCr', 'labPlt', 'labInr', 'npoClear', 'npoLight', 'npoFatty', 'startTime', 'asaOverride'];
@@ -31,6 +33,7 @@
   function collect() {
     const input = { conditions: [], meds: [], airway: {} };
     for (const f of FIELDS) input[f] = val($(f));
+    if (+input.age > 89) input.age = '90'; // ages over 89 are recorded as 90 so no age can identify a patient
     for (const f of AIRWAY) input.airway[f] = val($(f));
     document.querySelectorAll('[data-cond]').forEach(el => el.checked && input.conditions.push(el.dataset.cond));
     document.querySelectorAll('[data-med]').forEach(el => el.checked && input.meds.push(el.dataset.med));
@@ -132,8 +135,30 @@
   }
 
   // Saved cases (browser storage, with export/import)
-  const readCases = () => { try { return JSON.parse(localStorage.getItem(STORE) || '[]'); } catch { return []; } };
-  const writeCases = list => { try { localStorage.setItem(STORE, JSON.stringify(list)); return true; } catch { return false; } };
+  const readCases = () => { try { const v = JSON.parse(localStorage.getItem(STORE) || '{"cases":[]}'); return Array.isArray(v) ? v : (v.cases || []); } catch { return []; } };
+  const writeCases = list => {
+    try {
+      localStorage.setItem(STORE, JSON.stringify({ version: 1, cases: list.slice(0, MAX_CASES) }));
+      window.MBUSync?.touchStore?.(STORE); // marks the store changed and schedules a cloud push when signed in
+      return true;
+    } catch { return false; }
+  };
+  function migrateOld() {
+    try {
+      const old = JSON.parse(localStorage.getItem(OLD_STORE) || 'null');
+      if (Array.isArray(old) && old.length) {
+        const list = readCases(), ids = new Set(list.map(x => x.id));
+        writeCases([...list, ...old.filter(x => !ids.has(x.id))]);
+      }
+      localStorage.removeItem(OLD_STORE);
+    } catch {}
+  }
+  function syncStatus() {
+    const info = window.MBUSupabase?.status?.() || {};
+    $('caseSync').textContent = info.signedIn
+      ? 'Saved cases sync to your account and other signed-in devices.'
+      : 'Saved cases stay on this device until you sign in; then they sync to your account.';
+  }
   const msg = t => { $('caseMsg').textContent = t; };
   function refreshCases(selectId) {
     const list = readCases();
@@ -196,7 +221,9 @@
     $('cpForm').addEventListener('change', update);
     $('printOne').addEventListener('click', () => printAs('print-one'));
     $('printFull').addEventListener('click', () => printAs('print-full'));
-    wireCases(); refreshCases(); update();
+    migrateOld(); wireCases(); refreshCases(); update(); syncStatus();
+    window.addEventListener('mbu:supabase-status', () => { syncStatus(); refreshCases($('caseSelect').value); });
+    window.addEventListener('storage', e => { if (e.key === STORE) refreshCases($('caseSelect').value); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true }); else start();
 })();
