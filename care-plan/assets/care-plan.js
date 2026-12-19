@@ -1,0 +1,202 @@
+/* Care plan generator UI: form, live plan, saved-case templates, print views. */
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const STORE = 'srna.carePlan.cases.v1';
+  const FIELDS = ['age', 'sex', 'height', 'heightUnit', 'weight', 'weightUnit', 'ef', 'glp1Escalation', 'glp1GiSymptoms',
+    'surgeryId', 'surgeryOther', 'durationMin', 'laparoscopic', 'emergency', 'regionalPreferred', 'postopOpioids',
+    'labHgb', 'hgbTarget', 'labK', 'labCr', 'labPlt', 'labInr', 'npoClear', 'npoLight', 'npoFatty', 'startTime', 'asaOverride'];
+  const AIRWAY = ['mallampati', 'ulbt', 'tmd', 'mouth', 'neckCirc', 'neckRom', 'cspine', 'beard', 'edentulous', 'priorNeckSurgery', 'radiation', 'mass'];
+  let data = null, src = {}, lastPlan = null;
+
+  async function load() {
+    const get = async f => { const r = await fetch('data/' + f, { cache: 'no-cache' }); if (!r.ok) throw Error(f + ' HTTP ' + r.status); return r.json(); };
+    const [c, s, r, so, m, d] = await Promise.all(['conditions.json', 'surgeries.json', 'rules.json', 'sources.json', 'med-classes.json', 'drugs.json'].map(get));
+    data = { conditions: c.conditions, systems: c.systems, surgeries: s.surgeries, rules: r.rules, sources: so.sources, medClasses: m.medClasses, drugs: d.drugs };
+    src = Object.fromEntries(data.sources.map(x => [x.id, x]));
+  }
+
+  function buildForm() {
+    $('condGroups').innerHTML = data.systems.map(sys => {
+      const items = data.conditions.filter(c => c.system === sys.id);
+      return '<div class="cp-group"><h3>' + esc(sys.label) + '</h3><div class="cp-chips">' +
+        items.map(c => '<label class="cp-check"><input type="checkbox" data-cond="' + esc(c.id) + '"> ' + esc(c.label) + '</label>').join('') + '</div></div>';
+    }).join('');
+    $('medList').innerHTML = data.medClasses.map(mc => '<label class="cp-check"><input type="checkbox" data-med="' + esc(mc.id) + '"> ' + esc(mc.label) + '</label>').join('');
+    $('surgeryId').innerHTML = '<option value="">Select</option>' + data.surgeries.map(s => '<option value="' + esc(s.id) + '">' + esc(s.label) + '</option>').join('');
+  }
+
+  const val = el => el.type === 'checkbox' ? el.checked : el.value;
+  function collect() {
+    const input = { conditions: [], meds: [], airway: {} };
+    for (const f of FIELDS) input[f] = val($(f));
+    for (const f of AIRWAY) input.airway[f] = val($(f));
+    document.querySelectorAll('[data-cond]').forEach(el => el.checked && input.conditions.push(el.dataset.cond));
+    document.querySelectorAll('[data-med]').forEach(el => el.checked && input.meds.push(el.dataset.med));
+    input.asaOverride = input.asaOverride || '';
+    return input;
+  }
+  function apply(input) {
+    for (const f of FIELDS) { const el = $(f); if (!el) continue; if (el.type === 'checkbox') el.checked = !!input[f]; else el.value = input[f] ?? ''; }
+    for (const f of AIRWAY) { const el = $(f); if (el.type === 'checkbox') el.checked = !!input.airway?.[f]; else el.value = input.airway?.[f] ?? (f === 'neckRom' ? 'normal' : ''); }
+    document.querySelectorAll('[data-cond]').forEach(el => { el.checked = (input.conditions || []).includes(el.dataset.cond); });
+    document.querySelectorAll('[data-med]').forEach(el => { el.checked = (input.meds || []).includes(el.dataset.med); });
+    if (!$('heightUnit').value) $('heightUnit').value = 'cm';
+    if (!$('weightUnit').value) $('weightUnit').value = 'kg';
+    update();
+  }
+
+  function cite(ids) {
+    ids = ids || [];
+    if (!ids.length) return ' <span class="cp-pending">source pending</span>';
+    return ' ' + ids.map(id => {
+      const s = src[id]; if (!s) return '';
+      if (id === 'tool-cutoff') return '<span class="cp-src">[tool cutoff]</span>';
+      if (!s.url || !s.lastChecked) return '<span class="cp-pending">source pending</span>';
+      return '<span class="cp-src">[<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.org + ' ' + (s.version.match(/\d{4}/)?.[0] || '')) + '</a>]</span>';
+    }).join(' ');
+  }
+  const li = (text, ids) => '<li>' + esc(text) + cite(ids) + '</li>';
+  const sec = (n, title, body) => '<section class="cp-sec"><h3><span class="n">' + n + '</span>' + esc(title) + '</h3>' + body + '</section>';
+  const kv = pairs => '<div class="cp-kv">' + pairs.filter(p => p[1] != null && p[1] !== '').map(([k, v]) => '<div><span>' + esc(k) + '</span><strong>' + esc(v) + '</strong></div>').join('') + '</div>';
+
+  function nowFor(input) {
+    const d = new Date();
+    if (input.startTime && /^\d{1,2}:\d{2}$/.test(input.startTime)) { const [h, m] = input.startTime.split(':').map(Number); d.setHours(h, m, 0, 0); }
+    return d;
+  }
+
+  function render(p, input) {
+    const c = p.calc, t = p.technique;
+    const ready = c.weightKg && c.heightCm && input.sex;
+    if (p.adultOnly) return '<p class="cp-flag avoid"><b>ADULTS ONLY</b>This release covers patients 18 and over. Pediatrics comes in a later release.</p>';
+    const flags = p.flags.length ? p.flags.map(f => '<div class="cp-flag ' + f.level + '"><b>' + f.level.toUpperCase() + '</b>' + esc(f.text) + cite(f.sourceIds) + '</div>').join('') : '<p class="cp-empty">No red flags from the inputs so far.</p>';
+    const altList = t.alternatives.length ? '<li>Other options: ' + t.alternatives.map(a => esc(a.label)).join('; ') + '</li>' : '';
+    const weights = kv([['TBW', c.weightKg && c.weightKg + ' kg'], ['IBW', c.ibw && c.ibw + ' kg'], ['LBW', c.lbw && c.lbw + ' kg'], ['Adjusted BW', c.adjBw && c.adjBw + ' kg']]);
+    const html = [
+      '<p class="cp-summary">' + esc(p.summary) + '</p>',
+      ready ? '' : '<p class="cp-flag consider"><b>NEEDS INPUT</b>Add sex, height and weight for weights, doses and vent settings.</p>',
+      sec(1, 'Red flags', flags),
+      sec(2, 'Anesthetic plan', '<ul><li><strong>' + esc(t.chosen.label) + '</strong>: ' + esc(t.chosen.why) + cite(t.chosen.sourceIds) + '</li><li>Backup: ' + esc(t.backup.label) + '. ' + esc(t.backup.why) + cite(t.backup.sourceIds) + '</li>' + altList + '</ul>'),
+      sec(3, 'Airway', '<p>Predicted difficulty: <strong>' + esc(p.airway.level) + '</strong> (LEMON ' + p.airway.lemon + ', MOANS ' + p.airway.moans + ', RODS ' + p.airway.rods + ', SMART ' + p.airway.smart + ')' + cite(p.airway.sourceIds) + '</p><ul>' + p.airwayPlan.map(x => li(x, ['core-texts'])).join('') + '</ul>'),
+      sec(4, 'Induction and dosing weights', weights + (c.ibwNote ? '<p class="cp-small">' + esc(c.ibwNote) + '</p>' : '') + '<p class="cp-small">Drug cards with doses for this patient arrive in the next release, each checked against its FDA label and a core text.</p>'),
+      sec(5, 'Maintenance and ventilation', p.usesGeneral && c.vent ? '<ul>' + li('Tidal volume ' + c.vent.tvLow + ' to ' + c.vent.tvHigh + ' mL (6 to 8 mL/kg IBW)', ['core-texts']) + li('RR 10 to 14, adjusted to EtCO2 35 to 45 mmHg', ['core-texts']) + li('PEEP 5 cmH2O' + ((c.bmi >= 40 || t.laparoscopic) ? '; expect to need more and consider recruitment (BMI 40+ or laparoscopy)' : ''), ['core-texts']) + li('Plateau pressure under 30 cmH2O', ['core-texts']) + '</ul>' : '<p class="cp-empty">' + (p.usesGeneral ? 'Add height and sex for vent settings.' : 'No ventilator settings for this technique.') + '</p>'),
+      sec(6, 'Monitors and access', '<ul>' + p.monitors.map(m => li(m.text, m.sourceIds)).join('') + '</ul>'),
+      sec(7, 'Fluids and blood', kv([['Maintenance', c.maint && c.maint + ' mL/h'], ['NPO deficit', c.deficit != null && c.deficit + ' mL'], ['EBV', c.ebv && c.ebv + ' mL'], ['Allowable loss', c.abl != null && c.abl + ' mL']]) + '<p class="cp-small">Deficit uses 4-2-1 times hours since last intake; a teaching value, since full replacement is often skipped now. Allowable loss uses a trigger Hgb of ' + esc(c.hgbTarget) + ' g/dL.</p>'),
+      sec(8, 'Emergence', '<ul>' + p.emergence.map(x => li(x.text, x.sourceIds)).join('') + '</ul>'),
+      sec(9, 'PACU', '<ul>' + p.pacu.map(x => li(x.text, x.sourceIds)).join('') + '</ul>'),
+      sec(10, 'Anticipated complications', p.complications.length ? '<ul>' + p.complications.map(x => '<li><strong>' + esc(x.what) + ':</strong> ' + esc(x.treat) + cite(x.sourceIds) + '</li>').join('') + '</ul>' : '<p class="cp-empty">None flagged yet.</p>'),
+      '<details><summary>Reference: calculations and scores</summary>' + kv([['Height', c.heightCm && c.heightCm + ' cm'], ['Weight', c.weightKg && c.weightKg + ' kg'], ['BMI', c.bmi], ['Weight class', c.bmiClass], ['Apfel', c.apfel + ' of 4'], ['STOP-BANG', c.stopBang.score + ' (' + c.stopBang.risk + ')'], ['RCRI', c.rcri + ' of 6']]) + '</details>',
+      '<details><summary>Reference: ASA class reasoning</summary><p><strong>' + esc(p.asa.label) + '</strong>' + (p.asa.overridden ? ' (your override)' : ' (suggested)') + '</p><ul>' + (p.asa.reasons.length ? p.asa.reasons.map(x => li('ASA ' + x.asa + ': ' + x.why, [x.src])).join('') : li('No condition raises the class above ASA I.', ['asa-ps'])) + '</ul></details>',
+      '<details><summary>Reference: airway findings</summary><ul>' + Object.entries(p.airway.findings).map(([k, v]) => '<li><strong>' + k + ':</strong> ' + (v.length ? esc(v.join('; ')) : 'none') + '</li>').join('') + '</ul><p class="cp-small">' + esc(p.airway.note) + '</p></details>',
+      p.medGuidance.length ? '<details open><summary>Reference: home medications</summary><ul>' + p.medGuidance.map(m => '<li><strong>' + esc(m.label) + ':</strong> ' + (m.guidance ? esc(m.guidance) + cite(m.sourceIds) : '<span class="cp-pending">guidance pending</span>') + '</li>').join('') + '</ul></details>' : '',
+      p.npo.met === false ? '<details open><summary>Reference: NPO</summary><ul>' + p.npo.issues.map(x => li(x, ['asa-fasting'])).join('') + '</ul></details>' : '',
+      '<details id="sources"><summary>Source list</summary><ul class="cp-sources">' + data.sources.filter(s => s.tier > 0).map(s => '<li>Tier ' + s.tier + ': ' + (s.url ? '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.org + ', ' + s.title) + '</a>' : esc(s.org + ', ' + s.title)) + ' (' + esc(s.version) + (s.lastChecked ? '; checked ' + esc(s.lastChecked) : '') + ')</li>').join('') + '</ul></details>'
+    ];
+    return html.join('');
+  }
+
+  function onePager(p) {
+    const c = p.calc, t = p.technique, L = a => '<ul>' + a.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>';
+    const s = (title, body) => '<section><h3>' + esc(title) + '</h3>' + body + '</section>';
+    return '<h2>' + esc(p.summary) + '</h2><div class="cols">' + [
+      s('Red flags', p.flags.length ? '<ul>' + p.flags.map(f => '<li class="flag">' + esc(f.level.toUpperCase() + ': ' + f.text) + '</li>').join('') + '</ul>' : '<p>None.</p>'),
+      s('Plan', L([t.chosen.label + ': ' + t.chosen.why, 'Backup: ' + t.backup.label])),
+      s('Airway (' + p.airway.level + ' risk)', L(p.airwayPlan)),
+      s('Weights', L(['TBW ' + (c.weightKg ?? '?') + ' kg, IBW ' + (c.ibw ?? '?') + ' kg, LBW ' + (c.lbw ?? '?') + ' kg' + (c.adjBw ? ', adjusted ' + c.adjBw + ' kg' : ''), 'BMI ' + (c.bmi ?? '?') + (c.bmiClass ? ' (' + c.bmiClass + ')' : '')])),
+      p.usesGeneral && c.vent ? s('Vent', L(['TV ' + c.vent.tvLow + ' to ' + c.vent.tvHigh + ' mL, RR 10 to 14, PEEP 5, plateau under 30'])) : '',
+      s('Monitors', L(p.monitors.map(m => m.text))),
+      s('Fluids', L(['Maintenance ' + (c.maint ?? '?') + ' mL/h' + (c.deficit != null ? ', deficit ' + c.deficit + ' mL' : ''), 'EBV ' + (c.ebv ?? '?') + ' mL' + (c.abl != null ? ', allowable loss ' + c.abl + ' mL' : '')])),
+      s('Emergence', L(p.emergence.map(x => x.text))),
+      s('PACU', L(p.pacu.map(x => x.text))),
+      s('Complications', L(p.complications.map(x => x.what + ': ' + x.treat))),
+      s('Scores', L([p.asa.label + (p.asa.overridden ? ' (override)' : ''), 'Apfel ' + c.apfel + '/4, STOP-BANG ' + c.stopBang.score + '/8, RCRI ' + c.rcri + '/6']))
+    ].join('') + '</div><p style="font-size:7.5pt;margin-top:4px">Educational use only. Verify every dose and plan with your preceptor and institutional policy.</p>';
+  }
+
+  let one = null;
+  function update() {
+    if (!data) return;
+    const input = collect();
+    document.querySelector('.cp-glp1').hidden = !input.meds.includes('glp1');
+    $('surgeryOtherWrap').hidden = input.surgeryId !== 'other';
+    try {
+      lastPlan = CarePlanEngine.buildPlan(input, data, nowFor(input));
+      $('plan').innerHTML = render(lastPlan, input);
+      if (!one) { one = document.createElement('div'); one.className = 'cp-onepager'; $('plan').after(one); }
+      one.innerHTML = onePager(lastPlan);
+    } catch (e) {
+      $('plan').innerHTML = '<p class="cp-flag avoid"><b>ERROR</b>' + esc(e.message) + '</p>';
+    }
+  }
+
+  // Saved cases (browser storage, with export/import)
+  const readCases = () => { try { return JSON.parse(localStorage.getItem(STORE) || '[]'); } catch { return []; } };
+  const writeCases = list => { try { localStorage.setItem(STORE, JSON.stringify(list)); return true; } catch { return false; } };
+  const msg = t => { $('caseMsg').textContent = t; };
+  function refreshCases(selectId) {
+    const list = readCases();
+    $('caseSelect').innerHTML = list.length ? list.map(x => '<option value="' + esc(x.id) + '">' + esc(x.label || 'Untitled case') + ' (' + esc(new Date(x.savedAt).toLocaleDateString()) + ')</option>').join('') : '<option value="">No saved cases yet</option>';
+    if (selectId) $('caseSelect').value = selectId;
+  }
+  function wireCases() {
+    $('caseSave').addEventListener('click', () => {
+      const list = readCases(), id = 'c' + Date.now();
+      list.unshift({ id, label: $('caseLabel').value.trim() || 'Untitled case', savedAt: new Date().toISOString(), input: collect() });
+      msg(writeCases(list) ? 'Saved.' : 'Could not save: browser storage is off or full.');
+      refreshCases(id);
+    });
+    $('caseLoad').addEventListener('click', () => {
+      const c = readCases().find(x => x.id === $('caseSelect').value);
+      if (!c) return msg('Pick a saved case first.');
+      apply(c.input); $('caseLabel').value = c.label + ' (copy)';
+      msg('Loaded as a template. Change the patient data, then save as a new case.');
+    });
+    $('caseDelete').addEventListener('click', () => {
+      const id = $('caseSelect').value; if (!id) return;
+      const c = readCases().find(x => x.id === id);
+      if (!c) return;
+      if ($('caseDelete').dataset.armed !== id) { $('caseDelete').dataset.armed = id; $('caseDelete').textContent = 'Tap again to delete'; return; }
+      writeCases(readCases().filter(x => x.id !== id)); delete $('caseDelete').dataset.armed; $('caseDelete').textContent = 'Delete';
+      refreshCases(); msg('Deleted "' + c.label + '".');
+    });
+    $('caseSelect').addEventListener('change', () => { delete $('caseDelete').dataset.armed; $('caseDelete').textContent = 'Delete'; });
+    $('caseNew').addEventListener('click', () => { $('cpForm').reset(); $('caseLabel').value = ''; update(); msg('Form cleared.'); });
+    $('caseExport').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify({ app: 'srna-care-plan', version: 1, cases: readCases() }, null, 1)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'care-plan-cases.json'; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+    $('caseImport').addEventListener('change', async e => {
+      const file = e.target.files[0]; if (!file) return;
+      try {
+        const j = JSON.parse(await file.text()), incoming = Array.isArray(j) ? j : j.cases;
+        if (!Array.isArray(incoming)) throw Error('no cases in file');
+        const list = readCases(), ids = new Set(list.map(x => x.id));
+        const clean = incoming.filter(x => x && x.input && typeof x.input === 'object' && !ids.has(x.id)).map(x => ({ id: String(x.id || 'c' + Math.random()), label: String(x.label || 'Imported case').slice(0, 60), savedAt: x.savedAt || new Date().toISOString(), input: x.input }));
+        writeCases([...clean, ...list]); refreshCases(); msg('Imported ' + clean.length + ' case' + (clean.length === 1 ? '' : 's') + '.');
+      } catch (err) { msg('Import failed: ' + err.message); }
+      e.target.value = '';
+    });
+  }
+
+  function printAs(cls) {
+    document.body.classList.add(cls);
+    const done = () => { document.body.classList.remove(cls); window.removeEventListener('afterprint', done); };
+    window.addEventListener('afterprint', done);
+    window.print();
+    setTimeout(done, 1500);
+  }
+
+  async function start() {
+    try { await load(); } catch (e) { $('plan').innerHTML = '<p class="cp-flag avoid"><b>ERROR</b>Could not load data: ' + esc(e.message) + '</p>'; return; }
+    buildForm();
+    $('cpForm').addEventListener('input', update);
+    $('cpForm').addEventListener('change', update);
+    $('printOne').addEventListener('click', () => printAs('print-one'));
+    $('printFull').addEventListener('click', () => printAs('print-full'));
+    wireCases(); refreshCases(); update();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true }); else start();
+})();

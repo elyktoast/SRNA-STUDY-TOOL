@@ -1,0 +1,4 @@
+{
+  "note": "Filled in Phase 3. Each drug lists dosing weight per use, dose range, onset, peak, duration, MOA, why it is given, side effects with treatment, reversal, renal and hepatic notes, and sourceIds. No value goes in until it is checked against its FDA label and a core text.",
+  "drugs": []
+}

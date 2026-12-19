@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Care Plan Generator | SRNA Study Tool</title>
+<link rel="stylesheet" href="assets/care-plan.css">
+</head>
+<body>
+<div class="cp-wrap">
+
+<header class="cp-head">
+  <h1>Anesthesia care plan generator</h1>
+  <p class="cp-sub">Enter the patient, surgery and airway exam. The plan builds as you type, in the order you would present it to a preceptor. Adults (18 and over) only in this release.</p>
+  <p class="cp-warn">Educational use only. Verify every dose and plan with your preceptor and current institutional policy. Do not enter names, MRNs, dates of birth or other identifiers.</p>
+</header>
+
+<section class="cp-cases" aria-label="Saved cases">
+  <div class="cp-cases-row">
+    <label for="caseSelect">Saved cases</label>
+    <select id="caseSelect"><option value="">No saved cases yet</option></select>
+    <button type="button" id="caseLoad">Load as template</button>
+    <button type="button" id="caseDelete" class="cp-ghost">Delete</button>
+  </div>
+  <div class="cp-cases-row">
+    <label for="caseLabel">Case label</label>
+    <input id="caseLabel" type="text" maxlength="60" placeholder="e.g., Lap chole, OSA, GLP-1">
+    <button type="button" id="caseSave">Save as new case</button>
+    <button type="button" id="caseNew" class="cp-ghost">Clear form</button>
+  </div>
+  <div class="cp-cases-row cp-small">
+    <button type="button" id="caseExport" class="cp-ghost">Export cases</button>
+    <label class="cp-file">Import cases<input id="caseImport" type="file" accept="application/json,.json"></label>
+    <span id="caseMsg" role="status"></span>
+  </div>
+</section>
+
+<div class="cp-grid">
+<form id="cpForm" class="cp-form" autocomplete="off" onsubmit="return false">
+
+  <details open><summary>Patient</summary>
+    <div class="cp-fields">
+      <label>Age (years)<input id="age" type="number" min="18" max="110" inputmode="numeric"></label>
+      <label>Sex<select id="sex"><option value="">Select</option><option value="female">Female</option><option value="male">Male</option></select></label>
+      <label>Height<span class="cp-unit"><input id="height" type="number" min="0" step="0.1" inputmode="decimal"><select id="heightUnit" aria-label="Height unit"><option value="cm">cm</option><option value="in">in</option></select></span></label>
+      <label>Weight<span class="cp-unit"><input id="weight" type="number" min="0" step="0.1" inputmode="decimal"><select id="weightUnit" aria-label="Weight unit"><option value="kg">kg</option><option value="lb">lb</option></select></span></label>
+    </div>
+  </details>
+
+  <details open><summary>Medical history</summary>
+    <div id="condGroups"></div>
+    <div class="cp-fields"><label>EF (%) if heart failure<input id="ef" type="number" min="5" max="80" inputmode="numeric"></label></div>
+  </details>
+
+  <details><summary>Home medications</summary>
+    <div id="medList" class="cp-chips"></div>
+    <div class="cp-fields cp-glp1" hidden>
+      <label class="cp-check"><input id="glp1Escalation" type="checkbox"> GLP-1: in dose-escalation phase</label>
+      <label class="cp-check"><input id="glp1GiSymptoms" type="checkbox"> GLP-1: nausea, vomiting, bloating or abdominal pain today</label>
+    </div>
+  </details>
+
+  <details open><summary>Airway exam</summary>
+    <div class="cp-fields">
+      <label>Mallampati<select id="mallampati"><option value="">Select</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+      <label>Upper lip bite class<select id="ulbt"><option value="">Select</option><option>1</option><option>2</option><option>3</option></select></label>
+      <label>Thyromental distance (cm)<input id="tmd" type="number" min="0" step="0.5" inputmode="decimal"></label>
+      <label>Mouth opening (cm)<input id="mouth" type="number" min="0" step="0.5" inputmode="decimal"></label>
+      <label>Neck circumference (cm)<input id="neckCirc" type="number" min="0" inputmode="numeric"></label>
+      <label>Neck range of motion<select id="neckRom"><option value="normal">Normal</option><option value="limited">Limited</option></select></label>
+    </div>
+    <div class="cp-chips">
+      <label class="cp-check"><input id="cspine" type="checkbox"> C-spine precautions</label>
+      <label class="cp-check"><input id="beard" type="checkbox"> Beard</label>
+      <label class="cp-check"><input id="edentulous" type="checkbox"> No teeth</label>
+      <label class="cp-check"><input id="priorNeckSurgery" type="checkbox"> Prior neck or airway surgery</label>
+      <label class="cp-check"><input id="radiation" type="checkbox"> Neck radiation</label>
+      <label class="cp-check"><input id="mass" type="checkbox"> Airway or neck mass</label>
+    </div>
+  </details>
+
+  <details open><summary>Surgery</summary>
+    <div class="cp-fields">
+      <label class="cp-wide">Procedure<select id="surgeryId"><option value="">Select</option></select></label>
+      <label class="cp-wide" id="surgeryOtherWrap" hidden>Procedure name<input id="surgeryOther" type="text" maxlength="80"></label>
+      <label>Expected duration (min)<input id="durationMin" type="number" min="0" step="5" inputmode="numeric" placeholder="typical"></label>
+      <label>Laparoscopic<select id="laparoscopic"><option value="">As listed</option><option value="yes">Yes</option><option value="no">No</option></select></label>
+    </div>
+    <div class="cp-chips">
+      <label class="cp-check"><input id="emergency" type="checkbox"> Emergency case</label>
+      <label class="cp-check"><input id="regionalPreferred" type="checkbox"> Regional preferred</label>
+      <label class="cp-check"><input id="postopOpioids" type="checkbox"> Postop opioids expected</label>
+    </div>
+  </details>
+
+  <details><summary>Labs</summary>
+    <div class="cp-fields">
+      <label>Hgb (g/dL)<input id="labHgb" type="number" step="0.1" inputmode="decimal"></label>
+      <label>Transfusion trigger Hgb<input id="hgbTarget" type="number" step="0.1" inputmode="decimal" placeholder="7"></label>
+      <label>K (mEq/L)<input id="labK" type="number" step="0.1" inputmode="decimal"></label>
+      <label>Creatinine (mg/dL)<input id="labCr" type="number" step="0.1" inputmode="decimal"></label>
+      <label>Platelets (K/µL)<input id="labPlt" type="number" inputmode="numeric"></label>
+      <label>INR<input id="labInr" type="number" step="0.1" inputmode="decimal"></label>
+    </div>
+  </details>
+
+  <details><summary>NPO (last intake, 24 h clock)</summary>
+    <div class="cp-fields">
+      <label>Clear liquids<input id="npoClear" type="time"></label>
+      <label>Light meal<input id="npoLight" type="time"></label>
+      <label>Fatty or fried meal<input id="npoFatty" type="time"></label>
+      <label>Planned start<input id="startTime" type="time"></label>
+    </div>
+  </details>
+
+  <details><summary>ASA class override</summary>
+    <div class="cp-fields"><label>Your ASA class<select id="asaOverride"><option value="">Use suggestion</option><option>I</option><option>II</option><option>III</option><option>IV</option><option>V</option></select></label></div>
+  </details>
+</form>
+
+<main class="cp-plan" aria-live="polite">
+  <div class="cp-plan-bar">
+    <h2>Care plan</h2>
+    <div>
+      <button type="button" id="printOne">Print one-pager</button>
+      <button type="button" id="printFull" class="cp-ghost">Print full plan</button>
+    </div>
+  </div>
+  <div id="plan"><p class="cp-empty">Loading…</p></div>
+</main>
+</div>
+
+<footer class="cp-foot">Sources are listed under each item. Items marked <span class="cp-pending">source pending</span> are teaching defaults that still need a citation. <a href="#sources">Source list</a></footer>
+</div>
+
+<script src="assets/care-plan-calc.js"></script>
+<script src="assets/care-plan-engine.js"></script>
+<script src="assets/care-plan.js"></script>
+<script>window.MBU_BOOT={styles:['site-nav.css'],scripts:[{src:'site-nav.js',data:{page:'care-plan'}},'auto-update.js']};</script><script src="../equipment/assets/build-bootstrap.js"></script>
+</body>
+</html>

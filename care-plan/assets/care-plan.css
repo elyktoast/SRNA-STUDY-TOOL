@@ -1,0 +1,85 @@
+:root{--navy:#1a365d;--blue:#2b6cb0;--bg:#edf2f7;--card:#fff;--text:#2d3748;--muted:#5a6878;--border:#cbd5e0;--red:#c53030;--red-bg:#fff5f5;--amber:#b7791f;--amber-bg:#fffaf0;--info:#2b6cb0;--info-bg:#ebf8ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.cp-wrap{max-width:1280px;margin:auto;padding:24px 18px 40px}
+.cp-head h1{margin:0;color:var(--navy);font-size:clamp(26px,4vw,34px);line-height:1.1}
+.cp-sub{margin:8px 0 6px;color:var(--muted);max-width:70ch}
+.cp-warn{margin:0 0 16px;font-size:14px;color:var(--red);font-weight:600}
+button,.cp-file{font:inherit;font-size:15px;font-weight:700;border:0;border-radius:7px;padding:9px 14px;background:var(--navy);color:#fff;cursor:pointer;min-height:40px}
+button:hover{background:var(--blue)}
+.cp-ghost,.cp-file{background:#fff;color:var(--navy);border:1px solid var(--border)}
+.cp-ghost:hover,.cp-file:hover{background:var(--bg)}
+.cp-file input{display:none}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #90cdf4;outline-offset:2px}
+input,select{font:inherit;font-size:16px;padding:7px 9px;border:1px solid var(--border);border-radius:6px;background:#fff;color:var(--text);width:100%}
+.cp-cases{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:16px;display:grid;gap:8px}
+.cp-cases-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cp-cases-row label{font-weight:700;font-size:14px;min-width:96px}
+.cp-cases-row select,.cp-cases-row input[type=text]{flex:1 1 220px;width:auto}
+.cp-small{font-size:14px;color:var(--muted)}
+.cp-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px;align-items:start}
+.cp-form details{background:var(--card);border:1px solid var(--border);border-radius:12px;margin-bottom:12px;padding:0 14px}
+.cp-form summary{font-weight:700;color:var(--navy);padding:12px 0;cursor:pointer}
+.cp-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;padding-bottom:12px}
+.cp-fields label{font-size:14px;font-weight:600;display:grid;gap:4px}
+.cp-wide{grid-column:1/-1}
+.cp-unit{display:flex;gap:6px}.cp-unit select{width:72px;flex:none}
+.cp-group h3{font-size:13px;color:var(--muted);margin:6px 0 6px;font-weight:700}
+.cp-chips{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:12px}
+.cp-check{display:inline-flex;gap:6px;align-items:center;font-size:14px;border:1px solid var(--border);border-radius:999px;padding:6px 11px;background:#fff;cursor:pointer;min-height:36px}
+.cp-check input{width:16px;height:16px;margin:0}
+.cp-check:has(input:checked){background:var(--info-bg);border-color:var(--blue);color:var(--navy);font-weight:600}
+.cp-plan{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 18px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+.cp-plan-bar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;border-bottom:2px solid var(--border);padding-bottom:10px;margin-bottom:12px}
+.cp-plan-bar h2{margin:0;color:var(--navy);font-size:22px}
+.cp-plan-bar div{display:flex;gap:8px;flex-wrap:wrap}
+.cp-empty{color:var(--muted)}
+.cp-summary{font-size:18px;font-weight:700;color:var(--navy);margin:0 0 12px;line-height:1.35}
+.cp-sec{margin:0 0 14px}
+.cp-sec h3{margin:0 0 6px;font-size:15px;color:var(--navy);display:flex;gap:8px;align-items:baseline}
+.cp-sec h3 .n{font-size:12px;color:#fff;background:var(--navy);border-radius:999px;padding:0 7px;line-height:20px}
+.cp-sec ul{margin:0;padding-left:20px}.cp-sec li{margin:3px 0}
+.cp-flag{border-radius:8px;padding:8px 10px;margin:0 0 6px;border-left:5px solid}
+.cp-flag.avoid{background:var(--red-bg);border-color:var(--red)}
+.cp-flag.caution{background:var(--amber-bg);border-color:var(--amber)}
+.cp-flag.consider{background:var(--info-bg);border-color:var(--info)}
+.cp-flag b{font-size:12px;letter-spacing:0;margin-right:6px}
+.cp-flag.avoid b{color:var(--red)}.cp-flag.caution b{color:var(--amber)}.cp-flag.consider b{color:var(--info)}
+.cp-src{font-size:12px;color:var(--muted);white-space:nowrap}
+.cp-src a{color:var(--blue)}
+.cp-pending{font-size:12px;color:var(--amber);font-weight:700;white-space:nowrap}
+.cp-kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:4px 0}
+.cp-kv div{background:var(--bg);border-radius:8px;padding:6px 9px}
+.cp-kv span{display:block;font-size:12px;color:var(--muted)}
+.cp-kv strong{font-size:17px;color:var(--navy)}
+.cp-plan details{border-top:1px solid var(--border);padding-top:8px;margin-top:10px}
+.cp-plan details summary{font-weight:700;color:var(--navy);cursor:pointer}
+.cp-sources li{font-size:13px}
+.cp-foot{margin-top:18px;font-size:13px;color:var(--muted)}
+#caseMsg{font-weight:600;color:var(--navy)}
+.cp-onepager{display:none}
+@media (max-width:900px){.cp-grid{grid-template-columns:minmax(0,1fr)}.cp-plan{position:static;max-height:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+@media print{
+  @page{margin:0.4in}
+  body{background:#fff;font-size:10pt}
+  .mbu-global-nav,.cp-cases,.cp-form,.cp-plan-bar,.cp-foot,.cp-head .cp-sub,#srna-legal-gate{display:none!important}
+  .cp-wrap{padding:0;max-width:none}
+  .cp-head h1{font-size:15pt}
+  .cp-warn{font-size:8.5pt;margin-bottom:6px}
+  .cp-grid{display:block}
+  .cp-plan{border:0;padding:0;position:static;max-height:none;overflow:visible}
+  .cp-plan details{display:block}
+  .cp-plan details>*{display:block}
+  .cp-sec{break-inside:avoid}
+  a{color:inherit;text-decoration:none}
+  body.print-one #plan{display:none}
+  body.print-one .cp-onepager{display:block;font-size:8.6pt;line-height:1.3}
+  .cp-onepager h2{font-size:11pt;margin:0 0 4px}
+  .cp-onepager .cols{columns:2;column-gap:0.3in}
+  .cp-onepager section{break-inside:avoid;margin:0 0 5px}
+  .cp-onepager h3{font-size:9pt;margin:0 0 1px;color:#000;text-transform:none}
+  .cp-onepager ul{margin:0;padding-left:13px}
+  .cp-onepager .flag{font-weight:700}
+}

@@ -1,0 +1,20 @@
+{
+  "note": "Home medication classes. 'guidance' is shown only when it has a source; entries with guidance null get one in Phase 4.",
+  "medClasses": [
+    {"id":"glp1","label":"GLP-1 agonist (semaglutide, tirzepatide, etc.)","guidance":"Most patients can continue. Higher risk of retained gastric contents: dose-escalation phase, GI symptoms on the day of surgery. Higher-risk patients: liquid diet for 24 h before, and treat as an aspiration risk. Gastric ultrasound can help when unsure.","sourceIds":["glp1-multisociety"]},
+    {"id":"sglt2","label":"SGLT2 inhibitor (-gliflozin)","guidance":"Stop canagliflozin, dapagliflozin and empagliflozin at least 3 days before scheduled surgery; ertugliflozin at least 4 days. Risk if continued: euglycemic ketoacidosis.","sourceIds":["fda-sglt2"]},
+    {"id":"doac","label":"DOAC (apixaban, rivaroxaban, dabigatran, edoxaban)","guidance":"Usually held before surgery; bridging with heparin is generally not advised because of bleeding risk. Before any neuraxial or deep block, check hold times in ASRA fifth edition.","sourceIds":["aha-acc-periop","asra-anticoag"]},
+    {"id":"warfarin","label":"Warfarin","guidance":"Usually held before surgery; most patients do not need heparin bridging. Check INR. Before neuraxial, follow ASRA fifth edition.","sourceIds":["aha-acc-periop","asra-anticoag"]},
+    {"id":"antiplatelet","label":"Antiplatelet (aspirin, clopidogrel, ticagrelor, prasugrel)","guidance":"Before neuraxial or deep blocks, check P2Y12 inhibitor hold times in ASRA fifth edition. Recent stents: hold decisions go to the cardiology team.","sourceIds":["asra-anticoag","aha-acc-periop"]},
+    {"id":"beta_blocker","label":"Beta blocker","guidance":"Continue in patients already taking it.","sourceIds":["aha-acc-periop"]},
+    {"id":"acei_arb","label":"ACE inhibitor or ARB","guidance":null,"sourceIds":[]},
+    {"id":"insulin_med","label":"Insulin","guidance":null,"sourceIds":[]},
+    {"id":"clonidine","label":"Clonidine","guidance":null,"sourceIds":[]},
+    {"id":"maoi","label":"MAOI","guidance":null,"sourceIds":[]},
+    {"id":"ssri","label":"SSRI or SNRI","guidance":null,"sourceIds":[]},
+    {"id":"chronic_opioid","label":"Chronic opioids","guidance":null,"sourceIds":[]},
+    {"id":"buprenorphine","label":"Buprenorphine","guidance":null,"sourceIds":[]},
+    {"id":"hormonal_contraception","label":"Hormonal contraception","guidance":null,"sourceIds":[]},
+    {"id":"herbals","label":"Herbal supplements","guidance":null,"sourceIds":[]}
+  ]
+}

@@ -5,7 +5,7 @@
     "validate": "node scripts/validate-repo.mjs",
     "test:e2e": "playwright test",
     "test:perf": "node scripts/performance-budget.mjs",
-    "quality": "npm run validate && npm run test:content && npm run test:revisions && npm run test:semantic && npm run test:perf",
+    "quality": "npm run validate && npm run test:content && npm run test:revisions && npm run test:semantic && npm run test:perf && npm run test:care-plan",
     "test:content": "node scripts/content-integrity.mjs",
     "test:revisions": "node scripts/test-content-revisions.mjs",
     "test:semantic": "node scripts/semantic-content-audit.mjs",
@@ -19,7 +19,8 @@
     "review:all": "node scripts/all-course-question-quality.mjs",
     "review:all:write": "node scripts/all-course-question-quality.mjs --write",
     "test:quality-report": "node scripts/test-all-course-question-quality.mjs",
-    "test:inventory": "node --test scripts/test-audit-canonical-semantic-inventory.mjs && node scripts/audit-canonical-semantic-inventory.mjs"
+    "test:inventory": "node --test scripts/test-audit-canonical-semantic-inventory.mjs && node scripts/audit-canonical-semantic-inventory.mjs",
+    "test:care-plan": "node scripts/test-care-plan.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.55.0"
