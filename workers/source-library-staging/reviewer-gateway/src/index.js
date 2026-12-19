@@ -35,7 +35,8 @@ const PROJECT = 'https://xqyasyambwdyhsjkftqu.supabase.co';
 const paths = new Set(['/review/manifest', '/review/page.png', '/review/acknowledge', '/review/approve', '/generation/preflight', '/generation/lecture-plan', '/generation/lecture-file-plan', '/generation/blueprint-plan', '/generation/screen-external', '/generation/one', '/generation/provider-check', '/generation/index-readiness', '/generation/checkpoint-readiness', '/generation/textbooks']);
 const draftPath = /^\/generation\/drafts(?:\/[0-9a-fA-F-]{36}(?:\/review|\/revalidate|\/revisions|\/complete-options)?)?$/;
 const common = {'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','X-Review-Approval-Enabled':'false'};
-function respond(status,origin,body=''){
+function respond(status,origin,body=''){return baseRespond(status,origin,body);}
+function baseRespond(status,origin,body=''){
  const headers={...common,'Content-Type':'application/json'};
  if(origin===ORIGIN){headers['Access-Control-Allow-Origin']=ORIGIN;headers.Vary='Origin';}
  return new Response(status===204?null:body,{status,headers});
@@ -97,6 +98,9 @@ function relayFailure(error,provider,step){
  return respond(503,null,JSON.stringify({error:timeout?'relay_timeout':'relay_network',category}));
 }
 async function relayGroq(request,env){
+ // Every refusal names its fixed error code in the log (no payload text), so a
+ // provider change that trips a check is visible without reading the request.
+ const respond=(status,origin,body='')=>{if(status>=400)console.error('staging_relay_refused',status,String(body).slice(0,160));return baseRespond(status,origin,body);};
  if(env.STAGING_ONLY!=='true'||env.AI_GENERATION_OPT_IN!=='true'||!env.AI_PROVIDER_API_KEY||!env.STAGING_RECEIPT_SIGNING_SECRET)return respond(503,null,'{"error":"relay_disabled"}');
  if(request.method!=='POST'||request.headers.get('Content-Type')!=='application/json')return respond(405,null,'{"error":"method_not_allowed"}');
  const length=Number(request.headers.get('Content-Length')||0);
