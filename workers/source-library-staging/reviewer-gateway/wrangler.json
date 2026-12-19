@@ -15,7 +15,9 @@
     "AI_EDITORIAL_REVIEWER_MODEL": "qwen/qwen3.8-27b",
     "AI_OPTION_REVIEW_OPT_IN": "true",
     "AI_EXPLANATION_REVIEW_OPT_IN": "true",
-    "AI_AUTHORING_PROVIDER": "cloudflare",
+    "AI_AUTHORING_PROVIDER": "gemini",
+    "AI_FREE_ONLY": "true",
+    "AI_GEMINI_FALLBACK_MODEL": "gemini-3.7-flash",
     "STAGING_ACKNOWLEDGMENT_ENABLED": "true",
     "STAGING_PAGE_APPROVAL_ENABLED": "true",
     "AI_EMBEDDING_RELAY_OPT_IN": "true",
@@ -26,15 +28,15 @@
     "AI_REVIEWER_CALIBRATION_OPT_IN": "true",
     "AI_REVIEWER_CALIBRATION_MODEL": "openai/gpt-oss-120b",
     "AI_MC_BATCH_ENABLED": "true",
-    "AI_REVIEWER_RATE_LIMIT_FALLBACK": "true",
-    "AI_EDITORIAL_PROVIDER": "cloudflare",
+    "AI_REVIEWER_RATE_LIMIT_FALLBACK": "false",
+    "AI_EDITORIAL_PROVIDER": "groq",
     "AI_WEAK_SOLVER_OPT_IN": "true",
     "AI_WEAK_SOLVER_MODEL": "openai/gpt-oss-20b",
     "AI_AUDIT_OPT_IN": "true",
     "AI_CROSS_BOOK_OPT_IN": "true",
     "AI_REPEAT_REVIEW_OPT_IN": "true",
     "AI_CONFIRM_FLAGS_OPT_IN": "true",
-    "AI_AUDITOR_MODEL": "deepseek-ai/deepseek-v4.1-flash-1017"
+    "AI_AUDITOR_MODEL": "qwen/qwen3.8-27b"
   },
   "containers": [
     {

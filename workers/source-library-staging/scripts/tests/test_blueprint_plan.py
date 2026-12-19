@@ -43,3 +43,19 @@ class BankCoverageOrderTests(unittest.TestCase):
         ordered = [j["objective"] for j in blueprint_jobs("NCE", 4, domain="II", section="C", bank_counts=counts)]
         self.assertFalse(set(plain[:2]) & set(ordered[:2]))
         self.assertEqual(len(ordered), 4)
+
+
+class FillTargetTests(unittest.TestCase):
+    def test_fill_skips_full_domains_and_favors_the_furthest_behind(self):
+        import random, collections
+        from blueprint_plan import fill_jobs
+        jobs = fill_jobs("NCE", 20, {"I": 300, "II": 290, "III": 100, "IV": 0}, {}, 300, rng=random.Random(3))
+        by = collections.Counter(j["domain"] for j in jobs)
+        self.assertEqual(len(jobs), 20)
+        self.assertNotIn("I", by)
+        self.assertLessEqual(by.get("II", 0), 10)
+        self.assertGreater(by["IV"], by.get("II", 0))
+
+    def test_fill_returns_nothing_at_target(self):
+        from blueprint_plan import fill_jobs
+        self.assertEqual(fill_jobs("NCE", 20, {d: 300 for d in ("I", "II", "III", "IV")}, {}, 300), [])

@@ -254,7 +254,7 @@ def create_app(*, conn_factory, resolve_admin, environment, semantic_lookup_fact
                     raise ValueError("Invalid blueprint request length")
                 data = json.loads(environ["wsgi.input"].read(length))
                 if (not isinstance(data, dict) or not {"mode", "count"} <= data.keys()
-                        or not data.keys() <= {"mode", "count", "domain", "section", "textbook_id"}):
+                        or not data.keys() <= {"mode", "count", "domain", "section", "textbook_id", "target_per_domain"}):
                     raise ValueError("Invalid blueprint request")
                 book = data.get("textbook_id", "all")
                 if not isinstance(book, str) or not 1 <= len(book) <= 200:
@@ -271,8 +271,19 @@ def create_app(*, conn_factory, resolve_admin, environment, semantic_lookup_fact
                             bank_counts = {code: n for code, n in cur.fetchall()}
                 except Exception:
                     bank_counts = {}
-                jobs = blueprint_jobs(data["mode"], data["count"], domain=data.get("domain"),
-                                      section=data.get("section"), textbook_id=book, bank_counts=bank_counts)
+                target = data.get("target_per_domain")
+                if target is not None:
+                    if type(target) is not int or not 1 <= target <= 10000 or data.get("domain") or data.get("section"):
+                        raise ValueError("Invalid fill target")
+                    domain_counts = {}
+                    for code, n in bank_counts.items():
+                        roman = str(code).split(".")[0]
+                        domain_counts[roman] = domain_counts.get(roman, 0) + n
+                    from blueprint_plan import fill_jobs
+                    jobs = fill_jobs(data["mode"], data["count"], domain_counts, bank_counts, target, textbook_id=book)
+                else:
+                    jobs = blueprint_jobs(data["mode"], data["count"], domain=data.get("domain"),
+                                          section=data.get("section"), textbook_id=book, bank_counts=bank_counts)
                 return respond("200 OK", {"requested": data["count"], "count": len(jobs),
                                           "jobs": [{"path": "/generation/preflight", "body": job} for job in jobs],
                                           "auto_generate": False, "auto_publish": False,

@@ -155,17 +155,25 @@ async function relayGroq(request,env){
  let activeProvider='unknown';let activeModel='none';let providerStatus=0;
  try{
   const hybrid=env.AI_HYBRID_ENABLED==='true';
-  if(env.AI_AUTHORING_PROVIDER!==undefined&&!['groq','cloudflare'].includes(env.AI_AUTHORING_PROVIDER))return respond(503,null,'{"error":"relay_disabled"}');
+  if(env.AI_AUTHORING_PROVIDER!==undefined&&!['groq','cloudflare','gemini'].includes(env.AI_AUTHORING_PROVIDER))return respond(503,null,'{"error":"relay_disabled"}');
+  // Free-only mode (Kyle, Dec 18): no paid Workers AI model call is ever made.
+  // Writing goes to Gemini's free tier, every review to Groq's free tier; a
+  // daily limit ends the day's batch instead of falling back to a paid model.
+  const freeOnly=env.AI_FREE_ONLY==='true';
   const authoring=['retrieval_plan','concept_card','item_draft','rationale','rewrite'].includes(step.step);
   const cloudflareAuthoring=env.AI_AUTHORING_PROVIDER==='cloudflare'&&authoring;
+  const geminiAuthoring=env.AI_AUTHORING_PROVIDER==='gemini'&&authoring;
+  if(freeOnly&&cloudflareAuthoring)return respond(503,null,'{"error":"paid_provider_blocked"}');
+  if(geminiAuthoring&&(!env.AI_GEMINI_API_KEY||!/^gemini-[a-zA-Z0-9.-]+$/.test(env.AI_GENERATOR_MODEL||'')))return respond(503,null,'{"error":"relay_disabled"}');
   if(cloudflareAuthoring&&env.AI_CLOUDFLARE_MODEL!=='@cf/'+env.AI_GENERATOR_MODEL)return respond(503,null,'{"error":"relay_disabled"}');
-  let provider=cloudflareAuthoring||(env.AI_AUTHORING_PROVIDER===undefined&&hybrid&&step.step==='concept_card')?'cloudflare':'groq';
-  activeProvider=provider;activeModel=provider==='cloudflare'?env.AI_CLOUDFLARE_MODEL||'none':provider==='groq'?payload.model:'none';
+  let provider=geminiAuthoring?'gemini-openai':cloudflareAuthoring||(env.AI_AUTHORING_PROVIDER===undefined&&hybrid&&step.step==='concept_card')?'cloudflare':'groq';
+  if(freeOnly&&provider==='cloudflare')return respond(503,null,'{"error":"paid_provider_blocked"}');
+  activeProvider=provider;activeModel=provider==='cloudflare'?env.AI_CLOUDFLARE_MODEL||'none':['groq','gemini-openai'].includes(provider)?payload.model:'none';
   if(provider==='gemini'&&(!env.AI_GEMINI_API_KEY||!/^gemini-[a-zA-Z0-9.-]+$/.test(env.AI_GEMINI_MODEL||'')))return respond(503,null,'{"error":"relay_disabled"}');
   if(provider==='cloudflare'&&(!env.AI_CLOUDFLARE_ACCOUNT_ID||!env.AI_CLOUDFLARE_API_TOKEN||!/^@[a-zA-Z0-9/_.-]+$/.test(env.AI_CLOUDFLARE_MODEL||'')))return respond(503,null,'{"error":"relay_disabled"}');
   const input=payload.messages[0].content+'\n'+payload.messages[1].content;
-  const target=provider==='gemini'?'https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(env.AI_GEMINI_MODEL)+':generateContent':provider==='cloudflare'?'https://api.cloudflare.com/client/v4/accounts/'+encodeURIComponent(env.AI_CLOUDFLARE_ACCOUNT_ID)+'/ai/run/'+env.AI_CLOUDFLARE_MODEL:'https://api.groq.com/openai/v1/chat/completions';
-  const providerHeaders=provider==='gemini'?{'x-goog-api-key':env.AI_GEMINI_API_KEY,'Content-Type':'application/json'}:provider==='cloudflare'?{Authorization:'Bearer '+env.AI_CLOUDFLARE_API_TOKEN,'Content-Type':'application/json'}:{Authorization:'Bearer '+env.AI_PROVIDER_API_KEY,'Content-Type':'application/json'};
+  const target=provider==='gemini'?'https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(env.AI_GEMINI_MODEL)+':generateContent':provider==='cloudflare'?'https://api.cloudflare.com/client/v4/accounts/'+encodeURIComponent(env.AI_CLOUDFLARE_ACCOUNT_ID)+'/ai/run/'+env.AI_CLOUDFLARE_MODEL:provider==='gemini-openai'?'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions':'https://api.groq.com/openai/v1/chat/completions';
+  const providerHeaders=provider==='gemini'?{'x-goog-api-key':env.AI_GEMINI_API_KEY,'Content-Type':'application/json'}:provider==='cloudflare'?{Authorization:'Bearer '+env.AI_CLOUDFLARE_API_TOKEN,'Content-Type':'application/json'}:provider==='gemini-openai'?{Authorization:'Bearer '+env.AI_GEMINI_API_KEY,'Content-Type':'application/json'}:{Authorization:'Bearer '+env.AI_PROVIDER_API_KEY,'Content-Type':'application/json'};
   // Qwen's default thinking consumes the same completion budget as the JSON.
   // Keep the original roles and reserve the bounded budget for the step result.
   // Deterministic evidence checks and independent review still run downstream.
@@ -176,7 +184,7 @@ async function relayGroq(request,env){
   // Structured-output authoring models on Workers AI. Both take the plain
   // OpenAI json_schema response format and low reasoning effort.
   const cloudflareGlm=cloudflareAuthoring&&['zai-org/glm-5.3','deepseek-ai/deepseek-v4.1-flash-1017'].includes(payload.model);
-  const schemaOss=groqOss||cloudflareOss||cloudflareGlm;
+  const schemaOss=groqOss||cloudflareOss||cloudflareGlm||geminiAuthoring;
   // Constrain the existing six-field planning object; this does not grade facts.
   const conceptFormat=schemaOss&&payload.model===env.AI_GENERATOR_MODEL&&step.step==='concept_card'
    ?{type:'json_schema',json_schema:{name:'srna_concept_card_v2',strict:true,schema:{type:'object',
@@ -290,7 +298,7 @@ async function relayGroq(request,env){
     schema:{type:'object',properties:{judgments:{type:'object',properties,required:fields.map(f=>f.id),additionalProperties:false}},
      required:['judgments'],additionalProperties:false}}};
   }
-  const groqBody=groqOss||groqQwen?JSON.stringify({...payload,response_format:reviewFormat,...(groqOss?{reasoning_effort:(payload.model===env.AI_GENERATOR_MODEL&&['concept_card','item_draft','rationale','rewrite'].includes(step.step))||step.step==='blind_review'?'medium':'low'}:{}),...(groqQwen&&step.step==='options_only_review'?{reasoning_effort:'none',reasoning_format:'hidden'}:{})}):(tagged?JSON.stringify(payload):bytes);
+  const groqBody=geminiAuthoring?JSON.stringify({...payload,response_format:reviewFormat,reasoning_effort:['concept_card','item_draft','rationale','rewrite'].includes(step.step)?'medium':'low'}):groqOss||groqQwen?JSON.stringify({...payload,response_format:reviewFormat,...(groqOss?{reasoning_effort:(payload.model===env.AI_GENERATOR_MODEL&&['concept_card','item_draft','rationale','rewrite'].includes(step.step))||step.step==='blind_review'?'medium':'low'}:{}),...(groqQwen&&step.step==='options_only_review'?{reasoning_effort:'none',reasoning_format:'hidden'}:{})}):(tagged?JSON.stringify(payload):bytes);
   const cloudflareFormat=step.step==='retrieval_plan'?reviewFormat:cloudflareGlm?rationaleFormat:cloudflareAuthoring&&rationaleFormat.type==='json_schema'?{type:'json_schema',json_schema:rationaleFormat.json_schema.schema}:{type:'json_object'};
   const providerBody=provider==='gemini'?JSON.stringify({contents:[{parts:[{text:input}]}],generationConfig:{temperature:0.2,maxOutputTokens:payload.max_tokens,responseMimeType:'application/json',thinkingConfig:{thinkingBudget:0}}}):provider==='cloudflare'?JSON.stringify({messages:payload.messages,max_tokens:payload.max_tokens,temperature:0.2,...((qwenJson||cloudflareAuthoring)?{response_format:cloudflareFormat}:{}),...(cloudflareOss?{reasoning_effort:'medium'}:cloudflareGlm?{reasoning_effort:payload.model.startsWith('deepseek-ai/')?'none':'low'}:{}),...(qwenJson?{chat_template_kwargs:{enable_thinking:false}}:{})}):groqBody;
   // The same reviewer model on Workers AI answers when Groq rejects a request
@@ -299,7 +307,7 @@ async function relayGroq(request,env){
    &&editorialFallbackModels.has(payload.model);
   const useReviewerFallback=provider==='groq'&&!candidateCalibration
    &&((payload.model===fallbackReviewer&&fallbackReviewSteps.has(step.step))||editorialFallback)
-   &&env.AI_REVIEWER_RATE_LIMIT_FALLBACK==='true'
+   &&env.AI_REVIEWER_RATE_LIMIT_FALLBACK==='true'&&!freeOnly
    &&env.AI_CLOUDFLARE_ACCOUNT_ID&&env.AI_CLOUDFLARE_API_TOKEN;
   const cooldowns=reviewerCooldowns.get(env)||new Map();
   const fallbackRequest=()=>{
@@ -323,13 +331,13 @@ async function relayGroq(request,env){
   // Groq lists Qwen 3.8 as a preview model. With AI_EDITORIAL_PROVIDER set to
   // cloudflare, editorial review goes to the same model on Workers AI first.
   const editorialOnCloudflare=editorialFallback&&provider==='groq'&&!candidateCalibration
-   &&env.AI_EDITORIAL_PROVIDER==='cloudflare'&&env.AI_CLOUDFLARE_ACCOUNT_ID&&env.AI_CLOUDFLARE_API_TOKEN;
+   &&env.AI_EDITORIAL_PROVIDER==='cloudflare'&&!freeOnly&&env.AI_CLOUDFLARE_ACCOUNT_ID&&env.AI_CLOUDFLARE_API_TOKEN;
   // Goals step 7: the independent auditor runs on Workers AI (a different
   // company's model from the writer and every reviewer).
   // The cross-book check runs there too: on Groq it shared the reviewer's rate
   // limit and most first-run checks ended PROVIDER_RATE_LIMIT.
   // A cross-book retry after a Workers AI failure asks for Groq instead.
-  const auditOnCloudflare=(step.step==='audit_review'||(['corroboration_review','repeat_review'].includes(step.step)&&step.fallback!==true))&&env.AI_CLOUDFLARE_ACCOUNT_ID&&env.AI_CLOUDFLARE_API_TOKEN;
+  const auditOnCloudflare=(step.step==='audit_review'||(['corroboration_review','repeat_review'].includes(step.step)&&step.fallback!==true))&&!freeOnly&&env.AI_CLOUDFLARE_ACCOUNT_ID&&env.AI_CLOUDFLARE_API_TOKEN;
   if(auditOnCloudflare){
    provider='cloudflare-review';
    activeProvider='cloudflare';activeModel='@cf/'+payload.model;
@@ -362,6 +370,13 @@ async function relayGroq(request,env){
    }
   }else{
    upstream=await fetch(target,{method:'POST',headers:providerHeaders,body:providerBody,redirect:'manual',signal:controller.signal});
+   const geminiAlternate=env.AI_GEMINI_FALLBACK_MODEL;
+   if(provider==='gemini-openai'&&upstream.status===429&&/^gemini-[a-zA-Z0-9.-]+$/.test(geminiAlternate||'')&&geminiAlternate!==payload.model){
+    // Free-tier limits are per model: a writer call the main Flash model
+    // refuses goes once to the alternate Flash model, never to a paid one.
+    await upstream.body?.cancel();activeModel=geminiAlternate;
+    upstream=await fetch(target,{method:'POST',headers:providerHeaders,body:JSON.stringify({...JSON.parse(providerBody),model:geminiAlternate}),redirect:'manual',signal:controller.signal});
+   }
    if(useReviewerFallback&&upstream.status===429){
     // A definite rejection produced no judgment. Do not replay a timeout,
     // malformed response, or any completed provider call.
@@ -390,7 +405,7 @@ async function relayGroq(request,env){
    if(rule==='PROVIDER_REQUEST_REJECTED')console.error('staging_request_rejected',JSON.stringify({provider,step:step.step,model:activeModel,...requestDiagnostic}));
    return respond(502,null,JSON.stringify({error:'provider_failed',rule,provider_status:providerStatus,...requestDiagnostic,...rateLimit,...(rule==='PROVIDER_RATE_LIMIT'&&seconds!==null?{retry_after_seconds:seconds}:{})}))}
   const result=await upstream.arrayBuffer();if(result.byteLength>262144)return respond(502,null,'{"error":"provider_response_too_large"}');
-  if(provider==='groq'||provider==='cloudflare-review'){
+  if(provider==='groq'||provider==='gemini-openai'||provider==='cloudflare-review'){
    let parsed;try{parsed=JSON.parse(new TextDecoder().decode(result))}catch{return respond(502,null,'{"error":"provider_failed","rule":"PROVIDER_UPSTREAM","reason":"provider_invalid_json"}')}
    recordUsage(parsed?.usage);
    const choice=parsed?.choices?.[0];

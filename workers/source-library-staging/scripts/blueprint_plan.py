@@ -74,3 +74,31 @@ def blueprint_jobs(mode, count, *, domain=None, section=None, textbook_id="all",
             if queue:
                 ordered.append(queue.pop(0))
     return ordered
+
+
+def fill_jobs(mode, count, domain_counts, objective_counts, target, *, rng=None, textbook_id="all"):
+    """Jobs for domains still under target approved questions.
+
+    Each job's domain is drawn at random, weighted by how far the domain is
+    behind target; within a domain, least-covered objectives come first.
+    Returns [] when every domain has reached target.
+    """
+    import random
+    rng = rng or random.Random()
+    if mode not in BLUEPRINTS:
+        raise ValueError("Mode must be NCE or SEE")
+    deficits = {ROMAN[name]: max(0, target - domain_counts.get(ROMAN[name], 0)) for name in SECTIONS}
+    deficits = {d: n for d, n in deficits.items() if n > 0}
+    if not deficits:
+        return []
+    shares = {d: 0 for d in deficits}
+    for _ in range(count):
+        live = [d for d in deficits if shares[d] < deficits[d]] or list(deficits)
+        pick = rng.choices(live, weights=[deficits[d] - shares[d] or 1 for d in live])[0]
+        shares[pick] += 1
+    jobs = []
+    for roman, n in shares.items():
+        if n:
+            jobs += blueprint_jobs(mode, n, domain=roman, textbook_id=textbook_id, bank_counts=objective_counts)
+    rng.shuffle(jobs)
+    return jobs

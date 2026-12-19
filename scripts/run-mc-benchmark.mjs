@@ -19,7 +19,10 @@ const domain=process.env.SRNA_BENCH_DOMAIN||undefined;
 const jobsFile=process.env.SRNA_BENCH_JOBS_FILE||'';
 const waitMinutes=Number(process.env.SRNA_BENCH_WAIT_MINUTES||'280');
 assert.ok(['start','status','cancel'].includes(action),'Action is start, status or cancel');
-assert.ok([25,50,100].includes(count),'Count is 25, 50 or 100');
+assert.ok([20,25,50,100].includes(count),'Count is 20, 25, 50 or 100');
+// Daily fill (Kyle, Dec 18): domains still under this many approved questions,
+// picked at random weighted by how far each is behind.
+const target=Number(process.env.SRNA_BENCH_TARGET||'0');
 const key=process.env.STAGING_SUPABASE_ANON_KEY;assert.ok(key,'Staging anon key required');
 // Staging sessions last about an hour; sign in again when the gateway says 403.
 const signIn=async()=>{
@@ -42,7 +45,8 @@ if(action==='start'){
  // A lecture jobs file holds derived topic names and NCE objectives only, never lecture text.
  const planned=jobsFile
   ? JSON.parse(readFileSync(jobsFile,'utf8')).jobs.slice(0,count).map(({topic,mode,domain,section,objective,format,importance})=>({body:{topic,mode,domain,section,objective,format},weight:['bold','highlighted'].includes(importance)?2:1}))
-  : (await post('/generation/blueprint-plan',{mode,count,...(domain?{domain}:{})})).jobs;
+  : (await post('/generation/blueprint-plan',{mode,count,...(domain?{domain}:{}),...(target?{target_per_domain:target}:{})})).jobs;
+ if(target&&!planned.length){console.log('Every domain has at least',target,'approved questions; nothing to start.');process.exit(0);}
  assert.ok(planned.length>0,'No jobs planned');
  // Every indexed book is in scope. The primary book must hold evidence for the
  // topic, so try books in order (equipment items lead with Ehrenwerth) with the

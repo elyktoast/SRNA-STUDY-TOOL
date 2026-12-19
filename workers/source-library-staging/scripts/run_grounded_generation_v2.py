@@ -180,7 +180,7 @@ def execute(conn, args, environ=None, *, semantic_lookup=None, prior_topic_stems
     quality_requested = blind_requested and explanation_requested and args.format in ("MC", "MS")
     editorial_model = env.get("AI_EDITORIAL_REVIEWER_MODEL", "").strip()
     authoring_provider = env.get("AI_AUTHORING_PROVIDER", "groq")
-    if authoring_provider not in ("groq", "cloudflare"):
+    if authoring_provider not in ("groq", "cloudflare", "gemini"):
         raise ValueError("Invalid provider delivery configuration")
     delivery_model = env.get("AI_CLOUDFLARE_MODEL", "") if authoring_provider == "cloudflare" else generator_id
     if authoring_provider == "cloudflare" and delivery_model != "@cf/" + generator_id:

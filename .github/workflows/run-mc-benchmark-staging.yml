@@ -55,6 +55,7 @@ jobs:
               *"[mc-benchmark-pns-25]"*) export SRNA_BENCH_ACTION=start SRNA_BENCH_COUNT=25 SRNA_BENCH_JOBS_FILE=workers/source-library-staging/benchmarks/pns-lecture-jobs.json;;
               *"[mc-benchmark-ekg-50]"*) export SRNA_BENCH_ACTION=start SRNA_BENCH_COUNT=50 SRNA_BENCH_JOBS_FILE=workers/source-library-staging/benchmarks/ekg-lecture-jobs.json;;
               *"[mc-benchmark-ekg]"*) export SRNA_BENCH_ACTION=start SRNA_BENCH_COUNT=25 SRNA_BENCH_JOBS_FILE=workers/source-library-staging/benchmarks/ekg-lecture-jobs.json;;
+              *"[mc-benchmark-fill-20]"*) export SRNA_BENCH_ACTION=start SRNA_BENCH_COUNT=20 SRNA_BENCH_TARGET=300;;
               *"[mc-benchmark-100]"*) export SRNA_BENCH_ACTION=start SRNA_BENCH_COUNT=100;;
               *"[mc-benchmark-50]"*) export SRNA_BENCH_ACTION=start SRNA_BENCH_COUNT=50;;
               *) export SRNA_BENCH_ACTION=start SRNA_BENCH_COUNT=25;;

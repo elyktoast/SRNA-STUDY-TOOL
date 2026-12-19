@@ -199,7 +199,7 @@ export function coverage(batch) {
 }
 
 export function prepare(data) {
- if (!uuid.test(data.id) || ![25,50,100].includes(data.count) || data.confirm !== true ||
+ if (!uuid.test(data.id) || ![20,25,50,100].includes(data.count) || data.confirm !== true ||
      (data.goal !== undefined && data.goal !== 'accepted') ||
      !Array.isArray(data.jobs) || !data.jobs.length || data.jobs.length > data.count) return null;
  if (data.jobs.some(job => !job || Object.keys(job).some(key => !fields.has(key)) ||
