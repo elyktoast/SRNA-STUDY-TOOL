@@ -37,7 +37,8 @@
     "AI_REPEAT_REVIEW_OPT_IN": "true",
     "AI_CONFIRM_FLAGS_OPT_IN": "true",
     "AI_AUDITOR_MODEL": "llama-3.3-70b-versatile",
-    "AI_OPTIONS_ONLY_MODEL": "qwen/qwen3.8-27b"
+    "AI_OPTIONS_ONLY_MODEL": "qwen/qwen3.8-27b",
+    "AI_STEP_ROUTES": "{\"explanation_review\":[\"mistral:mistral-medium-latest\",\"github:openai/gpt-4.1\",\"default\"],\"option_review\":[\"mistral:mistral-medium-latest\",\"github:openai/gpt-4.1\",\"default\"],\"corroboration_review\":[\"mistral:mistral-small-latest\",\"default\"],\"repeat_review\":[\"mistral:mistral-small-latest\",\"default\"],\"blind_review\":[\"default\",\"github:openai/gpt-4.1\",\"openrouter:openai/gpt-oss-120b:free\"],\"options_only_review\":[\"default\",\"mistral:mistral-small-latest\"],\"editorial_review\":[\"default\",\"mistral:mistral-small-latest\"],\"weak_solve\":[\"default\",\"openrouter:openai/gpt-oss-20b:free\"],\"audit_review\":[\"default\",\"openrouter:meta-llama/llama-3.3-70b-instruct:free\"]}"
   },
   "containers": [
     {
