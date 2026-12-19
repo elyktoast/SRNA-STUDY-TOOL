@@ -302,7 +302,22 @@ async function relayGroq(request,env){
     schema:{type:'object',properties:{judgments:{type:'object',properties,required:fields.map(f=>f.id),additionalProperties:false}},
      required:['judgments'],additionalProperties:false}}};
   }
-  const groqBody=geminiAuthoring?JSON.stringify({...payload,response_format:reviewFormat,reasoning_effort:['concept_card','item_draft','rationale','rewrite'].includes(step.step)?'medium':'low'}):groqOss||groqQwen?JSON.stringify({...payload,response_format:reviewFormat,...(groqOss?{reasoning_effort:(payload.model===env.AI_GENERATOR_MODEL&&['concept_card','item_draft','rationale','rewrite'].includes(step.step))||step.step==='blind_review'?'medium':'low'}:{}),...(groqQwen&&step.step==='options_only_review'?{reasoning_effort:'none',reasoning_format:'hidden'}:{})}):(tagged?JSON.stringify(payload):bytes);
+  // Gemini's OpenAI-compatible structured output takes a subset of JSON Schema:
+  // drop length and count bounds, additionalProperties and strict, and turn
+  // ['x','null'] unions into nullable. The backend still validates every field.
+  const geminiSchema=node=>{
+   if(Array.isArray(node))return node.map(geminiSchema);
+   if(!node||typeof node!=='object')return node;
+   const out={};
+   for(const [key,value] of Object.entries(node)){
+    if(['additionalProperties','minLength','maxLength','minItems','maxItems','strict'].includes(key))continue;
+    if(key==='type'&&Array.isArray(value)){const kinds=value.filter(v=>v!=='null');out.type=kinds[0];if(kinds.length<value.length)out.nullable=true;continue;}
+    out[key]=['properties','items','json_schema','schema'].includes(key)||typeof value==='object'?geminiSchema(value):value;
+   }
+   return out;
+  };
+  const geminiFormat=format=>format?.type==='json_schema'?{type:'json_schema',json_schema:{name:format.json_schema.name,schema:geminiSchema(format.json_schema.schema)}}:format;
+  const groqBody=geminiAuthoring?JSON.stringify({...payload,response_format:geminiFormat(reviewFormat),reasoning_effort:['concept_card','item_draft','rationale','rewrite'].includes(step.step)?'medium':'low'}):groqOss||groqQwen?JSON.stringify({...payload,response_format:reviewFormat,...(groqOss?{reasoning_effort:(payload.model===env.AI_GENERATOR_MODEL&&['concept_card','item_draft','rationale','rewrite'].includes(step.step))||step.step==='blind_review'?'medium':'low'}:{}),...(groqQwen&&step.step==='options_only_review'?{reasoning_effort:'none',reasoning_format:'hidden'}:{})}):(tagged?JSON.stringify(payload):bytes);
   const cloudflareFormat=step.step==='retrieval_plan'?reviewFormat:cloudflareGlm?rationaleFormat:cloudflareAuthoring&&rationaleFormat.type==='json_schema'?{type:'json_schema',json_schema:rationaleFormat.json_schema.schema}:{type:'json_object'};
   const providerBody=provider==='gemini'?JSON.stringify({contents:[{parts:[{text:input}]}],generationConfig:{temperature:0.2,maxOutputTokens:payload.max_tokens,responseMimeType:'application/json',thinkingConfig:{thinkingBudget:0}}}):provider==='cloudflare'?JSON.stringify({messages:payload.messages,max_tokens:payload.max_tokens,temperature:0.2,...((qwenJson||cloudflareAuthoring)?{response_format:cloudflareFormat}:{}),...(cloudflareOss?{reasoning_effort:'medium'}:cloudflareGlm?{reasoning_effort:payload.model.startsWith('deepseek-ai/')?'none':'low'}:{}),...(qwenJson?{chat_template_kwargs:{enable_thinking:false}}:{})}):groqBody;
   // The same reviewer model on Workers AI answers when Groq rejects a request
@@ -405,7 +420,13 @@ async function relayGroq(request,env){
     Object.assign(rateLimit,await safeRateDiagnostic(upstream));
     console.error('staging_rate_limit',JSON.stringify({provider,step:step.step,model:activeModel,...rateLimit}));
    }
-   const requestDiagnostic=rule==='PROVIDER_REQUEST_REJECTED'?await safeRequestDiagnostic(upstream):{};
+   let requestDiagnostic={};
+   if(rule==='PROVIDER_REQUEST_REJECTED'&&provider==='gemini-openai'){
+    // Google's 400 text names the schema or parameter it refused; it does not echo the prompt.
+    const text=await upstream.text().catch(()=>'');
+    let message='';try{const parsed=JSON.parse(text);message=(Array.isArray(parsed)?parsed[0]:parsed)?.error?.message||'';}catch{}
+    console.error('staging_gemini_rejected',JSON.stringify({step:step.step,message:String(message).replace(/[^\x20-\x7e]/g,' ').slice(0,300)}));
+   }else if(rule==='PROVIDER_REQUEST_REJECTED')requestDiagnostic=await safeRequestDiagnostic(upstream);
    if(rule==='PROVIDER_REQUEST_REJECTED')console.error('staging_request_rejected',JSON.stringify({provider,step:step.step,model:activeModel,...requestDiagnostic}));
    return respond(502,null,JSON.stringify({error:'provider_failed',rule,provider_status:providerStatus,...requestDiagnostic,...rateLimit,...(rule==='PROVIDER_RATE_LIMIT'&&seconds!==null?{retry_after_seconds:seconds}:{})}))}
   const result=await upstream.arrayBuffer();if(result.byteLength>262144)return respond(502,null,'{"error":"provider_response_too_large"}');
