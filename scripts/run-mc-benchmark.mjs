@@ -69,7 +69,7 @@ if(action==='start'){
  assert.ok(started.batch,'Batch did not start: '+JSON.stringify(started));
  console.log('started',started.batch.id,'jobs',jobs.length);
 }
-if(action==='cancel')console.log('cancel',JSON.stringify((await post('/generation/mc-batch',{action:'cancel'})).batch?.status));
+if(action==='cancel'){const current=(await post('/generation/mc-batch',{action:'status'})).batch;assert.ok(current?.id,'No batch to cancel');console.log('cancel',current.id,JSON.stringify((await post('/generation/mc-batch',{action:'cancel',id:current.id})).batch?.status));}
 const deadline=Date.now()+waitMinutes*60000;
 let snap;
 for(;;){
