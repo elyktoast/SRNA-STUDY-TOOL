@@ -418,7 +418,7 @@ async function relayGroq(request,env){
      response=await fetch(url,{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(body),redirect:'manual',signal:controller.signal});
     }
     console.log('staging_route_attempt',JSON.stringify({step:step.step,route:name,model,status:response.status}));
-    if(response.ok||index===routes.length-1||![400,401,403,404,408,413,422,429,500,502,503,504].includes(response.status)){
+    if(response.ok||index===routes.length-1||![400,401,402,403,404,408,413,422,429,500,502,503,504].includes(response.status)){
      upstream=response;if(name!=='default'){activeProvider=name;activeModel=model;}break;
     }
     await response.body?.cancel();
