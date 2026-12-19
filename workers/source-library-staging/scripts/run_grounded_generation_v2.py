@@ -381,6 +381,12 @@ def execute(conn, args, environ=None, *, semantic_lookup=None, prior_topic_stems
                 audit_adapter = make_adapter(endpoint=endpoint, api_key=env.get("AI_PROVIDER_API_KEY", ""),
                     model=audit_model, transport=transport, owner_opt_in=True, staging=True)
                 auditor = lambda payload: _call_with_bounded_rate_wait(audit_adapter, payload)
+            # On free tiers the 5-trial cue test runs on its own model so it does
+            # not use up the blind reviewer's daily requests.
+            options_model = env.get("AI_OPTIONS_ONLY_MODEL", "").strip()
+            options_adapter = (make_adapter(endpoint=endpoint, api_key=env.get("AI_PROVIDER_API_KEY", ""),
+                model=options_model, transport=transport, owner_opt_in=True, staging=True)
+                if options_model and options_model != generator_id else reviewer_adapter)
             from item_review_confirmation_v2 import confirm_editorial
             def editorial_once():
                 return editorial(item, lambda payload: _call_with_bounded_rate_wait(editorial_adapter, payload),
@@ -389,10 +395,11 @@ def execute(conn, args, environ=None, *, semantic_lookup=None, prior_topic_stems
                                  recall_room=recall_room)
             reports = {"editorial_quality": (confirm_editorial(editorial_once(), editorial_once)
                                              if env.get("AI_CONFIRM_FLAGS_OPT_IN") == "true" else editorial_once()),
-                       "options_only": options_only(item, lambda payload: _call_with_bounded_rate_wait(reviewer_adapter, payload),
+                       "options_only": options_only(item, lambda payload: _call_with_bounded_rate_wait(options_adapter, payload),
                                                     parallel=parallel_reviews)}
             return {name: {**report, "generator_model_id": generator_id,
-                          "reviewer_model_id": editorial_model if name == "editorial_quality" else reviewer_model_id}
+                          "reviewer_model_id": editorial_model if name == "editorial_quality" else
+                              (options_model if options_adapter is not reviewer_adapter else reviewer_model_id)}
                     for name, report in reports.items()}
         # A rewrite is an additional paid provider call. It is disabled by default
         # and requires a separate explicit staging opt-in.

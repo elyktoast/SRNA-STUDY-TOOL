@@ -50,6 +50,7 @@ export async function startReviewer(env){
      if(env.AI_REPEAT_REVIEW_OPT_IN==='true')envVars.AI_REPEAT_REVIEW_OPT_IN='true';
      // A model reviewer's flag holds a question only when a fresh re-review repeats it.
      if(env.AI_CONFIRM_FLAGS_OPT_IN==='true')envVars.AI_CONFIRM_FLAGS_OPT_IN='true';
+     if(typeof env.AI_OPTIONS_ONLY_MODEL==='string'&&/^[a-z0-9-]+\/[a-z0-9.-]+$/.test(env.AI_OPTIONS_ONLY_MODEL)&&env.AI_OPTIONS_ONLY_MODEL!==env.AI_GENERATOR_MODEL)envVars.AI_OPTIONS_ONLY_MODEL=env.AI_OPTIONS_ONLY_MODEL;
      if(env.AI_WEAK_SOLVER_OPT_IN==='true'&&typeof env.AI_WEAK_SOLVER_MODEL==='string'&&env.AI_WEAK_SOLVER_MODEL.trim()&&env.AI_WEAK_SOLVER_MODEL!==env.AI_GENERATOR_MODEL){envVars.AI_WEAK_SOLVER_OPT_IN='true';envVars.AI_WEAK_SOLVER_MODEL=env.AI_WEAK_SOLVER_MODEL;}
     }
     if(env.AI_GENERATION_CHECKPOINTS_ENABLED==='true')envVars.AI_GENERATION_CHECKPOINTS_ENABLED='true';

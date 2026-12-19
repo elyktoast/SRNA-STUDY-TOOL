@@ -77,6 +77,22 @@ def _hydrate_indexed_citations(draft, trusted_passages):
     citations = item.get("evidence")
     if not isinstance(citations, list):
         return item
+    # Some writers (Gemini Flash-Lite, Dec 19) cite a passage by its bare ID, or
+    # quote it without the ID. A bare ID that is a supplied passage becomes a
+    # selector; a quote found verbatim in exactly one supplied passage gets that
+    # passage's ID. Nothing else is guessed, and reconcile() still checks it all.
+    from item_source_reconciliation_v2 import _format_normalized
+    for index, citation in enumerate(citations):
+        if isinstance(citation, str) and citation in sources:
+            citations[index] = {"passage_id": citation}
+        elif (isinstance(citation, dict) and not citation.get("passage_id")
+              and isinstance(citation.get("excerpt"), str) and len(citation["excerpt"].strip()) >= 20):
+            quote = _format_normalized(citation["excerpt"])
+            hits = [p for p in trusted_passages if quote in _format_normalized(p["excerpt"])]
+            if len(hits) == 1:
+                citation.update(passage_id=hits[0]["passage_id"], textbook_id=hits[0]["textbook_id"])
+                if type(hits[0].get("pdf_page_start")) is int:
+                    citation["pdf_page"] = hits[0]["pdf_page_start"]
     for citation in citations:
         selector = (item.get("format") == "MC" and isinstance(citation, dict)
                     and set(citation) == {"passage_id"})

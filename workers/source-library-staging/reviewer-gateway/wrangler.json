@@ -36,7 +36,8 @@
     "AI_CROSS_BOOK_OPT_IN": "true",
     "AI_REPEAT_REVIEW_OPT_IN": "true",
     "AI_CONFIRM_FLAGS_OPT_IN": "true",
-    "AI_AUDITOR_MODEL": "qwen/qwen3.8-27b"
+    "AI_AUDITOR_MODEL": "llama-3.3-70b-versatile",
+    "AI_OPTIONS_ONLY_MODEL": "qwen/qwen3.8-27b"
   },
   "containers": [
     {
