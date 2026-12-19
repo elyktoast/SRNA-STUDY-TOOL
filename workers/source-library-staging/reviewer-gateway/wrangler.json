@@ -36,9 +36,9 @@
     "AI_CROSS_BOOK_OPT_IN": "true",
     "AI_REPEAT_REVIEW_OPT_IN": "true",
     "AI_CONFIRM_FLAGS_OPT_IN": "true",
-    "AI_AUDITOR_MODEL": "llama-3.3-70b-versatile",
+    "AI_AUDITOR_MODEL": "nvidia/nemotron-3-ultra-550b-a55b:free",
     "AI_OPTIONS_ONLY_MODEL": "qwen/qwen3.8-27b",
-    "AI_STEP_ROUTES": "{\"explanation_review\":[\"mistral:mistral-medium-latest\",\"github:openai/gpt-4.1\",\"default\"],\"option_review\":[\"mistral:mistral-medium-latest\",\"github:openai/gpt-4.1\",\"default\"],\"corroboration_review\":[\"mistral:mistral-small-latest\",\"default\"],\"repeat_review\":[\"mistral:mistral-small-latest\",\"default\"],\"blind_review\":[\"default\",\"github:openai/gpt-4.1\",\"openrouter:openai/gpt-oss-120b:free\"],\"options_only_review\":[\"default\",\"mistral:mistral-small-latest\"],\"editorial_review\":[\"default\",\"mistral:mistral-small-latest\"],\"weak_solve\":[\"default\",\"openrouter:openai/gpt-oss-20b:free\"],\"audit_review\":[\"default\",\"openrouter:meta-llama/llama-3.3-70b-instruct:free\"]}"
+    "AI_STEP_ROUTES": "{\"explanation_review\": [\"mistral:mistral-medium-latest\", \"github:openai/gpt-4.1\", \"default\"], \"option_review\": [\"mistral:mistral-medium-latest\", \"github:openai/gpt-4.1\", \"default\"], \"corroboration_review\": [\"mistral:mistral-small-latest\", \"default\"], \"repeat_review\": [\"mistral:mistral-small-latest\", \"default\"], \"blind_review\": [\"default\", \"github:openai/gpt-4.1\", \"openrouter:openai/gpt-oss-120b:free\"], \"options_only_review\": [\"default\", \"mistral:mistral-small-latest\"], \"editorial_review\": [\"default\", \"mistral:mistral-small-latest\"], \"weak_solve\": [\"default\", \"openrouter:nvidia/nemotron-3.5-lightning:free\"], \"audit_review\": [\"openrouter:nvidia/nemotron-3-ultra-550b-a55b:free\", \"openrouter:nvidia/nemotron-3.5-super-vl:free\"], \"retrieval_plan\": [\"openrouter:z-ai/glm-5.3:free\", \"default\"], \"concept_card\": [\"openrouter:z-ai/glm-5.3:free\", \"default\"], \"item_draft\": [\"openrouter:z-ai/glm-5.3:free\", \"default\"], \"rationale\": [\"openrouter:z-ai/glm-5.3:free\", \"default\"], \"rewrite\": [\"openrouter:z-ai/glm-5.3:free\", \"default\"]}"
   },
   "containers": [
     {

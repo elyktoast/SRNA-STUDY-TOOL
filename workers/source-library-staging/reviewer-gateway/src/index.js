@@ -400,9 +400,9 @@ async function relayGroq(request,env){
    // Free-only routing (Kyle, Dec 19): review steps can try other free providers
    // in order (AI_STEP_ROUTES, e.g. {"explanation_review":["mistral:mistral-medium-latest","default"]}).
    // A daily cap, a missing model or a provider error moves to the next route;
-   // "default" is the configured Groq route. Writing is never rerouted here.
+   // "default" is the configured route (Groq for reviews, Gemini for writing).
    let routes=[];
-   try{const all=JSON.parse(env.AI_STEP_ROUTES||'{}');routes=freeOnly&&!authoring&&Array.isArray(all?.[step.step])?all[step.step].filter(r=>typeof r==='string').slice(0,5):[];}catch{routes=[];}
+   try{const all=JSON.parse(env.AI_STEP_ROUTES||'{}');routes=freeOnly&&Array.isArray(all?.[step.step])?all[step.step].filter(r=>typeof r==='string').slice(0,5):[];}catch{routes=[];}
    const endpoints={mistral:['https://api.mistral.ai/v1/chat/completions',env.AI_MISTRAL_API_KEY],github:['https://models.github.ai/inference/chat/completions',env.AI_GITHUB_MODELS_TOKEN],openrouter:['https://openrouter.ai/api/v1/chat/completions',env.AI_OPENROUTER_API_KEY]};
    for(const [index,route] of routes.entries()){
     let name='default',model=payload.model,response;
@@ -414,7 +414,7 @@ async function relayGroq(request,env){
      if(!url||!key||!/^[a-zA-Z0-9][a-zA-Z0-9._:\/-]{1,80}$/.test(model))continue;
      const body=JSON.parse(providerBody);body.model=model;
      for(const extra of ['reasoning_effort','reasoning_format','include_reasoning','service_tier'])delete body[extra];
-     if(body.response_format?.type==='json_schema')body.response_format=name==='github'?body.response_format:name==='mistral'?geminiFormat(body.response_format):{type:'json_object'};
+     if(body.response_format?.type==='json_schema')body.response_format=name==='mistral'?geminiFormat(body.response_format):body.response_format;
      response=await fetch(url,{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(body),redirect:'manual',signal:controller.signal});
     }
     console.log('staging_route_attempt',JSON.stringify({step:step.step,route:name,model,status:response.status}));
