@@ -1,5 +1,6 @@
 :root{--navy:#1a365d;--blue:#2b6cb0;--bg:#edf2f7;--card:#fff;--text:#2d3748;--muted:#5a6878;--border:#cbd5e0;--red:#c53030;--red-bg:#fff5f5;--amber:#b7791f;--amber-bg:#fffaf0;--info:#2b6cb0;--info-bg:#ebf8ff}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 .cp-wrap{max-width:1280px;margin:auto;padding:24px 18px 40px}
 .cp-head h1{margin:0;color:var(--navy);font-size:clamp(26px,4vw,34px);line-height:1.1}
@@ -58,13 +59,14 @@ input,select{font:inherit;font-size:16px;padding:7px 9px;border:1px solid var(--
 .cp-foot{margin-top:18px;font-size:13px;color:var(--muted)}
 #caseMsg{font-weight:600;color:var(--navy)}
 .cp-onepager{display:none}
-@media (max-width:900px){.cp-grid{grid-template-columns:minmax(0,1fr)}.cp-plan{position:static;max-height:none}}
+.cp-jump{display:none;position:fixed;right:14px;bottom:14px;z-index:20;background:var(--navy);color:#fff;text-decoration:none;font-weight:700;border-radius:999px;padding:12px 18px;box-shadow:0 4px 14px rgba(0,0,0,.25);min-height:44px;align-items:center}
+@media (max-width:900px){.cp-grid{grid-template-columns:minmax(0,1fr)}.cp-plan{position:static;max-height:none}.cp-jump{display:flex}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 @media print{
   @page{margin:0.4in}
   body{background:#fff;font-size:10pt}
-  .mbu-global-nav,.cp-cases,.cp-form,.cp-plan-bar,.cp-foot,.cp-head .cp-sub,#srna-legal-gate{display:none!important}
+  .mbu-global-nav,.cp-jump,.cp-cases,.cp-form,.cp-plan-bar,.cp-foot,.cp-head .cp-sub,#srna-legal-gate{display:none!important}
   .cp-wrap{padding:0;max-width:none}
   .cp-head h1{font-size:15pt}
   .cp-warn{font-size:8.5pt;margin-bottom:6px}
@@ -75,11 +77,11 @@ input,select{font:inherit;font-size:16px;padding:7px 9px;border:1px solid var(--
   .cp-sec{break-inside:avoid}
   a{color:inherit;text-decoration:none}
   body.print-one #plan{display:none}
-  body.print-one .cp-onepager{display:block;font-size:8.6pt;line-height:1.3}
-  .cp-onepager h2{font-size:11pt;margin:0 0 4px}
+  body.print-one .cp-onepager{display:block;font-size:9.8pt;line-height:1.35}
+  .cp-onepager h2{font-size:12.5pt;margin:0 0 6px}
   .cp-onepager .cols{columns:2;column-gap:0.3in}
-  .cp-onepager section{break-inside:avoid;margin:0 0 5px}
-  .cp-onepager h3{font-size:9pt;margin:0 0 1px;color:#000;text-transform:none}
+  .cp-onepager section{break-inside:avoid;margin:0 0 8px}
+  .cp-onepager h3{font-size:10.5pt;margin:0 0 2px;color:#000}
   .cp-onepager ul{margin:0;padding-left:13px}
   .cp-onepager .flag{font-weight:700}
 }
