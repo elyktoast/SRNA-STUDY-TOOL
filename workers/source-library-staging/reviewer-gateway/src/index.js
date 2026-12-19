@@ -408,6 +408,12 @@ async function relayGroq(request,env){
     let name='default',model=payload.model,response;
     if(route==='default'){
      response=await fetch(target,{method:'POST',headers:providerHeaders,body:providerBody,redirect:'manual',signal:controller.signal});
+     const alternate=env.AI_GEMINI_FALLBACK_MODEL;
+     if(provider==='gemini-openai'&&response.status===429&&/^gemini-[a-zA-Z0-9.-]+$/.test(alternate||'')&&alternate!==payload.model){
+      // The day's Gemini 3.8 Flash requests are spent: Flash-Lite before any other provider.
+      await response.body?.cancel();activeModel=alternate;
+      response=await fetch(target,{method:'POST',headers:providerHeaders,body:JSON.stringify({...JSON.parse(providerBody),model:alternate}),redirect:'manual',signal:controller.signal});
+     }
     }else{
      const split=route.indexOf(':');name=route.slice(0,split);model=route.slice(split+1);
      const [url,key]=endpoints[name]||[];
@@ -421,11 +427,15 @@ async function relayGroq(request,env){
     if(response.ok||index===routes.length-1||![400,401,402,403,404,408,413,422,429,500,502,503,504].includes(response.status)){
      upstream=response;if(name!=='default'){activeProvider=name;activeModel=model;}break;
     }
-    await response.body?.cancel();
+    if(name!=='default'){
+     // Provider error text names the refused parameter; it does not echo the prompt.
+     const text=await response.text().catch(()=>'');
+     console.error('staging_route_refused',JSON.stringify({step:step.step,route:name,model,status:response.status,detail:text.replace(/[^\x20-\x7e]/g,' ').slice(0,240)}));
+    }else await response.body?.cancel();
    }
    if(!upstream)upstream=await fetch(target,{method:'POST',headers:providerHeaders,body:providerBody,redirect:'manual',signal:controller.signal});
    const geminiAlternate=env.AI_GEMINI_FALLBACK_MODEL;
-   if(provider==='gemini-openai'&&upstream.status===429&&/^gemini-[a-zA-Z0-9.-]+$/.test(geminiAlternate||'')&&geminiAlternate!==payload.model){
+   if(!routes.length&&provider==='gemini-openai'&&upstream.status===429&&/^gemini-[a-zA-Z0-9.-]+$/.test(geminiAlternate||'')&&geminiAlternate!==payload.model){
     // Free-tier limits are per model: a writer call the main Flash model
     // refuses goes once to the alternate Flash model, never to a paid one.
     await upstream.body?.cancel();activeModel=geminiAlternate;
