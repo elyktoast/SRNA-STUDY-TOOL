@@ -419,6 +419,11 @@ async function relayGroq(request,env){
      const [url,key]=endpoints[name]||[];
      if(!url||!key||!/^[a-zA-Z0-9][a-zA-Z0-9._:\/-]{1,80}$/.test(model))continue;
      const body=JSON.parse(providerBody);body.model=model;
+     if(name==='openrouter'){
+      // OpenRouter's free Nemotron models reason before answering and stopped at
+      // the step's token cap; give them room and ask for brief reasoning.
+      body.max_tokens=Math.min(16000,Math.max(6000,3*(Number(body.max_tokens)||2000)));body.reasoning={effort:'low'};
+     }
      for(const extra of ['reasoning_effort','reasoning_format','include_reasoning','service_tier'])delete body[extra];
      if(body.response_format?.type==='json_schema')body.response_format=name==='mistral'?geminiFormat(body.response_format):name==='openrouter'&&/^nvidia\//.test(model)?{type:'json_object'}:body.response_format;
      response=await fetch(url,{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(body),redirect:'manual',signal:controller.signal});
@@ -476,12 +481,16 @@ async function relayGroq(request,env){
    return respond(502,null,JSON.stringify({error:'provider_failed',rule,provider_status:providerStatus,...requestDiagnostic,...rateLimit,...(rule==='PROVIDER_RATE_LIMIT'&&seconds!==null?{retry_after_seconds:seconds}:{})}))}
   const result=await upstream.arrayBuffer();if(result.byteLength>262144)return respond(502,null,'{"error":"provider_response_too_large"}');
   if(provider==='groq'||provider==='gemini-openai'||provider==='cloudflare-review'){
-   let parsed;try{parsed=JSON.parse(new TextDecoder().decode(result))}catch{return respond(502,null,'{"error":"provider_failed","rule":"PROVIDER_UPSTREAM","reason":"provider_invalid_json"}')}
+   const decoded=new TextDecoder().decode(result).replace(/^\uFEFF/,'').trim();
+   let parsed;try{parsed=JSON.parse(decoded)}catch{
+    // Shape only (content type, length, first characters with letters masked), never the answer text.
+    console.error('staging_invalid_json',JSON.stringify({step:step.step,model:activeModel,type:upstream.headers.get('content-type'),bytes:result.byteLength,head:decoded.slice(0,60).replace(/[A-Za-z0-9]/g,'x')}));
+    return respond(502,null,'{"error":"provider_failed","rule":"PROVIDER_UPSTREAM","reason":"provider_invalid_json"}')}
    recordUsage(parsed?.usage);
    const choice=parsed?.choices?.[0];
    const reason=choice?.finish_reason&&choice.finish_reason!=='stop'?'provider_incomplete':choice?.message?.refusal?'provider_refusal':typeof choice?.message?.content!=='string'||!choice.message.content.trim()?'provider_empty_content':null;
    if(reason){
-    console.error('staging_relay_output_failure',JSON.stringify({provider,step:step.step,model:activeModel,provider_status:providerStatus,reason}));
+    console.error('staging_relay_output_failure',JSON.stringify({provider,step:step.step,model:activeModel,provider_status:providerStatus,reason,finish:String(choice?.finish_reason||'').slice(0,20),completion_tokens:parsed?.usage?.completion_tokens}));
     const evidenceTruncated=choice?.finish_reason==='length'&&['explanation_review','option_review'].includes(step.step);
     return respond(502,null,JSON.stringify({error:'provider_failed',rule:evidenceTruncated?'PROVIDER_OUTPUT_TRUNCATED':'PROVIDER_UPSTREAM',provider_status:providerStatus,reason}));
    }
