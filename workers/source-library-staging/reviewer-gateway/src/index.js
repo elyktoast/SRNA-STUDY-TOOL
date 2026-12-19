@@ -414,7 +414,7 @@ async function relayGroq(request,env){
      if(!url||!key||!/^[a-zA-Z0-9][a-zA-Z0-9._:\/-]{1,80}$/.test(model))continue;
      const body=JSON.parse(providerBody);body.model=model;
      for(const extra of ['reasoning_effort','reasoning_format','include_reasoning','service_tier'])delete body[extra];
-     if(body.response_format?.type==='json_schema')body.response_format=name==='mistral'?geminiFormat(body.response_format):body.response_format;
+     if(body.response_format?.type==='json_schema')body.response_format=name==='mistral'?geminiFormat(body.response_format):name==='openrouter'&&/^nvidia\//.test(model)?{type:'json_object'}:body.response_format;
      response=await fetch(url,{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(body),redirect:'manual',signal:controller.signal});
     }
     console.log('staging_route_attempt',JSON.stringify({step:step.step,route:name,model,status:response.status}));
