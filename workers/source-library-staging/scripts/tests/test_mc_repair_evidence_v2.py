@@ -76,3 +76,30 @@ class RepairEvidenceTests(unittest.TestCase):
                        [{"rule_id": "R-2.4", "field": "concept_card.mechanism"}]):
             self.assertEqual(supplement(object(), self.args, self.item, issues), [])
         search.assert_not_called()
+
+
+class ClaimLookupTests(unittest.TestCase):
+    def test_claim_query_keeps_clinical_terms(self):
+        from item_mc_repair_evidence_v2 import claim_query
+        self.assertEqual(claim_query("Explanatory claim lacks affirmative indexed support: "
+                                     "source does not identify tetracaine as an ester"), "tetracaine ester")
+        self.assertEqual(claim_query("no source linking nondepolarizing block to fade"), "nondepolarizing block fade")
+        self.assertIsNone(claim_query("Reviewer asserted support without citing a source span"))
+        self.assertIsNone(claim_query("no clinical premise asserted"))
+
+    def test_lookup_searches_every_book_and_shortens_long_gaps(self):
+        import item_mc_repair_evidence_v2 as mod
+        calls = []
+        def fake(conn, owner, query, **kw):
+            calls.append((query, kw))
+            hit = len(query.split()) <= 3
+            return {"sources": [{"passage_id": "p-" + query}] if hit else []}
+        original, mod.build_evidence = mod.build_evidence, fake
+        try:
+            found = mod.claim_lookups(None, "owner", [
+                {"rule_id": "R-2.4", "message": "No source links table raise to transducer below heart"},
+                {"rule_id": "R-5.3", "message": "source does not identify tetracaine as an ester"}], set())
+        finally:
+            mod.build_evidence = original
+        self.assertEqual([p["passage_id"] for p in found], ["p-table raise transducer"])
+        self.assertTrue(all(kw.get("balance_books") for _, kw in calls))

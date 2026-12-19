@@ -549,3 +549,52 @@ class AttemptBoundaryHttpTests(unittest.TestCase):
             with patch('item_generation_http_v2.execute',side_effect=error),patch('item_generation_http_v2.save') as save:
                 result=json.loads(b''.join(app(env,lambda status,headers:seen.append(status))))
             self.assertEqual(seen,['409 Conflict']);self.assertEqual(result['rule'],rule);save.assert_not_called()
+
+
+class BlueprintPlanningHttpTests(unittest.TestCase):
+    def setUp(self):
+        self.app = create_app(conn_factory=Connection,
+            resolve_admin=lambda token: UID if token == "valid" else None,
+            environment={"STAGING_ONLY": "true"})
+
+    def call(self, payload, token="valid"):
+        raw = json.dumps(payload).encode()
+        env = {"PATH_INFO": "/generation/blueprint-plan", "REQUEST_METHOD": "POST",
+               "HTTP_ORIGIN": "https://staging.srnastudytool.com", "HTTP_AUTHORIZATION": "Bearer " + token,
+               "CONTENT_LENGTH": str(len(raw)), "wsgi.input": io.BytesIO(raw)}
+        seen = []
+        result = b"".join(self.app(env, lambda status, headers: seen.append(status)))
+        return seen[0], json.loads(result)
+
+    def test_domain_weighted_plan_is_planning_only(self):
+        status, body = self.call({"mode": "NCE", "count": 25})
+        self.assertEqual(status, "200 OK")
+        self.assertEqual(body["count"], 25)
+        self.assertEqual((body["auto_generate"], body["auto_publish"], body["database_writes"],
+                          body["paid_calls_requested"]), (False, False, False, False))
+        self.assertTrue(all(job["path"] == "/generation/preflight" for job in body["jobs"]))
+
+    def test_bad_requests_are_rejected(self):
+        self.assertEqual(self.call({"mode": "NCE", "count": 25, "execute": True})[0], "400 Bad Request")
+        self.assertEqual(self.call({"mode": "NCE", "count": 25, "domain": "III", "section": "A"})[0], "400 Bad Request")
+
+
+class ScreenExternalHttpTests(unittest.TestCase):
+    def call(self, payload, environment):
+        app = create_app(conn_factory=Connection,
+            resolve_admin=lambda token: UID if token == "valid" else None, environment=environment)
+        raw = json.dumps(payload).encode()
+        env = {"PATH_INFO": "/generation/screen-external", "REQUEST_METHOD": "POST",
+               "HTTP_ORIGIN": "https://staging.srnastudytool.com", "HTTP_AUTHORIZATION": "Bearer valid",
+               "CONTENT_LENGTH": str(len(raw)), "wsgi.input": io.BytesIO(raw)}
+        seen = []
+        result = b"".join(app(env, lambda status, headers: seen.append(status)))
+        return seen[0], json.loads(result)
+
+    def test_screening_needs_generation_opt_in(self):
+        self.assertEqual(self.call({"limit": 1}, {"STAGING_ONLY": "true"})[0], "403 Forbidden")
+
+    def test_unknown_fields_and_large_limits_are_rejected(self):
+        env = {"STAGING_ONLY": "true", "AI_GENERATION_OPT_IN": "true"}
+        self.assertEqual(self.call({"limit": 1, "publish": True}, env)[0], "400 Bad Request")
+        self.assertEqual(self.call({"limit": 9}, env)[0], "400 Bad Request")

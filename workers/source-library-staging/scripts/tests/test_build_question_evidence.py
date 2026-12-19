@@ -52,7 +52,22 @@ class EvidenceTests(unittest.TestCase):
                       'respiratory physiology','unrecognized concept xyz'):
             with patch('build_question_evidence.search',return_value=[]) as search:
                 build_evidence(object(),OWNER,topic)
-            self.assertEqual(search.call_args.args[1],topic)
+            # The full topic is searched first; a fallback may drop only generic
+            # words ('concept'), never a clinical term.
+            calls=[c.args[1] for c in search.call_args_list]
+            self.assertEqual(calls[0],topic)
+            for query in calls:
+                for term in topic.split():
+                    if term not in ('concept','and','during'):
+                        self.assertIn(term,query)
+
+    def test_ekg_is_searched_as_ecg_and_objective_wording_is_stripped(self):
+        with patch('build_question_evidence.search',return_value=[]) as search:
+            build_evidence(object(),OWNER,'Identify and describe the parts of the EKG waveform.')
+        calls=[c.args[1] for c in search.call_args_list]
+        self.assertIn('ECG waveform',calls[0])
+        self.assertNotIn('EKG',' '.join(calls))
+        self.assertTrue(any('parts' not in q and 'ECG waveform' in q for q in calls[1:]))
 
 
 if __name__ == "__main__":

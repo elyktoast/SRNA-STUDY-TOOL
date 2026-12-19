@@ -340,6 +340,36 @@ class ExplanationReviewTests(unittest.TestCase):
         self.assertEqual(result["unsupported"],[{"field_id":fields[0]["id"],"reason":UNCITED_SUPPORT}])
         self.assertEqual(result["supported_groups"][0]["field_ids"],[fields[1]["id"]])
 
+    def test_uncited_retry_is_per_field_not_once_per_review(self):
+        from item_ai_provider_v2 import UNCITED_SUPPORT
+        calls=[]
+        def reviewer(payload):
+            ids=[f["id"] for f in payload["fields"]]
+            calls.append(ids)
+            if len(ids)>1:  # first pass on each batch: first field comes back uncited
+                return {"supported_groups":[{"field_ids":ids[1:],"quote_refs":[{"passage_id":"p1","span_id":"q1"}]}],
+                        "unsupported":[{"field_id":ids[0],"reason":UNCITED_SUPPORT}]}
+            return {"supported_groups":[{"field_ids":ids,"quote_refs":[{"passage_id":"p1","span_id":"q1"}]}],"unsupported":[]}
+        report=review(self.item,self.sources,reviewer,batch_size=2)
+        self.assertEqual(report["status"],"pass")
+        self.assertGreater(sum(len(c)==1 for c in calls),1)
+
+    def test_counterfactual_no_claim_verdict_is_reasked(self):
+        import json
+        from item_ai_provider_v2 import make_adapter, UNCITED_SUPPORT
+        from item_source_quote_spans_v2 import prepare
+        packet,_=prepare({"source_passages":self.sources})
+        fields=[{**f,"passage_ids":["p1"]} for f in fields_for(self.item)][:2]
+        fields[0]={**fields[0],"label":"concept_card.counterfactual"}
+        response={"judgments":{fields[0]["id"]:{"supported":False,"quote_refs":None,"reason":"no clinical premise asserted"},
+                               fields[1]["id"]:{"supported":False,"quote_refs":None,"reason":"no clinical premise asserted"}}}
+        adapter=make_adapter(endpoint="https://provider.example/v1",api_key="test",model="reviewer",
+            transport=lambda **kw:{"choices":[{"message":{"content":json.dumps(response)}}]},owner_opt_in=True)
+        result=adapter({"step":"explanation_review","rules_version":"2.0","auto_publish":False,"independent":True,
+                        "fields":fields,"source_passages":packet["source_passages"]})
+        self.assertIn({"field_id":fields[0]["id"],"reason":UNCITED_SUPPORT},result["unsupported"])
+        self.assertIn({"field_id":fields[1]["id"],"reason":"no clinical premise asserted"},result["unsupported"])
+
     def test_adapter_treats_a_malformed_citation_like_missing_support(self):
         import json
         from item_ai_provider_v2 import make_adapter, UNCITED_SUPPORT

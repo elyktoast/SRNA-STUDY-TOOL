@@ -34,7 +34,8 @@ const preflight=await call('/generation/preflight',request);
 assert.equal(preflight.dry_run,true);assert.equal(preflight.database_writes,false);
 assert.equal(preflight.can_publish,false);
 assert.equal(preflight.authoring_contract,'2026-12-05-v55');
-assert.equal(preflight.authoring_provider,'cloudflare');
-assert.equal(preflight.authoring_delivery_model,'@cf/zai-org/glm-5.3');
+// Free-only generation since Dec 18: Gemini writes on Google's free tier.
+assert.equal(preflight.authoring_provider,'gemini');
+assert.equal(preflight.authoring_delivery_model,'gemini-3.8-flash');
 assert.equal(preflight.quality_contract,'2026-11-10-v2');
 console.log('Authenticated runtime authoring contract verified without AI calls');

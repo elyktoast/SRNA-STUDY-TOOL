@@ -1,0 +1,715 @@
+[
+ {
+  "topic": "Peripheral nerve stimulation: Reversal by depth",
+  "item": {
+   "item_id": null,
+   "rules_version": "2.0",
+   "model": "claude-chat",
+   "mode": "NCE",
+   "domain": "I",
+   "section": "C",
+   "objective": "I.C.4",
+   "format": "MC",
+   "reasoning_level": "application",
+   "population": "adult",
+   "crisis_scenario": true,
+   "concept_card": {
+    "objective": "I.C.4",
+    "mechanism": "Reversal from profound block after an RSI dose of rocuronium up to 1.2 mg/kg requires sugammadex 16 mg/kg.",
+    "relevance": "Sugammadex reversal is not always successful, and objective monitoring to ensure complete reversal is advised.",
+    "misconception": "Using the 4 mg/kg deep-block dose for profound block.",
+    "counterfactual": "If \"Three minutes after rocuronium 1.2 mg/kg for rapid sequence induction, intubation fails and the patient cannot be mask ventilated.\" is replaced by \"At the end of a case after rocuronium, the train-of-four count is 4 with fade.\", the best response changes to option(s) C.",
+    "evidence_ids": [
+     "b5f1fe3b-07a7-4520-88bd-094714e4de7f",
+     "6980b581-f6a2-45f0-9f46-1af703b87fc1"
+    ]
+   },
+   "stem": "Three minutes after rocuronium 1.2 mg/kg for rapid sequence induction, intubation fails and the patient cannot be mask ventilated. Which reversal is most appropriate?",
+   "select_count": null,
+   "options": [
+    {
+     "id": "A",
+     "text": "Sugammadex 16 mg/kg",
+     "error_pattern": null
+    },
+    {
+     "id": "B",
+     "text": "Sugammadex 4 mg/kg",
+     "error_pattern": "uses the deep-block dose for profound block"
+    },
+    {
+     "id": "C",
+     "text": "Sugammadex 2 mg/kg",
+     "error_pattern": "uses the shallow-block dose"
+    },
+    {
+     "id": "D",
+     "text": "Neostigmine 70 mcg/kg",
+     "error_pattern": "gives neostigmine for profound block"
+    }
+   ],
+   "sa": null,
+   "dd": null,
+   "hs": null,
+   "key": [
+    "A"
+   ],
+   "rationale": {
+    "core_concept": "Sugammadex dose rises with block depth: 2 mg/kg at four twitches with fade, 4 mg/kg from a train-of-four count of 1 to a posttetanic count of 1, and 16 mg/kg for profound block after an RSI dose.",
+    "why_key_wins": "Reversal from profound block, such as failed intubation with inability to mask ventilate after an RSI dose of rocuronium up to 1.2 mg/kg, requires 16 mg/kg.",
+    "trap": "Option B: 4 mg/kg covers deeper block from a train-of-four count of 1 to a posttetanic count of 1; profound block after an RSI dose requires 16 mg/kg.",
+    "distractor_breakdown": {
+     "A": "Reversal from profound block, such as failed intubation with inability to mask ventilate after an RSI dose of rocuronium up to 1.2 mg/kg, requires 16 mg/kg.",
+     "B": "4 mg/kg covers deeper block from a train-of-four count of 1 to a posttetanic count of 1; profound block after an RSI dose requires 16 mg/kg.",
+     "C": "The dosing table gives 2 mg/kg for recovery with four twitches and fade, far shallower than block minutes after an RSI dose.",
+     "D": "The dosing table says to delay neostigmine reversal for profound or deep block measured by posttetanic count."
+    }
+   },
+   "evidence": [
+    {
+     "passage_id": "b5f1fe3b-07a7-4520-88bd-094714e4de7f"
+    },
+    {
+     "passage_id": "6980b581-f6a2-45f0-9f46-1af703b87fc1"
+    }
+   ],
+   "distractor_evidence": {
+    "A": {
+     "verdict": "supports_key",
+     "passage_ids": [
+      "b5f1fe3b-07a7-4520-88bd-094714e4de7f"
+     ],
+     "explanation": "Reversal from profound block, such as failed intubation with inability to mask ventilate after an RSI dose of rocuronium up to 1.2 mg/kg, requires 16 mg/kg."
+    },
+    "B": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "b5f1fe3b-07a7-4520-88bd-094714e4de7f"
+     ],
+     "explanation": "4 mg/kg covers deeper block from a train-of-four count of 1 to a posttetanic count of 1; profound block after an RSI dose requires 16 mg/kg."
+    },
+    "C": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "6980b581-f6a2-45f0-9f46-1af703b87fc1",
+      "b5f1fe3b-07a7-4520-88bd-094714e4de7f"
+     ],
+     "explanation": "The dosing table gives 2 mg/kg for recovery with four twitches and fade, far shallower than block minutes after an RSI dose."
+    },
+    "D": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "6980b581-f6a2-45f0-9f46-1af703b87fc1"
+     ],
+     "explanation": "The dosing table says to delay neostigmine reversal for profound or deep block measured by posttetanic count."
+    }
+   },
+   "numbers_verified_against_page_image": false,
+   "enemy_ids": [],
+   "self_check": {},
+   "status": "draft",
+   "audit": [],
+   "stats": {}
+  }
+ },
+ {
+  "topic": "Peripheral nerve stimulation: Block patterns",
+  "item": {
+   "item_id": null,
+   "rules_version": "2.0",
+   "model": "claude-chat",
+   "mode": "NCE",
+   "domain": "I",
+   "section": "C",
+   "objective": "I.C.4",
+   "format": "MC",
+   "reasoning_level": "recall",
+   "population": "adult",
+   "crisis_scenario": false,
+   "concept_card": {
+    "objective": "I.C.4",
+    "mechanism": "Phase I depolarizing block reduces all four responses to the same degree, without fade or posttetanic facilitation.",
+    "relevance": "The usual stimulation patterns do not allow assessment of depolarizing phase I block.",
+    "misconception": "Assuming any reduced train-of-four after succinylcholine shows fade.",
+    "counterfactual": "If \"four equally reduced twitches, tetanus is sustained, and there is no posttetanic potentiation\" is replaced by \"fade on train-of-four and tetanus with posttetanic potentiation after a prolonged succinylcholine infusion\", the best response changes to option(s) A.",
+    "evidence_ids": [
+     "6ae4e8bd-8d2e-4227-a9cd-1dd24a215c40"
+    ]
+   },
+   "stem": "After succinylcholine, the train-of-four shows four equally reduced twitches, tetanus is sustained, and there is no posttetanic potentiation. Which block does this describe?",
+   "select_count": null,
+   "options": [
+    {
+     "id": "A",
+     "text": "Phase II block",
+     "error_pattern": "mistakes phase I block for phase II"
+    },
+    {
+     "id": "B",
+     "text": "Nondepolarizing-like block",
+     "error_pattern": "expects a depolarizing block to fade"
+    },
+    {
+     "id": "C",
+     "text": "Block from abnormal cholinesterase",
+     "error_pattern": "assumes any succinylcholine block reflects abnormal cholinesterase"
+    },
+    {
+     "id": "D",
+     "text": "Phase I depolarizing block",
+     "error_pattern": null
+    }
+   ],
+   "sa": null,
+   "dd": null,
+   "hs": null,
+   "key": [
+    "D"
+   ],
+   "rationale": {
+    "core_concept": "Phase I depolarizing block reduces all four train-of-four responses equally, with no fade and no posttetanic facilitation, so the usual stimulation patterns cannot grade it.",
+    "why_key_wins": "During phase I block there is neither fade nor posttetanic facilitation, and all four train-of-four responses are reduced to the same degree.",
+    "trap": "Option B: A nondepolarizing-like block shows fade to train-of-four and tetanic stimulation with posttetanic facilitation, which this strip does not show.",
+    "distractor_breakdown": {
+     "A": "A block with fade to train-of-four and tetanic stimulation and posttetanic facilitation is called a phase II block, and this strip shows none of these.",
+     "B": "A nondepolarizing-like block shows fade to train-of-four and tetanic stimulation with posttetanic facilitation, which this strip does not show.",
+     "C": "Patients with abnormal plasma cholinesterase given succinylcholine develop a block with fade and posttetanic facilitation, unlike the equal twitches here.",
+     "D": "During phase I block there is neither fade nor posttetanic facilitation, and all four train-of-four responses are reduced to the same degree."
+    }
+   },
+   "evidence": [
+    {
+     "passage_id": "6ae4e8bd-8d2e-4227-a9cd-1dd24a215c40"
+    }
+   ],
+   "distractor_evidence": {
+    "A": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "6ae4e8bd-8d2e-4227-a9cd-1dd24a215c40"
+     ],
+     "explanation": "A block with fade to train-of-four and tetanic stimulation and posttetanic facilitation is called a phase II block, and this strip shows none of these."
+    },
+    "B": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "6ae4e8bd-8d2e-4227-a9cd-1dd24a215c40"
+     ],
+     "explanation": "A nondepolarizing-like block shows fade to train-of-four and tetanic stimulation with posttetanic facilitation, which this strip does not show."
+    },
+    "C": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "6ae4e8bd-8d2e-4227-a9cd-1dd24a215c40"
+     ],
+     "explanation": "Patients with abnormal plasma cholinesterase given succinylcholine develop a block with fade and posttetanic facilitation, unlike the equal twitches here."
+    },
+    "D": {
+     "verdict": "supports_key",
+     "passage_ids": [
+      "6ae4e8bd-8d2e-4227-a9cd-1dd24a215c40"
+     ],
+     "explanation": "During phase I block there is neither fade nor posttetanic facilitation, and all four train-of-four responses are reduced to the same degree."
+    }
+   },
+   "numbers_verified_against_page_image": false,
+   "enemy_ids": [],
+   "self_check": {},
+   "status": "draft",
+   "audit": [],
+   "stats": {}
+  }
+ },
+ {
+  "topic": "Peripheral nerve stimulation: Quantitative monitors",
+  "item": {
+   "item_id": null,
+   "rules_version": "2.0",
+   "model": "claude-chat",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.4",
+   "format": "MC",
+   "reasoning_level": "recall",
+   "population": "adult",
+   "crisis_scenario": false,
+   "concept_card": {
+    "objective": "II.C.4",
+    "mechanism": "Acceleromyography measures the acceleration of the thumb with a piezoelectric transducer, using force = mass x acceleration.",
+    "relevance": "Acceleromyography relies on free movement of the thumb, so surgical positioning may limit its use.",
+    "misconception": "Thinking every piezoelectric monitor measures acceleration.",
+    "counterfactual": "If \"uses a piezoelectric transducer on the thumb to measure acceleration and is the most widely used clinically\" is replaced by \"measures isometric thumb force with a force transducer and is used for research\", the best response changes to option(s) A.",
+    "evidence_ids": [
+     "15a11b47-866d-4f18-9f02-c7bb58eec091",
+     "bb1db170-a11c-4379-9564-faab5394fa8e",
+     "ee6e234a-b589-4e2b-962f-66b6c02851c4",
+     "b0bb0b09-ed4d-4fa8-8901-d103664718df",
+     "0cabb87d-f45e-4735-ae77-203d0ebedc7f"
+    ]
+   },
+   "stem": "Which quantitative neuromuscular monitor uses a piezoelectric transducer on the thumb to measure acceleration and is the most widely used clinically?",
+   "select_count": null,
+   "options": [
+    {
+     "id": "A",
+     "text": "Mechanomyography",
+     "error_pattern": "confuses force measurement with acceleration"
+    },
+    {
+     "id": "B",
+     "text": "Acceleromyography",
+     "error_pattern": null
+    },
+    {
+     "id": "C",
+     "text": "Electromyography",
+     "error_pattern": "confuses the electrical signal with acceleration"
+    },
+    {
+     "id": "D",
+     "text": "Kinemyography",
+     "error_pattern": "confuses bending of a film with acceleration"
+    }
+   ],
+   "sa": null,
+   "dd": null,
+   "hs": null,
+   "key": [
+    "B"
+   ],
+   "rationale": {
+    "core_concept": "Each quantitative monitor measures a different quantity: acceleromyography acceleration, mechanomyography force, electromyography compound action potentials, kinemyography film bending.",
+    "why_key_wins": "Acceleromyography applies force = mass x acceleration with a piezoelectric transducer on the thumb; it was developed specifically for clinical use and is widely practiced.",
+    "trap": "Option A: Mechanomyography measures the force of thumb contraction with a force transducer, and no commercial monitor for daily clinical use is based on it.",
+    "distractor_breakdown": {
+     "A": "Mechanomyography measures the force of thumb contraction with a force transducer, and no commercial monitor for daily clinical use is based on it.",
+     "B": "Acceleromyography applies force = mass x acceleration with a piezoelectric transducer on the thumb; it was developed specifically for clinical use and is widely practiced.",
+     "C": "Evoked electromyography records the compound muscle action potentials produced by nerve stimulation, an electrical signal rather than acceleration.",
+     "D": "Kinemyography measures the voltage generated when a flexible piezoelectric film attached to the thumb is stretched or bent."
+    }
+   },
+   "evidence": [
+    {
+     "passage_id": "15a11b47-866d-4f18-9f02-c7bb58eec091"
+    },
+    {
+     "passage_id": "bb1db170-a11c-4379-9564-faab5394fa8e"
+    },
+    {
+     "passage_id": "ee6e234a-b589-4e2b-962f-66b6c02851c4"
+    },
+    {
+     "passage_id": "b0bb0b09-ed4d-4fa8-8901-d103664718df"
+    },
+    {
+     "passage_id": "0cabb87d-f45e-4735-ae77-203d0ebedc7f"
+    }
+   ],
+   "distractor_evidence": {
+    "A": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "15a11b47-866d-4f18-9f02-c7bb58eec091",
+      "bb1db170-a11c-4379-9564-faab5394fa8e"
+     ],
+     "explanation": "Mechanomyography measures the force of thumb contraction with a force transducer, and no commercial monitor for daily clinical use is based on it."
+    },
+    "B": {
+     "verdict": "supports_key",
+     "passage_ids": [
+      "ee6e234a-b589-4e2b-962f-66b6c02851c4",
+      "b0bb0b09-ed4d-4fa8-8901-d103664718df"
+     ],
+     "explanation": "Acceleromyography applies force = mass x acceleration with a piezoelectric transducer on the thumb; it was developed specifically for clinical use and is widely practiced."
+    },
+    "C": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "bb1db170-a11c-4379-9564-faab5394fa8e"
+     ],
+     "explanation": "Evoked electromyography records the compound muscle action potentials produced by nerve stimulation, an electrical signal rather than acceleration."
+    },
+    "D": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "0cabb87d-f45e-4735-ae77-203d0ebedc7f"
+     ],
+     "explanation": "Kinemyography measures the voltage generated when a flexible piezoelectric film attached to the thumb is stretched or bent."
+    }
+   },
+   "numbers_verified_against_page_image": false,
+   "enemy_ids": [],
+   "self_check": {},
+   "status": "draft",
+   "audit": [],
+   "stats": {}
+  }
+ },
+ {
+  "topic": "Evoked potentials: SSEP warning criteria",
+  "item": {
+   "item_id": null,
+   "rules_version": "2.0",
+   "model": "claude-chat",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.1",
+   "format": "MC",
+   "reasoning_level": "application",
+   "population": "adult",
+   "crisis_scenario": false,
+   "concept_card": {
+    "objective": "II.C.1",
+    "mechanism": "An increase in SSEP latency above 10% or a decrease in amplitude of 50% or more usually indicates spinal cord injury.",
+    "relevance": "The surgeon should be notified immediately if evoked potentials change.",
+    "misconception": "Treating a threshold-level SSEP change as something to recheck later.",
+    "counterfactual": "If \"SSEP amplitude falls 55% from baseline and latency rises 12%\" is replaced by \"SSEP amplitude falls 20% from baseline and latency rises 4%\", the best response changes to option(s) C.",
+    "evidence_ids": [
+     "6f877e75-e63d-478f-b20e-e32888eaf02e",
+     "40a040e1-74c5-45f0-8dfa-87fcc7bba991"
+    ]
+   },
+   "stem": "During posterior spinal fusion with stable anesthetic depth, SSEP amplitude falls 55% from baseline and latency rises 12%. What is the best first action?",
+   "select_count": null,
+   "options": [
+    {
+     "id": "A",
+     "text": "Deepen the volatile anesthetic",
+     "error_pattern": "changes anesthetic depth during monitoring"
+    },
+    {
+     "id": "B",
+     "text": "Notify the surgeon immediately",
+     "error_pattern": null
+    },
+    {
+     "id": "C",
+     "text": "Recheck in 15 minutes",
+     "error_pattern": "waits on a change that already crosses the threshold"
+    },
+    {
+     "id": "D",
+     "text": "Switch to a different volatile agent",
+     "error_pattern": "changes agents during monitoring"
+    }
+   ],
+   "sa": null,
+   "dd": null,
+   "hs": null,
+   "key": [
+    "B"
+   ],
+   "rationale": {
+    "core_concept": "During spine surgery a latency increase above 10% or an amplitude decrease of 50% or more usually indicates cord injury, and changes in anesthetic conditions are avoided while evoked potentials are monitored.",
+    "why_key_wins": "An increase in latency of more than 10% or a decrease in amplitude of 50% or more usually indicates cord injury, and the surgeon should be notified immediately.",
+    "trap": "Option C: A 50% amplitude reduction is a threshold beyond which the operative team must be alerted, and this change exceeds it.",
+    "distractor_breakdown": {
+     "A": "Changes in anesthetic conditions, including depth and agents, are avoided while SSEPs are monitored during spine surgery.",
+     "B": "An increase in latency of more than 10% or a decrease in amplitude of 50% or more usually indicates cord injury, and the surgeon should be notified immediately.",
+     "C": "A 50% amplitude reduction is a threshold beyond which the operative team must be alerted, and this change exceeds it.",
+     "D": "Changes in anesthetic agents are avoided while evoked potentials are monitored during spine surgery."
+    }
+   },
+   "evidence": [
+    {
+     "passage_id": "6f877e75-e63d-478f-b20e-e32888eaf02e"
+    },
+    {
+     "passage_id": "40a040e1-74c5-45f0-8dfa-87fcc7bba991"
+    }
+   ],
+   "distractor_evidence": {
+    "A": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "6f877e75-e63d-478f-b20e-e32888eaf02e"
+     ],
+     "explanation": "Changes in anesthetic conditions, including depth and agents, are avoided while SSEPs are monitored during spine surgery."
+    },
+    "B": {
+     "verdict": "supports_key",
+     "passage_ids": [
+      "6f877e75-e63d-478f-b20e-e32888eaf02e",
+      "40a040e1-74c5-45f0-8dfa-87fcc7bba991"
+     ],
+     "explanation": "An increase in latency of more than 10% or a decrease in amplitude of 50% or more usually indicates cord injury, and the surgeon should be notified immediately."
+    },
+    "C": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "40a040e1-74c5-45f0-8dfa-87fcc7bba991",
+      "6f877e75-e63d-478f-b20e-e32888eaf02e"
+     ],
+     "explanation": "A 50% amplitude reduction is a threshold beyond which the operative team must be alerted, and this change exceeds it."
+    },
+    "D": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "6f877e75-e63d-478f-b20e-e32888eaf02e"
+     ],
+     "explanation": "Changes in anesthetic agents are avoided while evoked potentials are monitored during spine surgery."
+    }
+   },
+   "numbers_verified_against_page_image": false,
+   "enemy_ids": [],
+   "self_check": {},
+   "status": "draft",
+   "audit": [],
+   "stats": {}
+  }
+ },
+ {
+  "topic": "ECG ischemia: STEMI localization",
+  "item": {
+   "item_id": null,
+   "rules_version": "2.0",
+   "model": "claude-chat",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.2",
+   "format": "MC",
+   "reasoning_level": "recall",
+   "population": "adult",
+   "crisis_scenario": false,
+   "concept_card": {
+    "objective": "II.C.2",
+    "mechanism": "Leads II, III and aVF monitor the inferior wall.",
+    "relevance": "Leads II, III and aVF monitor the inferior wall.",
+    "misconception": "Assuming leads I and aVL monitor the inferior wall.",
+    "counterfactual": "If \"ST elevation in II, III and aVF with ST depression in I and aVL\" is replaced by \"ST elevation in V2 to V4\", the best response changes to option(s) B.",
+    "evidence_ids": [
+     "b2a4410b-fea5-4410-aa06-d06c7bea42df",
+     "ebbcebd5-8a13-4734-ab70-70cc29fd581c",
+     "82ee3127-731e-4fe6-b89e-6ab485c41699"
+    ]
+   },
+   "stem": "An intraoperative 12-lead shows ST elevation in II, III and aVF with ST depression in I and aVL. Which wall is most likely infarcting?",
+   "select_count": null,
+   "options": [
+    {
+     "id": "A",
+     "text": "Lateral wall",
+     "error_pattern": "localizes to the leads with ST depression"
+    },
+    {
+     "id": "B",
+     "text": "Anterior wall",
+     "error_pattern": "assigns limb-lead changes to the anterior wall"
+    },
+    {
+     "id": "C",
+     "text": "Anterolateral wall",
+     "error_pattern": "assigns I and aVL changes to an anterolateral infarct"
+    },
+    {
+     "id": "D",
+     "text": "Inferior wall",
+     "error_pattern": null
+    }
+   ],
+   "sa": null,
+   "dd": null,
+   "hs": null,
+   "key": [
+    "D"
+   ],
+   "rationale": {
+    "core_concept": "Each lead group faces one wall: V1 to V4 anterior; I, aVL, V5 and V6 lateral; II, III and aVF inferior. Inferior MI shows ST elevation in II, III and aVF.",
+    "why_key_wins": "Leads II, III and aVF monitor the inferior wall, and the inferior MI pattern is Q waves with ST and T elevation in II, III and aVF.",
+    "trap": "Option A: Leads I, aVL, V5 and V6 monitor the lateral wall; the elevation here is in II, III and aVF, the inferior leads.",
+    "distractor_breakdown": {
+     "A": "Leads I, aVL, V5 and V6 monitor the lateral wall; the elevation here is in II, III and aVF, the inferior leads.",
+     "B": "Leads V1 to V4 monitor the anterior wall, and none of them are described here.",
+     "C": "Anterolateral MI shows Q waves in V4 to V6, I and aVL; the elevation in this tracing is in II, III and aVF, the inferior leads.",
+     "D": "Leads II, III and aVF monitor the inferior wall, and the inferior MI pattern is Q waves with ST and T elevation in II, III and aVF."
+    }
+   },
+   "evidence": [
+    {
+     "passage_id": "b2a4410b-fea5-4410-aa06-d06c7bea42df"
+    },
+    {
+     "passage_id": "ebbcebd5-8a13-4734-ab70-70cc29fd581c"
+    },
+    {
+     "passage_id": "82ee3127-731e-4fe6-b89e-6ab485c41699"
+    }
+   ],
+   "distractor_evidence": {
+    "A": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "b2a4410b-fea5-4410-aa06-d06c7bea42df"
+     ],
+     "explanation": "Leads I, aVL, V5 and V6 monitor the lateral wall; the elevation here is in II, III and aVF, the inferior leads."
+    },
+    "B": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "b2a4410b-fea5-4410-aa06-d06c7bea42df"
+     ],
+     "explanation": "Leads V1 to V4 monitor the anterior wall, and none of them are described here."
+    },
+    "C": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "ebbcebd5-8a13-4734-ab70-70cc29fd581c",
+      "b2a4410b-fea5-4410-aa06-d06c7bea42df"
+     ],
+     "explanation": "Anterolateral MI shows Q waves in V4 to V6, I and aVL; the elevation in this tracing is in II, III and aVF, the inferior leads."
+    },
+    "D": {
+     "verdict": "supports_key",
+     "passage_ids": [
+      "b2a4410b-fea5-4410-aa06-d06c7bea42df",
+      "82ee3127-731e-4fe6-b89e-6ab485c41699"
+     ],
+     "explanation": "Leads II, III and aVF monitor the inferior wall, and the inferior MI pattern is Q waves with ST and T elevation in II, III and aVF."
+    }
+   },
+   "numbers_verified_against_page_image": false,
+   "enemy_ids": [],
+   "self_check": {},
+   "status": "draft",
+   "audit": [],
+   "stats": {}
+  }
+ },
+ {
+  "topic": "Arterial line: Transducer height",
+  "item": {
+   "item_id": null,
+   "rules_version": "2.0",
+   "model": "claude-chat",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.2",
+   "format": "MC",
+   "reasoning_level": "application",
+   "population": "adult",
+   "crisis_scenario": false,
+   "concept_card": {
+    "objective": "II.C.2",
+    "mechanism": "Each centimeter the transducer sits below the hydrostatic point adds about 0.77 mm Hg to the measured pressure.",
+    "relevance": "Small errors in transducer level can make a big difference in clinical interpretation.",
+    "misconception": "Believing a zeroed transducer stays accurate after the table moves.",
+    "counterfactual": "If \"The table is raised 20 cm\" is replaced by \"The table is lowered 20 cm\", the best response changes to option(s) A.",
+    "evidence_ids": [
+     "8edd3877-5a47-41de-9fca-ad6de7ceb152",
+     "8b428146-603d-469a-82e5-9d7925fffdc5",
+     "68a71083-c329-4999-9cd8-aa3654f86ced",
+     "433c59dd-e384-4999-8c5d-8a49a3ae59ba"
+    ]
+   },
+   "stem": "A radial arterial line transducer is fixed to an IV pole at the phlebostatic axis. The table is raised 20 cm and the transducer is not moved. How will the displayed MAP change?",
+   "select_count": null,
+   "options": [
+    {
+     "id": "A",
+     "text": "It falls by about 15 mm Hg",
+     "error_pattern": "reverses the hydrostatic error"
+    },
+    {
+     "id": "B",
+     "text": "It rises by about 15 mm Hg",
+     "error_pattern": null
+    },
+    {
+     "id": "C",
+     "text": "It rises by about 20 mm Hg",
+     "error_pattern": "treats centimeters of water as mm Hg"
+    },
+    {
+     "id": "D",
+     "text": "It does not change",
+     "error_pattern": "thinks zeroing corrects a height change"
+    }
+   ],
+   "sa": null,
+   "dd": null,
+   "hs": null,
+   "key": [
+    "B"
+   ],
+   "rationale": {
+    "core_concept": "The transducer must sit at the reference level. A transducer below the hydrostatic point adds about 0.77 mm Hg per centimeter, about 7.5 mm Hg per 10 cm.",
+    "why_key_wins": "Each centimeter the transducer sits below the reference point adds about 0.77 mm Hg, roughly 7.5 mm Hg per 10 cm, so 20 cm adds about 15 mm Hg.",
+    "trap": "Option D: Zeroing sets atmospheric pressure as zero with the transducer at the right atrial level; each centimeter the transducer then sits below the hydrostatic point still adds about 0.77 mm Hg, so the displayed MAP changes.",
+    "distractor_breakdown": {
+     "A": "Pressure is subtracted only when the transducer sits above the reference point; raising the table leaves the transducer below the heart.",
+     "B": "Each centimeter the transducer sits below the reference point adds about 0.77 mm Hg, roughly 7.5 mm Hg per 10 cm, so 20 cm adds about 15 mm Hg.",
+     "C": "10 mm Hg equals 13.6 cm H2O, so 20 cm of fluid is about 15 mm Hg, not 20.",
+     "D": "Zeroing sets atmospheric pressure as zero with the transducer at the right atrial level; each centimeter the transducer then sits below the hydrostatic point still adds about 0.77 mm Hg, so the displayed MAP changes."
+    }
+   },
+   "evidence": [
+    {
+     "passage_id": "8edd3877-5a47-41de-9fca-ad6de7ceb152"
+    },
+    {
+     "passage_id": "8b428146-603d-469a-82e5-9d7925fffdc5"
+    },
+    {
+     "passage_id": "68a71083-c329-4999-9cd8-aa3654f86ced"
+    },
+    {
+     "passage_id": "433c59dd-e384-4999-8c5d-8a49a3ae59ba"
+    }
+   ],
+   "distractor_evidence": {
+    "A": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "8edd3877-5a47-41de-9fca-ad6de7ceb152"
+     ],
+     "explanation": "Pressure is subtracted only when the transducer sits above the reference point; raising the table leaves the transducer below the heart."
+    },
+    "B": {
+     "verdict": "supports_key",
+     "passage_ids": [
+      "8edd3877-5a47-41de-9fca-ad6de7ceb152",
+      "8b428146-603d-469a-82e5-9d7925fffdc5",
+      "68a71083-c329-4999-9cd8-aa3654f86ced"
+     ],
+     "explanation": "Each centimeter the transducer sits below the reference point adds about 0.77 mm Hg, roughly 7.5 mm Hg per 10 cm, so 20 cm adds about 15 mm Hg."
+    },
+    "C": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "68a71083-c329-4999-9cd8-aa3654f86ced"
+     ],
+     "explanation": "10 mm Hg equals 13.6 cm H2O, so 20 cm of fluid is about 15 mm Hg, not 20."
+    },
+    "D": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "433c59dd-e384-4999-8c5d-8a49a3ae59ba",
+      "8edd3877-5a47-41de-9fca-ad6de7ceb152"
+     ],
+     "explanation": "Zeroing sets atmospheric pressure as zero with the transducer at the right atrial level; each centimeter the transducer then sits below the hydrostatic point still adds about 0.77 mm Hg, so the displayed MAP changes."
+    }
+   },
+   "numbers_verified_against_page_image": false,
+   "enemy_ids": [],
+   "self_check": {},
+   "status": "draft",
+   "audit": [],
+   "stats": {},
+   "calculation": {
+    "steps": {
+     "operation": "multiply",
+     "operands": [
+      20,
+      0.77
+     ]
+    },
+    "unit": "mm Hg",
+    "tolerance": 0.5
+   }
+  }
+ }
+]

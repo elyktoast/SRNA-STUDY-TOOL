@@ -1038,3 +1038,83 @@ test('the blind solve reasons at medium on Groq and on the Cloudflare fallback; 
    [['api.groq.com','medium'],['api.groq.com','low'],['api.groq.com','medium'],['api.cloudflare.com','medium']]);
  }finally{globalThis.fetch=original;}
 });
+
+test('editorial review goes to Workers AI first when its provider is cloudflare',async()=>{
+ const original=globalThis.fetch;
+ const calls=[];
+ const editorial='qwen/qwen3.8-27b';
+ const config={...fallbackEnv,AI_EDITORIAL_REVIEWER_MODEL:editorial,AI_EDITORIAL_PROVIDER:'cloudflare'};
+ globalThis.fetch=async(url,options)=>{
+  calls.push({host:new URL(url).hostname,body:JSON.parse(options.body)});
+  return Response.json({choices:[{message:{content:'{"ok":true}'},finish_reason:'stop'}]});
+ };
+ try{
+  assert.equal((await gateway.fetch(request('editorial_review',editorial),config)).status,200);
+  assert.deepEqual(calls.map(c=>c.host),['api.cloudflare.com']);
+  assert.equal(calls[0].body.model,'@cf/'+editorial);
+  // Other reviewer steps stay on Groq.
+  calls.length=0;
+  assert.equal((await gateway.fetch(request('options_only_review',reviewer),config)).status,200);
+  assert.deepEqual(calls.map(c=>c.host),['api.groq.com']);
+ }finally{globalThis.fetch=original;}
+});
+
+test('weak solver is a separate opt-in model that returns one key',async()=>{
+ const original=globalThis.fetch;
+ const weakStep={independent:true,format:'MC',select_count:1,stem:'Which choice?',options:['A','B','C','D'].map(id=>({id,text:'Choice '+id}))};
+ const calls=[];
+ globalThis.fetch=async(url,options)=>{calls.push({host:new URL(url).hostname,body:JSON.parse(options.body)});
+  return Response.json({choices:[{message:{content:'{"key":["B"]}'},finish_reason:'stop'}]});};
+ const weak='openai/gpt-oss-20b';
+ const config={...fallbackEnv,AI_WEAK_SOLVER_OPT_IN:'true',AI_WEAK_SOLVER_MODEL:weak};
+ try{
+  assert.equal((await gateway.fetch(request('weak_solve',weak,weakStep),config)).status,200);
+  assert.equal(calls[0].host,'api.groq.com');
+  assert.equal(calls[0].body.reasoning_effort,'low');
+  assert.equal(calls[0].body.response_format.json_schema.name,'srna_options_only_v2');
+  // Off unless opted in, and never the generator or another reviewer model.
+  assert.equal((await gateway.fetch(request('weak_solve',weak,weakStep),fallbackEnv)).status,400);
+  assert.equal((await gateway.fetch(request('weak_solve',reviewer,weakStep),config)).status,400);
+ }finally{globalThis.fetch=original;}
+});
+
+test('the independent auditor runs on Workers AI with its own model',async()=>{
+ const original=globalThis.fetch;
+ const calls=[];
+ globalThis.fetch=async(url,options)=>{calls.push({host:new URL(url).hostname,path:new URL(url).pathname,body:JSON.parse(options.body)});
+  return Response.json({choices:[{message:{content:'{"checks":{}}'},finish_reason:'stop'}]});};
+ const auditor='deepseek-ai/deepseek-v4.1-flash-1017';
+ const config={...fallbackEnv,AI_AUDIT_OPT_IN:'true',AI_AUDITOR_MODEL:auditor};
+ const auditStep={independent:true};
+ try{
+  assert.equal((await gateway.fetch(request('audit_review',auditor,auditStep),config)).status,200);
+  assert.equal(calls[0].host,'api.cloudflare.com');
+  assert.match(calls[0].path,/\/ai\/v1\/chat\/completions$/);
+  assert.equal(calls[0].body.model,'@cf/'+auditor);
+  assert.equal(calls[0].body.reasoning_effort,'none');
+  // Off unless opted in; never the reviewer model.
+  assert.equal((await gateway.fetch(request('audit_review',auditor,auditStep),fallbackEnv)).status,400);
+  assert.equal((await gateway.fetch(request('audit_review',reviewer,auditStep),{...config,AI_AUDITOR_MODEL:reviewer})).status,400);
+ }finally{globalThis.fetch=original;}
+});
+
+test('cross-book check is an opt-in reviewer-model step',async()=>{
+ const original=globalThis.fetch;
+ const calls=[];
+ globalThis.fetch=async(url,options)=>{calls.push({host:new URL(url).hostname,body:JSON.parse(options.body)});
+  return Response.json({choices:[{message:{content:'{"verdicts":[]}'},finish_reason:'stop'}]});};
+ const step={independent:true,format:'MC'};
+ const config={...fallbackEnv,AI_CROSS_BOOK_OPT_IN:'true'};
+ try{
+  assert.equal((await gateway.fetch(request('corroboration_review',reviewer,step),config)).status,200);
+  assert.equal(calls[0].host,'api.cloudflare.com');
+  assert.equal(calls[0].body.model,'@cf/'+reviewer);
+  // A retry after a Workers AI failure goes to Groq.
+  assert.equal((await gateway.fetch(request('corroboration_review',reviewer,{...step,fallback:true}),config)).status,200);
+  assert.equal(calls.at(-1).host,'api.groq.com');
+  // Off unless opted in; never the generator; must be marked independent.
+  assert.equal((await gateway.fetch(request('corroboration_review',reviewer,step),fallbackEnv)).status,400);
+  assert.equal((await gateway.fetch(request('corroboration_review',fallbackEnv.AI_GENERATOR_MODEL,step),config)).status,400);
+  assert.equal((await gateway.fetch(request('corroboration_review',reviewer,{format:'MC'}),config)).status,400);
+ }finally{globalThis.fetch=original;}
+});

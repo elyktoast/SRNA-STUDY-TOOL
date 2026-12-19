@@ -7,6 +7,8 @@ on:
   push:
     branches:
       - main
+      # Goals work deploys to staging only when the commit message asks.
+      - goals/generator-goals
     paths:
       - 'workers/source-library-staging/reviewer-gateway/**'
       - 'workers/source-library-staging/reviewer-service/**'
@@ -21,6 +23,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   deploy:
+    if: github.event_name != 'push' || github.ref == 'refs/heads/main' || contains(github.event.head_commit.message, '[deploy-staging]')
     runs-on: ubuntu-latest
     environment: source-library-staging
     timeout-minutes: 25

@@ -73,6 +73,24 @@ def fields_for(item):
     return fields
 
 
+def verified_arithmetic_note(item, sources):
+    """'[Verified arithmetic: ...]' for a calculation recomputed from the stem and passages, else None."""
+    if not isinstance(item.get("calculation"), dict):
+        return None
+    from item_numeric_grounding import calculated_value
+    texts = [s.get("excerpt", "") for s in sources if isinstance(s, dict)]
+    value, problem = calculated_value(item, texts)
+    if value is None:
+        return None
+    def show(node):
+        if isinstance(node, dict):
+            sym = {"add": "+", "subtract": "-", "multiply": "x", "divide": "/"}[node["operation"]]
+            return "(" + f" {sym} ".join(show(o) for o in node["operands"]) + ")"
+        return f"{node:g}"
+    return (f"[Verified arithmetic, recomputed from the stem and cited passages: {show(item['calculation']['steps'])}"
+            f" = about {value[0]:g} {item['calculation']['unit']}.]")
+
+
 def case_context(item):
     """The item's own stem and choices: given case facts, never clinical evidence.
 
@@ -216,6 +234,11 @@ def review(item, sources, reviewer, *, batch_size=None, compact_scopes=False, pr
         result = {"supported_groups":[], "unsupported":[]}
         source_by_id = {passage["passage_id"]: passage for passage in packet["source_passages"]}
         context = case_context(item)
+        note = verified_arithmetic_note(item, sources)
+        if context and note:
+            # A recomputed calculation is a given of the case, like the stem's
+            # values: the reviewer may accept its result without a source quote.
+            context = {**context, "stem": (context["stem"] + " " + note)[:2500]}
         overhead = len(json.dumps(context, ensure_ascii=False).encode("utf-8")) if context else 0
         batches = _batches(submitted, size, source_by_id, compact_scopes, overhead)
         def review_part(batch):
@@ -227,7 +250,8 @@ def review(item, sources, reviewer, *, batch_size=None, compact_scopes=False, pr
 
         from item_ai_provider_v2 import UNCITED_SUPPORT
         completed_batches = 0
-        rate_split_used = malformed_split_used = uncited_retry_used = False
+        rate_split_used = malformed_split_used = False
+        uncited_retried = set()
         work = list(batches)
         while work:
             batch = work.pop(0)
@@ -269,14 +293,17 @@ def review(item, sources, reviewer, *, batch_size=None, compact_scopes=False, pr
             if len(returned) != len(batch_ids) or set(returned) != batch_ids:
                 raise ValueError("Every explanatory field must be reviewed")
             uncited = [f for f in part["unsupported"] if isinstance(f, dict) and f.get("reason") == UNCITED_SUPPORT]
-            if uncited and not uncited_retry_used:
-                # Those fields received no valid judgment. Ask once more for
-                # them alone; every returned judgment above is kept.
-                uncited_retry_used = True
-                ids = {f["field_id"] for f in uncited}
-                part = {**part, "unsupported": [f for f in part["unsupported"] if f not in uncited]}
+            # Those fields received no valid judgment. Each is asked once more on
+            # its own (per field, not once per review); every returned judgment
+            # above is kept. A field that again comes back uncited is held.
+            retry = [f for f in uncited if f["field_id"] not in uncited_retried]
+            if retry:
+                ids = {f["field_id"] for f in retry}
+                uncited_retried.update(ids)
+                part = {**part, "unsupported": [f for f in part["unsupported"] if f not in retry]}
                 work.insert(0, [field for field in batch if field["id"] in ids])
-            elif uncited:
+                uncited = [f for f in uncited if f not in retry]
+            if uncited:
                 part = {**part, "unsupported": [
                     {**f, "reason": "Reviewer asserted support without citing a source span"}
                     if f in uncited else f for f in part["unsupported"]]}

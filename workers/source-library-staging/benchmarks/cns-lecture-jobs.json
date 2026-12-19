@@ -1,0 +1,295 @@
+{
+ "source": "CNS Neuromonitoring lecture (39 slides, OCR). Derived topic names and slide numbers only; no lecture text.",
+ "jobs": [
+  {
+   "topic": "Goals of CNS/Intraoperative Neuromonitoring",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.1",
+   "format": "MC",
+   "importance": "standard",
+   "slide": "slide/page 3"
+  },
+  {
+   "topic": "Classification of Central Nervous System Monitoring",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.1",
+   "format": "MC",
+   "importance": "standard",
+   "slide": "slide/page 4"
+  },
+  {
+   "topic": "Neurophysiologic Parameters Monitored by CNS",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.1",
+   "format": "MC",
+   "importance": "standard",
+   "slide": "slide/page 5"
+  },
+  {
+   "topic": "EEG Contraindications",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.1",
+   "format": "MC",
+   "importance": "standard",
+   "slide": "slide/page 7"
+  },
+  {
+   "topic": "EEG Electrode Placement",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.1",
+   "format": "MC",
+   "importance": "standard",
+   "slide": "slide/page 8"
+  },
+  {
+   "topic": "EEG Interpretation Values",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.1",
+   "format": "MC",
+   "importance": "standard",
+   "slide": "slide/page 9"
+  },
+  {
+   "topic": "EEG Waves",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.1",
+   "format": "MC",
+   "importance": "bold",
+   "slide": "slide/page 10"
+  },
+  {
+   "topic": "Processed EEG Monitoring: Bispectral Index (BIS)",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.1",
+   "format": "MC",
+   "importance": "bold",
+   "slide": "slide/page 12"
+  },
+  {
+   "topic": "Bispectral Placement",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.1",
+   "format": "MC",
+   "importance": "standard",
+   "slide": "slide/page 13"
+  },
+  {
+   "topic": "Processed EEG and BIS Waveforms",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.1",
+   "format": "MC",
+   "importance": "standard",
+   "slide": "slide/page 14"
+  },
+  {
+   "topic": "Clinical Uses and Processed EEG Monitors",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.1",
+   "format": "MC",
+   "importance": "standard",
+   "slide": "slide/page 15"
+  },
+  {
+   "topic": "Overview of Evoked Potentials",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.1",
+   "format": "MC",
+   "importance": "standard",
+   "slide": "slide/page 17"
+  },
+  {
+   "topic": "Physiological Factors Affecting Evoked Potentials",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.1",
+   "format": "MC",
+   "importance": "standard",
+   "slide": "slide/page 18"
+  },
+  {
+   "topic": "Anesthetic Drug Effects on Evoked Potentials",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.1",
+   "format": "MC",
+   "importance": "bold",
+   "slide": "slide/page 19"
+  },
+  {
+   "topic": "Anesthetic Considerations for Somatosensory Evoked Potentials",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.1",
+   "format": "MC",
+   "importance": "standard",
+   "slide": "slide/page 21"
+  },
+  {
+   "topic": "Motor Evoked Potentials (MEPs)",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.1",
+   "format": "MC",
+   "importance": "standard",
+   "slide": "slide/page 22"
+  },
+  {
+   "topic": "Anesthetic Considerations for MEPs",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.1",
+   "format": "MC",
+   "importance": "standard",
+   "slide": "slide/page 23"
+  },
+  {
+   "topic": "Brainstem Auditory Evoked Potentials (BAEPs)",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.1",
+   "format": "MC",
+   "importance": "bold",
+   "slide": "slide/page 24"
+  },
+  {
+   "topic": "Electromyography (EMG)",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.1",
+   "format": "MC",
+   "importance": "standard",
+   "slide": "slide/page 26"
+  },
+  {
+   "topic": "Intraoperative EMG Interpretation",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.1",
+   "format": "MC",
+   "importance": "standard",
+   "slide": "slide/page 27"
+  },
+  {
+   "topic": "External Ventricular Catheter (Ventriculostomy)",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.1",
+   "format": "MC",
+   "importance": "standard",
+   "slide": "slide/page 28"
+  },
+  {
+   "topic": "Intracranial Pressure (ICP) Monitoring",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.1",
+   "format": "MC",
+   "importance": "standard",
+   "slide": "slide/page 29"
+  },
+  {
+   "topic": "Intraparenchymal Catheter Monitor (Fiberoptic)",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.1",
+   "format": "MC",
+   "importance": "standard",
+   "slide": "slide/page 31"
+  },
+  {
+   "topic": "Subdural / Epidural Sensors (Codman Microsensors)",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.1",
+   "format": "MC",
+   "importance": "standard",
+   "slide": "slide/page 32"
+  },
+  {
+   "topic": "Transcranial Doppler Ultrasonography (TCD)",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.1",
+   "format": "MC",
+   "importance": "bold",
+   "slide": "slide/page 33"
+  },
+  {
+   "topic": "Near-Infrared Spectroscopy (NIRS) Cerebral Oximetry",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.1",
+   "format": "MC",
+   "importance": "bold",
+   "slide": "slide/page 34"
+  },
+  {
+   "topic": "Jugular Bulb Venous Oximetry (SjvO2)",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.1",
+   "format": "MC",
+   "importance": "bold",
+   "slide": "slide/page 36"
+  },
+  {
+   "topic": "Anesthetic Effects on Cerebral Monitoring Modalities",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.1",
+   "format": "MC",
+   "importance": "standard",
+   "slide": "slide/page 37"
+  },
+  {
+   "topic": "Goals for Anesthesia Management with Cerebral Monitoring",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.1",
+   "format": "MC",
+   "importance": "standard",
+   "slide": "slide/page 38"
+  }
+ ]
+}

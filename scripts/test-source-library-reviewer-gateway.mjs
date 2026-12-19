@@ -378,7 +378,7 @@ test('file plan responses must pass fail-closed gateway schema validation',()=>{
 
 test('lecture file upload body is not rejected as a forbidden GET payload',()=>{
  const gateway=readFileSync(new URL('../workers/source-library-staging/reviewer-gateway/src/index.js',import.meta.url),'utf8');
- assert.match(gateway,/!generation&&!generateOne&&!lecturePlan&&!lectureFile&&!draftWrite&&request\.headers\.get\('Content-Length'\)/);
+ assert.match(gateway,/!generation&&!generateOne&&!lecturePlan&&!lectureFile&&!screenExternal&&!draftWrite&&request\.headers\.get\('Content-Length'\)/);
  assert.match(gateway,/lectureFile\?36\*1024\*1024/);
 });
 
@@ -471,13 +471,13 @@ test('staging admin initializes source workspace config without enabling product
 
 test('lecture file planning bypasses manifest-only upstream approval header guard',()=>{
  const gateway=readFileSync(new URL('../workers/source-library-staging/reviewer-gateway/src/index.js',import.meta.url),'utf8');
- assert.match(gateway,/!approval&&!generation&&!generateOne&&!lecturePlan&&!lectureFile&&!draftRead&&!draftWrite&&!providerCheck&&!checkpointCheck&&!indexCheck&&!textbookList&&upstream\.headers\.get\('X-Review-Approval-Enabled'\)!=='false'/);
+ assert.match(gateway,/!approval&&!generation&&!generateOne&&!lecturePlan&&!lectureFile&&!screenExternal&&!draftRead&&!draftWrite&&!providerCheck&&!checkpointCheck&&!indexCheck&&!textbookList&&upstream\.headers\.get\('X-Review-Approval-Enabled'\)!=='false'/);
 });
 
 
 test('lecture file planning bypasses review-manifest source integrity guard',()=>{
  const gateway=readFileSync(new URL('../workers/source-library-staging/reviewer-gateway/src/index.js',import.meta.url),'utf8');
- assert.match(gateway,/if\(upstream\.ok&&!acknowledgment&&!approval&&!generation&&!generateOne&&!lecturePlan&&!lectureFile&&!draftRead&&!draftWrite&&!providerCheck&&!checkpointCheck&&!indexCheck&&!textbookList\)/);
+ assert.match(gateway,/if\(upstream\.ok&&!acknowledgment&&!approval&&!generation&&!generateOne&&!lecturePlan&&!lectureFile&&!screenExternal&&!draftRead&&!draftWrite&&!providerCheck&&!checkpointCheck&&!indexCheck&&!textbookList\)/);
  assert.match(gateway,/if\(!\/\^\[a-f0-9\]\{64\}\$\/\.test\(digest\)\)return respond\(502,origin,'\{"error":"missing_source_integrity"\}'\)/);
 });
 

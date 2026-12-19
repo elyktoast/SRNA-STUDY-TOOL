@@ -1,0 +1,4 @@
+{
+ "note": "Superseded Dec 8, 2026: repeat decisions now live on each draft (status needs_revision, bank_hold repeat_after_approval) and follow the 3-per-fact allowance in item_repeat_check_v2. Kept empty so the exporter leaves nothing out by hand.",
+ "repeats": []
+}

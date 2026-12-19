@@ -1,0 +1,665 @@
+[
+ {
+  "topic": "Peripheral nerve stimulation: Block patterns",
+  "item": {
+   "item_id": null,
+   "rules_version": "2.0",
+   "model": "claude-chat",
+   "mode": "NCE",
+   "domain": "I",
+   "section": "C",
+   "objective": "I.C.4",
+   "format": "MC",
+   "reasoning_level": "recall",
+   "population": "adult",
+   "crisis_scenario": false,
+   "concept_card": {
+    "objective": "I.C.4",
+    "mechanism": "Phase I depolarizing block reduces all four responses to the same degree, without fade or posttetanic facilitation.",
+    "relevance": "The usual stimulation patterns do not allow assessment of depolarizing phase I block.",
+    "misconception": "Assuming any reduced train-of-four after succinylcholine shows fade.",
+    "counterfactual": "If \"four equally reduced twitches, tetanus is sustained, and there is no posttetanic potentiation\" is replaced by \"fade on train-of-four and tetanus with posttetanic potentiation after a prolonged succinylcholine infusion\", the best response changes to option(s) A.",
+    "evidence_ids": [
+     "6ae4e8bd-8d2e-4227-a9cd-1dd24a215c40"
+    ]
+   },
+   "stem": "After succinylcholine, the train-of-four shows four equally reduced twitches, tetanus is sustained, and there is no posttetanic potentiation. Which block does this describe?",
+   "select_count": null,
+   "options": [
+    {
+     "id": "A",
+     "text": "Phase II block",
+     "error_pattern": "mistakes phase I block for phase II"
+    },
+    {
+     "id": "B",
+     "text": "Deep nondepolarizing block",
+     "error_pattern": "expects a depolarizing block to fade"
+    },
+    {
+     "id": "C",
+     "text": "Shallow nondepolarizing block",
+     "error_pattern": "reads equal reduced twitches as recovery"
+    },
+    {
+     "id": "D",
+     "text": "Phase I block",
+     "error_pattern": null
+    }
+   ],
+   "sa": null,
+   "dd": null,
+   "hs": null,
+   "key": [
+    "D"
+   ],
+   "rationale": {
+    "core_concept": "Phase I depolarizing block reduces all four train-of-four responses equally, with no fade and no posttetanic facilitation, so the usual stimulation patterns cannot grade it.",
+    "why_key_wins": "During phase I block neither fade nor posttetanic facilitation occurs, and all four train-of-four responses are reduced to the same degree.",
+    "trap": "Option A: A nondepolarizing-like block with fade in the response to train-of-four and tetanic stimulation and posttetanic facilitation is called a phase II block.",
+    "distractor_breakdown": {
+     "A": "A nondepolarizing-like block with fade in the response to train-of-four and tetanic stimulation and posttetanic facilitation is called a phase II block.",
+     "B": "A nondepolarizing-like block is characterized by fade in the response to train-of-four and tetanic stimulation and by posttetanic facilitation.",
+     "C": "A nondepolarizing-like block is characterized by fade in the response to train-of-four and tetanic stimulation, which equal twitches do not show.",
+     "D": "During phase I block neither fade nor posttetanic facilitation occurs, and all four train-of-four responses are reduced to the same degree."
+    }
+   },
+   "evidence": [
+    {
+     "passage_id": "6ae4e8bd-8d2e-4227-a9cd-1dd24a215c40"
+    }
+   ],
+   "distractor_evidence": {
+    "A": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "6ae4e8bd-8d2e-4227-a9cd-1dd24a215c40"
+     ],
+     "explanation": "A nondepolarizing-like block with fade in the response to train-of-four and tetanic stimulation and posttetanic facilitation is called a phase II block."
+    },
+    "B": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "6ae4e8bd-8d2e-4227-a9cd-1dd24a215c40"
+     ],
+     "explanation": "A nondepolarizing-like block is characterized by fade in the response to train-of-four and tetanic stimulation and by posttetanic facilitation."
+    },
+    "C": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "6ae4e8bd-8d2e-4227-a9cd-1dd24a215c40"
+     ],
+     "explanation": "A nondepolarizing-like block is characterized by fade in the response to train-of-four and tetanic stimulation, which equal twitches do not show."
+    },
+    "D": {
+     "verdict": "supports_key",
+     "passage_ids": [
+      "6ae4e8bd-8d2e-4227-a9cd-1dd24a215c40"
+     ],
+     "explanation": "During phase I block neither fade nor posttetanic facilitation occurs, and all four train-of-four responses are reduced to the same degree."
+    }
+   },
+   "numbers_verified_against_page_image": false,
+   "enemy_ids": [],
+   "self_check": {},
+   "status": "draft",
+   "audit": [],
+   "stats": {}
+  }
+ },
+ {
+  "topic": "Evoked potentials: SSEP warning criteria",
+  "item": {
+   "item_id": null,
+   "rules_version": "2.0",
+   "model": "claude-chat",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.1",
+   "format": "MC",
+   "reasoning_level": "application",
+   "population": "adult",
+   "crisis_scenario": false,
+   "concept_card": {
+    "objective": "II.C.1",
+    "mechanism": "An increase in SSEP latency above 10% or a decrease in amplitude of 50% or more usually indicates spinal cord injury.",
+    "relevance": "The surgeon should be notified immediately if evoked potentials change.",
+    "misconception": "Treating a threshold-level SSEP change as something to recheck later.",
+    "counterfactual": "If \"SSEP amplitude falls 55% from baseline and latency rises 12%\" is replaced by \"SSEP amplitude falls 20% from baseline and latency rises 4%\", the best response changes to option(s) C.",
+    "evidence_ids": [
+     "6f877e75-e63d-478f-b20e-e32888eaf02e",
+     "40a040e1-74c5-45f0-8dfa-87fcc7bba991"
+    ]
+   },
+   "stem": "During posterior spinal fusion with stable anesthetic depth, SSEP amplitude falls 55% from baseline and latency rises 12%. What is the best first action?",
+   "select_count": null,
+   "options": [
+    {
+     "id": "A",
+     "text": "Notify the surgeon if it persists 15 minutes",
+     "error_pattern": "waits on a change that already crosses the threshold"
+    },
+    {
+     "id": "B",
+     "text": "Notify the surgeon now",
+     "error_pattern": null
+    },
+    {
+     "id": "C",
+     "text": "Notify the surgeon at closure",
+     "error_pattern": "defers reporting to the end of the case"
+    },
+    {
+     "id": "D",
+     "text": "Notify the surgeon if amplitude falls 80%",
+     "error_pattern": "uses the motor evoked potential threshold for SSEPs"
+    }
+   ],
+   "sa": null,
+   "dd": null,
+   "hs": null,
+   "key": [
+    "B"
+   ],
+   "rationale": {
+    "core_concept": "During spine surgery a latency increase above 10% or an amplitude decrease of 50% or more usually indicates cord injury, and the surgeon should be notified immediately.",
+    "why_key_wins": "An increase in latency of more than 10% or a decrease in amplitude of 50% or more usually indicates cord injury, and the surgeon should be notified immediately.",
+    "trap": "Option A: The surgeon should be notified immediately when evoked potentials change, not after a waiting period.",
+    "distractor_breakdown": {
+     "A": "The surgeon should be notified immediately when evoked potentials change, not after a waiting period.",
+     "B": "An increase in latency of more than 10% or a decrease in amplitude of 50% or more usually indicates cord injury, and the surgeon should be notified immediately.",
+     "C": "The surgeon should be notified immediately when evoked potentials change during the operation.",
+     "D": "A 50% amplitude reduction of a cortical SSEP is already a threshold beyond which the operative team must be alerted."
+    }
+   },
+   "evidence": [
+    {
+     "passage_id": "6f877e75-e63d-478f-b20e-e32888eaf02e"
+    },
+    {
+     "passage_id": "40a040e1-74c5-45f0-8dfa-87fcc7bba991"
+    }
+   ],
+   "distractor_evidence": {
+    "A": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "6f877e75-e63d-478f-b20e-e32888eaf02e"
+     ],
+     "explanation": "The surgeon should be notified immediately when evoked potentials change, not after a waiting period."
+    },
+    "B": {
+     "verdict": "supports_key",
+     "passage_ids": [
+      "6f877e75-e63d-478f-b20e-e32888eaf02e",
+      "40a040e1-74c5-45f0-8dfa-87fcc7bba991"
+     ],
+     "explanation": "An increase in latency of more than 10% or a decrease in amplitude of 50% or more usually indicates cord injury, and the surgeon should be notified immediately."
+    },
+    "C": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "6f877e75-e63d-478f-b20e-e32888eaf02e"
+     ],
+     "explanation": "The surgeon should be notified immediately when evoked potentials change during the operation."
+    },
+    "D": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "40a040e1-74c5-45f0-8dfa-87fcc7bba991"
+     ],
+     "explanation": "A 50% amplitude reduction of a cortical SSEP is already a threshold beyond which the operative team must be alerted."
+    }
+   },
+   "numbers_verified_against_page_image": false,
+   "enemy_ids": [],
+   "self_check": {},
+   "status": "draft",
+   "audit": [],
+   "stats": {}
+  }
+ },
+ {
+  "topic": "ECG ischemia: STEMI localization",
+  "item": {
+   "item_id": null,
+   "rules_version": "2.0",
+   "model": "claude-chat",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.2",
+   "format": "MC",
+   "reasoning_level": "recall",
+   "population": "adult",
+   "crisis_scenario": false,
+   "concept_card": {
+    "objective": "II.C.2",
+    "mechanism": "Leads II, III and aVF monitor the inferior wall.",
+    "relevance": "Leads II, III and aVF monitor the inferior wall.",
+    "misconception": "Assuming leads I and aVL monitor the inferior wall.",
+    "counterfactual": "If \"ST elevation in II, III and aVF with ST depression in I and aVL\" is replaced by \"ST elevation in V2 to V4\", the best response changes to option(s) B.",
+    "evidence_ids": [
+     "b2a4410b-fea5-4410-aa06-d06c7bea42df",
+     "ebbcebd5-8a13-4734-ab70-70cc29fd581c"
+    ]
+   },
+   "stem": "An intraoperative 12-lead shows ST elevation in II, III and aVF with ST depression in I and aVL. Which wall is most likely infarcting?",
+   "select_count": null,
+   "options": [
+    {
+     "id": "A",
+     "text": "Lateral wall",
+     "error_pattern": "localizes to the leads with ST depression"
+    },
+    {
+     "id": "B",
+     "text": "Anterior wall",
+     "error_pattern": "assigns limb-lead changes to the anterior wall"
+    },
+    {
+     "id": "C",
+     "text": "Anterolateral wall",
+     "error_pattern": "assigns I and aVL changes to an anterolateral infarct"
+    },
+    {
+     "id": "D",
+     "text": "Inferior wall",
+     "error_pattern": null
+    }
+   ],
+   "sa": null,
+   "dd": null,
+   "hs": null,
+   "key": [
+    "D"
+   ],
+   "rationale": {
+    "core_concept": "Each lead group faces one wall: V1 to V4 anterior; I, aVL, V5 and V6 lateral; II, III and aVF inferior. Inferior MI shows ST elevation in II, III and aVF.",
+    "why_key_wins": "Leads II, III and aVF monitor the inferior wall.",
+    "trap": "Option A: Leads I, aVL, V5 and V6 monitor the lateral wall; the elevation here is in II, III and aVF, the inferior leads.",
+    "distractor_breakdown": {
+     "A": "Leads I, aVL, V5 and V6 monitor the lateral wall; the elevation here is in II, III and aVF, the inferior leads.",
+     "B": "Leads V1 to V4 monitor the anterior wall, and none of them are described here.",
+     "C": "Anterolateral MI shows Q waves in V4 to V6, I and aVL; the elevation in this tracing is in II, III and aVF, the inferior leads.",
+     "D": "Leads II, III and aVF monitor the inferior wall."
+    }
+   },
+   "evidence": [
+    {
+     "passage_id": "b2a4410b-fea5-4410-aa06-d06c7bea42df"
+    },
+    {
+     "passage_id": "ebbcebd5-8a13-4734-ab70-70cc29fd581c"
+    }
+   ],
+   "distractor_evidence": {
+    "A": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "b2a4410b-fea5-4410-aa06-d06c7bea42df"
+     ],
+     "explanation": "Leads I, aVL, V5 and V6 monitor the lateral wall; the elevation here is in II, III and aVF, the inferior leads."
+    },
+    "B": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "b2a4410b-fea5-4410-aa06-d06c7bea42df"
+     ],
+     "explanation": "Leads V1 to V4 monitor the anterior wall, and none of them are described here."
+    },
+    "C": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "ebbcebd5-8a13-4734-ab70-70cc29fd581c",
+      "b2a4410b-fea5-4410-aa06-d06c7bea42df"
+     ],
+     "explanation": "Anterolateral MI shows Q waves in V4 to V6, I and aVL; the elevation in this tracing is in II, III and aVF, the inferior leads."
+    },
+    "D": {
+     "verdict": "supports_key",
+     "passage_ids": [
+      "b2a4410b-fea5-4410-aa06-d06c7bea42df"
+     ],
+     "explanation": "Leads II, III and aVF monitor the inferior wall."
+    }
+   },
+   "numbers_verified_against_page_image": false,
+   "enemy_ids": [],
+   "self_check": {},
+   "status": "draft",
+   "audit": [],
+   "stats": {}
+  }
+ },
+ {
+  "topic": "Noninvasive BP: Cuff size",
+  "item": {
+   "item_id": null,
+   "rules_version": "2.0",
+   "model": "claude-chat",
+   "mode": "NCE",
+   "domain": "II",
+   "section": "C",
+   "objective": "II.C.2",
+   "format": "MC",
+   "reasoning_level": "recall",
+   "population": "adult",
+   "crisis_scenario": false,
+   "concept_card": {
+    "objective": "II.C.2",
+    "mechanism": "A blood pressure cuff that is too narrow overestimates blood pressure.",
+    "relevance": "Noninvasive blood pressure usually gives values within 10% of direct arterial measurement.",
+    "misconception": "Thinking a smaller cuff squeezes less and reads low.",
+    "counterfactual": "If \"too narrow\" is replaced by \"too wide\", the best response changes to option(s) B.",
+    "evidence_ids": [
+     "93e90797-b7d6-4841-926e-a94991516db6"
+    ]
+   },
+   "stem": "A blood pressure cuff that is too narrow for the patient's arm will most likely cause the measured blood pressure to be:",
+   "select_count": null,
+   "options": [
+    {
+     "id": "A",
+     "text": "Falsely high",
+     "error_pattern": null
+    },
+    {
+     "id": "B",
+     "text": "Falsely low",
+     "error_pattern": "reverses the cuff-size error"
+    },
+    {
+     "id": "C",
+     "text": "Unchanged",
+     "error_pattern": "thinks cuff width does not matter"
+    },
+    {
+     "id": "D",
+     "text": "Unpredictable",
+     "error_pattern": "thinks cuff error has no direction"
+    }
+   ],
+   "sa": null,
+   "dd": null,
+   "hs": null,
+   "key": [
+    "A"
+   ],
+   "rationale": {
+    "core_concept": "Cuff width affects the noninvasive reading. The cuff should be 20% to 50% wider than the extremity's diameter; too narrow overestimates and too wide underestimates.",
+    "why_key_wins": "If the cuff is too narrow, the blood pressure will be overestimated.",
+    "trap": "Option B: Underestimation comes from a cuff that is too wide.",
+    "distractor_breakdown": {
+     "A": "If the cuff is too narrow, the blood pressure will be overestimated.",
+     "B": "Underestimation comes from a cuff that is too wide.",
+     "C": "The width of the cuff affects the measurement; ideally it is 20% to 50% greater than the diameter of the extremity.",
+     "D": "If the cuff is too narrow the blood pressure will be overestimated, a consistent direction of error."
+    }
+   },
+   "evidence": [
+    {
+     "passage_id": "93e90797-b7d6-4841-926e-a94991516db6"
+    }
+   ],
+   "distractor_evidence": {
+    "A": {
+     "verdict": "supports_key",
+     "passage_ids": [
+      "93e90797-b7d6-4841-926e-a94991516db6"
+     ],
+     "explanation": "If the cuff is too narrow, the blood pressure will be overestimated."
+    },
+    "B": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "93e90797-b7d6-4841-926e-a94991516db6"
+     ],
+     "explanation": "Underestimation comes from a cuff that is too wide."
+    },
+    "C": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "93e90797-b7d6-4841-926e-a94991516db6"
+     ],
+     "explanation": "The width of the cuff affects the measurement; ideally it is 20% to 50% greater than the diameter of the extremity."
+    },
+    "D": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "93e90797-b7d6-4841-926e-a94991516db6"
+     ],
+     "explanation": "If the cuff is too narrow the blood pressure will be overestimated, a consistent direction of error."
+    }
+   },
+   "numbers_verified_against_page_image": false,
+   "enemy_ids": [],
+   "self_check": {},
+   "status": "draft",
+   "audit": [],
+   "stats": {}
+  }
+ },
+ {
+  "topic": "Dynamic volume parameters: Pulse pressure variation",
+  "item": {
+   "item_id": null,
+   "rules_version": "2.0",
+   "model": "claude-chat",
+   "mode": "NCE",
+   "domain": "III",
+   "section": "E",
+   "objective": "III.E.3",
+   "format": "MC",
+   "reasoning_level": "application",
+   "population": "adult",
+   "crisis_scenario": false,
+   "concept_card": {
+    "objective": "III.E.3",
+    "mechanism": "Respiratory variation in pulse pressure of more than 12% to 15% generally indicates fluid responsiveness.",
+    "relevance": "Goal-directed fluid resuscitation can be guided by these respiratory variations with a closed chest and adequate tidal volume.",
+    "misconception": "Thinking PPV is invalid during mechanical ventilation.",
+    "counterfactual": "If \"pulse pressure variation of 18%\" is replaced by \"pulse pressure variation of 6%\", the best response changes to option(s) D.",
+    "evidence_ids": [
+     "4dd86102-37e5-469b-9d84-1a41f908eb25"
+    ]
+   },
+   "stem": "A mechanically ventilated patient with a closed chest, adequate tidal volume and sinus rhythm has a MAP of 58 and a pulse pressure variation of 18%. What is the best interpretation?",
+   "select_count": null,
+   "options": [
+    {
+     "id": "A",
+     "text": "Not fluid responsive; give volume",
+     "error_pattern": "reverses the PPV threshold"
+    },
+    {
+     "id": "B",
+     "text": "Fluid responsive; withhold volume",
+     "error_pattern": "identifies responsiveness but does not act on it"
+    },
+    {
+     "id": "C",
+     "text": "Fluid responsive; give volume",
+     "error_pattern": null
+    },
+    {
+     "id": "D",
+     "text": "Not fluid responsive; withhold volume",
+     "error_pattern": "reverses the threshold and the action"
+    }
+   ],
+   "sa": null,
+   "dd": null,
+   "hs": null,
+   "key": [
+    "C"
+   ],
+   "rationale": {
+    "core_concept": "Pulse pressure variation during mechanical ventilation indicates whether cardiac output will rise with volume. Variation above 12% to 15% generally indicates fluid responsiveness when the chest is closed and tidal volume adequate.",
+    "why_key_wins": "Respiratory variation of more than 12% to 15% generally indicates that the patient will respond to volume with an increase in cardiac output.",
+    "trap": "Option A: 18% exceeds the 12% to 15% variation that generally indicates fluid responsiveness.",
+    "distractor_breakdown": {
+     "A": "18% exceeds the 12% to 15% variation that generally indicates fluid responsiveness.",
+     "B": "Fluid responsiveness means the patient will respond to volume administration with an increase in cardiac output.",
+     "C": "Respiratory variation of more than 12% to 15% generally indicates that the patient will respond to volume with an increase in cardiac output.",
+     "D": "18% is above the 12% to 15% variation that generally indicates fluid responsiveness."
+    }
+   },
+   "evidence": [
+    {
+     "passage_id": "4dd86102-37e5-469b-9d84-1a41f908eb25"
+    }
+   ],
+   "distractor_evidence": {
+    "A": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "4dd86102-37e5-469b-9d84-1a41f908eb25"
+     ],
+     "explanation": "18% exceeds the 12% to 15% variation that generally indicates fluid responsiveness."
+    },
+    "B": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "4dd86102-37e5-469b-9d84-1a41f908eb25"
+     ],
+     "explanation": "Fluid responsiveness means the patient will respond to volume administration with an increase in cardiac output."
+    },
+    "C": {
+     "verdict": "supports_key",
+     "passage_ids": [
+      "4dd86102-37e5-469b-9d84-1a41f908eb25"
+     ],
+     "explanation": "Respiratory variation of more than 12% to 15% generally indicates that the patient will respond to volume with an increase in cardiac output."
+    },
+    "D": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "4dd86102-37e5-469b-9d84-1a41f908eb25"
+     ],
+     "explanation": "18% is above the 12% to 15% variation that generally indicates fluid responsiveness."
+    }
+   },
+   "numbers_verified_against_page_image": false,
+   "enemy_ids": [],
+   "self_check": {},
+   "status": "draft",
+   "audit": [],
+   "stats": {}
+  }
+ },
+ {
+  "topic": "Peripheral nerve stimulation: Reversal by depth",
+  "item": {
+   "item_id": null,
+   "rules_version": "2.0",
+   "model": "claude-chat",
+   "mode": "NCE",
+   "domain": "I",
+   "section": "C",
+   "objective": "I.C.4",
+   "format": "MC",
+   "reasoning_level": "application",
+   "population": "adult",
+   "crisis_scenario": true,
+   "concept_card": {
+    "objective": "I.C.4",
+    "mechanism": "Reversal from profound block after an RSI dose of rocuronium up to 1.2 mg/kg requires sugammadex 16 mg/kg.",
+    "relevance": "Sugammadex reversal is not always successful, and objective monitoring to ensure complete reversal is advised.",
+    "misconception": "Using the 4 mg/kg deep-block dose for profound block.",
+    "counterfactual": "If \"Three minutes after rocuronium 1.2 mg/kg for rapid sequence induction, intubation fails and the patient cannot be mask ventilated.\" is replaced by \"At the end of a case after rocuronium, the train-of-four count is 4 with fade.\", the best response changes to option(s) C.",
+    "evidence_ids": [
+     "b5f1fe3b-07a7-4520-88bd-094714e4de7f",
+     "6980b581-f6a2-45f0-9f46-1af703b87fc1"
+    ]
+   },
+   "stem": "Three minutes after rocuronium 1.2 mg/kg for rapid sequence induction, intubation fails and the patient cannot be mask ventilated. Which reversal is most appropriate?",
+   "select_count": null,
+   "options": [
+    {
+     "id": "A",
+     "text": "Sugammadex 16 mg/kg",
+     "error_pattern": null
+    },
+    {
+     "id": "B",
+     "text": "Sugammadex 4 mg/kg",
+     "error_pattern": "uses the deep-block dose for profound block"
+    },
+    {
+     "id": "C",
+     "text": "Sugammadex 2 mg/kg",
+     "error_pattern": "uses the shallow-block dose"
+    },
+    {
+     "id": "D",
+     "text": "Neostigmine 70 mcg/kg",
+     "error_pattern": "gives neostigmine for profound block"
+    }
+   ],
+   "sa": null,
+   "dd": null,
+   "hs": null,
+   "key": [
+    "A"
+   ],
+   "rationale": {
+    "core_concept": "Sugammadex dose rises with block depth: 2 mg/kg at four twitches with fade, 4 mg/kg from a train-of-four count of 1 to a posttetanic count of 1, and 16 mg/kg for profound block after an RSI dose.",
+    "why_key_wins": "Reversal from profound block, such as failed intubation with inability to mask ventilate after an RSI dose of rocuronium up to 1.2 mg/kg, requires 16 mg/kg.",
+    "trap": "Option B: 4 mg/kg covers deeper block from a train-of-four count of 1 to a posttetanic count of 1; profound block after an RSI dose requires 16 mg/kg.",
+    "distractor_breakdown": {
+     "A": "Reversal from profound block, such as failed intubation with inability to mask ventilate after an RSI dose of rocuronium up to 1.2 mg/kg, requires 16 mg/kg.",
+     "B": "4 mg/kg covers deeper block from a train-of-four count of 1 to a posttetanic count of 1; profound block after an RSI dose requires 16 mg/kg.",
+     "C": "The dosing table gives 2 mg/kg for recovery with four twitches and fade, far shallower than block minutes after an RSI dose.",
+     "D": "The dosing table says to delay neostigmine reversal for profound or deep block measured by posttetanic count."
+    }
+   },
+   "evidence": [
+    {
+     "passage_id": "b5f1fe3b-07a7-4520-88bd-094714e4de7f"
+    },
+    {
+     "passage_id": "6980b581-f6a2-45f0-9f46-1af703b87fc1"
+    }
+   ],
+   "distractor_evidence": {
+    "A": {
+     "verdict": "supports_key",
+     "passage_ids": [
+      "b5f1fe3b-07a7-4520-88bd-094714e4de7f"
+     ],
+     "explanation": "Reversal from profound block, such as failed intubation with inability to mask ventilate after an RSI dose of rocuronium up to 1.2 mg/kg, requires 16 mg/kg."
+    },
+    "B": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "b5f1fe3b-07a7-4520-88bd-094714e4de7f"
+     ],
+     "explanation": "4 mg/kg covers deeper block from a train-of-four count of 1 to a posttetanic count of 1; profound block after an RSI dose requires 16 mg/kg."
+    },
+    "C": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "6980b581-f6a2-45f0-9f46-1af703b87fc1",
+      "b5f1fe3b-07a7-4520-88bd-094714e4de7f"
+     ],
+     "explanation": "The dosing table gives 2 mg/kg for recovery with four twitches and fade, far shallower than block minutes after an RSI dose."
+    },
+    "D": {
+     "verdict": "refutes_distractor",
+     "passage_ids": [
+      "6980b581-f6a2-45f0-9f46-1af703b87fc1"
+     ],
+     "explanation": "The dosing table says to delay neostigmine reversal for profound or deep block measured by posttetanic count."
+    }
+   },
+   "numbers_verified_against_page_image": false,
+   "enemy_ids": [],
+   "self_check": {},
+   "status": "draft",
+   "audit": [],
+   "stats": {}
+  }
+ }
+]

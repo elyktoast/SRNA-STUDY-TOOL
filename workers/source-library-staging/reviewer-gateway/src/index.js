@@ -32,10 +32,11 @@ export async function semanticEmbeddings(payload,env){
 // Deliberately no public backend URL, receipt, or approval routes.
 const ORIGIN = 'https://staging.srnastudytool.com';
 const PROJECT = 'https://xqyasyambwdyhsjkftqu.supabase.co';
-const paths = new Set(['/review/manifest', '/review/page.png', '/review/acknowledge', '/review/approve', '/generation/preflight', '/generation/lecture-plan', '/generation/lecture-file-plan', '/generation/one', '/generation/provider-check', '/generation/index-readiness', '/generation/checkpoint-readiness', '/generation/textbooks']);
+const paths = new Set(['/review/manifest', '/review/page.png', '/review/acknowledge', '/review/approve', '/generation/preflight', '/generation/lecture-plan', '/generation/lecture-file-plan', '/generation/blueprint-plan', '/generation/screen-external', '/generation/one', '/generation/provider-check', '/generation/index-readiness', '/generation/checkpoint-readiness', '/generation/textbooks']);
 const draftPath = /^\/generation\/drafts(?:\/[0-9a-fA-F-]{36}(?:\/review|\/revalidate|\/revisions|\/complete-options)?)?$/;
 const common = {'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','X-Review-Approval-Enabled':'false'};
-function respond(status,origin,body=''){
+function respond(status,origin,body=''){return baseRespond(status,origin,body);}
+function baseRespond(status,origin,body=''){
  const headers={...common,'Content-Type':'application/json'};
  if(origin===ORIGIN){headers['Access-Control-Allow-Origin']=ORIGIN;headers.Vary='Origin';}
  return new Response(status===204?null:body,{status,headers});
@@ -97,6 +98,9 @@ function relayFailure(error,provider,step){
  return respond(503,null,JSON.stringify({error:timeout?'relay_timeout':'relay_network',category}));
 }
 async function relayGroq(request,env){
+ // Every refusal names its fixed error code in the log (no payload text), so a
+ // provider change that trips a check is visible without reading the request.
+ const respond=(status,origin,body='')=>{if(status>=400)console.error('staging_relay_refused',status,String(body).slice(0,160));return baseRespond(status,origin,body);};
  if(env.STAGING_ONLY!=='true'||env.AI_GENERATION_OPT_IN!=='true'||!env.AI_PROVIDER_API_KEY||!env.STAGING_RECEIPT_SIGNING_SECRET)return respond(503,null,'{"error":"relay_disabled"}');
  if(request.method!=='POST'||request.headers.get('Content-Type')!=='application/json')return respond(405,null,'{"error":"method_not_allowed"}');
  const length=Number(request.headers.get('Content-Length')||0);
@@ -131,13 +135,16 @@ async function relayGroq(request,env){
   &&env.AI_REVIEWER_CALIBRATION_MODEL==='openai/gpt-oss-120b'
   &&payload?.model===env.AI_REVIEWER_CALIBRATION_MODEL&&calibrationTag==='fixed-controls-v1';
  if(calibrationTag!==undefined&&!candidateCalibration)return respond(400,null,'{"error":"invalid_calibration"}');
- if(!([env.AI_GENERATOR_MODEL, ...((env.AI_BLIND_REVIEW_OPT_IN==='true'||env.AI_OPTION_REVIEW_OPT_IN==='true'||env.AI_EXPLANATION_REVIEW_OPT_IN==='true')?[env.AI_REVIEWER_MODEL]:[]),...(env.AI_EXPLANATION_REVIEW_OPT_IN==='true'?[env.AI_EDITORIAL_REVIEWER_MODEL]:[]),...(candidateCalibration?[env.AI_REVIEWER_CALIBRATION_MODEL]:[])].includes(payload?.model))||!Array.isArray(payload.messages)||payload.messages.length!==2||payload.messages[0]?.role!=='system'||payload.messages[1]?.role!=='user'||typeof payload.messages[1]?.content!=='string'||payload.messages[1].content.length>300000||!Number.isInteger(payload.max_tokens)||payload.max_tokens<256||payload.max_tokens>8192||payload.temperature!==0.2)return respond(400,null,'{"error":"invalid_provider_payload"}');
+ // Free tiers cap each model's daily requests, so the 5-trial cue test can run
+  // on its own model instead of spending the blind reviewer's allowance.
+  const optionsOnlyModel=/^[a-z0-9-]+\/[a-z0-9.-]+$/.test(env.AI_OPTIONS_ONLY_MODEL||'')&&env.AI_OPTIONS_ONLY_MODEL!==env.AI_GENERATOR_MODEL?env.AI_OPTIONS_ONLY_MODEL:'';
+ if(!([env.AI_GENERATOR_MODEL, ...((env.AI_BLIND_REVIEW_OPT_IN==='true'||env.AI_OPTION_REVIEW_OPT_IN==='true'||env.AI_EXPLANATION_REVIEW_OPT_IN==='true')?[env.AI_REVIEWER_MODEL]:[]),...(env.AI_EXPLANATION_REVIEW_OPT_IN==='true'?[env.AI_EDITORIAL_REVIEWER_MODEL]:[]),...(candidateCalibration?[env.AI_REVIEWER_CALIBRATION_MODEL]:[]),...(env.AI_WEAK_SOLVER_OPT_IN==='true'?[env.AI_WEAK_SOLVER_MODEL]:[]),...(env.AI_AUDIT_OPT_IN==='true'?[env.AI_AUDITOR_MODEL]:[]),...(optionsOnlyModel?[optionsOnlyModel]:[])].includes(payload?.model))||!Array.isArray(payload.messages)||payload.messages.length!==2||payload.messages[0]?.role!=='system'||payload.messages[1]?.role!=='user'||typeof payload.messages[1]?.content!=='string'||payload.messages[1].content.length>300000||!Number.isInteger(payload.max_tokens)||payload.max_tokens<256||payload.max_tokens>8192||payload.temperature!==0.2&&payload.temperature!==0)return respond(400,null,'{"error":"invalid_provider_payload"}');
  let step;try{step=JSON.parse(payload.messages[1].content)}catch{return respond(400,null,'{"error":"invalid_step"}')}
  if(candidateCalibration&&(!['blind_review','explanation_review'].includes(step?.step)
   ||payload.max_tokens>1800||payload.messages[1].content.length>20000))return respond(400,null,'{"error":"invalid_calibration"}');
  const activeReviewerModel=candidateCalibration?env.AI_REVIEWER_CALIBRATION_MODEL:env.AI_REVIEWER_MODEL;
  delete payload.srna_reviewer_calibration;
- if(!['retrieval_plan','concept_card','item_draft','rationale','rewrite','blind_review','option_review','explanation_review','editorial_review','options_only_review'].includes(step?.step)||step.rules_version!=='2.0'||step.auto_publish!==false||(step.step==='rewrite'&&env.AI_REWRITE_OPT_IN!=='true')||(['blind_review','options_only_review'].includes(step.step)&&env.AI_BLIND_REVIEW_OPT_IN!=='true')||(step.step==='option_review'&&env.AI_OPTION_REVIEW_OPT_IN!=='true')||(step.step==='explanation_review'&&(env.AI_EXPLANATION_REVIEW_OPT_IN!=='true'||step.independent!==true||payload.model!==activeReviewerModel||payload.model===env.AI_GENERATOR_MODEL))||(step.step==='editorial_review'&&(env.AI_EXPLANATION_REVIEW_OPT_IN!=='true'||step.independent!==true||payload.model!==env.AI_EDITORIAL_REVIEWER_MODEL||payload.model===env.AI_GENERATOR_MODEL))||(['blind_review','option_review','options_only_review'].includes(step.step)&&(payload.model!==activeReviewerModel||payload.model===env.AI_GENERATOR_MODEL||(step.step==='options_only_review'?step.independent!==true:step.blind!==true)))||(!['blind_review','option_review','explanation_review','editorial_review','options_only_review'].includes(step.step)&&payload.model!==env.AI_GENERATOR_MODEL))return respond(400,null,'{"error":"invalid_step"}');
+ if(!['retrieval_plan','concept_card','item_draft','rationale','rewrite','blind_review','option_review','explanation_review','editorial_review','options_only_review','weak_solve','audit_review','corroboration_review','repeat_review'].includes(step?.step)||step.rules_version!=='2.0'||step.auto_publish!==false||(step.step==='rewrite'&&env.AI_REWRITE_OPT_IN!=='true')||(['blind_review','options_only_review'].includes(step.step)&&env.AI_BLIND_REVIEW_OPT_IN!=='true')||(step.step==='option_review'&&env.AI_OPTION_REVIEW_OPT_IN!=='true')||(step.step==='explanation_review'&&(env.AI_EXPLANATION_REVIEW_OPT_IN!=='true'||step.independent!==true||payload.model!==activeReviewerModel||payload.model===env.AI_GENERATOR_MODEL))||(step.step==='editorial_review'&&(env.AI_EXPLANATION_REVIEW_OPT_IN!=='true'||step.independent!==true||payload.model!==env.AI_EDITORIAL_REVIEWER_MODEL||payload.model===env.AI_GENERATOR_MODEL))||(step.step==='audit_review'&&(env.AI_AUDIT_OPT_IN!=='true'||step.independent!==true||payload.model!==env.AI_AUDITOR_MODEL||[env.AI_GENERATOR_MODEL,env.AI_REVIEWER_MODEL,env.AI_EDITORIAL_REVIEWER_MODEL].includes(payload.model)))||(step.step==='corroboration_review'&&(env.AI_CROSS_BOOK_OPT_IN!=='true'||step.independent!==true||payload.model!==activeReviewerModel||payload.model===env.AI_GENERATOR_MODEL||payload.max_tokens>1400))||(step.step==='repeat_review'&&(env.AI_REPEAT_REVIEW_OPT_IN!=='true'||step.independent!==true||payload.model!==activeReviewerModel||payload.model===env.AI_GENERATOR_MODEL||payload.max_tokens>700))||(step.step==='weak_solve'&&(env.AI_WEAK_SOLVER_OPT_IN!=='true'||step.independent!==true||payload.model!==env.AI_WEAK_SOLVER_MODEL||payload.model===env.AI_GENERATOR_MODEL))||(['blind_review','option_review','options_only_review'].includes(step.step)&&(payload.model!==(step.step==='options_only_review'&&optionsOnlyModel?optionsOnlyModel:activeReviewerModel)||payload.model===env.AI_GENERATOR_MODEL||(step.step==='options_only_review'?step.independent!==true:step.blind!==true)))||(!['blind_review','option_review','explanation_review','editorial_review','options_only_review','weak_solve','audit_review','corroboration_review','repeat_review'].includes(step.step)&&payload.model!==env.AI_GENERATOR_MODEL))return respond(400,null,'{"error":"invalid_step"}');
  if(step.step==='retrieval_plan'&&(env.AI_SOURCE_DISCOVERY_OPT_IN!=='true'||step.format!=='MC'||typeof step.topic!=='string'||(!step.topic.trim()||step.topic.length>500)||payload.max_tokens>512||Object.keys(step).sort().join(',')!=='auto_publish,format,rules_version,step,topic'))return respond(400,null,'{"error":"invalid_step"}');
  const tagged=Object.hasOwn(payload,'srna_item_id');
  const itemId=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(payload.srna_item_id||'') ? payload.srna_item_id : undefined;
@@ -155,17 +162,25 @@ async function relayGroq(request,env){
  let activeProvider='unknown';let activeModel='none';let providerStatus=0;
  try{
   const hybrid=env.AI_HYBRID_ENABLED==='true';
-  if(env.AI_AUTHORING_PROVIDER!==undefined&&!['groq','cloudflare'].includes(env.AI_AUTHORING_PROVIDER))return respond(503,null,'{"error":"relay_disabled"}');
+  if(env.AI_AUTHORING_PROVIDER!==undefined&&!['groq','cloudflare','gemini'].includes(env.AI_AUTHORING_PROVIDER))return respond(503,null,'{"error":"relay_disabled"}');
+  // Free-only mode (Kyle, Dec 18): no paid Workers AI model call is ever made.
+  // Writing goes to Gemini's free tier, every review to Groq's free tier; a
+  // daily limit ends the day's batch instead of falling back to a paid model.
+  const freeOnly=env.AI_FREE_ONLY==='true';
   const authoring=['retrieval_plan','concept_card','item_draft','rationale','rewrite'].includes(step.step);
   const cloudflareAuthoring=env.AI_AUTHORING_PROVIDER==='cloudflare'&&authoring;
+  const geminiAuthoring=env.AI_AUTHORING_PROVIDER==='gemini'&&authoring;
+  if(freeOnly&&cloudflareAuthoring)return respond(503,null,'{"error":"paid_provider_blocked"}');
+  if(geminiAuthoring&&(!env.AI_GEMINI_API_KEY||!/^gemini-[a-zA-Z0-9.-]+$/.test(env.AI_GENERATOR_MODEL||'')))return respond(503,null,'{"error":"relay_disabled"}');
   if(cloudflareAuthoring&&env.AI_CLOUDFLARE_MODEL!=='@cf/'+env.AI_GENERATOR_MODEL)return respond(503,null,'{"error":"relay_disabled"}');
-  let provider=cloudflareAuthoring||(env.AI_AUTHORING_PROVIDER===undefined&&hybrid&&step.step==='concept_card')?'cloudflare':'groq';
-  activeProvider=provider;activeModel=provider==='cloudflare'?env.AI_CLOUDFLARE_MODEL||'none':provider==='groq'?payload.model:'none';
+  let provider=geminiAuthoring?'gemini-openai':cloudflareAuthoring||(env.AI_AUTHORING_PROVIDER===undefined&&hybrid&&step.step==='concept_card')?'cloudflare':'groq';
+  if(freeOnly&&provider==='cloudflare')return respond(503,null,'{"error":"paid_provider_blocked"}');
+  activeProvider=provider;activeModel=provider==='cloudflare'?env.AI_CLOUDFLARE_MODEL||'none':['groq','gemini-openai'].includes(provider)?payload.model:'none';
   if(provider==='gemini'&&(!env.AI_GEMINI_API_KEY||!/^gemini-[a-zA-Z0-9.-]+$/.test(env.AI_GEMINI_MODEL||'')))return respond(503,null,'{"error":"relay_disabled"}');
   if(provider==='cloudflare'&&(!env.AI_CLOUDFLARE_ACCOUNT_ID||!env.AI_CLOUDFLARE_API_TOKEN||!/^@[a-zA-Z0-9/_.-]+$/.test(env.AI_CLOUDFLARE_MODEL||'')))return respond(503,null,'{"error":"relay_disabled"}');
   const input=payload.messages[0].content+'\n'+payload.messages[1].content;
-  const target=provider==='gemini'?'https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(env.AI_GEMINI_MODEL)+':generateContent':provider==='cloudflare'?'https://api.cloudflare.com/client/v4/accounts/'+encodeURIComponent(env.AI_CLOUDFLARE_ACCOUNT_ID)+'/ai/run/'+env.AI_CLOUDFLARE_MODEL:'https://api.groq.com/openai/v1/chat/completions';
-  const providerHeaders=provider==='gemini'?{'x-goog-api-key':env.AI_GEMINI_API_KEY,'Content-Type':'application/json'}:provider==='cloudflare'?{Authorization:'Bearer '+env.AI_CLOUDFLARE_API_TOKEN,'Content-Type':'application/json'}:{Authorization:'Bearer '+env.AI_PROVIDER_API_KEY,'Content-Type':'application/json'};
+  const target=provider==='gemini'?'https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(env.AI_GEMINI_MODEL)+':generateContent':provider==='cloudflare'?'https://api.cloudflare.com/client/v4/accounts/'+encodeURIComponent(env.AI_CLOUDFLARE_ACCOUNT_ID)+'/ai/run/'+env.AI_CLOUDFLARE_MODEL:provider==='gemini-openai'?'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions':'https://api.groq.com/openai/v1/chat/completions';
+  const providerHeaders=provider==='gemini'?{'x-goog-api-key':env.AI_GEMINI_API_KEY,'Content-Type':'application/json'}:provider==='cloudflare'?{Authorization:'Bearer '+env.AI_CLOUDFLARE_API_TOKEN,'Content-Type':'application/json'}:provider==='gemini-openai'?{Authorization:'Bearer '+env.AI_GEMINI_API_KEY,'Content-Type':'application/json'}:{Authorization:'Bearer '+env.AI_PROVIDER_API_KEY,'Content-Type':'application/json'};
   // Qwen's default thinking consumes the same completion budget as the JSON.
   // Keep the original roles and reserve the bounded budget for the step result.
   // Deterministic evidence checks and independent review still run downstream.
@@ -176,7 +191,7 @@ async function relayGroq(request,env){
   // Structured-output authoring models on Workers AI. Both take the plain
   // OpenAI json_schema response format and low reasoning effort.
   const cloudflareGlm=cloudflareAuthoring&&['zai-org/glm-5.3','deepseek-ai/deepseek-v4.1-flash-1017'].includes(payload.model);
-  const schemaOss=groqOss||cloudflareOss||cloudflareGlm;
+  const schemaOss=groqOss||cloudflareOss||cloudflareGlm||geminiAuthoring;
   // Constrain the existing six-field planning object; this does not grade facts.
   const conceptFormat=schemaOss&&payload.model===env.AI_GENERATOR_MODEL&&step.step==='concept_card'
    ?{type:'json_schema',json_schema:{name:'srna_concept_card_v2',strict:true,schema:{type:'object',
@@ -225,7 +240,7 @@ async function relayGroq(request,env){
    schema:{type:'object',properties:{focus_query:{type:'string',minLength:2,maxLength:100},
     alternative_queries:{type:'array',minItems:1,maxItems:3,items:{type:'string',minLength:2,maxLength:100}}},
     required:['focus_query','alternative_queries'],additionalProperties:false}}};
-  if(step.step==='options_only_review'){
+  if(step.step==='options_only_review'||step.step==='weak_solve'){
    const ids=Array.isArray(step.options)?step.options.map(o=>o?.id):[];
    const count=step.select_count;
    if(!['MC','MS'].includes(step.format)||ids.length<4||ids.length>6||new Set(ids).size!==ids.length||!ids.every(id=>typeof id==='string'&&/^[A-F]$/.test(id))||!Number.isInteger(count)||(step.format==='MC'?count!==1:![2,3].includes(count)))return respond(400,null,'{"error":"invalid_step"}');
@@ -290,7 +305,27 @@ async function relayGroq(request,env){
     schema:{type:'object',properties:{judgments:{type:'object',properties,required:fields.map(f=>f.id),additionalProperties:false}},
      required:['judgments'],additionalProperties:false}}};
   }
-  const groqBody=groqOss||groqQwen?JSON.stringify({...payload,response_format:reviewFormat,...(groqOss?{reasoning_effort:(payload.model===env.AI_GENERATOR_MODEL&&['concept_card','item_draft','rationale','rewrite'].includes(step.step))||step.step==='blind_review'?'medium':'low'}:{}),...(groqQwen&&step.step==='options_only_review'?{reasoning_effort:'none',reasoning_format:'hidden'}:{})}):(tagged?JSON.stringify(payload):bytes);
+  // Gemini's OpenAI-compatible structured output takes a subset of JSON Schema:
+  // drop length and count bounds, additionalProperties and strict, and turn
+  // ['x','null'] unions into nullable. The backend still validates every field.
+  const geminiSchema=node=>{
+   if(Array.isArray(node))return node.map(geminiSchema);
+   if(!node||typeof node!=='object')return node;
+   const out={};
+   for(const [key,value] of Object.entries(node)){
+    if(['additionalProperties','minLength','maxLength','minItems','maxItems','strict'].includes(key))continue;
+    if(key==='type'&&Array.isArray(value)){const kinds=value.filter(v=>v!=='null');out.type=kinds[0];if(kinds.length<value.length)out.nullable=true;continue;}
+    out[key]=['properties','items','json_schema','schema'].includes(key)||typeof value==='object'?geminiSchema(value):value;
+   }
+   return out;
+  };
+  const geminiFormat=format=>format?.type==='json_schema'?{type:'json_schema',json_schema:{name:format.json_schema.name,schema:geminiSchema(format.json_schema.schema)}}:format;
+  if(geminiAuthoring&&step.step!=='item_draft'&&/^gemini-[a-zA-Z0-9.-]+$/.test(env.AI_GEMINI_FALLBACK_MODEL||'')){
+   // Gemini 3.8 Flash allows 20 free requests a day: keep them for the item
+   // itself; plans, concept cards, rationales and rewrites use Flash-Lite.
+   payload={...payload,model:env.AI_GEMINI_FALLBACK_MODEL};activeModel=payload.model;
+  }
+  const groqBody=geminiAuthoring?JSON.stringify({...payload,response_format:geminiFormat(reviewFormat),reasoning_effort:['concept_card','item_draft','rationale','rewrite'].includes(step.step)?'medium':'low'}):groqOss||groqQwen?JSON.stringify({...payload,response_format:reviewFormat,...(groqOss?{reasoning_effort:(payload.model===env.AI_GENERATOR_MODEL&&['concept_card','item_draft','rationale','rewrite'].includes(step.step))||step.step==='blind_review'?'medium':'low'}:{}),...(groqQwen&&step.step==='options_only_review'?{reasoning_effort:'none',reasoning_format:'hidden'}:{})}):(tagged?JSON.stringify(payload):bytes);
   const cloudflareFormat=step.step==='retrieval_plan'?reviewFormat:cloudflareGlm?rationaleFormat:cloudflareAuthoring&&rationaleFormat.type==='json_schema'?{type:'json_schema',json_schema:rationaleFormat.json_schema.schema}:{type:'json_object'};
   const providerBody=provider==='gemini'?JSON.stringify({contents:[{parts:[{text:input}]}],generationConfig:{temperature:0.2,maxOutputTokens:payload.max_tokens,responseMimeType:'application/json',thinkingConfig:{thinkingBudget:0}}}):provider==='cloudflare'?JSON.stringify({messages:payload.messages,max_tokens:payload.max_tokens,temperature:0.2,...((qwenJson||cloudflareAuthoring)?{response_format:cloudflareFormat}:{}),...(cloudflareOss?{reasoning_effort:'medium'}:cloudflareGlm?{reasoning_effort:payload.model.startsWith('deepseek-ai/')?'none':'low'}:{}),...(qwenJson?{chat_template_kwargs:{enable_thinking:false}}:{})}):groqBody;
   // The same reviewer model on Workers AI answers when Groq rejects a request
@@ -299,7 +334,7 @@ async function relayGroq(request,env){
    &&editorialFallbackModels.has(payload.model);
   const useReviewerFallback=provider==='groq'&&!candidateCalibration
    &&((payload.model===fallbackReviewer&&fallbackReviewSteps.has(step.step))||editorialFallback)
-   &&env.AI_REVIEWER_RATE_LIMIT_FALLBACK==='true'
+   &&env.AI_REVIEWER_RATE_LIMIT_FALLBACK==='true'&&!freeOnly
    &&env.AI_CLOUDFLARE_ACCOUNT_ID&&env.AI_CLOUDFLARE_API_TOKEN;
   const cooldowns=reviewerCooldowns.get(env)||new Map();
   const fallbackRequest=()=>{
@@ -320,7 +355,27 @@ async function relayGroq(request,env){
   };
   let upstream;
   let fallbackCooldown;
-  if(useReviewerFallback&&(cooldowns.get(payload.model)||0)>Date.now()){
+  // Groq lists Qwen 3.8 as a preview model. With AI_EDITORIAL_PROVIDER set to
+  // cloudflare, editorial review goes to the same model on Workers AI first.
+  const editorialOnCloudflare=editorialFallback&&provider==='groq'&&!candidateCalibration
+   &&env.AI_EDITORIAL_PROVIDER==='cloudflare'&&!freeOnly&&env.AI_CLOUDFLARE_ACCOUNT_ID&&env.AI_CLOUDFLARE_API_TOKEN;
+  // Goals step 7: the independent auditor runs on Workers AI (a different
+  // company's model from the writer and every reviewer).
+  // The cross-book check runs there too: on Groq it shared the reviewer's rate
+  // limit and most first-run checks ended PROVIDER_RATE_LIMIT.
+  // A cross-book retry after a Workers AI failure asks for Groq instead.
+  const auditOnCloudflare=(step.step==='audit_review'||(['corroboration_review','repeat_review'].includes(step.step)&&step.fallback!==true))&&!freeOnly&&env.AI_CLOUDFLARE_ACCOUNT_ID&&env.AI_CLOUDFLARE_API_TOKEN;
+  if(auditOnCloudflare){
+   provider='cloudflare-review';
+   activeProvider='cloudflare';activeModel='@cf/'+payload.model;
+   upstream=await fetch('https://api.cloudflare.com/client/v4/accounts/'+encodeURIComponent(env.AI_CLOUDFLARE_ACCOUNT_ID)+'/ai/v1/chat/completions',{
+    method:'POST',redirect:'manual',signal:controller.signal,
+    headers:{Authorization:'Bearer '+env.AI_CLOUDFLARE_API_TOKEN,'Content-Type':'application/json'},
+    body:JSON.stringify({model:activeModel,messages:payload.messages,max_tokens:payload.max_tokens,
+     temperature:payload.temperature,response_format:{type:'json_object'},
+     ...(payload.model.startsWith('deepseek-ai/')?{reasoning_effort:'none'}:{})}),
+   });
+  }else if(editorialOnCloudflare||(useReviewerFallback&&(cooldowns.get(payload.model)||0)>Date.now())){
    upstream=await fallbackRequest();
   }else if(provider==='gemini'){
    // No ListModels calls on the generation hot path. Model IDs must be verified
@@ -341,7 +396,56 @@ async function relayGroq(request,env){
     await upstream.body?.cancel();
    }
   }else{
-   upstream=await fetch(target,{method:'POST',headers:providerHeaders,body:providerBody,redirect:'manual',signal:controller.signal});
+   upstream=null;
+   // Free-only routing (Kyle, Dec 19): review steps can try other free providers
+   // in order (AI_STEP_ROUTES, e.g. {"explanation_review":["mistral:mistral-medium-latest","default"]}).
+   // A daily cap, a missing model or a provider error moves to the next route;
+   // "default" is the configured route (Groq for reviews, Gemini for writing).
+   let routes=[];
+   try{const all=JSON.parse(env.AI_STEP_ROUTES||'{}');routes=freeOnly&&Array.isArray(all?.[step.step])?all[step.step].filter(r=>typeof r==='string').slice(0,5):[];}catch{routes=[];}
+   const endpoints={mistral:['https://api.mistral.ai/v1/chat/completions',env.AI_MISTRAL_API_KEY],github:['https://models.github.ai/inference/chat/completions',env.AI_GITHUB_MODELS_TOKEN],openrouter:['https://openrouter.ai/api/v1/chat/completions',env.AI_OPENROUTER_API_KEY]};
+   for(const [index,route] of routes.entries()){
+    let name='default',model=payload.model,response;
+    if(route==='default'){
+     response=await fetch(target,{method:'POST',headers:providerHeaders,body:providerBody,redirect:'manual',signal:controller.signal});
+     const alternate=env.AI_GEMINI_FALLBACK_MODEL;
+     if(provider==='gemini-openai'&&response.status===429&&/^gemini-[a-zA-Z0-9.-]+$/.test(alternate||'')&&alternate!==payload.model){
+      // The day's Gemini 3.8 Flash requests are spent: Flash-Lite before any other provider.
+      await response.body?.cancel();activeModel=alternate;
+      response=await fetch(target,{method:'POST',headers:providerHeaders,body:JSON.stringify({...JSON.parse(providerBody),model:alternate}),redirect:'manual',signal:controller.signal});
+     }
+    }else{
+     const split=route.indexOf(':');name=route.slice(0,split);model=route.slice(split+1);
+     const [url,key]=endpoints[name]||[];
+     if(!url||!key||!/^[a-zA-Z0-9][a-zA-Z0-9._:\/-]{1,80}$/.test(model))continue;
+     const body=JSON.parse(providerBody);body.model=model;
+     if(name==='openrouter'){
+      // OpenRouter's free Nemotron models reason before answering and stopped at
+      // the step's token cap; give them room and ask for brief reasoning.
+      body.max_tokens=Math.min(16000,Math.max(6000,3*(Number(body.max_tokens)||2000)));body.reasoning={effort:'low'};
+     }
+     for(const extra of ['reasoning_effort','reasoning_format','include_reasoning','service_tier'])delete body[extra];
+     if(body.response_format?.type==='json_schema')body.response_format=name==='mistral'?geminiFormat(body.response_format):name==='openrouter'&&/^nvidia\//.test(model)?{type:'json_object'}:body.response_format;
+     response=await fetch(url,{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(body),redirect:'manual',signal:controller.signal});
+    }
+    console.log('staging_route_attempt',JSON.stringify({step:step.step,route:name,model,status:response.status}));
+    if(response.ok||index===routes.length-1||![400,401,402,403,404,408,413,422,429,500,502,503,504].includes(response.status)){
+     upstream=response;if(name!=='default'){activeProvider=name;activeModel=model;}break;
+    }
+    if(name!=='default'){
+     // Provider error text names the refused parameter; it does not echo the prompt.
+     const text=await response.text().catch(()=>'');
+     console.error('staging_route_refused',JSON.stringify({step:step.step,route:name,model,status:response.status,detail:text.replace(/[^\x20-\x7e]/g,' ').slice(0,240)}));
+    }else await response.body?.cancel();
+   }
+   if(!upstream)upstream=await fetch(target,{method:'POST',headers:providerHeaders,body:providerBody,redirect:'manual',signal:controller.signal});
+   const geminiAlternate=env.AI_GEMINI_FALLBACK_MODEL;
+   if(!routes.length&&provider==='gemini-openai'&&upstream.status===429&&/^gemini-[a-zA-Z0-9.-]+$/.test(geminiAlternate||'')&&geminiAlternate!==payload.model){
+    // Free-tier limits are per model: a writer call the main Flash model
+    // refuses goes once to the alternate Flash model, never to a paid one.
+    await upstream.body?.cancel();activeModel=geminiAlternate;
+    upstream=await fetch(target,{method:'POST',headers:providerHeaders,body:JSON.stringify({...JSON.parse(providerBody),model:geminiAlternate}),redirect:'manual',signal:controller.signal});
+   }
    if(useReviewerFallback&&upstream.status===429){
     // A definite rejection produced no judgment. Do not replay a timeout,
     // malformed response, or any completed provider call.
@@ -366,17 +470,27 @@ async function relayGroq(request,env){
     Object.assign(rateLimit,await safeRateDiagnostic(upstream));
     console.error('staging_rate_limit',JSON.stringify({provider,step:step.step,model:activeModel,...rateLimit}));
    }
-   const requestDiagnostic=rule==='PROVIDER_REQUEST_REJECTED'?await safeRequestDiagnostic(upstream):{};
+   let requestDiagnostic={};
+   if(rule==='PROVIDER_REQUEST_REJECTED'&&provider==='gemini-openai'){
+    // Google's 400 text names the schema or parameter it refused; it does not echo the prompt.
+    const text=await upstream.text().catch(()=>'');
+    let message='';try{const parsed=JSON.parse(text);message=(Array.isArray(parsed)?parsed[0]:parsed)?.error?.message||'';}catch{}
+    console.error('staging_gemini_rejected',JSON.stringify({step:step.step,message:String(message).replace(/[^\x20-\x7e]/g,' ').slice(0,300)}));
+   }else if(rule==='PROVIDER_REQUEST_REJECTED')requestDiagnostic=await safeRequestDiagnostic(upstream);
    if(rule==='PROVIDER_REQUEST_REJECTED')console.error('staging_request_rejected',JSON.stringify({provider,step:step.step,model:activeModel,...requestDiagnostic}));
    return respond(502,null,JSON.stringify({error:'provider_failed',rule,provider_status:providerStatus,...requestDiagnostic,...rateLimit,...(rule==='PROVIDER_RATE_LIMIT'&&seconds!==null?{retry_after_seconds:seconds}:{})}))}
   const result=await upstream.arrayBuffer();if(result.byteLength>262144)return respond(502,null,'{"error":"provider_response_too_large"}');
-  if(provider==='groq'||provider==='cloudflare-review'){
-   let parsed;try{parsed=JSON.parse(new TextDecoder().decode(result))}catch{return respond(502,null,'{"error":"provider_failed","rule":"PROVIDER_UPSTREAM","reason":"provider_invalid_json"}')}
+  if(provider==='groq'||provider==='gemini-openai'||provider==='cloudflare-review'){
+   const decoded=new TextDecoder().decode(result).replace(/^\uFEFF/,'').trim();
+   let parsed;try{parsed=JSON.parse(decoded)}catch{
+    // Shape only (content type, length, first characters with letters masked), never the answer text.
+    console.error('staging_invalid_json',JSON.stringify({step:step.step,model:activeModel,type:upstream.headers.get('content-type'),bytes:result.byteLength,head:decoded.slice(0,60).replace(/[A-Za-z0-9]/g,'x')}));
+    return respond(502,null,'{"error":"provider_failed","rule":"PROVIDER_UPSTREAM","reason":"provider_invalid_json"}')}
    recordUsage(parsed?.usage);
    const choice=parsed?.choices?.[0];
    const reason=choice?.finish_reason&&choice.finish_reason!=='stop'?'provider_incomplete':choice?.message?.refusal?'provider_refusal':typeof choice?.message?.content!=='string'||!choice.message.content.trim()?'provider_empty_content':null;
    if(reason){
-    console.error('staging_relay_output_failure',JSON.stringify({provider,step:step.step,model:activeModel,provider_status:providerStatus,reason}));
+    console.error('staging_relay_output_failure',JSON.stringify({provider,step:step.step,model:activeModel,provider_status:providerStatus,reason,finish:String(choice?.finish_reason||'').slice(0,20),completion_tokens:parsed?.usage?.completion_tokens}));
     const evidenceTruncated=choice?.finish_reason==='length'&&['explanation_review','option_review'].includes(step.step);
     return respond(502,null,JSON.stringify({error:'provider_failed',rule:evidenceTruncated?'PROVIDER_OUTPUT_TRUNCATED':'PROVIDER_UPSTREAM',provider_status:providerStatus,reason}));
    }
@@ -427,8 +541,11 @@ export default {
   if(approval&&env.STAGING_PAGE_APPROVAL_ENABLED!=='true')return respond(403,origin,'{"error":"approval_disabled"}');
   if(acknowledgment&&env.STAGING_ACKNOWLEDGMENT_ENABLED!=='true')return respond(403,origin,'{"error":"acknowledgment_disabled"}');
   const generation=url.pathname==='/generation/preflight';
-  const lecturePlan=url.pathname==='/generation/lecture-plan';
+  // The blueprint plan (goals step 12) passes the same planning-only safety checks.
+  const lecturePlan=url.pathname==='/generation/lecture-plan'||url.pathname==='/generation/blueprint-plan';
   const lectureFile=url.pathname==='/generation/lecture-file-plan';
+  // Screens questions written outside the tool (Claude in chat); never publishes.
+  const screenExternal=url.pathname==='/generation/screen-external';
   const generateOne=url.pathname==='/generation/one';
   const providerCheck=url.pathname==='/generation/provider-check';
   const checkpointCheck=url.pathname==='/generation/checkpoint-readiness';
@@ -438,26 +555,26 @@ export default {
   const completeOptions=url.pathname.endsWith('/complete-options');
   const draftPostAllowed=url.pathname==='/generation/drafts'||url.pathname.endsWith('/review')||url.pathname.endsWith('/revisions')||completeOptions;
   const draftRead=draftPath.test(url.pathname)&&!url.pathname.endsWith('/review')&&!completeOptions;
-    const allowedMethods=(acknowledgment||approval||generation||generateOne||lecturePlan||lectureFile)?'POST':draftPath.test(url.pathname)?((url.pathname.endsWith('/review')||completeOptions)?'POST':draftPostAllowed?'GET, POST':'GET'):'GET';
+    const allowedMethods=(acknowledgment||approval||generation||generateOne||lecturePlan||lectureFile||screenExternal)?'POST':draftPath.test(url.pathname)?((url.pathname.endsWith('/review')||completeOptions)?'POST':draftPostAllowed?'GET, POST':'GET'):'GET';
   if(request.method==='OPTIONS'){
    const requestedHeaders=(request.headers.get('Access-Control-Request-Headers')||'').toLowerCase().replace(/\s/g,'');
    if(!allowedMethods.split(', ').includes(request.headers.get('Access-Control-Request-Method'))||
-      !((acknowledgment||approval||generation||generateOne||lecturePlan||lectureFile||draftWrite)?['authorization,content-type','content-type,authorization'].includes(requestedHeaders):requestedHeaders==='authorization'))
+      !((acknowledgment||approval||generation||generateOne||lecturePlan||lectureFile||screenExternal||draftWrite)?['authorization,content-type','content-type,authorization'].includes(requestedHeaders):requestedHeaders==='authorization'))
     return respond(403,origin,'{"error":"forbidden_preflight"}');
    const response=respond(204,origin);
    response.headers.set('Access-Control-Allow-Methods',allowedMethods);
-   response.headers.set('Access-Control-Allow-Headers',(acknowledgment||approval||generation||generateOne||lecturePlan||lectureFile||draftWrite)?'Authorization, Content-Type':'Authorization');
+   response.headers.set('Access-Control-Allow-Headers',(acknowledgment||approval||generation||generateOne||lecturePlan||lectureFile||screenExternal||draftWrite)?'Authorization, Content-Type':'Authorization');
    response.headers.set('Access-Control-Max-Age','300');
    return response;
   }
   if(!batch&&!allowedMethods.split(', ').includes(request.method))return respond(405,origin,'{"error":"method_not_allowed"}');
   if((acknowledgment||approval||generation||draftRead||providerCheck||checkpointCheck||indexCheck||textbookList)&&url.search)return respond(400,origin,'{"error":"invalid_query"}');
-  if((acknowledgment||approval||generation||generateOne||lecturePlan||lectureFile||draftWrite)&&Number(request.headers.get('Content-Length')||0)>(lectureFile?36*1024*1024:lecturePlan?16384:8192))return respond(413,origin,'{"error":"request_too_large"}');
-  if((acknowledgment||approval||generation||generateOne||lecturePlan||lectureFile||draftWrite)&&(url.search||!/^application\/json(?:;|$)/i.test(request.headers.get('Content-Type')||'')))return respond(400,origin,'{"error":"invalid_request"}');
-  if(url.search.length>2048||(!batch&&!acknowledgment&&!approval&&!generation&&!generateOne&&!lecturePlan&&!lectureFile&&!draftWrite&&request.headers.get('Content-Length'))||request.headers.get('Transfer-Encoding'))
+  if((acknowledgment||approval||generation||generateOne||lecturePlan||lectureFile||screenExternal||draftWrite)&&Number(request.headers.get('Content-Length')||0)>(lectureFile?36*1024*1024:lecturePlan?16384:8192))return respond(413,origin,'{"error":"request_too_large"}');
+  if((acknowledgment||approval||generation||generateOne||lecturePlan||lectureFile||screenExternal||draftWrite)&&(url.search||!/^application\/json(?:;|$)/i.test(request.headers.get('Content-Type')||'')))return respond(400,origin,'{"error":"invalid_request"}');
+  if(url.search.length>2048||(!batch&&!acknowledgment&&!approval&&!generation&&!generateOne&&!lecturePlan&&!lectureFile&&!screenExternal&&!draftWrite&&request.headers.get('Content-Length'))||request.headers.get('Transfer-Encoding'))
    return respond(400,origin,'{"error":"invalid_request"}');
   const params=[...url.searchParams.keys()];
-  if(!batch&&!acknowledgment&&!approval&&!generation&&!generateOne&&!lecturePlan&&!lectureFile&&!draftRead&&!draftWrite&&!providerCheck&&!checkpointCheck&&!indexCheck&&!textbookList&&(params.length!==(url.pathname==='/review/manifest'?1:2)||
+  if(!batch&&!acknowledgment&&!approval&&!generation&&!generateOne&&!lecturePlan&&!lectureFile&&!screenExternal&&!draftRead&&!draftWrite&&!providerCheck&&!checkpointCheck&&!indexCheck&&!textbookList&&(params.length!==(url.pathname==='/review/manifest'?1:2)||
      !params.includes('path')||(url.pathname==='/review/page.png'&&!params.includes('page'))||
      new Set(params).size!==params.length))return respond(400,origin,'{"error":"invalid_query"}');
   const token=request.headers.get('Authorization')||'';
@@ -515,7 +632,7 @@ export default {
    const container=await startReviewer(env);
    containerStage='upstream_request';
    let body;
-   if(acknowledgment||approval||generation||generateOne||lecturePlan||lectureFile||draftWrite){
+   if(acknowledgment||approval||generation||generateOne||lecturePlan||lectureFile||screenExternal||draftWrite){
     const reader=request.body?.getReader();
     if(!reader)return respond(400,origin,'{"error":"invalid_request"}');
     const chunks=[];let total=0;
@@ -544,10 +661,10 @@ export default {
     }
    }
    const upstream=await container.fetch(new Request('http://reviewer.internal'+url.pathname+url.search,{
-    method:(acknowledgment||approval||generation||generateOne||lecturePlan||lectureFile||draftWrite)?'POST':'GET',headers:{Authorization:token,Origin:ORIGIN,...((acknowledgment||approval||generation||generateOne||lecturePlan||lectureFile||draftWrite)?{'Content-Type':'application/json'}:{})},...((acknowledgment||approval||generation||generateOne||lecturePlan||lectureFile||draftWrite)?{body}:{})
+    method:(acknowledgment||approval||generation||generateOne||lecturePlan||lectureFile||screenExternal||draftWrite)?'POST':'GET',headers:{Authorization:token,Origin:ORIGIN,...((acknowledgment||approval||generation||generateOne||lecturePlan||lectureFile||screenExternal||draftWrite)?{'Content-Type':'application/json'}:{})},...((acknowledgment||approval||generation||generateOne||lecturePlan||lectureFile||screenExternal||draftWrite)?{body}:{})
    }));
    containerStage='upstream_response';
-   if(upstream.status===500 && (generation||generateOne||lecturePlan||lectureFile)){
+   if(upstream.status===500 && (generation||generateOne||lecturePlan||lectureFile||screenExternal)){
     // Never log upstream response text: it could contain source excerpts or secrets.
     const contentType=(upstream.headers.get('Content-Type')||'').toLowerCase();
     const body=contentType.startsWith('application/json')?await upstream.clone().json().catch(()=>null):null;
@@ -590,7 +707,7 @@ export default {
    }
    // A challenge is visible only with a successfully verified page response.
    // Never copy it from errors, manifests, generation responses, or acknowledgments.
-   if(!approval&&!generation&&!generateOne&&!lecturePlan&&!lectureFile&&!draftRead&&!draftWrite&&!providerCheck&&!checkpointCheck&&!indexCheck&&!textbookList&&upstream.headers.get('X-Review-Approval-Enabled')!=='false')return respond(502,origin,'{"error":"unsafe_upstream"}');
+   if(!approval&&!generation&&!generateOne&&!lecturePlan&&!lectureFile&&!screenExternal&&!draftRead&&!draftWrite&&!providerCheck&&!checkpointCheck&&!indexCheck&&!textbookList&&upstream.headers.get('X-Review-Approval-Enabled')!=='false')return respond(502,origin,'{"error":"unsafe_upstream"}');
    if(upstream.ok&&indexCheck){
     const data=await upstream.clone().json().catch(()=>null);
     const counts=['expected_count','indexed_count','missing_count','unexpected_count','stale_count'];
@@ -611,6 +728,10 @@ export default {
     if(!(upstream.headers.get('Content-Type')||'').startsWith('application/json')||data?.ready!==true||
        data?.check!=='checkpoint_database_readiness'||data?.generation_performed!==false||data?.database_writes!==false||
        Object.keys(data).some(k=>!allowed.includes(k)))return respond(502,origin,'{"error":"unsafe_checkpoint_response"}');
+   }
+   if(upstream.ok&&screenExternal){
+    const data=await upstream.clone().json().catch(()=>null);
+    if(!(upstream.headers.get('Content-Type')||'').startsWith('application/json')||!data||data.published!==false||!Array.isArray(data.screened))return respond(502,origin,'{"error":"unsafe_screening_response"}');
    }
    if(upstream.ok&&lectureFile){
     const data=await upstream.clone().json().catch(()=>null);
@@ -666,7 +787,7 @@ export default {
     const data=await upstream.clone().json().catch(()=>null);
     if(!(upstream.headers.get('Content-Type')||'').startsWith('application/json')||!data||typeof data!=='object'||data.published===true||typeof data.draft_id!=='string'||!data.draft_id) return respond(502,origin,'{"error":"unsafe_draft_write"}');
    }
-   if(upstream.ok&&!acknowledgment&&!approval&&!generation&&!generateOne&&!lecturePlan&&!lectureFile&&!draftRead&&!draftWrite&&!providerCheck&&!checkpointCheck&&!indexCheck&&!textbookList){
+   if(upstream.ok&&!acknowledgment&&!approval&&!generation&&!generateOne&&!lecturePlan&&!lectureFile&&!screenExternal&&!draftRead&&!draftWrite&&!providerCheck&&!checkpointCheck&&!indexCheck&&!textbookList){
     const digest=upstream.headers.get('X-Verified-Source-SHA256')||'';
     const type=(upstream.headers.get('Content-Type')||'').toLowerCase();
     if(!/^[a-f0-9]{64}$/.test(digest))return respond(502,origin,'{"error":"missing_source_integrity"}');

@@ -1,0 +1,32 @@
+name: Export staging AI question bank
+# Read-only: exports questions approved for the bank on staging to the Study
+# Studio bank format, sorted by NCE domain. Publishes nothing; the site source
+# changes only through a pull request.
+on:
+  workflow_dispatch:
+  push:
+    branches: [goals/generator-goals]
+permissions:
+  contents: read
+jobs:
+  export:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[export-ai-bank]')
+    runs-on: ubuntu-latest
+    environment: source-library-staging
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Export the bank
+        env:
+          STAGING_DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+        working-directory: workers/source-library-staging/scripts
+        run: |
+          python -m pip install --disable-pip-version-check 'psycopg[binary]>=3.2,<4'
+          python export_bank_v2.py "$RUNNER_TEMP/ai-generated-board-review.json" --since 2026-12-01 --print --audit
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ai-generated-board-review
+          path: ${{ runner.temp }}/ai-generated-board-review.json

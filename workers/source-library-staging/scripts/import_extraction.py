@@ -352,8 +352,23 @@ def import_passages(folder, manifest, connection, *,
                 """update source_library_staging.textbooks
                    set status='ready',indexed_at=now(),updated_at=now()
                    where id=%s""", (textbook_id,))
+            # Record the edition from the book's own front matter (migration 006).
+            cur.execute(EDITION_FROM_FRONT_MATTER_SQL, (textbook_id, textbook_id))
             return str(textbook_id)
 
+
+# Same selection as migrations/006: the first "<ordinal> edition" in the first
+# 12 PDF pages, preferring a passage with ISBN or copyright text.
+EDITION_FROM_FRONT_MATTER_SQL = r"""
+update source_library_staging.textbooks t set edition = picked.edition
+  from (select source_library_staging.edition_ordinal(
+                 (regexp_match(p.content, '(?i)\m(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|\d{1,2}(?:st|nd|rd|th))\s+edition'))[1]) as edition
+          from source_library_staging.passages p
+         where p.textbook_id=%s and p.page_start <= 12
+           and p.content ~* '\m(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|\d{1,2}(st|nd|rd|th))\s+edition'
+         order by (p.content ~* '(ISBN|Copyright|©)') desc, p.page_start, p.chunk_index
+         limit 1) picked
+ where t.id=%s and t.edition is null and picked.edition is not null"""
 
 def main():
     parser = argparse.ArgumentParser()

@@ -17,7 +17,7 @@ def generate_from_index(conn, owner_uid, topic, adapter, *, mode, domain, sectio
                         checkpoint=None, on_checkpoint=None, evidence_packet=None,
                         rewrite=None, semantic_lookup=None, review_repair=None,
                         option_reviewer=None, option_reviewer_model_id=None, explanation_review=None, quality_review=None, review_executor=None,
-                        hold_duplicates_before_review=False):
+                        hold_duplicates_before_review=False, verified_candidate=None):
     if not isinstance(owner_uid, str) or not owner_uid.strip():
         raise ValueError("Authenticated source owner required")
     if not callable(adapter):
@@ -70,7 +70,8 @@ def generate_from_index(conn, owner_uid, topic, adapter, *, mode, domain, sectio
         checkpoint=checkpoint, on_checkpoint=on_checkpoint,
         rewrite=rewrite, semantic_lookup=semantic_lookup,
         review_repair=review_repair, topic=topic, explanation_review=explanation_review, quality_review=quality_review,
-        review_executor=review_executor, hold_duplicates_before_review=hold_duplicates_before_review)
+        review_executor=review_executor, hold_duplicates_before_review=hold_duplicates_before_review,
+        _verified_candidate=verified_candidate)
     # Independent retrieval is diagnostic only: finding a passage is not proof
     # that it supports the key or refutes an alternative.
     option_audit = option_adjudication = None

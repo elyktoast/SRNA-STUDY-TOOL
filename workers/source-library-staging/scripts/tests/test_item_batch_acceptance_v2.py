@@ -64,13 +64,14 @@ class BatchAcceptanceTests(unittest.TestCase):
     @patch("item_batch_acceptance_v2.review")
     @patch("item_batch_acceptance_v2.revalidate", return_value={"issues":[]})
     def test_final_duplicate_blocks_private_acceptance(self, validate, review):
-        self.assertEqual(self.accept(lambda *_: True), self.saved)
+        self.assertEqual(self.accept(lambda *_: True),
+                         {**self.saved, "acceptance_hold": "repeats a question already in the bank"})
         review.assert_not_called()
 
     @patch("item_batch_acceptance_v2.review")
     def test_held_and_changed_sources_cannot_auto_accept(self, review):
         self.cursor.fetchall.return_value = [(self.passage, "Changed source text")]
-        self.assertEqual(self.accept(),self.saved)
+        self.assertEqual(self.accept(),{**self.saved, "acceptance_hold": "a proof quote is no longer in its current passage"})
         self.screening["stages"]["blind_model"]["status"] = "pending"
-        self.assertEqual(self.accept(),self.saved)
+        self.assertEqual(self.accept(),{**self.saved, "acceptance_hold": "a screening stage has not passed"})
         review.assert_not_called()

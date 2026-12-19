@@ -44,10 +44,10 @@ Deno.serve(async(req:Request)=>{
 13. Length-cue protection: keep the key and distractors concise and parallel. The correct option must not be more than about 15% longer than the mean distractor length when options contain enough words for that comparison to be meaningful.
 14. Key position is NOT part of item design. Do not intentionally favor A/B/C/D or create answer-letter patterns; downstream application code will shuffle options and remap the key atomically.\n\nAdditional requirements: favor application/analysis; use plausible distractors that could attract a partially knowledgeable examinee; avoid throwaway, joke, absolute, all/none-of-the-above, combination, grammatical, and length cues; answer contains zero-based option indexes; for multi-select key every correct option; citation should use the supplied citation when available; sourceExcerpt must be a short supporting excerpt or faithful concise source statement from the supplied material. Do not invent facts beyond the source.\n\nSource: ${sourceName||"Provided material"}\nCitation: ${citation||"Provided material"}\n\nSOURCE MATERIAL:\n${material}`;
   let questions:any,usedModel=model,provider="gemini",geminiUnavailable=false;
-  const geminiModels=[model,...(model==="gemini-3.6-flash"?[]:["gemini-3.6-flash"])];
+  const geminiModels=[model,...(model==="gemini-3.7-flash"?[]:["gemini-3.7-flash"])];
   if(key){
     for(const candidateModel of geminiModels){
-      const payload=JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:"application/json",responseSchema:schema,temperature:.65}});
+      const payload=JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:"application/json",responseSchema:schema}});
       let exhausted=false;
       for(let attempt=0;;attempt++){
         const response=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(candidateModel)}:generateContent`,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:payload});
@@ -69,8 +69,13 @@ Deno.serve(async(req:Request)=>{
     geminiUnavailable=!questions;
   }else geminiUnavailable=true;
   if(geminiUnavailable&&cloudflareKey&&cloudflareAccount){
-    const cloudflareModel=Deno.env.get("CLOUDFLARE_MODEL")||"@cf/meta/llama-3.3-70b-instruct-fp8-fast";
-    const cloudflareMaterialLimit=count>=10?30000:count>=7?45000:60000;
+    const cloudflareModel=Deno.env.get("CLOUDFLARE_MODEL")||"@cf/deepseek-ai/deepseek-v4.1-flash-1017";
+    // Chat-completions models (DeepSeek V4.x, GLM-5.x, Qwen 3.8, GPT-OSS) take messages and an
+    // OpenAI-style json_schema, and answer in result.choices. DeepSeek reads 1M tokens, so it
+    // gets the whole source; older models keep the sampled excerpt.
+    const chatModel=/^@cf\/(deepseek-ai\/deepseek-v4|zai-org\/glm-5|qwen\/qwen3\.8|openai\/gpt-oss)/.test(cloudflareModel);
+    const longContext=/^@cf\/deepseek-ai\/deepseek-v4/.test(cloudflareModel);
+    const cloudflareMaterialLimit=longContext?100000:count>=10?30000:count>=7?45000:60000;
     const cloudflareMaterial=material.length<=cloudflareMaterialLimit?material:(()=>{
       const parts=5,chunk=Math.floor(cloudflareMaterialLimit/parts),maxStart=Math.max(0,material.length-chunk);
       return Array.from({length:parts},(_,i)=>{
@@ -81,7 +86,7 @@ Deno.serve(async(req:Request)=>{
     const cloudflarePrompt=prompt.slice(0,prompt.length-material.length)+cloudflareMaterial+"\n\nReturn ONLY valid JSON with this shape: {\"questions\":[...]} matching every requested field.";
     let response:Response|undefined,data:any,cloudflareDone=false;
     for(let attempt=0;;attempt++){
-      response=await fetch(`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(cloudflareAccount)}/ai/run/${cloudflareModel}`,{method:"POST",headers:{"Content-Type":"application/json","Authorization":`Bearer ${cloudflareKey}`},body:JSON.stringify({prompt:cloudflarePrompt,response_format:{type:"json_schema",json_schema:groqSchema},max_tokens:Math.min(8192,1200+count*650),temperature:.65})});
+      response=await fetch(`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(cloudflareAccount)}/ai/run/${cloudflareModel}`,{method:"POST",headers:{"Content-Type":"application/json","Authorization":`Bearer ${cloudflareKey}`},body:JSON.stringify(chatModel?{messages:[{role:"user",content:cloudflarePrompt}],response_format:{type:"json_schema",json_schema:{name:"question_bank",strict:true,schema:groqSchema}},max_tokens:Math.min(16384,1200+count*900),temperature:.65,...(longContext?{reasoning_effort:"none"}:{})}:{prompt:cloudflarePrompt,response_format:{type:"json_schema",json_schema:groqSchema},max_tokens:Math.min(8192,1200+count*650),temperature:.65})});
       data=await response.json().catch(()=>null);
       if(response.ok&&data?.success!==false){cloudflareDone=true;break}
       const status=response.status,detail=String(data?.errors?.[0]?.message||data?.error?.message||data?.error||"").slice(0,1000),retryable=status===429||status===500||status===502||status===503;
@@ -90,7 +95,7 @@ Deno.serve(async(req:Request)=>{
       await new Promise(resolve=>setTimeout(resolve,delay));
     }
     if(cloudflareDone){
-      const output=data?.result?.response??data?.result;
+      const output=data?.result?.choices?.[0]?.message?.content??data?.result?.response??data?.result;
       try{const parsed=typeof output==="string"?JSON.parse(output):output;questions=parsed?.questions}catch{console.warn("Cloudflare Workers AI returned invalid structured output")}
       if(Array.isArray(questions)&&questions.length){usedModel=cloudflareModel;provider="cloudflare"}
       else questions=undefined;

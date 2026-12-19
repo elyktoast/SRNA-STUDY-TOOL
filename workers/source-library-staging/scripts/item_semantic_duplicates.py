@@ -40,9 +40,36 @@ def cosine(a, b):
     return _similarity(a, b, a_norm, b_norm)
 
 
-def screen(candidate_vector, neighbors, threshold=0.85):
+# Goals step 5: two questions with the same correct answer and moderately
+# similar stems usually test the same fact by the same reasoning. Questions
+# that test one fact from a different angle (new situation, consequence or
+# decision) have less similar stems and still pass. Calibrate on the pilot.
+SAME_ANSWER_THRESHOLD = 0.75
+
+
+def answer_signature(text):
+    """Normalized correct-answer text used to spot repeated concepts."""
+    if not isinstance(text, str):
+        return None
+    words = "".join(c.lower() if c.isalnum() else " " for c in text).split()
+    return " ".join(words) or None
+
+
+def item_answer_text(item):
+    """Correct-answer text of an MC item, joined for multi-key items."""
+    try:
+        keys = set(item["key"])
+        texts = [o["text"] for o in item["options"] if o.get("id") in keys]
+    except (KeyError, TypeError, AttributeError):
+        return None
+    return " | ".join(texts) if texts else None
+
+
+def screen(candidate_vector, neighbors, threshold=0.85, *, candidate_answer=None,
+           same_answer_threshold=SAME_ANSWER_THRESHOLD):
     if type(threshold) not in (int, float) or not math.isfinite(threshold) or not 0 < threshold <= 1:
         raise ValueError("Invalid similarity threshold")
+    answer = answer_signature(candidate_answer)
     if not isinstance(neighbors, list):
         raise ValueError("Neighbor list required")
     # Validate the candidate even when the index returns no neighbors.
@@ -60,6 +87,10 @@ def screen(candidate_vector, neighbors, threshold=0.85):
         if len(candidate_vector) != len(vector):
             raise ValueError("Embedding vectors must have equal nonzero dimensions")
         similarity = _similarity(candidate_vector, vector, candidate_norm, norm)
+        same_answer = answer is not None and answer_signature(neighbor.get("answer_text")) == answer
         if similarity >= threshold:
             matches.append({"item_id": neighbor["item_id"], "similarity": round(similarity, 6)})
+        elif same_answer and similarity >= same_answer_threshold:
+            matches.append({"item_id": neighbor["item_id"], "similarity": round(similarity, 6),
+                            "same_answer": True})
     return sorted(matches, key=lambda x: -x["similarity"])

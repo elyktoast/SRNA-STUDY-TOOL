@@ -147,7 +147,7 @@ export class McBatch extends DurableObject {
     // Fill available lanes without exceeding the confirmed attempt budget.
     while (batch.goal === 'accepted' && slots.length < width && batch.items.length < batch.attemptLimit) {
      const focus = nextReplacementFocus(batch);
-     const slot = newSlot(batch.items[focus].request,focus);
+     const slot = newSlot(batch.items[focus].request,focus,batch.items[focus].weight);
      batch.items.push(slot);
      slots.push(slot);
     }

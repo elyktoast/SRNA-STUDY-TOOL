@@ -29,6 +29,14 @@ class OrchestratorTests(unittest.TestCase):
         result = screen(item, embedding=[1, 0],
                         neighbors=[{"item_id": "old", "embedding": [1, 0]}])
         self.assertEqual(result["stages"]["duplicates"]["status"], "flag")
+    def test_up_to_three_questions_on_a_fact_pass_and_a_fourth_flags(self):
+        import math
+        angle = math.acos(0.87)  # 87% alike: the same fact, not a reworded copy
+        near = [math.cos(angle), math.sin(angle)]
+        two = [{"item_id": f"old{n}", "embedding": near} for n in range(2)]
+        self.assertNotEqual(screen(sample(), embedding=[1, 0], neighbors=two)["stages"]["duplicates"]["status"], "flag")
+        three = [{"item_id": f"old{n}", "embedding": near} for n in range(3)]
+        self.assertEqual(screen(sample(), embedding=[1, 0], neighbors=three)["stages"]["duplicates"]["status"], "flag")
     def test_blind_disagreement_routes_to_clinical_review(self):
         result = screen(sample(), blind_response={"item_id": "new-1", "key": ["B"]})
         self.assertEqual(result["next_state"], "needs_clinical_review")
