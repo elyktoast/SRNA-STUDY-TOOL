@@ -141,3 +141,43 @@ t('Saved-case store name is one the site sync tracks', () => {
   assert.match(key, /^mbu_(studio|study_intelligence|generated_questions|course)_/);
 });
 console.log('Care plan drug tests passed');
+
+// New drugs: premed, multimodal, rescue, cardiovascular, PONV
+t('New drugs: asthma avoids labetalol and picks esmolol', () => {
+  const p = E.buildPlan({ ...base, conditions: ['asthma'], meds: [], surgeryId: 'ex_lap' }, data);
+  const lab = p.drugs.find(d => d.drugId === 'labetalol');
+  assert.equal(lab.flags[0].level, 'avoid');
+  assert.ok(p.drugs.find(d => d.drugId === 'esmolol').recommended);
+});
+t('New drugs: midazolam induction uses the reduced label dose at 55 or more', () => {
+  const p = E.buildPlan({ ...base, age: 58, conditions: [], meds: [], surgeryId: 'ex_lap' }, data);
+  assert.match(p.drugs.find(d => d.drugId === 'midazolam' && d.role === 'Induction').use, /55 or older/);
+});
+t('New drugs: at least two PONV agents are recommended', () => {
+  const p = E.buildPlan({ ...base, conditions: [], meds: [] }, data);
+  assert.ok(p.drugs.filter(d => d.role === 'PONV' && d.recommended).length >= 2);
+});
+t('New drugs: droperidol shows 0.625 to 1.25 mg, not rounded', () => {
+  const p = E.buildPlan({ ...base, conditions: [], meds: [] }, data);
+  assert.equal(p.drugs.find(d => d.drugId === 'droperidol').dose.text, '0.625 to 1.25 mg');
+});
+t('New drugs: lidocaine max dose caps at 300 mg', () => {
+  const p = E.buildPlan({ ...base, conditions: [], meds: [] }, data);
+  assert.match(p.drugs.find(d => d.drugId === 'lidocaine').dose.text, /^300 mg/);
+});
+t('New drugs: metoclopramide avoided with bowel obstruction and pheo', () => {
+  const p = E.buildPlan({ ...base, conditions: ['bowel_obstruction'], meds: [] }, data);
+  assert.equal(p.drugs.find(d => d.drugId === 'metoclopramide').flags[0].level, 'avoid');
+});
+t('New drugs: hydralazine avoided in CAD', () => {
+  const p = E.buildPlan({ ...base, conditions: ['cad'], meds: [] }, data);
+  assert.equal(p.drugs.find(d => d.drugId === 'hydralazine').flags[0].level, 'avoid');
+});
+t('New drugs: OSA under MAC recommends dexmedetomidine over midazolam', () => {
+  const p = E.buildPlan({ ...base, conditions: ['osa'], meds: [], surgeryId: 'cataract', airway: { mallampati: 1 } }, data);
+  if (p.technique.chosen.id === 'mac') {
+    assert.ok(p.drugs.find(d => d.drugId === 'dexmedetomidine' && d.role === 'Premedication').recommended);
+    assert.ok(!p.drugs.find(d => d.drugId === 'midazolam' && d.role === 'Premedication').recommended);
+  }
+});
+console.log('Care plan new-drug tests passed');

@@ -98,3 +98,4 @@ input,select{font:inherit;font-size:16px;padding:7px 9px;border:1px solid var(--
   .cp-onepager ul{margin:0;padding-left:13px}
   .cp-onepager .flag{font-weight:700}
 }
+.cp-drawer{margin-top:10px!important}.cp-drawer>summary{font-weight:700;color:var(--navy)}

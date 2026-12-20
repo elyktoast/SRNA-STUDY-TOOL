@@ -105,12 +105,15 @@
   function drugTable(list) {
     if (!list || !list.length) return '<p class="cp-empty">No drug data loaded.</p>';
     const roles = [...new Set(list.map(d => d.role))];
-    return roles.map(role => '<div class="cp-drole"><h4>' + esc(role) + '</h4>' + list.filter(d => d.role === role).map(d => {
+    const later = ['Hypotension', 'Hypertension and heart rate', 'Rescue', 'Local anesthetic limits'];
+    const block = role => '<div class="cp-drole"><h4>' + esc(role) + '</h4>' + list.filter(d => d.role === role).map(d => {
       const worst = d.flags[0]?.level;
       return '<div class="cp-drug' + (d.recommended ? ' rec' : '') + (worst === 'avoid' ? ' avoid' : '') + '"><div class="cp-drug-top"><strong>' + esc(d.name) + '</strong>' + (d.recommended ? ' <span class="cp-tag">plan</span>' : '') + (worst === 'avoid' ? ' <span class="cp-tag red">avoid</span>' : '') + '<span class="cp-dose">' + esc(d.dose.text) + '</span></div>' +
-        '<div class="cp-small">' + esc(d.use) + (d.dose.basis ? ' · ' + esc(d.dose.basis) : '') + (d.weightSrc ? cite([d.weightSrc]).replace('source pending', 'weight choice: source pending') : '') + cite(d.sourceIds) + '</div>' +
+        '<div class="cp-small">' + esc(d.use) + (d.dose.basis ? ' · ' + esc(d.dose.basis) : '') + (d.weightSrc && !(d.sourceIds || []).includes(d.weightSrc) ? cite([d.weightSrc]).replace('source pending', 'weight choice: source pending') : '') + cite(d.sourceIds) + '</div>' +
         d.flags.map(fl => '<div class="cp-dflag ' + fl.level + '">' + esc(fl.text) + cite(fl.sourceIds) + '</div>').join('') + '</div>';
-    }).join('') + '</div>').join('');
+    }).join('') + '</div>';
+    return roles.filter(r => !later.includes(r)).map(block).join('') +
+      '<details class="cp-drawer"><summary>Top drawer and rescue drugs, dosed for this patient</summary>' + roles.filter(r => later.includes(r)).map(block).join('') + '</details>';
   }
   function drugCards(list) {
     const seen = new Set(), cards = [];
@@ -134,7 +137,7 @@
       s('Plan', L([t.chosen.label + ': ' + t.chosen.why, 'Backup: ' + t.backup.label])),
       s('Airway (' + p.airway.level + ' risk)', L(p.airwayPlan)),
       s('Weights', L(['TBW ' + (c.weightKg ?? '?') + ' kg, IBW ' + (c.ibw ?? '?') + ' kg, LBW ' + (c.lbw ?? '?') + ' kg' + (c.adjBw ? ', adjusted ' + c.adjBw + ' kg' : ''), 'BMI ' + (c.bmi ?? '?') + (c.bmiClass ? ' (' + c.bmiClass + ')' : '')])),
-      p.drugs.length ? s('Drugs (plan)', L(p.drugs.filter(d => d.recommended || ['Opioid', 'Hypotension', 'PONV', 'Analgesia', 'Sedation', 'Premedication'].includes(d.role)).filter(d => !(d.flags[0]?.level === 'avoid')).map(d => d.name + ': ' + d.dose.text + (d.flags.length ? ' (' + d.flags[0].level + ')' : '')))) : '',
+      p.drugs.length ? s('Drugs (plan)', L(p.drugs.filter(d => (d.recommended || d.role === 'Opioid' || ['phenylephrine', 'ephedrine'].includes(d.drugId) || (d.drugId === 'atropine') || (d.drugId === 'epinephrine' && d.use.startsWith('Anaphylaxis'))) && d.dose.text.length < 40).filter(d => !(d.flags[0]?.level === 'avoid')).map(d => d.name + ': ' + d.dose.text + (d.flags.length ? ' (' + d.flags[0].level + ')' : '')))) : '',
       p.usesGeneral && c.vent ? s('Vent', L(['TV ' + c.vent.tvLow + ' to ' + c.vent.tvHigh + ' mL, RR 10 to 14, PEEP 5, plateau under 30'])) : '',
       s('Monitors', L(p.monitors.map(m => m.text))),
       s('Fluids', L(['Maintenance ' + (c.maint ?? '?') + ' mL/h' + (c.deficit != null ? ', deficit ' + c.deficit + ' mL' : ''), 'EBV ' + (c.ebv ?? '?') + ' mL' + (c.abl != null ? ', allowable loss ' + c.abl + ' mL' : '')])),

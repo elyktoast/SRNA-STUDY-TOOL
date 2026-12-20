@@ -1,5 +1,5 @@
 {
- "note": "Adult drug cards. Dose ranges, onset, duration and contraindications come from the FDA label in sourceIds. 'moa' and dosing-weight choices marked core-texts still need a textbook page cited. 'flags' use the same fact syntax as rules.json. Values not on the label stay null.",
+ "note": "Adult drug cards. Dose ranges, onset, duration and contraindications come from the FDA label or named guideline in sourceIds. Dosing-weight choices marked core-texts still need a textbook page cited. 'flags' use the same fact syntax as rules.json. Values not on the label stay null or are marked pending.",
  "drugs": [
   {
    "id": "propofol",
@@ -223,19 +223,81 @@
    "uses": [
     {
      "use": "sedation",
-     "label": "IV sedation, initial dose",
+     "label": "Anxiolysis, healthy adult under 60",
      "fixed": [
       1,
       2.5
      ],
      "unit": "mg",
      "weight": "fixed",
-     "onset": "3 to 5 min IV",
-     "duration": null,
+     "onset": "Sedation in 3 to 5 min IV",
      "why": "Anxiolysis and amnesia before induction or during MAC",
-     "note": "Label: initial dose may be as little as 1 mg, not over 2.5 mg in a healthy adult; lower doses over age 60, when debilitated, or with opioids",
+     "note": "Label: no more than 2.5 mg over at least 2 min, wait 2 min before more; a total over 5 mg is usually unnecessary. About 30% less with opioid premedication.",
      "src": [
-      "label-midazolam"
+      "label-midazolam-dose"
+     ]
+    },
+    {
+     "use": "sedation_older",
+     "label": "Anxiolysis, 60 or older or debilitated",
+     "fixed": [
+      1,
+      1.5
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "onset": "Sedation in 3 to 5 min IV",
+     "why": "Same, at the reduced label dose",
+     "note": "Label: no more than 1.5 mg over at least 2 min, then no more than 1 mg per 2 min; a total over 3.5 mg is usually unnecessary.",
+     "src": [
+      "label-midazolam-dose"
+     ]
+    },
+    {
+     "use": "induction",
+     "label": "Induction, unpremedicated, under 55",
+     "perKg": [
+      0.3,
+      0.35
+     ],
+     "unit": "mg",
+     "weight": "LBW",
+     "weightSrc": "core-texts",
+     "onset": "2 to 2.5 min without opioid premedication; about 1.5 min with it",
+     "why": "Induction when propofol or etomidate are unsuitable; slow onset and long recovery",
+     "note": "Give over 20 to 30 s; increments of about 25% if needed, up to 0.6 mg/kg total in resistant cases.",
+     "src": [
+      "label-midazolam-dose"
+     ]
+    },
+    {
+     "use": "induction_older",
+     "label": "Induction, unpremedicated, 55 or older",
+     "perKg": [
+      0.3,
+      0.3
+     ],
+     "unit": "mg",
+     "weight": "LBW",
+     "weightSrc": "core-texts",
+     "why": "Same, label dose for age 55 or more",
+     "src": [
+      "label-midazolam-dose"
+     ]
+    },
+    {
+     "use": "induction_debilitated",
+     "label": "Induction, severe systemic disease or debilitated",
+     "perKg": [
+      0.15,
+      0.25
+     ],
+     "unit": "mg",
+     "weight": "LBW",
+     "weightSrc": "core-texts",
+     "why": "Same, label dose for ASA III or more",
+     "src": [
+      "label-midazolam-dose"
      ]
     }
    ],
@@ -263,7 +325,7 @@
     }
    ],
    "sourceIds": [
-    "label-midazolam"
+    "label-midazolam-dose"
    ]
   },
   {
@@ -288,6 +350,22 @@
      "why": "Blunts the response to laryngoscopy; intraoperative analgesia",
      "src": [
       "label-fentanyl"
+     ]
+    },
+    {
+     "use": "premed",
+     "label": "Premedication or anxiolysis",
+     "fixed": [
+      25,
+      50
+     ],
+     "unit": "mcg",
+     "weight": "fixed",
+     "why": "Analgesia and anxiolysis before blocks or lines",
+     "note": "Within the label's 50 to 100 mcg adult starting range when combined with midazolam; titrate to effect. The 25 mcg lower end is a tool choice.",
+     "src": [
+      "label-fentanyl",
+      "tool-cutoff"
      ]
     }
    ],
@@ -986,11 +1064,14 @@
     {
      "use": "ponv",
      "label": "PONV prevention at induction",
-     "fixed": null,
+     "fixed": [
+      4,
+      8
+     ],
      "unit": "mg",
      "weight": "fixed",
      "why": "PONV prophylaxis; longer-acting than ondansetron",
-     "note": "PONV dosing is not on the FDA label; dose to be taken from the Fifth Consensus Guidelines (pending)",
+     "note": "Fifth Consensus Guidelines: 4 to 8 mg IV at induction. PONV is not an FDA-labeled use.",
      "src": [
       "ponv-5"
      ]
@@ -1138,6 +1219,1307 @@
    ],
    "sourceIds": [
     "label-ketorolac"
+   ]
+  },
+  {
+   "id": "dexmedetomidine",
+   "name": "Dexmedetomidine",
+   "class": "Alpha-2 adrenergic agonist",
+   "group": "premed",
+   "moa": "Selective alpha-2 adrenergic agonist in the locus coeruleus; sedation without much respiratory depression",
+   "moaSrc": "core-texts",
+   "uses": [
+    {
+     "use": "procedural_load",
+     "label": "Procedural sedation loading infusion",
+     "perKg": [
+      1,
+      1
+     ],
+     "unit": "mcg",
+     "weight": "TBW",
+     "weightSrc": "label-dexmedetomidine",
+     "onset": "Given over 10 minutes",
+     "duration": null,
+     "why": "Anxiolysis and sedation with the airway kept; useful in OSA and awake fiberoptic",
+     "note": "0.5 mcg/kg over 10 min for less invasive procedures such as ophthalmic surgery; reduce the loading dose over age 65",
+     "src": [
+      "label-dexmedetomidine"
+     ]
+    },
+    {
+     "use": "procedural_maint",
+     "label": "Procedural sedation maintenance",
+     "rate": "Start 0.6 mcg/kg/hour, titrate 0.2 to 1 mcg/kg/hour (0.7 mcg/kg/hour for awake fiberoptic intubation)",
+     "weight": "TBW",
+     "weightSrc": "label-dexmedetomidine",
+     "src": [
+      "label-dexmedetomidine"
+     ]
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Bradycardia and hypotension",
+     "treat": "Slow or stop the infusion; glycopyrrolate or ephedrine"
+    },
+    {
+     "effect": "Transient hypertension during the loading dose",
+     "treat": "Label advises reducing the loading infusion rate"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "fact:ageOver65"
+      ]
+     },
+     "level": "caution",
+     "text": "Age over 65: the label recommends alternative (reduced) doses.",
+     "src": [
+      "label-dexmedetomidine"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "cond:afib",
+       "med:beta_blocker",
+       "cond:pacemaker"
+      ]
+     },
+     "level": "caution",
+     "text": "Bradycardia risk: watch heart rate closely with beta blockade or conduction disease.",
+     "src": [
+      "label-dexmedetomidine"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "label-dexmedetomidine"
+   ]
+  },
+  {
+   "id": "acetaminophen",
+   "name": "Acetaminophen IV",
+   "class": "Non-opioid analgesic, antipyretic",
+   "group": "analgesic",
+   "moa": "Central COX inhibition; exact mechanism not fully defined",
+   "moaSrc": "core-texts",
+   "uses": [
+    {
+     "use": "analgesia",
+     "label": "Adults 50 kg and over",
+     "fixed": [
+      1000,
+      1000
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "onset": null,
+     "duration": "Every 6 hours",
+     "why": "Opioid-sparing baseline analgesia",
+     "note": "1000 mg every 6 h or 650 mg every 4 h, max 4000 mg/day from all sources. Under 50 kg: 15 mg/kg every 6 h, max 75 mg/kg/day. Give as a 15-minute infusion.",
+     "src": [
+      "label-acetaminophen"
+     ]
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Hepatotoxicity with overdose (boxed warning)",
+     "treat": "Count every acetaminophen source; N-acetylcysteine for overdose"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "cond:cirrhosis",
+       "cond:hepatitis_active",
+       "cond:alcohol_dependence"
+      ]
+     },
+     "level": "caution",
+     "text": "Liver disease or alcohol dependence: reduce the daily maximum and confirm no other acetaminophen source.",
+     "src": [
+      "label-acetaminophen"
+     ]
+    },
+    {
+     "when": {
+      "all": [
+       "fact:under50kg"
+      ]
+     },
+     "level": "caution",
+     "text": "Under 50 kg: dose 15 mg/kg, not the 1000 mg fixed dose.",
+     "src": [
+      "label-acetaminophen"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "label-acetaminophen"
+   ]
+  },
+  {
+   "id": "ketamine_analgesia",
+   "name": "Ketamine (analgesic dose)",
+   "class": "NMDA antagonist, subanesthetic",
+   "group": "analgesic",
+   "moa": "NMDA receptor antagonism reduces central sensitization and opioid tolerance",
+   "moaSrc": "core-texts",
+   "uses": [
+    {
+     "use": "bolus",
+     "label": "Subanesthetic bolus for acute pain",
+     "perKg": [
+      0.35,
+      0.35
+     ],
+     "unit": "mg",
+     "weight": "IBW",
+     "weightSrc": "core-texts",
+     "why": "Opioid-sparing analgesia, useful in opioid tolerance and OSA",
+     "note": "ASRA/AAPM/ASA consensus: boluses above 0.35 mg/kg or infusions above 1 mg/kg/h need a monitored setting with resuscitation equipment.",
+     "src": [
+      "asra-ketamine"
+     ]
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Psychomimetic effects",
+     "treat": "Lower the dose; a benzodiazepine can help"
+    },
+    {
+     "effect": "Raised blood pressure, heart rate",
+     "treat": "Avoid where a BP rise is dangerous"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "cond:htn_poor",
+       "tag:ihd",
+       "cond:pheo"
+      ]
+     },
+     "level": "caution",
+     "text": "Same cardiovascular cautions as induction-dose ketamine, though subanesthetic doses are smaller.",
+     "src": [
+      "label-ketamine"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "asra-ketamine"
+   ]
+  },
+  {
+   "id": "lidocaine",
+   "name": "Lidocaine (local)",
+   "class": "Amide local anesthetic",
+   "group": "local",
+   "moa": "Blocks voltage-gated sodium channels in the nerve membrane",
+   "moaSrc": "core-texts",
+   "uses": [
+    {
+     "use": "max_plain",
+     "label": "Maximum local dose, without epinephrine",
+     "perKg": [
+      4.5,
+      4.5
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "core-texts",
+     "maxTotal": 300,
+     "why": "Infiltration and nerve block; also used to blunt propofol injection pain",
+     "note": "Label: individual dose not over 4.5 mg/kg and generally not over 300 mg total. IV regional: not over 4 mg/kg.",
+     "src": [
+      "label-lidocaine"
+     ]
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "LAST: perioral numbness, tinnitus, seizures, arrhythmia",
+     "treat": "Stop injecting, airway and oxygen, benzodiazepine for seizures, 20% lipid emulsion; follow the ASRA LAST checklist"
+    }
+   ],
+   "flags": [],
+   "sourceIds": [
+    "label-lidocaine",
+    "asra-last"
+   ]
+  },
+  {
+   "id": "bupivacaine",
+   "name": "Bupivacaine",
+   "class": "Amide local anesthetic, long acting",
+   "group": "local",
+   "moa": "Blocks voltage-gated sodium channels; high cardiac toxicity if given intravascularly",
+   "moaSrc": "core-texts",
+   "uses": [
+    {
+     "use": "max_plain",
+     "label": "Maximum single dose, without epinephrine",
+     "fixed": [
+      175,
+      175
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "why": "Long-acting blocks and infiltration",
+     "note": "Label: most experience is with single doses up to 175 mg without epinephrine and up to 225 mg with epinephrine 1:200,000. The 0.75% concentration is not recommended for obstetric anesthesia.",
+     "src": [
+      "label-bupivacaine"
+     ]
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Cardiac arrest with difficult resuscitation after unintended intravascular injection",
+     "treat": "ASRA LAST checklist: lipid emulsion, reduced epinephrine doses, be ready for prolonged resuscitation"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "fact:obstetric"
+      ]
+     },
+     "level": "avoid",
+     "text": "The label does not recommend 0.75% bupivacaine for obstetric anesthesia, after reports of cardiac arrest with difficult resuscitation.",
+     "src": [
+      "label-bupivacaine"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "label-bupivacaine",
+    "asra-last"
+   ]
+  },
+  {
+   "id": "atropine",
+   "name": "Atropine",
+   "class": "Anticholinergic (antimuscarinic)",
+   "group": "rescue",
+   "moa": "Muscarinic receptor antagonist; tertiary amine, so it crosses the blood-brain barrier",
+   "moaSrc": "core-texts",
+   "uses": [
+    {
+     "use": "antivagal",
+     "label": "Antisialagogue or antivagal",
+     "fixed": [
+      0.5,
+      1
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "duration": "Repeat in 1 to 2 hours",
+     "why": "Bradycardia from vagal stimulation, or secretions",
+     "src": [
+      "label-atropine"
+     ]
+    },
+    {
+     "use": "arrest",
+     "label": "Bradyasystolic cardiac arrest",
+     "fixed": [
+      1,
+      1
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "duration": "Repeat every 3 to 5 minutes, maximum total 3 mg",
+     "src": [
+      "label-atropine"
+     ]
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Tachycardia, raised myocardial oxygen demand",
+     "treat": "Label: limit the total dose to 0.03 to 0.04 mg/kg in coronary artery disease"
+    },
+    {
+     "effect": "Delirium in older patients",
+     "treat": "Glycopyrrolate instead where only peripheral effect is wanted"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "tag:ihd"
+      ]
+     },
+     "level": "caution",
+     "text": "Coronary artery disease: the label limits the total dose to 0.03 to 0.04 mg/kg.",
+     "src": [
+      "label-atropine"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "fact:ageOver65"
+      ]
+     },
+     "level": "consider",
+     "text": "Older patients: glycopyrrolate does not cross into the brain, so consider it for bradycardia.",
+     "src": [
+      "core-texts"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "label-atropine"
+   ]
+  },
+  {
+   "id": "epinephrine",
+   "name": "Epinephrine",
+   "class": "Alpha and beta adrenergic agonist",
+   "group": "rescue",
+   "moa": "Agonist at alpha-1, beta-1 and beta-2 adrenergic receptors",
+   "moaSrc": "core-texts",
+   "uses": [
+    {
+     "use": "anaphylaxis",
+     "label": "Anaphylaxis, IM into the anterolateral thigh",
+     "fixed": [
+      0.3,
+      0.5
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "duration": "Repeat every 5 to 10 minutes as needed",
+     "why": "First-line for anaphylaxis",
+     "src": [
+      "label-epinephrine"
+     ]
+    },
+    {
+     "use": "infusion",
+     "label": "Hypotension, IV infusion",
+     "rate": "0.05 to 2 mcg/kg/min, titrated to mean arterial pressure, then weaned gradually",
+     "weight": "TBW",
+     "weightSrc": "label-epinephrine",
+     "note": "Label rate is for septic shock; dilute and infuse into a large vein.",
+     "src": [
+      "label-epinephrine"
+     ]
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Severe hypertension, arrhythmia",
+     "treat": "Monitor; reduce the dose"
+    },
+    {
+     "effect": "Tissue necrosis from extravasation",
+     "treat": "Infuse into a large vein"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "med:beta_blocker"
+      ]
+     },
+     "level": "caution",
+     "text": "On a beta blocker: the metoprolol label warns patients may not respond to usual epinephrine doses for allergic reactions.",
+     "src": [
+      "label-metoprolol"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "label-epinephrine"
+   ]
+  },
+  {
+   "id": "labetalol",
+   "name": "Labetalol",
+   "class": "Alpha-1 and nonselective beta blocker",
+   "group": "cardiovascular",
+   "moa": "Selective alpha-1 and nonselective beta adrenergic blockade in one molecule",
+   "moaSrc": "label-labetalol",
+   "uses": [
+    {
+     "use": "bolus",
+     "label": "Repeated IV injection",
+     "perKg": [
+      0.25,
+      0.25
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "label-labetalol",
+     "singleMax": 20,
+     "onset": "Maximum effect usually within 5 minutes",
+     "why": "Hypertension, for example on emergence",
+     "note": "0.25 mg/kg up to 20 mg over 2 minutes, then 40 or 80 mg at 10-minute intervals, to a total of 300 mg.",
+     "src": [
+      "label-labetalol"
+     ]
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Bradycardia, hypotension",
+     "treat": "Stop dosing; atropine or glycopyrrolate; fluids"
+    },
+    {
+     "effect": "Bronchospasm",
+     "treat": "Avoid in asthma; bronchodilator"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "cond:asthma"
+      ]
+     },
+     "level": "avoid",
+     "text": "Label contraindication: bronchial asthma. Use esmolol instead for rate control.",
+     "src": [
+      "label-labetalol"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "cond:copd"
+      ]
+     },
+     "level": "caution",
+     "text": "Nonselective beta blockade can worsen bronchospastic disease.",
+     "src": [
+      "label-labetalol"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "cond:chf"
+      ]
+     },
+     "level": "caution",
+     "text": "Label contraindication includes overt cardiac failure and heart block beyond first degree.",
+     "src": [
+      "label-labetalol"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "label-labetalol"
+   ]
+  },
+  {
+   "id": "esmolol",
+   "name": "Esmolol",
+   "class": "Short-acting beta-1 selective blocker",
+   "group": "cardiovascular",
+   "moa": "Cardioselective beta-1 blockade; rapidly hydrolyzed by red cell esterases",
+   "moaSrc": "core-texts",
+   "uses": [
+    {
+     "use": "periop",
+     "label": "Perioperative tachycardia or hypertension, loading dose",
+     "perKg": [
+      0.5,
+      0.5
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "label-esmolol",
+     "onset": "Loading dose over 1 minute",
+     "why": "Short-acting rate and pressure control, including in asthma where labetalol is contraindicated",
+     "note": "Loading 500 mcg/kg over 1 min, then infusion 50 mcg/kg/min, titrated at 4-minute intervals to a maximum of 200 mcg/kg/min for SVT. Immediate-control option: 1 mg/kg over 30 seconds.",
+     "src": [
+      "label-esmolol"
+     ]
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Hypotension",
+     "treat": "Short half-life; stop the infusion"
+    },
+    {
+     "effect": "Bradycardia",
+     "treat": "Stop; atropine or glycopyrrolate"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "cond:pulm_htn"
+      ]
+     },
+     "level": "avoid",
+     "text": "Label contraindication: pulmonary hypertension.",
+     "src": [
+      "label-esmolol"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "cond:chf"
+      ]
+     },
+     "level": "caution",
+     "text": "Label warns about cardiac failure; the label also contraindicates IV cardiodepressant calcium-channel blockers close to esmolol.",
+     "src": [
+      "label-esmolol"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "cond:asthma",
+       "cond:copd"
+      ]
+     },
+     "level": "caution",
+     "text": "Label warns about reactive airways disease, though beta-1 selectivity makes it the usual choice over labetalol in asthma.",
+     "src": [
+      "label-esmolol"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "label-esmolol"
+   ]
+  },
+  {
+   "id": "metoprolol",
+   "name": "Metoprolol",
+   "class": "Beta-1 selective blocker",
+   "group": "cardiovascular",
+   "moa": "Cardioselective beta-1 adrenergic blockade",
+   "moaSrc": "core-texts",
+   "uses": [
+    {
+     "use": "iv",
+     "label": "IV bolus",
+     "fixed": [
+      5,
+      5
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "duration": "Three 5 mg boluses at about 2-minute intervals",
+     "why": "Longer-acting rate control than esmolol",
+     "note": "Monitor blood pressure, heart rate and ECG during administration. The label's indication is early treatment in myocardial infarction.",
+     "src": [
+      "label-metoprolol"
+     ]
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Bradycardia, hypotension",
+     "treat": "Stop; atropine or glycopyrrolate"
+    },
+    {
+     "effect": "Masked hypoglycemia",
+     "treat": "Check glucose in diabetics"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "cond:chf"
+      ]
+     },
+     "level": "avoid",
+     "text": "Label contraindication: cardiogenic shock or decompensated heart failure; also severe bradycardia or heart block beyond first degree without a pacemaker.",
+     "src": [
+      "label-metoprolol"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "cond:asthma",
+       "cond:copd"
+      ]
+     },
+     "level": "caution",
+     "text": "Label: avoid beta blockers in bronchospastic disease.",
+     "src": [
+      "label-metoprolol"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "cond:pheo"
+      ]
+     },
+     "level": "avoid",
+     "text": "Label: in pheochromocytoma, start alpha blockade first.",
+     "src": [
+      "label-metoprolol"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "label-metoprolol"
+   ]
+  },
+  {
+   "id": "hydralazine",
+   "name": "Hydralazine",
+   "class": "Direct arterial vasodilator",
+   "group": "cardiovascular",
+   "moa": "Direct relaxation of arteriolar smooth muscle",
+   "moaSrc": "core-texts",
+   "uses": [
+    {
+     "use": "iv",
+     "label": "IV or IM for severe hypertension",
+     "fixed": [
+      20,
+      40
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "onset": "Blood pressure may fall within minutes; maximum decrease 10 to 80 minutes after the dose",
+     "why": "Hypertension, including in pregnancy",
+     "note": "Label: 20 to 40 mg, repeated as necessary. Check blood pressure often.",
+     "src": [
+      "label-hydralazine"
+     ]
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Reflex tachycardia",
+     "treat": "Often paired with a beta blocker where not contraindicated"
+    },
+    {
+     "effect": "Headache, flushing",
+     "treat": "Supportive"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "tag:ihd"
+      ]
+     },
+     "level": "avoid",
+     "text": "Label contraindication: coronary artery disease, and mitral valvular rheumatic heart disease.",
+     "src": [
+      "label-hydralazine"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "label-hydralazine"
+   ]
+  },
+  {
+   "id": "vasopressin",
+   "name": "Vasopressin",
+   "class": "V1 receptor agonist vasoconstrictor",
+   "group": "pressor",
+   "moa": "V1 vascular smooth muscle receptor agonist; works independently of adrenergic receptors",
+   "moaSrc": "core-texts",
+   "uses": [
+    {
+     "use": "infusion",
+     "label": "Vasodilatory shock infusion",
+     "rate": "Septic shock 0.01 to 0.07 units/min; post-cardiotomy shock 0.03 to 0.1 units/min, titrated by 0.005 units/min every 10 to 15 minutes",
+     "weight": "fixed",
+     "why": "Vasoplegia not responding to catecholamines, including after ACE inhibitors",
+     "src": [
+      "label-vasopressin"
+     ]
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Reduced splanchnic and digital perfusion",
+     "treat": "Use the lowest effective rate"
+    }
+   ],
+   "flags": [],
+   "sourceIds": [
+    "label-vasopressin"
+   ]
+  },
+  {
+   "id": "albuterol",
+   "name": "Albuterol",
+   "class": "Beta-2 agonist bronchodilator",
+   "group": "rescue",
+   "moa": "Beta-2 adrenergic agonist relaxing bronchial smooth muscle",
+   "moaSrc": "core-texts",
+   "uses": [
+    {
+     "use": "bronchospasm",
+     "label": "Metered-dose inhaler",
+     "fixed": [
+      2,
+      2
+     ],
+     "unit": "inhalations",
+     "weight": "fixed",
+     "onset": "Mean time to a 12% FEV1 rise about 7 minutes",
+     "duration": "Mean 3 hours, up to 6 in some patients; repeat every 4 to 6 hours",
+     "why": "Bronchospasm; through the circuit with an adapter during anesthesia",
+     "note": "Label dosing is for an outpatient inhaler. Many more puffs are needed through a circuit; ask your preceptor for the facility's method.",
+     "src": [
+      "label-albuterol"
+     ]
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Tachycardia, tremor",
+     "treat": "Usually self-limited"
+    },
+    {
+     "effect": "Hypokalemia and glucose changes",
+     "treat": "Check potassium with repeated doses"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "med:beta_blocker"
+      ]
+     },
+     "level": "caution",
+     "text": "Label: beta blockers may reduce albuterol's effect and can cause severe bronchospasm in asthma.",
+     "src": [
+      "label-albuterol"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "label-albuterol"
+   ]
+  },
+  {
+   "id": "magnesium",
+   "name": "Magnesium sulfate",
+   "class": "Electrolyte, NMDA antagonist, smooth muscle relaxant",
+   "group": "analgesic",
+   "moa": "Calcium channel and NMDA receptor antagonism; relaxes smooth muscle and stabilizes membranes",
+   "moaSrc": "core-texts",
+   "uses": [
+    {
+     "use": "preeclampsia",
+     "label": "Severe preeclampsia or eclampsia, IV loading",
+     "fixed": [
+      4,
+      5
+     ],
+     "unit": "g",
+     "weight": "fixed",
+     "why": "Seizure prevention and treatment in preeclampsia and eclampsia",
+     "note": "Label: 4 to 5 g IV in 250 mL as part of a 10 to 14 g total initial dose. Opioid-sparing and antiarrhythmic uses in anesthesia are off-label; dose pending a cited source.",
+     "src": [
+      "label-magnesium"
+     ]
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Potentiates nondepolarizing neuromuscular blockers",
+     "treat": "Reduce relaxant doses; quantitative TOF before extubation"
+    },
+    {
+     "effect": "Loss of deep tendon reflexes, respiratory depression",
+     "treat": "Stop the infusion; calcium chloride or gluconate"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "all": [
+       "fact:anyParalysis"
+      ]
+     },
+     "level": "caution",
+     "text": "Magnesium potentiates nondepolarizing blockade: expect a longer block and confirm reversal with quantitative TOF.",
+     "src": [
+      "label-rocuronium"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "label-magnesium"
+   ]
+  },
+  {
+   "id": "calcium_chloride",
+   "name": "Calcium chloride 10%",
+   "class": "Electrolyte",
+   "group": "rescue",
+   "moa": "Restores extracellular calcium for cardiac and smooth muscle contraction",
+   "moaSrc": "core-texts",
+   "uses": [
+    {
+     "use": "hypocalcemia",
+     "label": "Hypocalcemic disorders",
+     "fixed": [
+      500,
+      1000
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "why": "Hypocalcemia; also used for hyperkalemia, magnesium toxicity and after large transfusions",
+     "note": "Label: 500 mg to 1 g (5 to 10 mL) slowly, not over 1 mL/min, into a central or deep vein. In hyperkalemic ECG changes, titrate by watching the ECG.",
+     "src": [
+      "label-calcium-chloride"
+     ]
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Tissue necrosis if it extravasates",
+     "treat": "Give centrally where possible"
+    },
+    {
+     "effect": "Bradycardia with fast injection",
+     "treat": "Inject slowly"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "fact:kHigh"
+      ]
+     },
+     "level": "consider",
+     "text": "Hyperkalemia with ECG changes: calcium stabilizes the myocardium while potassium is lowered.",
+     "src": [
+      "label-calcium-chloride"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "label-calcium-chloride"
+   ]
+  },
+  {
+   "id": "naloxone",
+   "name": "Naloxone",
+   "class": "Opioid antagonist",
+   "group": "rescue",
+   "moa": "Competitive antagonist at opioid receptors",
+   "moaSrc": "core-texts",
+   "uses": [
+    {
+     "use": "postop",
+     "label": "Postoperative opioid depression, partial reversal",
+     "fixed": [
+      0.1,
+      0.2
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "duration": "Repeat every 2 to 3 minutes to effect",
+     "why": "Opioid-induced respiratory depression after surgery",
+     "note": "Label: titrate in 0.1 to 0.2 mg increments to adequate ventilation and alertness. Naloxone may wear off before the opioid, so keep watching.",
+     "src": [
+      "label-naloxone"
+     ]
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Pulmonary edema, hypertension, arrhythmia, cardiac arrest reported after surgery",
+     "treat": "Titrate in small doses; do not give the full overdose dose to a postoperative patient"
+    },
+    {
+     "effect": "Reversal of analgesia and agitation",
+     "treat": "Small increments"
+    }
+   ],
+   "flags": [],
+   "sourceIds": [
+    "label-naloxone"
+   ]
+  },
+  {
+   "id": "flumazenil",
+   "name": "Flumazenil",
+   "class": "Benzodiazepine antagonist",
+   "group": "rescue",
+   "moa": "Competitive antagonist at the benzodiazepine site on the GABA-A receptor",
+   "moaSrc": "label-flumazenil",
+   "uses": [
+    {
+     "use": "sedation",
+     "label": "Reversal of conscious sedation",
+     "fixed": [
+      0.2,
+      0.2
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "onset": "Usually evident 1 to 2 minutes after the injection; peak at 6 to 10 minutes",
+     "why": "Reversal of benzodiazepine sedation",
+     "note": "Label studies: initial 0.4 mg IV as two 0.2 mg doses, with further 0.2 mg doses to a maximum total of 1 mg. Resedation can occur, so keep watching.",
+     "src": [
+      "label-flumazenil"
+     ]
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Seizures, especially with benzodiazepine dependence or tricyclic overdose",
+     "treat": "Benzodiazepine; supportive care"
+    },
+    {
+     "effect": "Resedation",
+     "treat": "Continued monitoring"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "cond:seizures"
+      ]
+     },
+     "level": "caution",
+     "text": "Seizure disorder or long-term benzodiazepine use: flumazenil can provoke seizures.",
+     "src": [
+      "label-flumazenil"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "label-flumazenil"
+   ]
+  },
+  {
+   "id": "dantrolene",
+   "name": "Dantrolene (Ryanodex)",
+   "class": "Direct-acting skeletal muscle relaxant",
+   "group": "rescue",
+   "moa": "Blocks calcium release from the ryanodine receptor of the sarcoplasmic reticulum",
+   "moaSrc": "core-texts",
+   "uses": [
+    {
+     "use": "mh",
+     "label": "Malignant hyperthermia treatment",
+     "perKg": [
+      1,
+      1
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "label-ryanodex",
+     "why": "MH crisis, with full supportive care",
+     "note": "Ryanodex label: IV push at a minimum of 1 mg/kg, with further boluses to a cumulative maximum of 10 mg/kg. MHAUS guidance starts at 2.5 mg/kg; follow your facility's MH protocol and call the MH hotline.",
+     "src": [
+      "label-ryanodex"
+     ]
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Muscle weakness",
+     "treat": "Supportive; monitor respiratory effort"
+    },
+    {
+     "effect": "Phlebitis",
+     "treat": "Large vein"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "tag:mh"
+      ]
+     },
+     "level": "consider",
+     "text": "MH susceptible: confirm dantrolene is stocked and know where the MH cart is before induction.",
+     "src": [
+      "label-ryanodex"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "label-ryanodex"
+   ]
+  },
+  {
+   "id": "droperidol",
+   "name": "Droperidol",
+   "class": "Butyrophenone, dopamine D2 antagonist",
+   "group": "ponv",
+   "moa": "Dopamine D2 receptor antagonist in the chemoreceptor trigger zone",
+   "moaSrc": "core-texts",
+   "uses": [
+    {
+     "use": "ponv",
+     "label": "PONV prophylaxis or rescue",
+     "fixed": [
+      0.625,
+      1.25
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "why": "PONV, as a second or third agent",
+     "note": "Label maximum initial adult dose is 2.5 mg, with further 1.25 mg doses. Rescue doses of 1 to 1.25 mg appear in the fifth consensus guideline.",
+     "src": [
+      "label-droperidol",
+      "ponv-5"
+     ]
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "QT prolongation and torsades (boxed warning)",
+     "treat": "ECG before and after; avoid other QT-prolonging drugs"
+    },
+    {
+     "effect": "Sedation, dysphoria",
+     "treat": "Lower dose"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "cond:parkinsons"
+      ]
+     },
+     "level": "avoid",
+     "text": "Dopamine antagonists can worsen Parkinson's symptoms.",
+     "src": [
+      "core-texts"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "cond:pheo"
+      ]
+     },
+     "level": "caution",
+     "text": "Avoid in pheochromocytoma.",
+     "src": [
+      "core-texts"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "label-droperidol"
+   ]
+  },
+  {
+   "id": "metoclopramide",
+   "name": "Metoclopramide",
+   "class": "Dopamine D2 antagonist, prokinetic",
+   "group": "ponv",
+   "moa": "Dopamine D2 antagonism plus increased gastric motility",
+   "moaSrc": "core-texts",
+   "uses": [
+    {
+     "use": "ponv",
+     "label": "PONV prevention, near the end of surgery",
+     "fixed": [
+      10,
+      10
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "why": "PONV where gastric emptying also matters",
+     "note": "Label: usual adult dose 10 mg IM near the end of surgery; doses of 20 mg may be used.",
+     "src": [
+      "label-metoclopramide"
+     ]
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Tardive dyskinesia (boxed warning) with long use",
+     "treat": "Single perioperative doses; avoid use beyond 12 weeks"
+    },
+    {
+     "effect": "Acute dystonia",
+     "treat": "Diphenhydramine"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "cond:bowel_obstruction"
+      ]
+     },
+     "level": "avoid",
+     "text": "Label contraindication: mechanical obstruction, perforation or GI hemorrhage.",
+     "src": [
+      "label-metoclopramide"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "cond:pheo"
+      ]
+     },
+     "level": "avoid",
+     "text": "Label contraindication: pheochromocytoma, because of hypertensive crisis.",
+     "src": [
+      "label-metoclopramide"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "cond:seizures"
+      ]
+     },
+     "level": "avoid",
+     "text": "Label: do not use in epileptics or with other drugs likely to cause extrapyramidal reactions.",
+     "src": [
+      "label-metoclopramide"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "cond:parkinsons"
+      ]
+     },
+     "level": "avoid",
+     "text": "Dopamine antagonist: worsens Parkinson's.",
+     "src": [
+      "core-texts"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "label-metoclopramide"
+   ]
+  },
+  {
+   "id": "scopolamine",
+   "name": "Scopolamine patch",
+   "class": "Anticholinergic antiemetic",
+   "group": "ponv",
+   "moa": "Muscarinic antagonist at the vestibular nuclei and vomiting center",
+   "moaSrc": "core-texts",
+   "uses": [
+    {
+     "use": "ponv",
+     "label": "Transdermal system, 1 mg over 3 days",
+     "fixed": [
+      1,
+      1
+     ],
+     "unit": "patch",
+     "weight": "fixed",
+     "why": "PONV prophylaxis, useful with a motion-sickness history",
+     "note": "Label: apply one system behind the ear the evening before surgery and remove 24 hours after surgery. Wash hands after applying.",
+     "src": [
+      "label-scopolamine"
+     ]
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Dry mouth, blurred vision",
+     "treat": "Avoid eye contact after handling"
+    },
+    {
+     "effect": "Confusion or delirium, especially in older patients",
+     "treat": "Remove the patch"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "fact:ageOver65"
+      ]
+     },
+     "level": "caution",
+     "text": "Older patients: anticholinergic delirium risk.",
+     "src": [
+      "core-texts"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "fact:glaucoma"
+      ]
+     },
+     "level": "avoid",
+     "text": "Label contraindication: angle closure glaucoma.",
+     "src": [
+      "label-scopolamine"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "label-scopolamine"
+   ]
+  },
+  {
+   "id": "aprepitant",
+   "name": "Aprepitant",
+   "class": "NK-1 receptor antagonist",
+   "group": "ponv",
+   "moa": "Substance P antagonism at central NK-1 receptors",
+   "moaSrc": "label-aprepitant",
+   "uses": [
+    {
+     "use": "ponv",
+     "label": "PONV prevention, oral",
+     "fixed": [
+      40,
+      40
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "why": "High PONV risk, in combination with other classes",
+     "note": "Label: 40 mg capsule within 3 hours before induction of anesthesia.",
+     "src": [
+      "label-aprepitant"
+     ]
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Hormonal contraception may be less effective",
+     "treat": "Counsel on a backup method"
+    }
+   ],
+   "flags": [],
+   "sourceIds": [
+    "label-aprepitant"
    ]
   }
  ]

@@ -292,6 +292,236 @@
    "reviewEveryMonths": 12
   },
   {
+   "id": "label-dexmedetomidine",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Precedex (dexmedetomidine) injection",
+   "version": "DailyMed, updated Jun 2026",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4419162d-81d4-49bd-96de-1729440bdb74",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-midazolam-dose",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Midazolam injection dosage and administration",
+   "version": "Pfizer/Hospira current",
+   "url": "https://www.pfizermedical.com/midazolam/dosage-admin",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-acetaminophen",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Acetaminophen (Ofirmev) injection",
+   "version": "FDA label",
+   "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2010/022450lbl.pdf",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-atropine",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Atropine sulfate injection",
+   "version": "Revised 7/2026",
+   "url": "https://www.drugs.com/cdi/atropine-diphenoxylate.html",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-epinephrine",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Adrenalin (epinephrine) injection 1 mg/mL",
+   "version": "FDA label 2026",
+   "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/204640Orig1s022lbl.pdf",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-labetalol",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Labetalol hydrochloride injection",
+   "version": "FDA label 2024",
+   "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/213330s006lbl.pdf",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-esmolol",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Brevibloc (esmolol) injection",
+   "version": "Current",
+   "url": "https://drugs.com/pro/esmolol-injection.html",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-metoprolol",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Metoprolol tartrate injection",
+   "version": "Revised 5/2024",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c7ec36bb-bc6f-42de-9974-a50ac13e9410",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-albuterol",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Albuterol sulfate inhalation aerosol",
+   "version": "DailyMed current",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=99782bc8-56d9-41f8-935e-0d0de27f0c34",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-scopolamine",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Transderm Scop (scopolamine) transdermal system",
+   "version": "FDA label 2024",
+   "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/017874s051lbl.pdf",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-droperidol",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Droperidol injection",
+   "version": "Current",
+   "url": "https://Drugs.com/pro/droperidol-injection.html",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-metoclopramide",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Metoclopramide injection",
+   "version": "Pfizer current",
+   "url": "https://www.pfizermedical.com/metoclopramide",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-naloxone",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Naloxone hydrochloride injection",
+   "version": "Pfizer/Hospira current",
+   "url": "https://www.pfizermedicalinformation.com/naloxone",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-flumazenil",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Flumazenil injection",
+   "version": "DailyMed current",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2190e8d0-d7ca-4f53-b243-0d2c31979aa8",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-magnesium",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Magnesium sulfate injection 50%",
+   "version": "Pfizer/Hospira current",
+   "url": "https://pfizermedicalinformation.com/magnesium-sulfate-injection-usp-vial/dosage-admin",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-hydralazine",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Hydralazine hydrochloride injection",
+   "version": "DailyMed current",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f3c806a4-b971-421c-bcb9-9979c6d7aaec",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-vasopressin",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Vasostrict (vasopressin) injection",
+   "version": "FDA label",
+   "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2014/204485s000lbl.pdf",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-calcium-chloride",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Calcium chloride 10% injection",
+   "version": "Pfizer/Hospira current",
+   "url": "https://www.pfizermedicalinformation.com/calcium-chloride-0",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-lidocaine",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Lidocaine hydrochloride injection (Xylocaine)",
+   "version": "Pfizer current",
+   "url": "https://pfizermedicalinformation.com/lidocaine/dosage-admin",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-bupivacaine",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Marcaine (bupivacaine) injection",
+   "version": "Pfizer current",
+   "url": "https://www.pfizermedicalinformation.com/marcaine/dosage-admin",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-ryanodex",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Ryanodex (dantrolene sodium) injectable suspension",
+   "version": "Current",
+   "url": "https://drugs.com/pro/ryanodex.html",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-aprepitant",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Emend (aprepitant) capsules",
+   "version": "Merck current",
+   "url": "https://www.merck.com/product/usa/pi_circulars/e/emend/emend_pi.pdf",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "asra-ketamine",
+   "tier": 1,
+   "org": "ASRA, AAPM, ASA",
+   "title": "Consensus Guidelines on the Use of Intravenous Ketamine Infusions for Acute Pain Management",
+   "version": "2018 (Reg Anesth Pain Med 43:456-66)",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6023582",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
    "id": "core-texts",
    "tier": 3,
    "org": "Textbooks",

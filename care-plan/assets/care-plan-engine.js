@@ -140,7 +140,7 @@
 
 
   const WNAME = { TBW: 'actual weight', LBW: 'lean weight', IBW: 'ideal weight' };
-  function fmt(x) { return x >= 100 ? String(Math.round(x)) : x >= 10 ? String(C.round(x, 0)) : String(C.round(x, 1)); }
+  function fmt(x) { return x >= 100 ? String(Math.round(x)) : x >= 10 ? String(C.round(x, 0)) : x >= 1 ? String(C.round(x, 2)) : String(C.round(x, 3)); }
   function doseFor(use, w, ctx, extra = {}) {
     const unit = use.unit || 'mg';
     if (use.rate) return { text: use.rate, basis: use.weight === 'fixed' ? '' : 'mcg/kg/min on ' + (WNAME[use.weight] || 'weight') + (w[use.weight] ? ' (' + fmt(w[use.weight]) + ' kg)' : '') };
@@ -183,16 +183,22 @@
       out.push(item); return item;
     };
     const general = ['ett', 'ett_rsi', 'lma', 'ett_fallback'].includes(tech.chosen.id);
+    const ett = ['ett', 'ett_rsi', 'ett_fallback'].includes(tech.chosen.id);
+    const midazUse = ctx.ageOver60 || ctx.propofolReduced ? 'sedation_older' : 'sedation';
+    // Premedication and anxiolysis
+    const mz = add('Premedication', 'midazolam', midazUse); if (mz) mz.recommended = !ctx.osa && !ctx.stopBangHigh;
+    const dex = add('Premedication', 'dexmedetomidine', 'procedural_load', 'Option when benzodiazepines are best avoided (OSA, older patients).'); if (dex) dex.recommended = tech.chosen.id === 'mac' && (ctx.osa || ctx.stopBangHigh);
+    add('Premedication', 'fentanyl', 'premed');
     if (tech.chosen.id === 'mac') {
-      add('Sedation', 'propofol', 'mac');
-      add('Sedation', 'midazolam', 'sedation');
-      add('Analgesia', 'fentanyl', 'induction');
+      const pr = add('Sedation', 'propofol', 'mac'); if (pr) pr.recommended = true;
+      add('Sedation', 'dexmedetomidine', 'procedural_maint');
     } else if (general) {
-      add('Premedication', 'midazolam', 'sedation');
-      const order1 = ctx.hemoRisk ? ['etomidate', 'ketamine', 'propofol'] : ['propofol', 'etomidate', 'ketamine'];
+      const order1 = ctx.hemoRisk ? ['etomidate', 'ketamine', 'propofol', 'midazolam'] : ['propofol', 'etomidate', 'ketamine', 'midazolam'];
       const pick = order1.find(id => !avoid(id)) || order1[0];
+      const mzInd = ctx.propofolReduced && !ctx.ageOver65 ? 'induction_debilitated' : (ctx.age != null && ctx.age >= 55 ? 'induction_older' : 'induction');
       for (const id of order1) {
-        const it = add('Induction', id, id === 'propofol' && ctx.propofolReduced ? 'induction_reduced' : 'induction', id === pick ? '' : 'Alternative.');
+        const useId = id === 'propofol' ? (ctx.propofolReduced ? 'induction_reduced' : 'induction') : id === 'midazolam' ? mzInd : 'induction';
+        const it = add('Induction', id, useId, id === pick ? '' : 'Alternative.');
         if (it) it.recommended = id === pick;
       }
       add('Opioid', 'fentanyl', 'induction');
@@ -203,23 +209,54 @@
       } else if (['ett', 'ett_fallback'].includes(tech.chosen.id)) {
         const r = add('Muscle relaxant', 'rocuronium', 'intubation'); if (r) r.recommended = true;
       }
-      if (['ett', 'ett_rsi', 'ett_fallback'].includes(tech.chosen.id)) {
+      if (ett) {
         const sg = add('Reversal', 'sugammadex', 'ptc'); if (sg) sg.recommended = !avoid('sugammadex');
-        const sg2 = add('Reversal', 'sugammadex', 't2');
+        add('Reversal', 'sugammadex', 't2');
+        add('Reversal', 'sugammadex', 'immediate', 'Rescue dose after rocuronium RSI when you cannot intubate or ventilate.');
         const neo = add('Reversal', 'neostigmine', 'reversal'); if (neo) neo.recommended = avoid('sugammadex');
         add('Reversal', 'glycopyrrolate', 'with_neostigmine', '', { neoRange: neo && neo.dose.lo != null ? [neo.dose.lo, neo.dose.hi] : null });
-        if (sg2) sg2.recommended = false;
       }
     } else if (tech.chosen.id === 'regional') {
-      add('Sedation', 'midazolam', 'sedation');
       add('Sedation', 'propofol', 'mac');
+      add('Sedation', 'dexmedetomidine', 'procedural_maint');
     }
+    // Multimodal analgesia
+    const apap = add('Multimodal analgesia', 'acetaminophen', 'analgesia'); if (apap) apap.recommended = !avoid('acetaminophen');
+    const kt = add('Multimodal analgesia', 'ketorolac', 'single'); if (kt) kt.recommended = !avoid('ketorolac') && !kt.flags.some(x => x.level === 'caution');
+    const ka = add('Multimodal analgesia', 'ketamine_analgesia', 'bolus'); if (ka) ka.recommended = (ctx.osa || ctx.stopBangHigh || ctx.opioidTolerant) && !avoid('ketamine_analgesia');
+    add('Multimodal analgesia', 'magnesium', 'preeclampsia');
+    if (general) add('Multimodal analgesia', 'hydromorphone', 'analgesia');
+    add('Local anesthetic limits', 'lidocaine', 'max_plain');
+    add('Local anesthetic limits', 'bupivacaine', 'max_plain');
+    // PONV: fifth consensus guideline advises at least two interventions at any risk level
+    const ponvOrder = ['ondansetron', 'dexamethasone', 'scopolamine', 'aprepitant', 'droperidol', 'metoclopramide'];
+    const want = Math.max(2, Math.min(4, ctx.apfel || 0));
+    let chosen = 0;
+    for (const id of ponvOrder) {
+      const useId = 'ponv';
+      const it = add('PONV', id, useId, chosen >= 2 && chosen < want ? 'Third or fourth agent for higher Apfel scores is a tool choice; the guideline sets two interventions as the minimum.' : ''); if (!it) continue;
+      if (chosen < want && !avoid(id) && !(id === 'scopolamine' && ctx.ageOver65)) { it.recommended = true; chosen++; }
+    }
+    // Top drawer and rescue
     add('Hypotension', 'phenylephrine', 'bolus');
     add('Hypotension', 'ephedrine', 'bolus');
-    add('PONV', 'ondansetron', 'ponv');
-    add('PONV', 'dexamethasone', 'ponv');
-    add('Analgesia', 'ketorolac', 'single');
-    if (general) add('Analgesia', 'hydromorphone', 'analgesia');
+    add('Hypotension', 'epinephrine', 'infusion');
+    add('Hypotension', 'vasopressin', 'infusion');
+    add('Hypertension and heart rate', 'labetalol', 'bolus');
+    add('Hypertension and heart rate', 'esmolol', 'periop');
+    add('Hypertension and heart rate', 'metoprolol', 'iv');
+    add('Hypertension and heart rate', 'hydralazine', 'iv');
+    add('Rescue', 'atropine', 'antivagal');
+    add('Rescue', 'glycopyrrolate', 'intraop');
+    add('Rescue', 'epinephrine', 'anaphylaxis');
+    add('Rescue', 'albuterol', 'bronchospasm');
+    add('Rescue', 'calcium_chloride', 'hypocalcemia');
+    add('Rescue', 'naloxone', 'postop');
+    add('Rescue', 'flumazenil', 'sedation');
+    add('Rescue', 'dantrolene', 'mh');
+    // Mark the best pick in each cardiovascular group for this patient
+    const hr = out.filter(x => x.role === 'Hypertension and heart rate');
+    const firstOk = hr.find(x => !x.flags.some(fl => fl.level === 'avoid')); if (firstOk) firstOk.recommended = true;
     return out;
   }
 
@@ -362,6 +399,9 @@
     if (tech.chosen.id === 'regional') equipment.push('Ultrasound, block needles, local anesthetic, lipid emulsion available');
     if (paralysis) equipment.push('Quantitative TOF monitor');
     equipment.push('Emergency drugs drawn up: phenylephrine, ephedrine' + (usesEtt ? ', plus your rescue relaxant' : ''));
+    if (usesEtt) f.add('fact:anyParalysis');
+    if (m.weightKg != null && m.weightKg < 50) f.add('fact:under50kg');
+    ctx.age = age; ctx.apfel = apfelScore; ctx.opioidTolerant = meds.has('chronic_opioid') || meds.has('buprenorphine');
     const drugs = drugPlan(data, f, ctx, tech, { TBW: m.weightKg, LBW: weights.lbw, IBW: weights.ibw });
     const medGuidance = data.medClasses.filter(mc => meds.has(mc.id)).map(mc => ({ label: mc.label, guidance: mc.guidance, sourceIds: mc.sourceIds }));
 
