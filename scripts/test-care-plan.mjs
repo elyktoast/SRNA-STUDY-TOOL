@@ -163,7 +163,7 @@ t('New drugs: droperidol shows 0.625 to 1.25 mg, not rounded', () => {
 });
 t('New drugs: lidocaine max dose caps at 300 mg', () => {
   const p = E.buildPlan({ ...base, conditions: [], meds: [] }, data);
-  assert.match(p.drugs.find(d => d.drugId === 'lidocaine').dose.text, /^300 mg/);
+  assert.match(p.drugs.find(d => d.drugId === 'lidocaine' && d.role === 'Local anesthetic limits').dose.text, /^300 mg/);
 });
 t('New drugs: metoclopramide avoided with bowel obstruction and pheo', () => {
   const p = E.buildPlan({ ...base, conditions: ['bowel_obstruction'], meds: [] }, data);
@@ -485,7 +485,7 @@ console.log('Care plan kinetics test passed');
 
 t('Ventilation: consensus targets, all modes, and patient-specific adjustments', () => {
   const p = E.buildPlan({ age: 55, sex: 'male', height: 170, weight: 120, conditions: ['asthma'], meds: [], surgeryId: 'lap_chole' }, data);
-  assert.equal(p.ventilation.modes.length, 6);
+  assert.equal(p.ventilation.modes.length, 7); // includes PSV Pro
   assert.ok(p.ventilation.modes.some(m => m.id === 'pcv_vg' && /volume guarantee/i.test(m.name)));
   assert.ok(p.ventilation.plan.some(x => /driving pressure/.test(x.text) && x.sourceIds.includes('young-2019-lpv')));
   assert.ok(p.ventilation.plan.some(x => /FiO2 about 0\.4/.test(x.text)));
@@ -496,3 +496,16 @@ t('Ventilation: consensus targets, all modes, and patient-specific adjustments',
   assert.equal(E.buildPlan({ ...base, surgeryId: 'cataract', conditions: [], meds: [], airway: { mallampati: 1 } }, data).ventilation, null);
 });
 console.log('Care plan ventilation test passed');
+
+t('PONV: new agents present and no two from the same class are recommended', () => {
+  const p = E.buildPlan({ age: 45, sex: 'female', height: 165, weight: 70, conditions: ['ponv_hx', 'motion_sickness'], meds: [], surgeryId: 'lap_chole', postopOpioids: true }, data);
+  const ponv = p.drugs.filter(d => d.role === 'PONV');
+  for (const id of ['amisulpride', 'palonosetron', 'haloperidol']) assert.ok(ponv.some(d => d.drugId === id), id);
+  const rec = ponv.filter(d => d.recommended).map(d => d.drugId);
+  assert.ok(!(rec.includes('ondansetron') && rec.includes('palonosetron')), 'two 5-HT3 agents recommended');
+  assert.ok(ponv.some(d => d.drugId === 'amisulpride' && /rescue/i.test(d.use) && d.dose.text === '10 mg'));
+  const mm = p.drugs.filter(d => d.role === 'Multimodal analgesia').map(d => d.drugId);
+  for (const id of ['celecoxib', 'gabapentin', 'pregabalin', 'lidocaine']) assert.ok(mm.includes(id), id);
+  assert.ok(p.ventilation.modes.some(m => m.id === 'psv_pro'));
+});
+console.log('Care plan PONV and multimodal expansion test passed');

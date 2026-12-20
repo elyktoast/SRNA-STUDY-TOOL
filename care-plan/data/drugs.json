@@ -2205,6 +2205,21 @@
      "peak": null,
      "duration": null,
      "kineticSrc": null
+    },
+    {
+     "use": "infusion",
+     "label": "IV infusion for multimodal analgesia (off-label)",
+     "rate": "Intraoperative 2 to 3 mg/min, then 0.5 to 1 mg/min after surgery in published protocols; weight-based regimens are also used",
+     "weight": "fixed",
+     "onset": null,
+     "peak": null,
+     "duration": null,
+     "kineticSrc": null,
+     "why": "Opioid-sparing, and it speeds return of bowel function",
+     "note": "Off-label: the optimal regimen is still uncertain. Count the infusion toward the patient's total local anesthetic load, and do not run it alongside a large block without recalculating. Follow your facility's protocol.",
+     "src": [
+      "poqi-multimodal"
+     ]
     }
    ],
    "sideEffects": [
@@ -2216,7 +2231,8 @@
    "flags": [],
    "sourceIds": [
     "label-lidocaine",
-    "asra-last"
+    "asra-last",
+    "poqi-multimodal"
    ],
    "pedUses": [
     {
@@ -2243,6 +2259,15 @@
      "note": "The label's guidance covers children over 3 with normal lean body mass; it gives no figure below that. Use a pediatric reference.",
      "src": [
       "label-lidocaine"
+     ]
+    },
+    {
+     "use": "infusion",
+     "label": "Lidocaine infusion in children",
+     "pedBlocked": true,
+     "note": "Infusion regimens here are adult; use a pediatric reference.",
+     "src": [
+      "poqi-multimodal"
      ]
     }
    ]
@@ -3675,6 +3700,438 @@
      "note": "The oral and IV doses here are adult doses; use a pediatric reference.",
      "src": [
       "label-aprepitant"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "amisulpride",
+   "name": "Amisulpride",
+   "class": "Dopamine D2/D3 antagonist",
+   "group": "ponv",
+   "moa": "Blocks dopamine D2 and D3 receptors in the chemoreceptor trigger zone",
+   "moaSrc": "label-amisulpride",
+   "uses": [
+    {
+     "use": "ponv",
+     "label": "PONV prevention",
+     "fixed": [
+      5,
+      5
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "onset": null,
+     "peak": null,
+     "duration": null,
+     "kineticSrc": null,
+     "why": "Prophylaxis, alone or with an antiemetic of a different class",
+     "note": "Single IV injection over 1 to 2 minutes at induction; no dilution needed.",
+     "src": [
+      "label-amisulpride"
+     ]
+    },
+    {
+     "use": "rescue",
+     "label": "PONV rescue after failed prophylaxis",
+     "fixed": [
+      10,
+      10
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "onset": null,
+     "peak": null,
+     "duration": null,
+     "kineticSrc": null,
+     "why": "The one agent FDA approved for rescue after prophylaxis with another class has failed",
+     "note": "Single IV injection over 1 to 2 minutes when nausea or vomiting occurs after surgery.",
+     "src": [
+      "label-amisulpride"
+     ]
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "QT prolongation",
+     "treat": "Check electrolytes and avoid stacking other QT-prolonging drugs"
+    },
+    {
+     "effect": "Infusion site pain, chills",
+     "treat": "Supportive"
+    }
+   ],
+   "flags": [],
+   "sourceIds": [
+    "label-amisulpride"
+   ],
+   "pedUses": [
+    {
+     "use": "ponv",
+     "label": "Amisulpride in children",
+     "pedBlocked": true,
+     "note": "The label's doses are adult doses; no pediatric dose is established.",
+     "src": [
+      "label-amisulpride"
+     ]
+    },
+    {
+     "use": "rescue",
+     "label": "Amisulpride in children",
+     "pedBlocked": true,
+     "note": "The label's doses are adult doses; no pediatric dose is established.",
+     "src": [
+      "label-amisulpride"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "haloperidol",
+   "name": "Haloperidol",
+   "class": "Butyrophenone, dopamine D2 antagonist",
+   "group": "ponv",
+   "moa": "Dopamine D2 antagonist at the chemoreceptor trigger zone",
+   "moaSrc": "ponv-5",
+   "uses": [
+    {
+     "use": "ponv",
+     "label": "PONV prophylaxis",
+     "fixed": [
+      0.5,
+      2
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "onset": null,
+     "peak": null,
+     "duration": null,
+     "kineticSrc": null,
+     "why": "Effective antiemetic; the consensus lists ondansetron plus haloperidol as a supported combination",
+     "note": "IV or IM; optimal timing not established. Same QT caution as droperidol.",
+     "src": [
+      "ponv-5"
+     ]
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "QT prolongation and torsades",
+     "treat": "Check electrolytes, monitor the ECG per policy"
+    },
+    {
+     "effect": "Extrapyramidal symptoms, sedation",
+     "treat": "Diphenhydramine for dystonia"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "cond:parkinsons"
+      ]
+     },
+     "level": "avoid",
+     "text": "Parkinson's disease: dopamine antagonists can worsen symptoms.",
+     "src": [
+      "ponv-5"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "ponv-5"
+   ],
+   "pedUses": [
+    {
+     "use": "ponv",
+     "label": "Haloperidol in children",
+     "pedBlocked": true,
+     "note": "Adult dosing only here; use a pediatric reference.",
+     "src": [
+      "ponv-5"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "palonosetron",
+   "name": "Palonosetron",
+   "class": "Second-generation 5-HT3 antagonist",
+   "group": "ponv",
+   "moa": "Long-acting serotonin 5-HT3 receptor antagonist",
+   "moaSrc": "ponv-5",
+   "uses": [
+    {
+     "use": "ponv",
+     "label": "PONV prophylaxis",
+     "fixed": [
+      0.075,
+      0.075
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "onset": null,
+     "peak": null,
+     "duration": null,
+     "kineticSrc": null,
+     "why": "Long-acting 5-HT3 option; optimal timing not established",
+     "note": "Long-acting agents such as palonosetron and aprepitant should not routinely be redosed in the PACU.",
+     "src": [
+      "ponv-5"
+     ]
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Headache, constipation",
+     "treat": "Supportive"
+    },
+    {
+     "effect": "QT prolongation",
+     "treat": "Check electrolytes"
+    }
+   ],
+   "flags": [],
+   "sourceIds": [
+    "ponv-5"
+   ],
+   "pedUses": [
+    {
+     "use": "ponv",
+     "label": "Palonosetron in children",
+     "pedBlocked": true,
+     "note": "Adult dosing only here; use a pediatric reference.",
+     "src": [
+      "ponv-5"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gabapentin",
+   "name": "Gabapentin",
+   "class": "Gabapentinoid (alpha-2-delta ligand)",
+   "group": "analgesic",
+   "moa": "Binds the alpha-2-delta subunit of voltage-gated calcium channels, reducing excitatory neurotransmitter release",
+   "moaSrc": "poqi-multimodal",
+   "uses": [
+    {
+     "use": "preop",
+     "label": "Preoperative oral dose",
+     "fixed": [
+      600,
+      600
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "onset": null,
+     "peak": null,
+     "duration": null,
+     "kineticSrc": null,
+     "why": "Opioid-sparing adjunct in ERAS pathways",
+     "note": "ERAS protocols commonly give 600 mg PO (or pregabalin 150 mg) before surgery. Renally excreted. Sedation, dizziness and respiratory depression with opioids are the reasons to be careful, especially in older or frail patients; many centres have pulled back from routine use.",
+     "src": [
+      "poqi-multimodal"
+     ]
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Sedation and dizziness",
+     "treat": "Reduce or omit the dose, especially in older patients"
+    },
+    {
+     "effect": "Respiratory depression with opioids",
+     "treat": "Monitor; avoid stacking sedatives"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "cond:ckd",
+       "cond:esrd_dialysis",
+       "cond:esrd_no_dialysis"
+      ]
+     },
+     "level": "caution",
+     "text": "Renally excreted: reduce the dose in kidney impairment.",
+     "src": [
+      "poqi-multimodal"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "fact:ageOver65"
+      ]
+     },
+     "level": "caution",
+     "text": "Older patients: higher risk of sedation and dizziness; many pathways omit it.",
+     "src": [
+      "poqi-multimodal"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "poqi-multimodal"
+   ],
+   "pedUses": [
+    {
+     "use": "preop",
+     "label": "Gabapentin in children",
+     "pedBlocked": true,
+     "note": "Adult ERAS dosing; use a pediatric reference.",
+     "src": [
+      "poqi-multimodal"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pregabalin",
+   "name": "Pregabalin",
+   "class": "Gabapentinoid (alpha-2-delta ligand)",
+   "group": "analgesic",
+   "moa": "Binds the alpha-2-delta subunit of voltage-gated calcium channels",
+   "moaSrc": "poqi-multimodal",
+   "uses": [
+    {
+     "use": "preop",
+     "label": "Preoperative oral dose",
+     "fixed": [
+      150,
+      150
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "onset": null,
+     "peak": null,
+     "duration": null,
+     "kineticSrc": null,
+     "why": "Opioid-sparing adjunct; the alternative to gabapentin in ERAS pathways",
+     "note": "150 mg PO before surgery in common protocols. Same sedation and renal cautions as gabapentin.",
+     "src": [
+      "poqi-multimodal"
+     ]
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Sedation, dizziness, peripheral edema",
+     "treat": "Reduce or omit"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "cond:ckd",
+       "cond:esrd_dialysis",
+       "cond:esrd_no_dialysis"
+      ]
+     },
+     "level": "caution",
+     "text": "Renally excreted: reduce the dose in kidney impairment.",
+     "src": [
+      "poqi-multimodal"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "poqi-multimodal"
+   ],
+   "pedUses": [
+    {
+     "use": "preop",
+     "label": "Pregabalin in children",
+     "pedBlocked": true,
+     "note": "Adult ERAS dosing; use a pediatric reference.",
+     "src": [
+      "poqi-multimodal"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "celecoxib",
+   "name": "Celecoxib",
+   "class": "COX-2 selective NSAID",
+   "group": "analgesic",
+   "moa": "Selective cyclooxygenase-2 inhibition, so less platelet effect than a nonselective NSAID",
+   "moaSrc": "poqi-multimodal",
+   "uses": [
+    {
+     "use": "preop",
+     "label": "Preoperative oral dose",
+     "fixed": [
+      200,
+      200
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "onset": null,
+     "peak": null,
+     "duration": null,
+     "kineticSrc": null,
+     "why": "Opioid-sparing NSAID with less platelet inhibition; common in ERAS pathways",
+     "note": "200 mg PO before surgery, up to 400 mg daily in these protocols.",
+     "src": [
+      "poqi-multimodal"
+     ]
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Renal dysfunction",
+     "treat": "Avoid in kidney impairment and hypovolemia"
+    },
+    {
+     "effect": "GI irritation and bleeding",
+     "treat": "Avoid with active ulcer disease"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "cond:ckd",
+       "cond:esrd_dialysis",
+       "cond:esrd_no_dialysis"
+      ]
+     },
+     "level": "avoid",
+     "text": "Avoid NSAIDs in kidney impairment.",
+     "src": [
+      "poqi-multimodal"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "cond:cad",
+       "cond:mi_recent",
+       "cond:mi_remote"
+      ]
+     },
+     "level": "caution",
+     "text": "COX-2 inhibitors carry cardiovascular risk; weigh it in coronary disease.",
+     "src": [
+      "poqi-multimodal"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "poqi-multimodal"
+   ],
+   "pedUses": [
+    {
+     "use": "preop",
+     "label": "Celecoxib in children",
+     "pedBlocked": true,
+     "note": "Adult ERAS dosing; use a pediatric reference.",
+     "src": [
+      "poqi-multimodal"
      ]
     }
    ]

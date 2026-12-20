@@ -85,9 +85,9 @@
    "id": "ponv-5",
    "tier": 1,
    "org": "ASER/SAMBA panel",
-   "title": "Fifth Consensus Guidelines for the Management of Postoperative Nausea and Vomiting",
-   "version": "2025 (Anesth Analg)",
-   "url": "https://scholars.duke.edu/publication/1693341",
+   "title": "Gan TJ, Jin Z, Ayad S, Belani KG, Habib AS, Meyer TA, et al. Fifth Consensus Guidelines for the Management of Postoperative Nausea and Vomiting",
+   "version": "Anesth Analg, published online 14 Nov 2025; doi:10.1213/ANE.0000000000007816",
+   "url": "https://doi.org/10.1213/ANE.0000000000007816",
    "lastChecked": "2026-12-19",
    "reviewEveryMonths": 12
   },
@@ -1010,6 +1010,26 @@
    "url": null,
    "lastChecked": "2026-12-19",
    "reviewEveryMonths": 24
+  },
+  {
+   "id": "label-amisulpride",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Barhemsys (amisulpride) injection",
+   "version": "2020 approval label",
+   "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2020/209510s000lbl.pdf",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "poqi-multimodal",
+   "tier": 4,
+   "org": "Perioperative Quality Initiative / ERAS reviews",
+   "title": "Multimodal analgesia components and perioperative dosing (acetaminophen, NSAIDs and COX-2, gabapentinoids, IV lidocaine, ketamine, magnesium, dexamethasone)",
+   "version": "POQI table and ERAS protocol summaries",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8635081/table/T2",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 36
   }
  ]
 }

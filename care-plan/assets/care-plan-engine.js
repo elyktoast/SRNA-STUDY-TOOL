@@ -245,18 +245,29 @@
     const kt = add('Multimodal analgesia', 'ketorolac', 'single'); if (kt) kt.recommended = !avoid('ketorolac') && !kt.flags.some(x => x.level === 'caution');
     const ka = add('Multimodal analgesia', 'ketamine_analgesia', 'bolus'); if (ka) ka.recommended = (ctx.osa || ctx.stopBangHigh || ctx.opioidTolerant) && !avoid('ketamine_analgesia');
     add('Multimodal analgesia', 'magnesium', 'preeclampsia');
+    add('Multimodal analgesia', 'celecoxib', 'preop');
+    add('Multimodal analgesia', 'gabapentin', 'preop');
+    add('Multimodal analgesia', 'pregabalin', 'preop');
+    add('Multimodal analgesia', 'lidocaine', 'infusion');
     if (general) add('Multimodal analgesia', 'hydromorphone', 'analgesia');
     add('Local anesthetic limits', 'lidocaine', 'max_plain');
     add('Local anesthetic limits', 'bupivacaine', 'max_plain');
     // PONV: fifth consensus guideline advises at least two interventions at any risk level
-    const ponvOrder = ['ondansetron', 'dexamethasone', 'scopolamine', 'aprepitant', 'droperidol', 'metoclopramide'];
+    const ponvOrder = ['ondansetron', 'dexamethasone', 'amisulpride', 'palonosetron', 'haloperidol', 'aprepitant', 'scopolamine', 'droperidol', 'metoclopramide'];
     const want = Math.max(2, Math.min(4, ctx.apfel || 0));
-    let chosen = 0;
+    // Prophylaxis must combine different classes, so only one agent per class is recommended.
+    const ponvClass = { ondansetron: '5HT3', palonosetron: '5HT3', dexamethasone: 'steroid', amisulpride: 'D2', haloperidol: 'D2', droperidol: 'D2', metoclopramide: 'D2', aprepitant: 'NK1', scopolamine: 'anticholinergic' };
+    let chosen = 0; const usedClasses = new Set();
     for (const id of ponvOrder) {
-      const useId = 'ponv';
-      const it = add('PONV', id, useId, chosen >= 2 && chosen < want ? 'Third or fourth agent for higher Apfel scores is a tool choice; the guideline sets two interventions as the minimum.' : ''); if (!it) continue;
-      if (chosen < want && !avoid(id) && !(id === 'scopolamine' && ctx.ageOver65)) { it.recommended = true; chosen++; }
+      const cls = ponvClass[id];
+      const classTaken = usedClasses.has(cls);
+      const it = add('PONV', id, 'ponv',
+        classTaken ? 'Same class as an agent already chosen; prophylaxis should combine different classes.'
+        : (chosen >= 2 && chosen < want ? 'Third or fourth agent at higher Apfel scores is a tool choice; the guideline sets two interventions as the minimum and does not clearly endorse more than two.' : ''));
+      if (!it) continue;
+      if (chosen < want && !classTaken && !avoid(id) && !(id === 'scopolamine' && ctx.ageOver65)) { it.recommended = true; chosen++; usedClasses.add(cls); }
     }
+    add('PONV', 'amisulpride', 'rescue', 'The one agent FDA approved for rescue after prophylaxis of another class has failed; treat breakthrough PONV with a different class than the prophylaxis.');
     // Top drawer and rescue
     add('Hypotension', 'phenylephrine', 'bolus');
     add('Hypotension', 'ephedrine', 'bolus');
@@ -393,6 +404,7 @@
       { id: 'pcv_vg', name: 'Pressure control with volume guarantee (PCV-VG)', what: 'Decelerating flow like pressure control, but the machine adjusts pressure breath to breath to hit a set volume', when: 'Combines the lower peak pressure of pressure control with a guaranteed volume; a common default where the machine offers it' },
       { id: 'simv', name: 'SIMV', what: 'Mandatory breaths synchronized with the patient, with spontaneous breaths allowed between, usually paired with pressure support', when: 'Transitioning to spontaneous ventilation, and commonly combined with PCV-VG' },
       { id: 'psv', name: 'Pressure support (PSV)', what: 'Supports each spontaneous breath with a set pressure; the patient sets rate and volume', when: 'Spontaneous ventilation under an LMA, and during emergence' },
+      { id: 'psv_pro', name: 'PSV Pro', what: 'Pressure support with an apnoea backup: if the patient stops breathing the machine delivers mandatory breaths, then returns to support when they resume', when: 'Spontaneous ventilation under an LMA or during emergence, when you want support without losing a safety net' },
       { id: 'cpap', name: 'CPAP', what: 'Continuous pressure with no mandatory breaths', when: 'Spontaneous ventilation, preoxygenation and induction in obesity' }
     ];
     const plan = [], adjust = [];
