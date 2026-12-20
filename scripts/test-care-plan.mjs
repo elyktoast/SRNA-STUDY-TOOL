@@ -666,3 +666,56 @@ console.log('Care plan surgeries and blocks test passed');
   assert.equal(older.asa, 1, 'a 3-month-old is past the 6-week example');
   console.log('Care plan pediatric ASA test passed');
 }
+
+// Pediatric ASA: conditions that sit at a different class in the pediatric column.
+{
+  const plan = (age, conds) => E.buildPlan({ age, sex: 'male', height: 128, weight: 26, conditions: conds, meds: [], surgeryId: 'tonsillectomy_ped' }, data);
+  assert.equal(plan(8, ['muscular_dystrophy']).asa.asa, 3, 'muscular dystrophy is an ASA III pediatric example');
+  assert.equal(plan(8, ['seizures']).asa.asa, 2, 'epilepsy is an ASA II pediatric example');
+  // Adults must not inherit a pediatric-only class.
+  const adult = E.buildPlan({ age: 40, sex: 'male', height: 175, weight: 80, conditions: ['muscular_dystrophy'], meds: [], surgeryId: 'lap_chole' }, data);
+  assert.equal(adult.asa.asa, 1, 'adults must not pick up the pediatric class');
+  // Every asaMinPed must be a valid class and carry a reason to print.
+  const conds = JSON.parse(fs.readFileSync('care-plan/data/conditions.json')).conditions;
+  for (const c of conds.filter(x => x.asaMinPed)) {
+    assert.ok([2, 3, 4, 5].includes(c.asaMinPed), c.id + ' asaMinPed out of range');
+    assert.ok(c.asaReasonPed || c.asaReason, c.id + ' needs a reason to display');
+  }
+  console.log('Care plan pediatric ASA condition test passed');
+}
+
+// Fixed doses are authored values from labels and guidelines: never round away a fraction.
+{
+  const p = E.buildPlan({ age: 35, sex: 'female', height: 165, weight: 62, conditions: ['ponv_hx'], meds: [], surgeryId: 'lap_chole', postopOpioids: true }, data);
+  const prom = p.drugs.find(d => d.drugId === 'promethazine');
+  assert.ok(prom, 'promethazine should be offered as a PONV option');
+  assert.ok(/12\.5 mg/.test(prom.dose.text), 'promethazine 12.5 mg must not round to 13 mg: ' + prom.dose.text);
+  assert.ok(/deep intramuscular/i.test(prom.onset + ' ' + JSON.stringify(prom)), 'promethazine should carry the deep IM route warning');
+  const dip = p.drugs.find(d => d.drugId === 'diphenhydramine');
+  assert.ok(dip && /25 to 50 mg/.test(dip.dose.text), 'diphenhydramine should show 25 to 50 mg');
+  // Guard every authored fixed dose against the same rounding bug.
+  const drugs = JSON.parse(fs.readFileSync('care-plan/data/drugs.json')).drugs;
+  for (const d of drugs) for (const u of (d.uses || [])) {
+    if (!u.fixed) continue;
+    for (const v of u.fixed) {
+      if (v >= 10 && v % 1 !== 0) {
+        const line = E.doseFor({ ...u, fixed: [v, v] }, { TBW: 70 }, { ped: false });
+        assert.ok(line.text.includes(String(v)), d.id + ' fixed dose ' + v + ' rendered as ' + line.text);
+      }
+    }
+  }
+  console.log('Care plan fixed-dose formatting test passed');
+}
+
+// Guard against tests silently passing on condition ids that do not exist.
+{
+  const ids = new Set(JSON.parse(fs.readFileSync('care-plan/data/conditions.json')).conditions.map(c => c.id));
+  const src = fs.readFileSync('scripts/test-care-plan.mjs', 'utf8');
+  const used = new Set();
+  for (const m of src.matchAll(/conditions:\s*\[([^\]]*)\]/g)) {
+    for (const q of m[1].matchAll(/'([a-z0-9_]+)'/g)) used.add(q[1]);
+  }
+  const bogus = [...used].filter(id => !ids.has(id));
+  assert.equal(bogus.length, 0, 'tests reference condition ids that do not exist: ' + bogus.join(', '));
+  console.log(`Care plan test-hygiene check passed (${used.size} condition ids referenced, all real)`);
+}

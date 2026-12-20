@@ -4165,6 +4165,96 @@
      ]
     }
    ]
+  },
+  {
+   "id": "diphenhydramine",
+   "name": "Diphenhydramine",
+   "class": "H1 antihistamine",
+   "group": "ponv",
+   "moa": "Histamine H1 receptor antagonist, with central antiemetic and anticholinergic effects",
+   "moaSrc": "book-nagelhout",
+   "uses": [
+    {
+     "use": "ponv",
+     "label": "PONV prophylaxis or rescue",
+     "fixed": [
+      25,
+      50
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "onset": "Give IV; it also treats a dystonic reaction from a dopamine antagonist",
+     "peak": null,
+     "duration": "The 50 mg dose is more effective than 25 mg for PONV",
+     "kineticSrc": "book-nagelhout",
+     "kineticPage": 1491,
+     "why": "Antihistamine option in a multimodal PONV plan, and a different class from the 5-HT3 and dopamine agents",
+     "note": "Sedation is the main cost, which matters for a same-day discharge.",
+     "src": [
+      "book-nagelhout"
+     ]
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Sedation and delayed discharge",
+     "treat": "Weigh against the PONV benefit in an ambulatory case"
+    },
+    {
+     "effect": "Anticholinergic effects: dry mouth, urinary retention, confusion in older patients",
+     "treat": "Avoid or reduce in the elderly"
+    }
+   ],
+   "flags": [],
+   "sourceIds": [
+    "book-nagelhout",
+    "ponv-5"
+   ]
+  },
+  {
+   "id": "promethazine",
+   "name": "Promethazine",
+   "class": "Phenothiazine, H1 antihistamine",
+   "group": "ponv",
+   "moa": "Histamine H1 antagonist with dopamine antagonist activity",
+   "moaSrc": "book-nagelhout",
+   "uses": [
+    {
+     "use": "ponv",
+     "label": "PONV rescue",
+     "fixed": [
+      6.25,
+      12.5
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "onset": "Nagelhout states it should preferably be given deep intramuscular rather than intravenously",
+     "peak": null,
+     "duration": "If it is given IV at all, use the smallest effective dose into a running line",
+     "kineticSrc": "book-nagelhout",
+     "kineticPage": 1491,
+     "why": "Antihistamine rescue option from a class not used for prophylaxis",
+     "note": "Route is the safety issue here, not the dose.",
+     "src": [
+      "book-nagelhout"
+     ]
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Severe tissue injury if it extravasates or goes intra-arterial, which is why deep IM is preferred",
+     "treat": "Prefer deep IM; if IV is unavoidable, dilute into a free-flowing line and stop at once for any pain on injection"
+    },
+    {
+     "effect": "Sedation and extrapyramidal symptoms",
+     "treat": "Diphenhydramine for dystonia; expect slower discharge"
+    }
+   ],
+   "flags": [],
+   "sourceIds": [
+    "book-nagelhout",
+    "ponv-5"
+   ]
   }
  ]
 }

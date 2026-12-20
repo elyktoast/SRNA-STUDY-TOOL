@@ -35,7 +35,10 @@
     const condById = Object.fromEntries(data.conditions.map(c => [c.id, c]));
     for (const id of input.conditions || []) {
       const c = condById[id];
-      if (c && c.asaMin) reasons.push({ asa: c.asaMin, why: c.asaReason, src: 'asa-ps' });
+      if (!c) continue;
+      // Some conditions sit at a different class in the table's pediatric column than its adult one.
+      if (ped && c.asaMinPed) reasons.push({ asa: c.asaMinPed, why: c.asaReasonPed || c.asaReason, src: 'asa-ps' });
+      else if (c.asaMin) reasons.push({ asa: c.asaMin, why: c.asaReason, src: 'asa-ps' });
     }
     // The ASA table's BMI examples are in the ADULT column and are absolute values.
     // The pediatric column uses "abnormal BMI for age" and "morbid obesity" instead, which are
@@ -153,6 +156,9 @@
 
   const WNAME = { TBW: 'actual weight', LBW: 'lean weight', IBW: 'ideal weight' };
   function fmt(x) { return x >= 100 ? String(Math.round(x)) : x >= 10 ? String(C.round(x, 0)) : x >= 1 ? String(C.round(x, 2)) : String(C.round(x, 3)); }
+  // A fixed dose is an authored value from a label or guideline, so print it as written.
+  // Rounding a computed per-kg dose to whole mg is fine; rounding 12.5 mg to 13 mg is not.
+  function fmtFixed(x) { return String(Math.round(x * 1000) / 1000); }
   function doseFor(use, w, ctx, extra = {}) {
     const unit = use.unit || 'mg';
     if (use.pedBlocked) return { text: 'no labeled pediatric dose for this age', basis: 'Look it up in a pediatric reference', pending: true, pedPending: true };
@@ -167,7 +173,7 @@
       let f = use.fixed;
       if (use.reducedFixed && ctx.ketorolacReduced) f = use.reducedFixed;
       if (!f) return { text: 'dose pending', basis: '', pending: true };
-      return { text: (f[0] === f[1] ? fmt(f[0]) : fmt(f[0]) + ' to ' + fmt(f[1])) + ' ' + unit, basis: 'fixed dose' + (use.reducedFixed && ctx.ketorolacReduced ? ' (reduced: age 65+, renal or under 50 kg)' : '') };
+      return { text: (f[0] === f[1] ? fmtFixed(f[0]) : fmtFixed(f[0]) + ' to ' + fmtFixed(f[1])) + ' ' + unit, basis: 'fixed dose' + (use.reducedFixed && ctx.ketorolacReduced ? ' (reduced: age 65+, renal or under 50 kg)' : '') };
     }
     if (use.perKg) {
       let key = ctx.ped ? 'TBW' : use.weight, kg = w[key];
@@ -271,10 +277,10 @@
     add('Local anesthetic limits', 'lidocaine', 'max_plain');
     add('Local anesthetic limits', 'bupivacaine', 'max_plain');
     // PONV: fifth consensus guideline advises at least two interventions at any risk level
-    const ponvOrder = ['ondansetron', 'dexamethasone', 'amisulpride', 'palonosetron', 'haloperidol', 'aprepitant', 'scopolamine', 'droperidol', 'metoclopramide'];
+    const ponvOrder = ['ondansetron', 'dexamethasone', 'amisulpride', 'palonosetron', 'haloperidol', 'aprepitant', 'scopolamine', 'droperidol', 'metoclopramide', 'diphenhydramine', 'promethazine'];
     const want = Math.max(2, Math.min(4, ctx.apfel || 0));
     // Prophylaxis must combine different classes, so only one agent per class is recommended.
-    const ponvClass = { ondansetron: '5HT3', palonosetron: '5HT3', dexamethasone: 'steroid', amisulpride: 'D2', haloperidol: 'D2', droperidol: 'D2', metoclopramide: 'D2', aprepitant: 'NK1', scopolamine: 'anticholinergic' };
+    const ponvClass = { ondansetron: '5HT3', palonosetron: '5HT3', dexamethasone: 'steroid', amisulpride: 'D2', haloperidol: 'D2', droperidol: 'D2', metoclopramide: 'D2', aprepitant: 'NK1', scopolamine: 'anticholinergic', diphenhydramine: 'antihistamine', promethazine: 'antihistamine' };
     let chosen = 0; const usedClasses = new Set();
     for (const id of ponvOrder) {
       const cls = ponvClass[id];

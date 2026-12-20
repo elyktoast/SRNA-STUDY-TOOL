@@ -447,7 +447,9 @@
    "label": "Seizure disorder",
    "asaMin": null,
    "tags": [],
-   "sourceIds": []
+   "sourceIds": [],
+   "asaMinPed": 2,
+   "asaReasonPed": "Epilepsy is an ASA II pediatric example; poorly controlled epilepsy is an ASA III example, so raise it yourself if control is poor"
   },
   {
    "id": "myasthenia",
@@ -487,7 +489,9 @@
    "label": "Muscular dystrophy",
    "asaMin": null,
    "tags": [],
-   "sourceIds": []
+   "sourceIds": [],
+   "asaMinPed": 3,
+   "asaReasonPed": "Muscular dystrophy is an ASA III pediatric example"
   },
   {
    "id": "raised_icp",
