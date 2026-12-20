@@ -137,7 +137,7 @@
     if (ctx.airwayHigh) ettWhy.push('high predicted airway difficulty');
     if (ettWhy.length) add('ett', 'General with ETT', ettWhy.join(', ') + '.', ['tool-cutoff']);
     if (tags.has('superficial') && !tags.has('ettRequired') && !ctx.airwayHigh)
-      add('mac', 'MAC (monitored anesthesia care)', 'Superficial or short procedure with an easy-to-reach airway; LMA or ETT as backup.', ['tool-cutoff']);
+      add('mac', 'MAC (monitored anesthesia care)', 'Superficial or short procedure with an easy-to-reach airway. Oxygen by nasal cannula or simple face mask, or a nasal positive-pressure device if the airway is the worry; LMA or ETT as backup.', ['tool-cutoff']);
     if (!prone && !tags.has('paralysis') && !tags.has('ettRequired') && (dur == null || dur <= 180) && !ctx.aspirationRisk)
       add('lma', 'General with LMA', 'Supine case without paralysis and expected under 3 h; needs low aspiration risk.', ['tool-cutoff']);
     if (tags.has('neckField'))
@@ -809,6 +809,21 @@
 
     const emergence = [];
     if (paralysis) emergence.push({ text: 'Confirm quantitative TOF ratio 0.9 or more before extubation; sugammadex preferred over neostigmine for rocuronium block', sourceIds: ['asa-nmb'] });
+    // A MAC case still needs an oxygen delivery plan, not just a rescue airway. These go to the
+    // front: how you are oxygenating matters before what you would reach for if it goes wrong.
+    if (tech.chosen.id === 'mac') {
+      const macPlan = [];
+      macPlan.push({ text: 'Oxygen delivery, lightest first: nasal cannula, and use the kind with a built-in gas sampling port rather than taping a line to the cheek. A simple face mask is the next step up, and an IV catheter pushed through the mask makes a sampling port if you have no capnography mask.', sourceIds: ['book-barash'], page: 2493 });
+      macPlan.push({ text: 'Keep capnography on whatever you use. It catches obstruction early, and that matters most on supplemental oxygen, where desaturation from hypoventilation shows up late and the saturation can look reassuring while the patient is not moving air.', sourceIds: ['book-barash'], page: 2491 });
+      if (ctx.osa || ctx.bmi40 || ctx.stopBangHigh || ctx.airwayHigh) {
+        macPlan.push({ text: 'With OSA, obesity or a difficult airway, plan for a nasal positive-pressure device such as the SuperNO2VA: a nasal-only positive-pressure system that stents the nasal-to-hypopharyngeal airway open. It runs off the circuit or a flow meter, suits sedation and upper endoscopy where the mouth has to stay free, and also serves for preoxygenation and for oxygen during laryngoscopy. A Boussignac mask is the other option, generating over 10 cm H2O at 15 L/min from a standard oxygen source.', sourceIds: ['book-ehrenwerth'], page: 322 });
+      }
+      macPlan.push({ text: 'Rescue ladder, in order: reposition and jaw thrust, oral or nasal airway, then assist with the circuit, then an SGA, then intubate. Decide before you start what your trigger is for converting to a general anesthetic.', sourceIds: ['asa-difficult-airway'] });
+      if (['airwayArea', 'eye'].some(t => (surgery?.tags || []).includes(t))) {
+        macPlan.push({ text: 'Head or neck field with open oxygen running: this is a surgical fire setup. Keep the oxygen as low as the saturation allows, avoid pooling it under the drapes, and agree the plan with the surgeon before the cautery comes out.', sourceIds: ['book-barash'], page: 2478 });
+      }
+      airwayPlan.unshift(...macPlan);
+    }
     const dent = (input.airway || {}).dentition;
     if (dent && dent !== 'intact') {
       const DENT = {

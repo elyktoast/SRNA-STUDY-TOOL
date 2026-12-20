@@ -912,3 +912,31 @@ console.log('Care plan surgeries and blocks test passed');
             'hidden steps must still print');
   console.log('Care plan stepper test passed');
 }
+
+// A MAC case needs an oxygen delivery plan, not only a rescue airway.
+{
+  const mac = E.buildPlan({ age: 74, sex: 'female', height: 160, weight: 66, conditions: [], meds: [], surgeryId: 'cataract' }, data);
+  assert.equal(mac.technique.chosen.id, 'mac');
+  const txt = mac.airwayPlan.map(x => x.text || x).join(' ');
+  assert.ok(/nasal cannula/i.test(txt), 'MAC should name nasal cannula');
+  assert.ok(/face mask/i.test(txt), 'MAC should name a simple face mask');
+  assert.ok(/capnograph/i.test(txt), 'MAC must keep capnography');
+  assert.ok(/rescue ladder/i.test(txt), 'MAC needs an escalation ladder');
+  // The oxygen plan leads; the rescue LMA sizing is not the first thing a MAC case reads.
+  const first = (mac.airwayPlan[0].text || mac.airwayPlan[0]);
+  assert.ok(/oxygen delivery/i.test(first), 'the oxygen plan should lead for MAC, got: ' + first.slice(0, 60));
+
+  // SuperNO2VA appears where it earns its place, and not on a straightforward MAC.
+  const osa = E.buildPlan({ age: 62, sex: 'male', height: 175, weight: 98, conditions: ['osa', 'cpap'], meds: [], surgeryId: 'egd_colonoscopy' }, data);
+  assert.ok(/SuperNO2VA/.test(osa.airwayPlan.map(x => x.text || x).join(' ')), 'OSA on MAC should offer nasal positive pressure');
+  assert.ok(!/SuperNO2VA/.test(txt), 'a straightforward MAC should not need it');
+
+  // Surgical fire belongs to a head, neck or eye field, not to every shared airway.
+  assert.ok(/surgical fire/i.test(txt), 'an eye field with open oxygen should carry the fire warning');
+  assert.ok(!/surgical fire/i.test(osa.airwayPlan.map(x => x.text || x).join(' ')), 'an EGD should not get the fire warning');
+
+  // General anesthesia must not pick up the MAC oxygen lines.
+  const ga = E.buildPlan({ age: 50, sex: 'male', height: 175, weight: 85, conditions: [], meds: [], surgeryId: 'lap_chole' }, data);
+  assert.ok(!/Oxygen delivery, lightest first/i.test(ga.airwayPlan.map(x => x.text || x).join(' ')), 'GA should not get the MAC oxygen plan');
+  console.log('Care plan MAC oxygen-delivery test passed');
+}

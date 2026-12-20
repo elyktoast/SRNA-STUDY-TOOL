@@ -1150,6 +1150,15 @@
    "url": "https://pubmed.ncbi.nlm.nih.gov/37139824/",
    "lastChecked": "2026-12-20",
    "reviewEveryMonths": 12
+  },
+  {
+   "id": "book-ehrenwerth",
+   "tier": 3,
+   "org": "Ehrenwerth, Eisenkraft & Berry, Anesthesia Equipment",
+   "title": "Anesthesia Equipment: Principles and Applications, 3rd edition",
+   "version": "Copy indexed in this site's source library; page numbers are that copy's pages",
+   "lastChecked": "2026-12-20",
+   "reviewEveryMonths": 12
   }
  ]
 }
