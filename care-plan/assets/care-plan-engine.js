@@ -273,7 +273,7 @@
       steps: [
         'Stop volatile agent and succinylcholine; tell the surgeon; call for help and the MH cart. MHAUS hotline 1-800-644-9737',
         'Hyperventilate with 100% O2 at 10 L/min; add charcoal filters to both limbs if available',
-        'Dantrolene 2.5 mg/kg IV rapidly' + (dant ? ' = ' + fmt(dant) + ' mg (Ryanodex ' + Math.ceil(dant / 250) + ' vials of 250 mg, each in 5 mL; or Dantrium/Revonto ' + Math.ceil(dant / 20) + ' vials of 20 mg, each in 60 mL)' : '') + '. Repeat until EtCO2, rigidity and heart rate come down; more than 10 mg/kg may be needed',
+        'Dantrolene 2.5 mg/kg IV rapidly' + (dant ? ' = ' + fmt(dant) + ' mg (Ryanodex ' + Math.ceil(dant / 250) + (Math.ceil(dant / 250) === 1 ? ' vial' : ' vials') + ' of 250 mg, each in 5 mL; or Dantrium/Revonto ' + Math.ceil(dant / 20) + ' vials of 20 mg, each in 60 mL)' : '') + '. Repeat until EtCO2, rigidity and heart rate come down; more than 10 mg/kg may be needed',
         'Bicarbonate 1 to 2 mEq/kg' + (kg ? ' (' + n(kg) + ' to ' + n(2 * kg) + ' mEq)' : '') + ' if base excess worse than -8',
         'Cool if core temp over 39 C; stop cooling under 38 C',
         'Hyperkalemia: calcium chloride ' + per(10, 2000) + '; insulin 10 units IV with 50 mL D50; check glucose hourly',
