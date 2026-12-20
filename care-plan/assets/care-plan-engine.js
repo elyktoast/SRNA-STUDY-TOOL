@@ -950,7 +950,11 @@
     const equipment = ['Machine check, suction on, backup oxygen and bag-valve mask'];
     if (usesEtt) equipment.push('Laryngoscope with blade, ETT plus a half size smaller, stylet, 10 mL syringe, tape, oral airways');
     if (tech.chosen.id === 'lma' || tech.backup?.id === 'lma' || tech.backup?.id === 'sga_rescue') equipment.push('Supraglottic airway size ' + (lmaSize(m.weightKg) || '?') + ' and one size each way');
+    if ((tech.chosen.id === 'lma' || tech.backup?.id === 'lma' || tech.backup?.id === 'sga_rescue')
+      && (conds.has('gerd') || conds.has('hiatal_hernia') || b >= 35))
+      equipment.push('If a supraglottic airway goes in here, primary or rescue, make it a second-generation one with a gastric drain (ProSeal, i-gel): the drain lets you pass a gastric tube and vent the stomach, and the posterior cuff raises the seal pressure. Size down one from an LMA Classic, and expect the first insertion to be a little harder');
     if (airway.level !== 'low') equipment.push('Video laryngoscope and bougie in the room');
+    if (conds.has('nmba_allergy')) equipment.push('Prior reaction to a relaxant: have the technique planned so you can avoid one, and the anaphylaxis drugs and dosing to hand before induction');
     if (airway.level === 'high') equipment.push('Difficult airway cart; fiberoptic scope; front-of-neck access kit');
     equipment.push('IV access (' + (surgery?.ebl === 'large' ? 'two large-bore IVs' : 'one working IV') + '), fluid warmer and forced-air warmer');
     if (surgery?.ebl === 'large') equipment.push('Type and crossmatch; rapid infuser; consider cell saver');

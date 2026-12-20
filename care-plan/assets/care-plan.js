@@ -436,6 +436,19 @@
     const input = collect();
     document.querySelector('.cp-glp1').hidden = !input.meds.includes('glp1');
     $('surgeryOtherWrap').hidden = input.surgeryId !== 'other';
+    // Show what the tool assumed for this procedure, and say it is an assumption. A typical
+    // duration drives the NPO deficit and the antibiotic redose clock, so it should not be silent.
+    const sg = data.surgeries.find(x => x.id === input.surgeryId), hint = $('surgeryTypical');
+    if (hint) {
+      const parts = [];
+      if (sg && sg.durationMin) parts.push(sg.durationMin + ' min');
+      if (sg && sg.ebl) parts.push('blood loss ' + sg.ebl);
+      if (sg && sg.position) parts.push(sg.position); // kept as written: Trendelenburg is a proper noun
+      hint.hidden = !parts.length;
+      hint.textContent = parts.length
+        ? 'Typical for this procedure: ' + parts.join(' \u00b7 ') + (input.durationMin ? '. Your duration is being used instead.' : '. Auto-filled; type a duration to override.')
+        : '';
+    }
     try {
       lastPlan = CarePlanEngine.buildPlan(input, data, nowFor(input));
       $('plan').innerHTML = render(lastPlan, input);

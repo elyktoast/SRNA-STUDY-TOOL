@@ -1233,6 +1233,26 @@
     "adderall",
     "speed"
    ]
+  },
+  {
+   "id": "nmba_allergy",
+   "system": "allergy",
+   "label": "Prior reaction to a muscle relaxant",
+   "asaMin": null,
+   "tags": [
+    "allergy"
+   ],
+   "sourceIds": [
+    "book-jaffe"
+   ],
+   "aliases": [
+    "succinylcholine allergy",
+    "rocuronium allergy",
+    "nmba",
+    "muscle relaxant allergy",
+    "anaphylaxis under anesthesia",
+    "paralytic reaction"
+   ]
   }
  ]
 }
