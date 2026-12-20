@@ -25,8 +25,10 @@
    "page": 9159
   },
   "htn_poor": {
-   "patho": "Uncontrolled pressure with LVH, stiff ventricle and shifted autoregulation",
-   "so": "Labile BP; big drop at induction and spikes with intubation; higher ischemia and stroke risk"
+   "patho": "Uncontrolled pressure with left ventricular hypertrophy and a stiff ventricle. Whether cerebral autoregulation is really shifted rightward is contested: Flood p. 292 states the classic rightward shift, while Miller p. 961 reports that both dynamic and static autoregulation appear preserved in hypertensive patients and that lowering a chronically high pressure toward normal does not reduce cerebral blood flow",
+   "so": "Expect labile pressure, a big drop at induction and spikes with intubation, with higher ischemia and stroke risk. Treat the case for a high pressure target as unsettled rather than a given, and go by the patient in front of you",
+   "src": "book-miller",
+   "page": 961
   },
   "cad": {
    "patho": "Fixed coronary narrowing; O2 supply depends on diastolic time and coronary perfusion pressure (DBP minus LVEDP)",
@@ -73,8 +75,10 @@
    "page": 5160
   },
   "aicd": {
-   "patho": "Device can shock for sensed arrhythmia, including cautery noise",
-   "so": "Suspend shocks for cautery as the device team advises; external pads on"
+   "patho": "The device can deliver a shock for a sensed arrhythmia, and electromagnetic interference from cautery can be sensed as one",
+   "so": "Agree the plan with the device team before the case: suspend tachytherapy for cautery, put external pads on, and settle where the cautery return pad goes and whether bipolar cautery can be used instead of unipolar. The cardiologist usually programs the device before and after",
+   "src": "book-barash",
+   "page": 1772
   },
   "pulm_htn": {
    "patho": "High PVR loads a thin RV that fails with more afterload or less coronary flow",
@@ -119,8 +123,10 @@
    "page": 1442
   },
   "dm_controlled": {
-   "patho": "Microvascular and macrovascular disease, autonomic neuropathy",
-   "so": "Silent ischemia, gastroparesis and hemodynamic instability are possible; check glucose"
+   "patho": "Microvascular and macrovascular disease with autonomic neuropathy; stiff joint syndrome can limit neck extension",
+   "so": "Silent ischemia, gastroparesis and hemodynamic instability are all possible, and autonomic neuropathy is itself listed among the factors raising aspiration risk. Check glucose, and look at the airway early since stiff joint syndrome predicts a difficult intubation",
+   "src": "book-stoelting",
+   "page": 371
   },
   "dm_poor": {
    "patho": "Chronic hyperglycemia with more end-organ damage; stiff joint syndrome",
@@ -141,8 +147,10 @@
    "page": 3959
   },
   "hypothyroid": {
-   "patho": "Low metabolic rate, blunted baroreflex, slow drug metabolism",
-   "so": "More sensitive to anesthetics and hypotension; slower emergence; hypothermia"
+   "patho": "Low metabolic rate with ventilatory muscle weakness and a blunted response to hypoxia and hypercarbia; acquired von Willebrand syndrome and electrolyte problems such as hyponatremia and hypoglycemia can come with it, and obstructive sleep apnea is more common",
+   "so": "More sensitive to opioids and sedatives, with delayed emergence and prolonged postoperative sedation, so dose long-acting sedating drugs sparingly. Watch for hypothermia, hypoventilation and hypoglycemia, and remember the bleeding risk",
+   "src": "book-miller",
+   "page": 4247
   },
   "chronic_steroids": {
    "patho": "Suppressed HPA axis cannot raise cortisol under stress",
@@ -235,8 +243,10 @@
    "page": 282
   },
   "gerd": {
-   "patho": "Incompetent lower esophageal sphincter",
-   "so": "Aspiration risk: consider RSI and acid prophylaxis"
+   "patho": "An incompetent lower esophageal sphincter lets gastric contents reach the pharynx, and anesthesia obtunds the laryngeal reflexes that would otherwise protect the airway. Pneumonitis is thought to need roughly 0.4 mL/kg aspirated, about 30 mL in a 70 kg adult, at a pH under 2.5",
+   "so": "Aspiration risk: consider rapid sequence induction and acid prophylaxis. Urgency, a difficult airway, light anesthesia, lithotomy and raised intra-abdominal pressure each add to the risk",
+   "src": "book-stoelting",
+   "page": 361
   },
   "hiatal_hernia": {
    "patho": "Stomach above the diaphragm, weak antireflux barrier",
@@ -313,8 +323,10 @@
    "page": 131
   },
   "pregnant_t2": {
-   "patho": "Aortocaval compression and lower LES tone",
-   "so": "Left uterine displacement; treat as a full stomach"
+   "patho": "The gravid uterus compresses the inferior vena cava, which in a subset of women causes supine hypotension syndrome: a short burst of tachycardia, then bradycardia and profound hypotension. Most women stay symptom-free because alternate venous pathways develop. Note that Stoelting calls the familiar term aortocaval compression a misnomer, since current evidence suggests the aorta itself is not affected. Lower oesophageal sphincter tone also falls",
+   "so": "Left uterine displacement to take the weight off the cava, and treat her as a full stomach",
+   "src": "book-stoelting",
+   "page": 707
   },
   "alcohol_dependence": {
    "patho": "Chronic use induces enzymes; acute use and withdrawal change anesthetic needs",
@@ -334,8 +346,10 @@
   },
   "emergence_delirium": {
    "label": "Emergence delirium risk",
-   "patho": "Transient disturbance of awareness and psychomotor agitation after anesthesia, most common in preschool children",
-   "so": "Most often after sevoflurane or desflurane; propofol TIVA lowers the risk, and dexmedetomidine is the most effective adjunct"
+   "patho": "Follows sevoflurane and desflurane in preschool-aged children, showing up in the recovery unit",
+   "so": "Symptoms usually run about 10 to 15 minutes and settle on their own; recognise it rather than treating it as pain by reflex, and keep the child safe while it passes",
+   "src": "book-nagelhout",
+   "page": 120
   }
  }
 }
