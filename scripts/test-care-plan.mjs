@@ -648,3 +648,21 @@ console.log('Care plan surgeries and blocks test passed');
   for (const s of sources) assert.ok(s.org && s.org.trim(), s.id + ' needs an org');
   console.log('Care plan citation-honesty test passed');
 }
+
+// ASA: the table's BMI examples are adult and absolute; the pediatric column is percentile-based.
+// Adult cutoffs must not be applied to a child, and full-term infants under 6 weeks are ASA III.
+{
+  const asaOf = i => E.buildPlan({ sex: 'male', conditions: [], meds: [], surgeryId: 'tonsillectomy_ped', ...i }, data).asa;
+  const kid = asaOf({ age: 10, height: 140, weight: 85 });            // BMI over 40
+  assert.equal(kid.asa, 1, 'adult BMI cutoff must not raise a child to ASA III');
+  assert.ok(kid.notes.some(n => /percentile for age/i.test(n)), 'child with a BMI should get the percentile note');
+  const adult = asaOf({ age: 50, height: 175, weight: 130, surgeryId: 'lap_chole' });
+  assert.equal(adult.asa, 3, 'adult BMI 40+ should still be ASA III');
+  assert.equal(adult.notes.length, 0, 'adults get no pediatric note');
+  const newborn = asaOf({ age: 1, ageUnit: 'months', weight: 4 });
+  assert.equal(newborn.asa, 3, 'full-term infant under 6 weeks should be ASA III');
+  assert.ok(newborn.reasons.some(r => /under 6 weeks/i.test(r.why)));
+  const older = asaOf({ age: 3, ageUnit: 'months', weight: 6 });
+  assert.equal(older.asa, 1, 'a 3-month-old is past the 6-week example');
+  console.log('Care plan pediatric ASA test passed');
+}

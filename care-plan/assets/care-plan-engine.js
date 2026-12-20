@@ -29,15 +29,27 @@
     return true;
   }
 
-  function asaSuggest(input, data, b) {
-    const reasons = [];
+  function asaSuggest(input, data, b, ageYears) {
+    const reasons = [], notes = [];
+    const ped = C.isPed(ageYears);
     const condById = Object.fromEntries(data.conditions.map(c => [c.id, c]));
     for (const id of input.conditions || []) {
       const c = condById[id];
       if (c && c.asaMin) reasons.push({ asa: c.asaMin, why: c.asaReason, src: 'asa-ps' });
     }
-    if (b != null && b >= 40) reasons.push({ asa: 3, why: 'BMI 40 or more', src: 'asa-ps' });
-    else if (b != null && b > 30) reasons.push({ asa: 2, why: 'Obesity (BMI 30 to 40)', src: 'asa-ps' });
+    // The ASA table's BMI examples are in the ADULT column and are absolute values.
+    // The pediatric column uses "abnormal BMI for age" and "morbid obesity" instead, which are
+    // percentile judgements, so adult cutoffs must not be applied to a child.
+    if (!ped) {
+      if (b != null && b >= 40) reasons.push({ asa: 3, why: 'BMI 40 or more', src: 'asa-ps' });
+      else if (b != null && b > 30) reasons.push({ asa: 2, why: 'Obesity (BMI 30 to 40)', src: 'asa-ps' });
+    } else if (b != null) {
+      notes.push('Pediatric ASA uses BMI percentile for age, not the adult BMI cutoffs: abnormal BMI for age is an ASA II example and morbid obesity an ASA III example. This tool does not calculate percentile, so judge that part yourself.');
+    }
+    // Full-term infants under 6 weeks are an ASA III pediatric example in their own right.
+    if (ageYears != null && ageYears < (6 * 7) / 365 && !(input.conditions || []).includes('ex_premature')) {
+      reasons.push({ asa: 3, why: 'Full term infant under 6 weeks of age', src: 'asa-ps' });
+    }
     const ef = C.num(input.ef);
     if ((input.conditions || []).includes('chf') && ef != null) {
       if (ef < 30) reasons.push({ asa: 4, why: 'Severe reduction of EF (tool uses EF under 30%)', src: 'tool-cutoff' });
@@ -45,7 +57,7 @@
     }
     const asa = reasons.reduce((m, x) => Math.max(m, x.asa), 1);
     reasons.sort((a, b) => b.asa - a.asa);
-    return { asa, emergency: !!input.emergency, label: 'ASA ' + ['', 'I', 'II', 'III', 'IV', 'V', 'VI'][asa] + (input.emergency ? 'E' : ''), reasons };
+    return { asa, emergency: !!input.emergency, label: 'ASA ' + ['', 'I', 'II', 'III', 'IV', 'V', 'VI'][asa] + (input.emergency ? 'E' : ''), reasons, notes, ped };
   }
 
   function airwayScore(input, ctx) {
@@ -672,7 +684,7 @@
     ctx.airwayHigh = airway.level === 'high';
     ctx.airwayModerate = airway.level === 'moderate';
 
-    const asa = asaSuggest(input, data, b);
+    const asa = asaSuggest(input, data, b, age);
     if (input.asaOverride) {
       asa.overridden = true;
       asa.label = 'ASA ' + input.asaOverride + (input.emergency ? 'E' : '');
