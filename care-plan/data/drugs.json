@@ -18,8 +18,8 @@
      ],
      "unit": "mg",
      "weight": "LBW",
-     "onset": null,
-     "duration": null,
+     "onset": "Anesthesia usually within 40 seconds of the start of injection",
+     "duration": "Rapid awakening after stopping; after long infusions tissue stores slow it",
      "why": "Fast, smooth induction with quick wake-up; lowers PONV",
      "src": [
       "label-propofol",
@@ -28,8 +28,8 @@
      ],
      "weightSrc": "barash-obesity",
      "note": "Sources differ on the weight: Barash's obesity table lists propofol induction on lean body weight, while Stoelting's Table 19.7 lists the loading dose under total body weight.",
-     "peak": null,
-     "kineticSrc": null
+     "peak": "Blood-brain equilibration half-time about 1 to 3 minutes",
+     "kineticSrc": "label-propofol"
     },
     {
      "use": "induction_reduced",
@@ -48,10 +48,10 @@
      ],
      "weightSrc": "barash-obesity",
      "note": "Sources differ on the weight: Barash's obesity table lists propofol induction on lean body weight, while Stoelting's Table 19.7 lists the loading dose under total body weight.",
-     "onset": null,
-     "peak": null,
-     "duration": null,
-     "kineticSrc": null
+     "onset": "Anesthesia usually within 40 seconds of the start of injection",
+     "peak": "Blood-brain equilibration half-time about 1 to 3 minutes",
+     "duration": "Rapid awakening after stopping; after long infusions tissue stores slow it",
+     "kineticSrc": "label-propofol"
     },
     {
      "use": "maintenance",
@@ -66,9 +66,9 @@
      "weightSrc": "barash-obesity",
      "note": "Sources differ: Barash lists the maintenance infusion on total body weight, because clearance and steady-state volume track body weight, while Stoelting's Table 19.7 lists maintenance under lean body weight.",
      "onset": null,
-     "peak": null,
-     "duration": null,
-     "kineticSrc": null
+     "peak": "Allow about 2 minutes for peak effect between adjustments",
+     "duration": "Awakening can be within 10 to 15 minutes when titrated to the minimum effective rate",
+     "kineticSrc": "label-propofol"
     },
     {
      "use": "mac",
@@ -83,9 +83,9 @@
      "weightSrc": "barash-obesity",
      "note": "Sources differ: Barash lists the maintenance infusion on total body weight, because clearance and steady-state volume track body weight, while Stoelting's Table 19.7 lists maintenance under lean body weight.",
      "onset": null,
-     "peak": null,
+     "peak": "Allow about 2 minutes for peak drug effect",
      "duration": null,
-     "kineticSrc": null
+     "kineticSrc": "label-propofol"
     }
    ],
    "sideEffects": [
@@ -190,15 +190,15 @@
      "typicalPerKg": 0.3,
      "unit": "mg",
      "weight": "LBW",
-     "onset": "Within 1 min",
-     "duration": "3 to 5 min at 0.3 mg/kg",
+     "onset": "Rapid, usually within 1 minute",
+     "duration": "Dose dependent and brief: about 3 to 5 minutes at an average 0.3 mg/kg dose",
      "why": "Little effect on cardiac output and circulation at induction doses; choice when hemodynamics are fragile",
      "src": [
       "label-etomidate"
      ],
      "weightSrc": "ingrande-2010",
      "peak": null,
-     "kineticSrc": null
+     "kineticSrc": "label-etomidate"
     }
    ],
    "sideEffects": [
@@ -278,8 +278,8 @@
      "typicalPerKg": 2,
      "unit": "mg",
      "weight": "IBW",
-     "onset": "Surgical anesthesia within 30 s at 2 mg/kg",
-     "duration": "5 to 10 min at 2 mg/kg",
+     "onset": "Surgical anesthesia within 30 seconds of IV injection; 3 to 4 minutes after IM",
+     "duration": "5 to 10 minutes of surgical anesthesia from a 2 mg/kg IV dose",
      "why": "Keeps blood pressure and airway reflexes up; bronchodilates; analgesic",
      "src": [
       "label-ketamine"
@@ -287,7 +287,7 @@
      "weightSrc": "core-texts",
      "note": "Neither Barash's nor Stoelting's obesity dosing-weight table lists this drug, so the weight choice here is the tool's.",
      "peak": null,
-     "kineticSrc": null
+     "kineticSrc": "label-ketamine"
     }
    ],
    "sideEffects": [
@@ -360,15 +360,15 @@
      ],
      "unit": "mg",
      "weight": "fixed",
-     "onset": "Sedation in 3 to 5 min IV",
+     "onset": "Sedation within 3 to 5 minutes of IV injection",
      "why": "Anxiolysis and amnesia before induction or during MAC",
      "note": "Label: no more than 2.5 mg over at least 2 min, wait 2 min before more; a total over 5 mg is usually unnecessary. About 30% less with opioid premedication.",
      "src": [
       "label-midazolam-dose"
      ],
-     "peak": null,
-     "duration": null,
-     "kineticSrc": null
+     "peak": "3 to 5 minutes; wait that long between doses",
+     "duration": "Label gives no sedation duration; recovery usually within 2 hours, up to 6 in some cases",
+     "kineticSrc": "label-midazolam-dose"
     },
     {
      "use": "sedation_older",
@@ -379,15 +379,15 @@
      ],
      "unit": "mg",
      "weight": "fixed",
-     "onset": "Sedation in 3 to 5 min IV",
+     "onset": "Sedation within 3 to 5 minutes of IV injection",
      "why": "Same, at the reduced label dose",
      "note": "Label: no more than 1.5 mg over at least 2 min, then no more than 1 mg per 2 min; a total over 3.5 mg is usually unnecessary.",
      "src": [
       "label-midazolam-dose"
      ],
-     "peak": null,
-     "duration": null,
-     "kineticSrc": null
+     "peak": "3 to 5 minutes; wait that long between doses",
+     "duration": "Label gives no sedation duration; recovery usually within 2 hours, up to 6 in some cases",
+     "kineticSrc": "label-midazolam-dose"
     },
     {
      "use": "induction",
@@ -399,15 +399,15 @@
      "unit": "mg",
      "weight": "LBW",
      "weightSrc": "ingrande-2010",
-     "onset": "2 to 2.5 min without opioid premedication; about 1.5 min with it",
+     "onset": "Sedation within 3 to 5 minutes of IV injection",
      "why": "Induction when propofol or etomidate are unsuitable; slow onset and long recovery",
      "note": "Give over 20 to 30 s; increments of about 25% if needed, up to 0.6 mg/kg total in resistant cases.",
      "src": [
       "label-midazolam-dose"
      ],
-     "peak": null,
-     "duration": null,
-     "kineticSrc": null
+     "peak": "3 to 5 minutes; wait that long between doses",
+     "duration": "Label gives no sedation duration; recovery usually within 2 hours, up to 6 in some cases",
+     "kineticSrc": "label-midazolam-dose"
     },
     {
      "use": "induction_older",
@@ -423,10 +423,10 @@
      "src": [
       "label-midazolam-dose"
      ],
-     "onset": null,
-     "peak": null,
-     "duration": null,
-     "kineticSrc": null
+     "onset": "Sedation within 3 to 5 minutes of IV injection",
+     "peak": "3 to 5 minutes; wait that long between doses",
+     "duration": "Label gives no sedation duration; recovery usually within 2 hours, up to 6 in some cases",
+     "kineticSrc": "label-midazolam-dose"
     },
     {
      "use": "induction_debilitated",
@@ -442,10 +442,10 @@
      "src": [
       "label-midazolam-dose"
      ],
-     "onset": null,
-     "peak": null,
-     "duration": null,
-     "kineticSrc": null
+     "onset": "Sedation within 3 to 5 minutes of IV injection",
+     "peak": "3 to 5 minutes; wait that long between doses",
+     "duration": "Label gives no sedation duration; recovery usually within 2 hours, up to 6 in some cases",
+     "kineticSrc": "label-midazolam-dose"
     }
    ],
    "sideEffects": [
@@ -586,14 +586,14 @@
      ],
      "unit": "mcg",
      "weight": "fixed",
-     "onset": null,
-     "duration": null,
+     "onset": "Almost immediate IV",
+     "duration": "30 to 60 minutes after a single IV dose up to 100 mcg; respiratory depression can outlast the analgesia",
      "why": "Blunts the response to laryngoscopy; intraoperative analgesia",
      "src": [
       "label-fentanyl"
      ],
-     "peak": null,
-     "kineticSrc": null
+     "peak": "Maximal analgesia may take several minutes; peak respiratory depression 5 to 15 minutes after a single IV dose",
+     "kineticSrc": "label-fentanyl"
     },
     {
      "use": "premed",
@@ -610,10 +610,10 @@
       "label-fentanyl",
       "tool-cutoff"
      ],
-     "onset": null,
-     "peak": null,
-     "duration": null,
-     "kineticSrc": null
+     "onset": "Almost immediate IV",
+     "peak": "Maximal analgesia may take several minutes; peak respiratory depression 5 to 15 minutes after a single IV dose",
+     "duration": "30 to 60 minutes after a single IV dose up to 100 mcg; respiratory depression can outlast the analgesia",
+     "kineticSrc": "label-fentanyl"
     }
    ],
    "sideEffects": [
@@ -987,7 +987,7 @@
      ],
      "unit": "mg",
      "weight": "TBW",
-     "duration": "Median 12 to 24 min",
+     "duration": "Intermediate, 30 to 60 minutes",
      "src": [
       "label-rocuronium",
       "barash-obesity",
@@ -995,9 +995,9 @@
      ],
      "weightSrc": "label-rocuronium",
      "note": "Sources differ: the FDA label uses actual body weight, while Barash and Stoelting both put rocuronium on lean body weight to avoid delayed recovery in obesity.",
-     "onset": null,
+     "onset": "1 to 1.5 minutes",
      "peak": null,
-     "kineticSrc": null
+     "kineticSrc": "nagelhout-nmb"
     }
    ],
    "notes": "Label: dose obese patients by actual body weight. Some texts dose by IBW; the label is used here.",
@@ -1104,10 +1104,10 @@
       "label-sugammadex"
      ],
      "weightSrc": "label-sugammadex",
-     "onset": null,
+     "onset": "1 to 2 minutes",
      "peak": null,
-     "duration": null,
-     "kineticSrc": null
+     "duration": "2 to 16 hours",
+     "kineticSrc": "nagelhout-reversal"
     },
     {
      "use": "ptc",
@@ -1123,10 +1123,10 @@
       "label-sugammadex"
      ],
      "weightSrc": "label-sugammadex",
-     "onset": null,
+     "onset": "1 to 2 minutes",
      "peak": null,
-     "duration": null,
-     "kineticSrc": null
+     "duration": "2 to 16 hours",
+     "kineticSrc": "nagelhout-reversal"
     },
     {
      "use": "immediate",
@@ -1142,10 +1142,10 @@
       "label-sugammadex"
      ],
      "weightSrc": "label-sugammadex",
-     "onset": null,
+     "onset": "1 to 2 minutes",
      "peak": null,
-     "duration": null,
-     "kineticSrc": null
+     "duration": "2 to 16 hours",
+     "kineticSrc": "nagelhout-reversal"
     }
    ],
    "notes": "Label: dose by actual body weight.",
@@ -1187,7 +1187,8 @@
     }
    ],
    "sourceIds": [
-    "label-sugammadex"
+    "label-sugammadex",
+    "nagelhout-reversal"
    ],
    "pedUses": [
     {
@@ -1248,7 +1249,7 @@
      "unit": "mg",
      "weight": "TBW",
      "maxTotal": 5,
-     "onset": "TOF ratio 0.9 generally within 10 to 20 min",
+     "onset": "5 to 15 minutes",
      "why": "Reversal when sugammadex is not suitable",
      "note": "Maximum 0.07 mg/kg or 5 mg, whichever is less. Give an anticholinergic before or with it. Neither Barash's nor Stoelting's obesity dosing-weight table lists this drug, so the weight choice here is the tool's.",
      "src": [
@@ -1256,8 +1257,8 @@
      ],
      "weightSrc": "core-texts",
      "peak": null,
-     "duration": null,
-     "kineticSrc": null
+     "duration": "45 to 90 minutes",
+     "kineticSrc": "nagelhout-reversal"
     }
    ],
    "sideEffects": [
@@ -1299,7 +1300,8 @@
     }
    ],
    "sourceIds": [
-    "label-neostigmine"
+    "label-neostigmine",
+    "nagelhout-reversal"
    ],
    "pedUses": [
     {
@@ -1338,10 +1340,10 @@
      "src": [
       "label-glycopyrrolate"
      ],
-     "onset": null,
+     "onset": "2 minutes",
      "peak": null,
-     "duration": null,
-     "kineticSrc": null
+     "duration": "2 to 4 hours",
+     "kineticSrc": "nagelhout-reversal"
     },
     {
      "use": "intraop",
@@ -1359,10 +1361,10 @@
      ],
      "weightSrc": "core-texts",
      "note": "Neither Barash's nor Stoelting's obesity dosing-weight table lists this drug, so the weight choice here is the tool's.",
-     "onset": null,
+     "onset": "2 minutes",
      "peak": null,
-     "duration": null,
-     "kineticSrc": null
+     "duration": "2 to 4 hours",
+     "kineticSrc": "nagelhout-reversal"
     }
    ],
    "sideEffects": [
@@ -1373,7 +1375,8 @@
    ],
    "flags": [],
    "sourceIds": [
-    "label-glycopyrrolate"
+    "label-glycopyrrolate",
+    "nagelhout-reversal"
    ],
    "pedUses": [
     {
@@ -1429,10 +1432,10 @@
      "src": [
       "label-phenylephrine"
      ],
-     "onset": null,
-     "peak": null,
-     "duration": null,
-     "kineticSrc": null
+     "onset": "Under 1 minute",
+     "peak": "1 minute",
+     "duration": "15 to 20 minutes",
+     "kineticSrc": "nagelhout-vasoactive"
     }
    ],
    "sideEffects": [
@@ -2325,14 +2328,14 @@
      ],
      "unit": "mg",
      "weight": "fixed",
-     "duration": "Repeat in 1 to 2 hours",
+     "duration": "1 to 2 hours",
      "why": "Bradycardia from vagal stimulation, or secretions",
      "src": [
       "label-atropine"
      ],
-     "onset": null,
+     "onset": "1 to 2 minutes",
      "peak": null,
-     "kineticSrc": null
+     "kineticSrc": "nagelhout-reversal"
     },
     {
      "use": "arrest",
@@ -2343,13 +2346,13 @@
      ],
      "unit": "mg",
      "weight": "fixed",
-     "duration": "Repeat every 3 to 5 minutes, maximum total 3 mg",
+     "duration": "1 to 2 hours",
      "src": [
       "label-atropine"
      ],
-     "onset": null,
+     "onset": "1 to 2 minutes",
      "peak": null,
-     "kineticSrc": null
+     "kineticSrc": "nagelhout-reversal"
     }
    ],
    "sideEffects": [
@@ -2389,7 +2392,8 @@
     }
    ],
    "sourceIds": [
-    "label-atropine"
+    "label-atropine",
+    "nagelhout-reversal"
    ],
    "pedUses": [
     {
@@ -2460,10 +2464,10 @@
      "src": [
       "label-epinephrine"
      ],
-     "onset": null,
-     "peak": null,
-     "duration": null,
-     "kineticSrc": null
+     "onset": "Under 1 minute",
+     "peak": "1 to 2 minutes",
+     "duration": "5 to 10 minutes",
+     "kineticSrc": "nagelhout-vasoactive"
     }
    ],
    "sideEffects": [
@@ -2551,15 +2555,15 @@
      "weight": "TBW",
      "weightSrc": "label-labetalol",
      "singleMax": 20,
-     "onset": "Maximum effect usually within 5 minutes",
+     "onset": null,
      "why": "Hypertension, for example on emergence",
      "note": "0.25 mg/kg up to 20 mg over 2 minutes, then 40 or 80 mg at 10-minute intervals, to a total of 300 mg.",
      "src": [
       "label-labetalol"
      ],
-     "peak": null,
+     "peak": "Maximal effect of each dose within 5 minutes",
      "duration": null,
-     "kineticSrc": null
+     "kineticSrc": "label-labetalol"
     }
    ],
    "sideEffects": [
@@ -2643,15 +2647,15 @@
      "unit": "mg",
      "weight": "TBW",
      "weightSrc": "label-esmolol",
-     "onset": "Loading dose over 1 minute",
+     "onset": null,
      "why": "Short-acting rate and pressure control, including in asthma where labetalol is contraindicated",
      "note": "Loading 500 mcg/kg over 1 min, then infusion 50 mcg/kg/min, titrated at 4-minute intervals to a maximum of 200 mcg/kg/min for SVT. Immediate-control option: 1 mg/kg over 30 seconds.",
      "src": [
       "label-esmolol"
      ],
      "peak": null,
-     "duration": null,
-     "kineticSrc": null
+     "duration": "Very short: distribution half-life about 2 minutes, elimination about 9 minutes, and beta blockade substantially recovers 10 to 20 minutes after the infusion stops",
+     "kineticSrc": "label-esmolol"
     }
    ],
    "sideEffects": [
@@ -3150,15 +3154,15 @@
      ],
      "unit": "mg",
      "weight": "fixed",
-     "duration": "Repeat every 2 to 3 minutes to effect",
+     "duration": "About 30 to 60 minutes; shorter than most opioids, so watch for renarcotization",
      "why": "Opioid-induced respiratory depression after surgery",
      "note": "Label: titrate in 0.1 to 0.2 mg increments to adequate ventilation and alertness. Naloxone may wear off before the opioid, so keep watching.",
      "src": [
       "label-naloxone"
      ],
-     "onset": null,
+     "onset": "1 to 2 minutes (IV)",
      "peak": null,
-     "kineticSrc": null
+     "kineticSrc": "miller-naloxone"
     }
    ],
    "sideEffects": [
@@ -3173,7 +3177,8 @@
    ],
    "flags": [],
    "sourceIds": [
-    "label-naloxone"
+    "label-naloxone",
+    "miller-naloxone"
    ],
    "pedUses": [
     {

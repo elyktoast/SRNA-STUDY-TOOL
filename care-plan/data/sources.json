@@ -960,6 +960,26 @@
    "url": null,
    "lastChecked": "2026-12-19",
    "reviewEveryMonths": 24
+  },
+  {
+   "id": "nagelhout-reversal",
+   "tier": 3,
+   "org": "Nagelhout & Elisha, Nurse Anesthesia",
+   "title": "Table 12.11 Commonly Used Anticholinesterase, Anticholinergic, and Select Relaxant Binding Agents (dose, onset, duration)",
+   "version": "Copy indexed in this site's source library",
+   "url": null,
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 24
+  },
+  {
+   "id": "miller-naloxone",
+   "tier": 3,
+   "org": "Miller's Anesthesia (Gropper)",
+   "title": "Naloxone onset and duration of effect",
+   "version": "Copy indexed in this site's source library",
+   "url": null,
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 24
   }
  ]
 }
