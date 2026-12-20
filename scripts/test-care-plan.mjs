@@ -261,12 +261,25 @@ console.log('Care plan AANA standards test passed');
 
 t('Dosing weights: propofol, etomidate, midazolam cite Ingrande; succinylcholine cites Lemmens', () => {
   const p = E.buildPlan({ ...base, conditions: [], meds: [] }, data);
-  for (const id of ['propofol', 'etomidate', 'midazolam']) {
+  for (const id of ['etomidate', 'midazolam']) {
     const d = p.drugs.find(x => x.drugId === id && /nduction/.test(x.use));
     assert.equal(d.weightSrc, 'ingrande-2010', id);
   }
+  const prop = p.drugs.find(x => x.drugId === 'propofol' && /nduction/.test(x.use));
+  assert.equal(prop.weightSrc, 'barash-obesity');
+  assert.match(prop.note, /Sources differ/);
   const rsi = E.buildPlan({ ...base, meds: [] }, data);
   assert.equal(rsi.drugs.find(x => x.drugId === 'succinylcholine').weightSrc, 'lemmens-2006-sux');
+});
+t('Dosing weights: textbook tables are cited and conflicts are surfaced', () => {
+  const p = E.buildPlan({ ...base, conditions: [], meds: [] }, data);
+  const roc = p.drugs.find(d => d.drugId === 'rocuronium');
+  assert.equal(roc.weightSrc, 'label-rocuronium');
+  assert.match(roc.note, /FDA label uses actual body weight, while Barash and Stoelting/);
+  const maint = data.drugs.find(d => d.id === 'propofol').uses.find(u => u.use === 'maintenance');
+  assert.equal(maint.weightSrc, 'barash-obesity');
+  const ids = new Set(data.sources.map(s => s.id));
+  for (const d of data.drugs) for (const u of d.uses) if (u.weightSrc) assert.ok(ids.has(u.weightSrc), d.id + ' ' + u.use);
 });
 console.log('Care plan dosing-weight citation test passed');
 

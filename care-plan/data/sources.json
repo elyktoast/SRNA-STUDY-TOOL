@@ -524,9 +524,9 @@
   {
    "id": "core-texts",
    "tier": 3,
-   "org": "Textbooks",
-   "title": "Nagelhout, Barash, Miller, Stoelting (editions to confirm)",
-   "version": "Pending check",
+   "org": "Core anesthesia texts",
+   "title": "Nagelhout & Elisha; Barash Clinical Anesthesia; Miller's Anesthesia (Gropper); Stoelting's Anesthesia and Co-Existing Disease (Hines); Flood Pharmacology and Physiology in Anesthetic Practice",
+   "version": "The copies indexed in this site source library; page-level citations still to be added",
    "url": "",
    "lastChecked": "",
    "reviewEveryMonths": 12
@@ -860,6 +860,26 @@
    "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3463167/",
    "lastChecked": "2026-12-19",
    "reviewEveryMonths": 60
+  },
+  {
+   "id": "stoelting-obesity",
+   "tier": 3,
+   "org": "Hines & Marschall, Stoelting's Anesthesia and Co-Existing Disease",
+   "title": "Chapter 19, Nutritional Diseases: Obesity and Malnutrition, Table 19.7 Recommended Weights for Dosing of Common Anesthetic Drugs",
+   "version": "From the copy indexed in this site's source library",
+   "url": null,
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 24
+  },
+  {
+   "id": "barash-obesity",
+   "tier": 3,
+   "org": "Barash, Clinical Anesthesia",
+   "title": "Obesity chapter, drug dosing table (dosing weight and pharmacologic rationale by drug)",
+   "version": "From the copy indexed in this site's source library",
+   "url": null,
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 24
   }
  ]
 }

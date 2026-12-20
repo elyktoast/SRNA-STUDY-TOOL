@@ -22,9 +22,12 @@
      "duration": null,
      "why": "Fast, smooth induction with quick wake-up; lowers PONV",
      "src": [
-      "label-propofol"
+      "label-propofol",
+      "barash-obesity",
+      "stoelting-obesity"
      ],
-     "weightSrc": "ingrande-2010"
+     "weightSrc": "barash-obesity",
+     "note": "Sources differ on the weight: Barash's obesity table lists propofol induction on lean body weight, while Stoelting's Table 19.7 lists the loading dose under total body weight."
     },
     {
      "use": "induction_reduced",
@@ -37,9 +40,12 @@
      "weight": "LBW",
      "why": "Same, at the reduced label dose",
      "src": [
-      "label-propofol"
+      "label-propofol",
+      "barash-obesity",
+      "stoelting-obesity"
      ],
-     "weightSrc": "ingrande-2010"
+     "weightSrc": "barash-obesity",
+     "note": "Sources differ on the weight: Barash's obesity table lists propofol induction on lean body weight, while Stoelting's Table 19.7 lists the loading dose under total body weight."
     },
     {
      "use": "maintenance",
@@ -47,9 +53,12 @@
      "rate": "100 to 200 mcg/kg/min variable rate; 50 to 100 mcg/kg/min generally reached",
      "weight": "TBW",
      "src": [
-      "label-propofol"
+      "label-propofol",
+      "barash-obesity",
+      "stoelting-obesity"
      ],
-     "weightSrc": "core-texts"
+     "weightSrc": "barash-obesity",
+     "note": "Sources differ: Barash lists the maintenance infusion on total body weight, because clearance and steady-state volume track body weight, while Stoelting's Table 19.7 lists maintenance under lean body weight."
     },
     {
      "use": "mac",
@@ -57,9 +66,12 @@
      "rate": "Start 100 to 150 mcg/kg/min for 3 to 5 min, then 25 to 75 mcg/kg/min",
      "weight": "TBW",
      "src": [
-      "label-propofol"
+      "label-propofol",
+      "barash-obesity",
+      "stoelting-obesity"
      ],
-     "weightSrc": "core-texts"
+     "weightSrc": "barash-obesity",
+     "note": "Sources differ: Barash lists the maintenance infusion on total body weight, because clearance and steady-state volume track body weight, while Stoelting's Table 19.7 lists maintenance under lean body weight."
     }
    ],
    "sideEffects": [
@@ -92,7 +104,9 @@
    ],
    "sourceIds": [
     "label-propofol",
-    "ingrande-2010"
+    "ingrande-2010",
+    "barash-obesity",
+    "stoelting-obesity"
    ],
    "pedUses": [
     {
@@ -254,7 +268,8 @@
      "src": [
       "label-ketamine"
      ],
-     "weightSrc": "core-texts"
+     "weightSrc": "core-texts",
+     "note": "Neither Barash's nor Stoelting's obesity dosing-weight table lists this drug, so the weight choice here is the tool's."
     }
    ],
    "sideEffects": [
@@ -738,9 +753,11 @@
      "onset": "About 1 min",
      "duration": "Recovery within 4 to 6 min",
      "why": "Fastest onset and shortest duration for RSI",
-     "note": "Label gives 0.3 to 1.1 mg/kg; many RSI references use 1 to 1.5 mg/kg (textbook page to be cited). Dosing weight per core texts. Randomized trial in BMI over 40: 1 mg/kg actual weight gave the best intubating conditions; ideal weight left a third with poor conditions.",
+     "note": "Label gives 0.3 to 1.1 mg/kg; many RSI references use 1 to 1.5 mg/kg (textbook page to be cited). Dosing weight per core texts. Randomized trial in BMI over 40: 1 mg/kg actual weight gave the best intubating conditions; ideal weight left a third with poor conditions. Barash and Stoelting also put succinylcholine on total body weight: pseudocholinesterase activity and extracellular fluid both rise with weight.",
      "src": [
-      "label-quelicin"
+      "label-quelicin",
+      "barash-obesity",
+      "stoelting-obesity"
      ],
      "weightSrc": "lemmens-2006-sux"
     }
@@ -824,7 +841,9 @@
    "sourceIds": [
     "label-succinylcholine",
     "label-quelicin",
-    "lemmens-2006-sux"
+    "lemmens-2006-sux",
+    "barash-obesity",
+    "stoelting-obesity"
    ],
    "pedUses": [
     {
@@ -882,9 +901,12 @@
      "duration": "About 33 min (14 to 85) at 0.6 to 0.85 mg/kg",
      "why": "Intubating conditions without succinylcholine risks",
      "src": [
-      "label-rocuronium"
+      "label-rocuronium",
+      "barash-obesity",
+      "stoelting-obesity"
      ],
-     "weightSrc": "label-rocuronium"
+     "weightSrc": "label-rocuronium",
+     "note": "Sources differ: the FDA label uses actual body weight, while Barash and Stoelting both put rocuronium on lean body weight to avoid delayed recovery in obesity."
     },
     {
      "use": "rsi",
@@ -899,9 +921,12 @@
      "duration": "About 67 min (38 to 160) at 1.2 mg/kg",
      "why": "RSI when succinylcholine is contraindicated; reversible with sugammadex",
      "src": [
-      "label-rocuronium"
+      "label-rocuronium",
+      "barash-obesity",
+      "stoelting-obesity"
      ],
-     "weightSrc": "label-rocuronium"
+     "weightSrc": "label-rocuronium",
+     "note": "Sources differ: the FDA label uses actual body weight, while Barash and Stoelting both put rocuronium on lean body weight to avoid delayed recovery in obesity."
     },
     {
      "use": "maintenance",
@@ -914,9 +939,12 @@
      "weight": "TBW",
      "duration": "Median 12 to 24 min",
      "src": [
-      "label-rocuronium"
+      "label-rocuronium",
+      "barash-obesity",
+      "stoelting-obesity"
      ],
-     "weightSrc": "label-rocuronium"
+     "weightSrc": "label-rocuronium",
+     "note": "Sources differ: the FDA label uses actual body weight, while Barash and Stoelting both put rocuronium on lean body weight to avoid delayed recovery in obesity."
     }
    ],
    "notes": "Label: dose obese patients by actual body weight. Some texts dose by IBW; the label is used here.",
@@ -969,7 +997,9 @@
     }
    ],
    "sourceIds": [
-    "label-rocuronium"
+    "label-rocuronium",
+    "barash-obesity",
+    "stoelting-obesity"
    ],
    "pedUses": [
     {
@@ -1154,7 +1184,7 @@
      "maxTotal": 5,
      "onset": "TOF ratio 0.9 generally within 10 to 20 min",
      "why": "Reversal when sugammadex is not suitable",
-     "note": "Maximum 0.07 mg/kg or 5 mg, whichever is less. Give an anticholinergic before or with it.",
+     "note": "Maximum 0.07 mg/kg or 5 mg, whichever is less. Give an anticholinergic before or with it. Neither Barash's nor Stoelting's obesity dosing-weight table lists this drug, so the weight choice here is the tool's.",
      "src": [
       "label-neostigmine"
      ],
@@ -1254,7 +1284,8 @@
      "src": [
       "label-glycopyrrolate"
      ],
-     "weightSrc": "core-texts"
+     "weightSrc": "core-texts",
+     "note": "Neither Barash's nor Stoelting's obesity dosing-weight table lists this drug, so the weight choice here is the tool's."
     }
    ],
    "sideEffects": [
@@ -1704,9 +1735,10 @@
      "onset": "Given over 10 minutes",
      "duration": null,
      "why": "Anxiolysis and sedation with the airway kept; useful in OSA and awake fiberoptic",
-     "note": "0.5 mcg/kg over 10 min for less invasive procedures such as ophthalmic surgery; reduce the loading dose over age 65",
+     "note": "0.5 mcg/kg over 10 min for less invasive procedures such as ophthalmic surgery; reduce the loading dose over age 65 Barash's obesity table also lists dexmedetomidine on total body weight.",
      "src": [
-      "label-dexmedetomidine"
+      "label-dexmedetomidine",
+      "barash-obesity"
      ]
     },
     {
@@ -1735,8 +1767,10 @@
      "weight": "TBW",
      "weightSrc": "label-dexmedetomidine",
      "src": [
-      "label-dexmedetomidine"
-     ]
+      "label-dexmedetomidine",
+      "barash-obesity"
+     ],
+     "note": "Barash's obesity table also lists dexmedetomidine on total body weight."
     }
    ],
    "sideEffects": [
@@ -1779,7 +1813,8 @@
    ],
    "sourceIds": [
     "label-dexmedetomidine",
-    "bloor-1992"
+    "bloor-1992",
+    "barash-obesity"
    ],
    "pedUses": [
     {
@@ -1977,7 +2012,7 @@
      "weight": "IBW",
      "weightSrc": "core-texts",
      "why": "Opioid-sparing analgesia, useful in opioid tolerance and OSA",
-     "note": "ASRA/AAPM/ASA consensus: boluses above 0.35 mg/kg or infusions above 1 mg/kg/h need a monitored setting with resuscitation equipment.",
+     "note": "ASRA/AAPM/ASA consensus: boluses above 0.35 mg/kg or infusions above 1 mg/kg/h need a monitored setting with resuscitation equipment. Neither Barash's nor Stoelting's obesity dosing-weight table lists this drug, so the weight choice here is the tool's.",
      "src": [
       "asra-ketamine"
      ]
@@ -2044,7 +2079,7 @@
      "weightSrc": "core-texts",
      "maxTotal": 300,
      "why": "Infiltration and nerve block; also used to blunt propofol injection pain",
-     "note": "Label: individual dose not over 4.5 mg/kg and generally not over 300 mg total. IV regional: not over 4 mg/kg.",
+     "note": "Label: individual dose not over 4.5 mg/kg and generally not over 300 mg total. IV regional: not over 4 mg/kg. Neither Barash's nor Stoelting's obesity dosing-weight table lists this drug, so the weight choice here is the tool's.",
      "src": [
       "label-lidocaine"
      ]
