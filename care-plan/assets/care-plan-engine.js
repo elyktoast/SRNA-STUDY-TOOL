@@ -543,7 +543,7 @@
     const drugs = drugPlan(data, f, ctx, tech, ped ? { TBW: m.weightKg, LBW: m.weightKg, IBW: m.weightKg } : { TBW: m.weightKg, LBW: weights.lbw, IBW: weights.ibw });
     const ph = data.physiology?.entries || {};
     const physKeys = [...(age != null && age >= 65 ? ['age_older'] : []), ...(b != null && b >= 30 ? ['obesity'] : []), ...(ped && age >= 1.5 && age <= 6 ? ['emergence_delirium'] : []), ...data.conditions.filter(c => conds.has(c.id)).map(c => c.id)];
-    const physiology = physKeys.filter(k => ph[k]).map(k => ({ id: k, label: ph[k].label || condById[k]?.label || k, patho: ph[k].patho, so: ph[k].so }));
+    const physiology = physKeys.filter(k => ph[k]).map(k => ({ id: k, label: ph[k].label || condById[k]?.label || k, patho: ph[k].patho, so: ph[k].so, src: ph[k].src || null, page: ph[k].page || null }));
     const pedVitals = ped ? C.pedVitals(age) : null;
     const pedWeight = (ped && m.weightKg == null) ? C.pedWeightEstimate(age) : null;
     const kgB = m.weightKg;

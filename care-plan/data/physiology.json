@@ -7,16 +7,22 @@
   "age_older": {
    "label": "Age 65 or older",
    "patho": "Less cardiac reserve, stiffer vessels and a blunted baroreflex; lower lean mass and more body fat; falling GFR and liver blood flow",
-   "so": "Lower MAC and induction doses, more hypotension at induction, slower drug clearance; watch for delirium"
+   "so": "Lower MAC and induction doses, more hypotension at induction, slower drug clearance; watch for delirium",
+   "src": "book-miller",
+   "page": 9253
   },
   "obesity": {
    "label": "Obesity (BMI 30 or more)",
    "patho": "Lower FRC and ERV, higher O2 use and CO2 production, more chest wall load; higher blood volume and cardiac output",
-   "so": "Desaturates fast: ramp, preoxygenate, PEEP; dose most drugs by lean or ideal weight; higher aspiration and OSA risk"
+   "so": "Desaturates fast: ramp, preoxygenate, PEEP; dose most drugs by lean or ideal weight; higher aspiration and OSA risk",
+   "src": "book-nagelhout",
+   "page": 1279
   },
   "htn_controlled": {
    "patho": "Left ventricular hypertrophy and a cerebral autoregulation curve shifted to the right",
-   "so": "Keep pressure near baseline; exaggerated swings at induction and laryngoscopy"
+   "so": "Keep pressure near baseline; exaggerated swings at induction and laryngoscopy",
+   "src": "book-miller",
+   "page": 9159
   },
   "htn_poor": {
    "patho": "Uncontrolled pressure with LVH, stiff ventricle and shifted autoregulation",
@@ -24,7 +30,9 @@
   },
   "cad": {
    "patho": "Fixed coronary narrowing; O2 supply depends on diastolic time and coronary perfusion pressure (DBP minus LVEDP)",
-   "so": "Avoid tachycardia and hypotension; keep supply above demand"
+   "so": "Avoid tachycardia and hypotension; keep supply above demand",
+   "src": "book-miller",
+   "page": 7532
   },
   "mi_remote": {
    "patho": "Healed infarct with possible scar, reduced EF or conduction disease",
@@ -60,7 +68,9 @@
   },
   "pulm_htn": {
    "patho": "High PVR loads a thin RV that fails with more afterload or less coronary flow",
-   "so": "Avoid hypoxia, hypercarbia, acidosis, pain and high airway pressure; keep SVR up for RV perfusion"
+   "so": "Avoid hypoxia, hypercarbia, acidosis, pain and high airway pressure; keep SVR up for RV perfusion",
+   "src": "book-miller",
+   "page": 10722
   },
   "asthma": {
    "patho": "Reactive, inflamed airways with reversible bronchoconstriction",
@@ -96,7 +106,9 @@
   },
   "dm_poor": {
    "patho": "Chronic hyperglycemia with more end-organ damage; stiff joint syndrome",
-   "so": "Higher infection and wound risk; harder laryngoscopy with limited neck or jaw movement"
+   "so": "Higher infection and wound risk; harder laryngoscopy with limited neck or jaw movement",
+   "src": "book-barash",
+   "page": 4043
   },
   "insulin": {
    "patho": "No reliable endogenous insulin in type 1",
@@ -112,7 +124,9 @@
   },
   "chronic_steroids": {
    "patho": "Suppressed HPA axis cannot raise cortisol under stress",
-   "so": "Refractory hypotension is possible; consider stress-dose steroids"
+   "so": "Refractory hypotension is possible; consider stress-dose steroids",
+   "src": "book-barash",
+   "page": 4016
   },
   "pheo": {
    "patho": "Catecholamine-secreting tumor causing surges of hypertension and tachycardia",
@@ -124,7 +138,9 @@
   },
   "esrd_dialysis": {
    "patho": "No kidney function; potassium and volume depend on dialysis timing",
-   "so": "Check potassium after dialysis; avoid succinylcholine if K is high; protect the fistula arm"
+   "so": "Check potassium after dialysis; avoid succinylcholine if K is high; protect the fistula arm",
+   "src": "book-barash",
+   "page": 4258
   },
   "esrd_no_dialysis": {
    "patho": "Kidney failure without scheduled dialysis",
@@ -148,7 +164,9 @@
   },
   "seizures": {
    "patho": "Lowered seizure threshold",
-   "so": "Continue antiepileptics; avoid drugs that lower the threshold (meperidine, high-dose local anesthetic, metoclopramide in some)"
+   "so": "Continue antiepileptics; avoid drugs that lower the threshold (meperidine, high-dose local anesthetic, metoclopramide in some)",
+   "src": "book-miller",
+   "page": 4189
   },
   "myasthenia": {
    "patho": "Antibodies against postjunctional acetylcholine receptors",
@@ -156,11 +174,15 @@
   },
   "lambert_eaton": {
    "patho": "Antibodies against presynaptic calcium channels lower acetylcholine release",
-   "so": "Very sensitive to both depolarizing and nondepolarizing relaxants"
+   "so": "Very sensitive to both depolarizing and nondepolarizing relaxants",
+   "src": "book-barash",
+   "page": 1843
   },
   "parkinsons": {
    "patho": "Dopamine depletion in the basal ganglia",
-   "so": "Give levodopa on time; avoid dopamine blockers (droperidol, metoclopramide, prochlorperazine)"
+   "so": "Give levodopa on time; avoid dopamine blockers (droperidol, metoclopramide, prochlorperazine)",
+   "src": "book-stoelting",
+   "page": 308
   },
   "sci": {
    "patho": "Above T6: autonomic dysreflexia; after the first days, denervated muscle spreads acetylcholine receptors",
@@ -204,7 +226,9 @@
   },
   "pseudocholinesterase": {
    "patho": "Abnormal plasma cholinesterase cannot break down succinylcholine or mivacurium",
-   "so": "Prolonged paralysis after succinylcholine; use rocuronium with sugammadex"
+   "so": "Prolonged paralysis after succinylcholine; use rocuronium with sugammadex",
+   "src": "book-barash",
+   "page": 1612
   },
   "difficult_airway_hx": {
    "patho": "Known anatomy that made ventilation or intubation hard",
@@ -212,7 +236,9 @@
   },
   "latex": {
    "patho": "IgE-mediated allergy to latex proteins",
-   "so": "Latex-free room, first case if possible"
+   "so": "Latex-free room, first case if possible",
+   "src": "book-jaffe",
+   "page": 3277
   },
   "alpha_gal": {
    "patho": "IgE against the galactose-alpha-1,3-galactose carbohydrate from mammalian products",
@@ -224,7 +250,9 @@
   },
   "glaucoma": {
    "patho": "Narrow angle can close with pupil dilation",
-   "so": "Avoid scopolamine and other anticholinergic dilators; keep eye drops going"
+   "so": "Avoid scopolamine and other anticholinergic dilators; keep eye drops going",
+   "src": "book-barash",
+   "page": 4142
   },
   "pregnant": {
    "patho": "Higher blood volume and cardiac output, lower FRC, more O2 use, relaxed LES, aortocaval compression later on",
@@ -236,7 +264,9 @@
   },
   "alcohol_dependence": {
    "patho": "Chronic use induces enzymes; acute use and withdrawal change anesthetic needs",
-   "so": "May need more anesthetic; watch for withdrawal and delirium; check liver and clotting"
+   "so": "May need more anesthetic; watch for withdrawal and delirium; check liver and clotting",
+   "src": "book-nagelhout",
+   "page": 413
   },
   "sepsis": {
    "patho": "Vasodilation, capillary leak, myocardial depression and lactic acidosis",

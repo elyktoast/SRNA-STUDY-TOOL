@@ -880,6 +880,56 @@
    "url": null,
    "lastChecked": "2026-12-19",
    "reviewEveryMonths": 24
+  },
+  {
+   "id": "book-miller",
+   "tier": 3,
+   "org": "Miller's Anesthesia (Gropper)",
+   "title": "Miller's Anesthesia",
+   "version": "Copy indexed in this site's source library; page numbers are that copy's pages",
+   "url": null,
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 24
+  },
+  {
+   "id": "book-barash",
+   "tier": 3,
+   "org": "Barash, Clinical Anesthesia",
+   "title": "Barash Clinical Anesthesia",
+   "version": "Copy indexed in this site's source library; page numbers are that copy's pages",
+   "url": null,
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 24
+  },
+  {
+   "id": "book-nagelhout",
+   "tier": 3,
+   "org": "Nagelhout & Elisha, Nurse Anesthesia",
+   "title": "Nagelhout Nurse Anesthesia",
+   "version": "Copy indexed in this site's source library; page numbers are that copy's pages",
+   "url": null,
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 24
+  },
+  {
+   "id": "book-stoelting",
+   "tier": 3,
+   "org": "Hines & Marschall, Stoelting's Anesthesia and Co-Existing Disease",
+   "title": "Stoelting's Anesthesia and Co-Existing Disease",
+   "version": "Copy indexed in this site's source library; page numbers are that copy's pages",
+   "url": null,
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 24
+  },
+  {
+   "id": "book-jaffe",
+   "tier": 3,
+   "org": "Jaffe, Anesthesiologist's Manual of Surgical Procedures",
+   "title": "Anesthesiologist's Manual of Surgical Procedures",
+   "version": "Copy indexed in this site's source library; page numbers are that copy's pages",
+   "url": null,
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 24
   }
  ]
 }

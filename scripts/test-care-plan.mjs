@@ -452,3 +452,18 @@ t('Peds: regional block doses and the weight estimate', () => {
   assert.equal(a.pedBlocks.length, 0);
 });
 console.log('Care plan pediatric block test passed');
+
+t('Physiology: verified entries carry a book and page; the rest stay pending', () => {
+  const p = E.buildPlan({ ...base, age: 70, conditions: ['cad', 'pulm_htn', 'gerd'], meds: [] }, data);
+  const cad = p.physiology.find(x => x.id === 'cad');
+  assert.equal(cad.src, 'book-miller');
+  assert.ok(cad.page > 0);
+  assert.equal(p.physiology.find(x => x.id === 'gerd').src, null);
+  const ids = new Set(data.sources.map(s => s.id));
+  for (const [k, v] of Object.entries(data.physiology.entries)) {
+    if (!v.src) continue;
+    assert.ok(ids.has(v.src), k + ' source');
+    assert.ok(Number.isInteger(v.page) && v.page > 0, k + ' page');
+  }
+});
+console.log('Care plan physiology citation test passed');
