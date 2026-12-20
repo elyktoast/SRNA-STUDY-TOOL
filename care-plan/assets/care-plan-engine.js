@@ -497,6 +497,9 @@
 
   // Cross-check: home medication or condition against a drug that is actually in this plan.
   const INTERACTIONS = [
+    { cond: 'alpha_gal', drug: 'haloperidol', level: 'caution', text: 'Alpha-gal with haloperidol: the injection has been reported among perioperative drugs carrying alpha-gal, through animal-derived lactic acid. Verify the product or choose another antiemetic class.', src: ['ags-apsf'] },
+    { cond: 'alpha_gal', drug: 'hydromorphone', level: 'caution', text: 'Alpha-gal with hydromorphone: the injection appears on reported alpha-gal lists because the source of its lactic acid is not always clear. Verify the product or pick another opioid.', src: ['ags-apsf'] },
+    { cond: 'alpha_gal', drug: 'acetaminophen', level: 'caution', text: 'Alpha-gal with acetaminophen: tablets have been reported to contain alpha-gal through gelatin and magnesium stearate. The IV form avoids the tablet excipients, but check the specific product.', src: ['ags-apsf'] },
     { med: 'maoi', drug: 'ephedrine', level: 'avoid', text: 'MAOI with an indirect vasopressor: ephedrine releases stored catecholamines and can cause a hypertensive crisis. Use small doses of a direct agent such as phenylephrine instead.', src: ['psychotropics-2021'] },
     { med: 'maoi', drug: 'hydromorphone', level: 'caution', text: 'MAOI with an opioid: never give meperidine, and treat other serotonergic opioids with caution. Titrate slowly and watch for serotonin toxicity.', src: ['psychotropics-2021'] },
     { med: 'maoi', drug: 'ondansetron', level: 'caution', text: 'MAOI with a serotonergic antiemetic: ondansetron adds serotonergic load. Watch for serotonin toxicity, and avoid methylene blue entirely.', src: ['psychotropics-2021'] },

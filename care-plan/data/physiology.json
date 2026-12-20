@@ -55,8 +55,10 @@
    "page": 212
   },
   "afib": {
-   "patho": "Loss of atrial kick (up to about 20 to 30% of filling) and irregular filling",
-   "so": "Control rate; watch for RVR with stimulation; check anticoagulation plan"
+   "patho": "Loss of the atrial kick with irregular filling; atrial contraction contributes roughly 10% of ventricular filling in younger patients but about 30% in the elderly, and losing it drops cardiac output by something like 10 to 20%",
+   "so": "Control the rate, and expect an older patient to tolerate the loss far worse than a young one; watch for a rapid ventricular response with stimulation and check the anticoagulation plan",
+   "src": "book-flood",
+   "page": 2780
   },
   "severe_valve": {
    "patho": "Severe AS: fixed outflow, thick LV dependent on preload, sinus rhythm and afterload for coronary flow",
@@ -105,8 +107,10 @@
    "so": "Little reserve; plan postop oxygen and a higher level of care"
   },
   "smoker": {
-   "patho": "Carboxyhemoglobin lowers O2 delivery; more mucus and airway reactivity",
-   "so": "More bronchospasm, laryngospasm and wound problems; pulse oximetry overreads with high COHb"
+   "patho": "Raised carboxyhemoglobin cuts oxygen delivery, and ciliary function falls while sputum production rises, with nicotine stimulating the cardiovascular system on top",
+   "so": "More bronchospasm, laryngospasm and wound trouble; pulse oximetry overreads when carboxyhemoglobin is high. Two days off cigarettes drops the carboxyhemoglobin, but 4 to 8 weeks is what it takes to cut pulmonary complications",
+   "src": "book-barash",
+   "page": 1775
   },
   "uri": {
    "patho": "Airway hyperreactivity lasting several weeks after infection",
@@ -147,8 +151,10 @@
    "page": 4016
   },
   "pheo": {
-   "patho": "Catecholamine-secreting tumor causing surges of hypertension and tachycardia",
-   "so": "Needs alpha blockade before surgery; avoid triggers (droperidol, metoclopramide); expect hypotension after tumor removal"
+   "patho": "Catecholamine-secreting tumor with surges of hypertension and tachycardia; the chronic catecholamine load also leaves the patient relatively hypovolemic, which is what makes the pressure swing so hard during resection",
+   "so": "Alpha blockade first and for weeks beforehand, never beta blockade first, since unopposed alpha stimulation makes the hypertension worse; restore volume preoperatively; avoid triggers such as droperidol and metoclopramide; expect hypotension once the tumor is out",
+   "src": "book-barash",
+   "page": 972
   },
   "ckd": {
    "patho": "Lower GFR with fluid, electrolyte and acid-base problems; anemia",
@@ -218,7 +224,9 @@
   },
   "muscular_dystrophy": {
    "patho": "Fragile muscle membranes; cardiomyopathy is common",
-   "so": "Avoid succinylcholine (hyperkalemic arrest); consider avoiding volatile agents; check heart function"
+   "so": "Avoid succinylcholine (hyperkalemic arrest); consider avoiding volatile agents; check heart function",
+   "src": "book-stoelting",
+   "page": 514
   },
   "raised_icp": {
    "patho": "Brain at the steep part of the pressure-volume curve",
@@ -283,8 +291,10 @@
    "page": 3277
   },
   "alpha_gal": {
-   "patho": "IgE against the galactose-alpha-1,3-galactose carbohydrate from mammalian products",
-   "so": "Check gelatin, heparin and other mammal-derived products; reactions can be delayed"
+   "patho": "IgE against galactose-alpha-1,3-galactose, a carbohydrate in the tissues of non-primate mammals; sensitization usually follows a lone star tick bite",
+   "so": "Route decides the timing: an injected alpha-gal-containing drug can set off an immediate reaction, while eaten products typically give a delayed one hours later, so do not assume you have hours of warning. Check gelatin, heparin, glycerin, lactic acid and magnesium stearate; the risky products include ones kept in the anesthesia cart and given in a hurry",
+   "src": "ags-anesth-analg",
+   "page": 1242
   },
   "egg_soy": {
    "patho": "Food allergy to egg or soy proteins",

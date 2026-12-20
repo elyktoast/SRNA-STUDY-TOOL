@@ -199,9 +199,13 @@
    },
    "then": {
     "level": "caution",
-    "text": "Alpha-gal syndrome: review animal-derived products before use (gelatin-based products, porcine heparin, bovine or porcine grafts and valves)."
+    "text": "Alpha-gal syndrome: review every animal-derived product before use, including gelatin-based haemostatics, porcine or bovine heparin, and bovine or porcine grafts and valves. An injected alpha-gal product can cause an immediate reaction, unlike the delayed reaction after eating, so do not count on a slow build."
    },
-   "sourceIds": []
+   "sourceIds": [
+    "ags-anesth-analg",
+    "ags-apsf",
+    "ags-route"
+   ]
   },
   {
    "id": "device",

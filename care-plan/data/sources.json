@@ -1089,6 +1089,46 @@
    "url": "https://pubmed.ncbi.nlm.nih.gov/10625002/",
    "lastChecked": "2026-12-20",
    "reviewEveryMonths": 12
+  },
+  {
+   "id": "ags-anesth-analg",
+   "tier": 4,
+   "org": "Anesth Analg",
+   "title": "What Does a Red Meat Allergy Have to Do With Anesthesia? Perioperative Management of Alpha-Gal Syndrome",
+   "version": "Anesth Analg 2019;129(5):1242-1248, doi:10.1213/ANE.0000000000003460",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/29847378/",
+   "lastChecked": "2026-12-20",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "ags-apsf",
+   "tier": 1,
+   "org": "APSF with the ASA Committee on Patient Safety and Education",
+   "title": "Alpha-Gal Syndrome and Perioperative Patient Safety: Practical Considerations for Anesthesia Professionals",
+   "version": "APSF newsletter article",
+   "url": "https://www.apsf.org/article/alpha-gal-syndrome-and-perioperative-patient-safety-practical-considerations-for-anesthesia-professionals/",
+   "lastChecked": "2026-12-20",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "ags-cureus",
+   "tier": 4,
+   "org": "Cureus",
+   "title": "Perioperative Considerations in Alpha-Gal Syndrome: A Review",
+   "version": "Cureus 2024;16(1):e53208, doi:10.7759/cureus.53208",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10902671",
+   "lastChecked": "2026-12-20",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "ags-route",
+   "tier": 4,
+   "org": "Allergol Immunopathol (Madr)",
+   "title": "Alpha-gal syndrome: when treatment of hypovolemic shock can lead to anaphylaxis",
+   "version": "Allergol Immunopathol 2024;52(3):60-64",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/38721956/",
+   "lastChecked": "2026-12-20",
+   "reviewEveryMonths": 12
   }
  ]
 }

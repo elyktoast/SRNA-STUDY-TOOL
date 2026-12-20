@@ -603,3 +603,16 @@ console.log('Care plan surgeries and blocks test passed');
   assert(withOnset >= 65, `expected at least 65 uses with onset, got ${withOnset}`);
   console.log(`Care plan kinetics test passed (${withOnset}/${total} uses with onset, ${paged} page-cited)`);
 }
+
+// Alpha-gal must warn on the specific plan drugs reported to carry it, not just in general.
+{
+  const p = E.buildPlan({ age: 55, sex: 'male', height: 175, weight: 85, conditions: ['alpha_gal'], meds: [], surgeryId: 'lap_chole' }, data);
+  const txt = p.interactions.map(x => x.text).join(' ');
+  for (const d of ['haloperidol', 'hydromorphone', 'acetaminophen']) {
+    assert(new RegExp(d, 'i').test(txt), `alpha-gal should flag ${d}`);
+  }
+  // The general rule must also state that an injected product can react immediately.
+  const flags = p.flags.map(f => f.text).join(' ');
+  assert(/immediate reaction/i.test(flags), 'alpha-gal flag should note the immediate reaction to injected product');
+  console.log('Care plan alpha-gal test passed');
+}
