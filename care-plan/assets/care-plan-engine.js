@@ -303,14 +303,15 @@
         'Steroids and antihistamines are no longer first-line acute treatment; send tryptase'
       ], sourceIds: ['rcuk-anaphylaxis', 'aa-qrh-anaphylaxis'] });
     cards.push({ id: 'bronchospasm', name: 'Bronchospasm', relevant: !!ctx.reactiveAirway,
-      recognize: 'Wheeze, rising peak pressure, upsloping EtCO2 trace, falling SpO2',
+      recognize: 'Expiratory wheeze, prolonged expiration, rising airway pressure, upsloping EtCO2 trace, falling SpO2; a silent chest can mean severe spasm',
       steps: [
-        'Rule out kinked or mainstem tube, secretions, light anesthesia and anaphylaxis',
-        '100% O2; deepen with propofol or volatile agent; hand ventilate to feel compliance',
-        'Inhaled albuterol through the circuit (many puffs needed through an ETT)',
-        'Longer expiratory time; watch for auto-PEEP',
-        'Severe: small IV epinephrine boluses; consider ketamine or magnesium'
-      ], sourceIds: ['core-texts'] });
+        'Rule out mimics first: kinked, mainstem or misplaced tube, secretions, pulmonary edema, laryngospasm; consider anaphylaxis and aspiration',
+        '100% O2; deepen with propofol or volatile agent; hand ventilate to feel compliance; longer expiratory time and watch for auto-PEEP',
+        'First line: inhaled albuterol (salbutamol) by inhaler into the circuit or nebulizer, 5 mg nebulized in adults',
+        'Epinephrine slow IV 0.1 to 1 mcg/kg' + (kg ? ' (' + fmt(Math.min(0.1 * kg, 10)) + ' to ' + fmt(Math.min(kg, 100)) + ' mcg)' : ' (adult 10 to 100 mcg)'),
+        'Magnesium ' + per(50, 2000) + ' IV over 20 min',
+        'Ketamine 20 mg bolus in adults, then 1 to 3 mg/kg/h if needed; hydrocortisone ' + per(4, 200) + ' IV'
+      ], sourceIds: ['aa-qrh-bronchospasm'] });
     const procMax = kg == null ? null : 17 * kg;
     cards.push({ id: 'laryngospasm', name: 'Laryngospasm', relevant: !!ctx.laryngospasmRisk,
       recognize: 'Stridor or silent obstruction, chest moving with no bag movement, falling SpO2; usually in a light plane or at emergence',
@@ -329,8 +330,8 @@
         'Air: flood the field with saline, stop nitrous oxide, lower the surgical site below the heart if possible, aspirate from a multi-orifice central line; left side down with head down may move air out of the RV outflow',
         'Laparoscopy: stop insufflation and release the pneumoperitoneum',
         'Cement prevention: surgeon announces cementing; cement placed retrograde with a suction catheter and plug, without excess pressure; arterial line or cuff on stat mode; vasopressors drawn up and patient fluid-resuscitated before cementing',
-        'Thrombus (PE): avoid hypoxia, hypercarbia and acidosis that raise PVR; RV support; early consult for thrombolysis or embolectomy'
-      ], sourceIds: ['mirski-2007', 'aagbi-bcis-2015', 'core-texts'] });
+        'Thrombus (PE): echo for RV dilation or clot; avoid hypoxia, hypercarbia and acidosis that raise PVR; support the RV with vasopressors; with surgeon and team, choose a perfusion step (systemic thrombolysis, catheter treatment or surgical embolectomy); CPR if arrest'
+      ], sourceIds: ['mirski-2007', 'aagbi-bcis-2015', 'cruz-2023-pe'] });
     cards.push({ id: 'bradycardia', name: 'Bradycardia', relevant: !!ctx.bradyRisk,
       recognize: 'HR usually under 50 with hypotension, altered mental status, ischemia or heart failure',
       steps: [
@@ -495,6 +496,9 @@
     if (m.weightKg != null && m.weightKg < 50) f.add('fact:under50kg');
     ctx.age = age; ctx.apfel = apfelScore; ctx.opioidTolerant = meds.has('chronic_opioid') || meds.has('buprenorphine');
     const drugs = drugPlan(data, f, ctx, tech, { TBW: m.weightKg, LBW: weights.lbw, IBW: weights.ibw });
+    const ph = data.physiology?.entries || {};
+    const physKeys = [...(age != null && age >= 65 ? ['age_older'] : []), ...(b != null && b >= 30 ? ['obesity'] : []), ...data.conditions.filter(c => conds.has(c.id)).map(c => c.id)];
+    const physiology = physKeys.filter(k => ph[k]).map(k => ({ id: k, label: ph[k].label || condById[k]?.label || k, patho: ph[k].patho, so: ph[k].so }));
     const crises = crisisCards({ TBW: m.weightKg, IBW: weights.ibw }, { mh: hasTag('mh'), regional: tech.chosen.id === 'regional', allergyRisk: conds.has('latex') || conds.has('alpha_gal') || hasTag('allergy'), reactiveAirway: hasTag('stiffLungs') || conds.has('asthma') || conds.has('copd'), laryngospasmRisk: tech.chosen.id === 'lma' || conds.has('uri') || conds.has('smoker') || conds.has('asthma') || (surgery?.tags || []).includes('sharedAirway'), embolismRisk: !!surgery?.laparoscopic || ['cement', 'cementPossible', 'beachChair', 'neuro', 'spine', 'obstetric'].some(x => (surgery?.tags || []).includes(x)) || hasTag('vte'), bradyRisk: !!surgery?.laparoscopic || ['eye', 'vascular'].some(x => (surgery?.tags || []).includes(x)) || meds.has('beta_blocker') || conds.has('pacemaker'), tachyRisk: conds.has('afib') || conds.has('hyperthyroid') });
     const medGuidance = data.medClasses.filter(mc => meds.has(mc.id)).map(mc => ({ label: mc.label, guidance: mc.guidance, sourceIds: mc.sourceIds }));
 
@@ -517,7 +521,7 @@
         vent, maint: r0(maint), npoHours: r1(npoHours), deficit: maint && npoHours != null ? r0(maint * npoHours) : null,
         ebv: r0(ebv), abl: r0(abl), hgbTarget, apfel: apfelScore, apfelRisk: C.apfelRisk(apfelScore), stopBang: sb, rcri: rcriScore
       },
-      npo, monitors, airwayPlan, emergence, pacu, complications, crises, medGuidance, drugs, equipment,
+      npo, monitors, airwayPlan, emergence, pacu, complications, crises, physiology, physiologySources: data.physiology?.sourceIds || ['core-texts'], medGuidance, drugs, equipment,
       usesGeneral, paralysis,
       adultOnly: age != null && age < 18
     };

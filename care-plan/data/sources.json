@@ -640,6 +640,26 @@
    "url": "https://anaesthetists.org/Home/Resources-publications/Guidelines/Reducing-the-risk-from-cemented-hemiarthroplasty-for-hip-fracture",
    "lastChecked": "2026-12-19",
    "reviewEveryMonths": 24
+  },
+  {
+   "id": "aa-qrh-bronchospasm",
+   "tier": 1,
+   "org": "Association of Anaesthetists",
+   "title": "Quick Reference Handbook 3-4: Bronchospasm",
+   "version": "QRH v.2, reproduced by NHS Lothian",
+   "url": "https://rightdecisions.scot.nhs.uk/sjh-theatres-and-anaesthetics/anaesthetic-emergencies/3-4-bronchospasm",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 24
+  },
+  {
+   "id": "cruz-2023-pe",
+   "tier": 4,
+   "org": "BMC Anesthesiology",
+   "title": "Cruz G et al. Intraoperative circulatory arrest secondary to high-risk pulmonary embolism: case series and updated literature review",
+   "version": "2023;23:413",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10726619/",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 60
   }
  ]
 }

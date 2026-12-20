@@ -8,7 +8,7 @@ const C = require('../care-plan/assets/care-plan-calc.js');
 const E = require('../care-plan/assets/care-plan-engine.js');
 const j = f => JSON.parse(fs.readFileSync(new URL('../care-plan/data/' + f, import.meta.url)));
 const sources = j('sources.json').sources, conds = j('conditions.json'), rules = j('rules.json').rules;
-const data = { conditions: conds.conditions, systems: conds.systems, surgeries: j('surgeries.json').surgeries, rules, sources, medClasses: j('med-classes.json').medClasses, drugs: j('drugs.json').drugs };
+const data = { conditions: conds.conditions, systems: conds.systems, surgeries: j('surgeries.json').surgeries, rules, sources, medClasses: j('med-classes.json').medClasses, drugs: j('drugs.json').drugs, physiology: j('physiology.json') };
 let n = 0; const t = (name, fn) => { fn(); n++; };
 const near = (a, b, tol = 0.15) => assert.ok(Math.abs(a - b) <= tol, a + ' not within ' + tol + ' of ' + b);
 
@@ -233,3 +233,20 @@ t('Crisis: laryngospasm propofol and IM succinylcholine dosed by weight; procain
   assert.ok(tc.relevant && tc.steps.some(s => /1360 mg/.test(s)));
 });
 console.log('Care plan crisis set 2 tests passed');
+
+t('Crisis: bronchospasm and embolism are now fully sourced; magnesium caps at 2 g', () => {
+  const p = E.buildPlan({ ...base, weight: 80, conditions: ['asthma'], meds: [] }, data);
+  for (const id of ['bronchospasm', 'embolism']) assert.ok(!p.crises.find(c => c.id === id).sourceIds.includes('core-texts'), id);
+  const br = p.crises.find(c => c.id === 'bronchospasm');
+  assert.ok(br.steps.some(s => /Magnesium 2000 mg .*capped at 2000/.test(s)));
+  assert.ok(br.steps.some(s => /8 to 80 mcg/.test(s)));
+});
+console.log('Care plan crisis sourcing tests passed');
+
+t('Physiology: entries follow checked conditions, older age and obesity; every condition id is valid', () => {
+  const p = E.buildPlan({ ...base, age: 70, weight: 120, conditions: ['asthma', 'pulm_htn'], meds: [] }, data);
+  assert.deepEqual(p.physiology.map(x => x.id), ['age_older', 'obesity', 'pulm_htn', 'asthma']);
+  const ids = new Set(data.conditions.map(c => c.id).concat(['age_older', 'obesity']));
+  for (const k of Object.keys(data.physiology.entries)) assert.ok(ids.has(k), k);
+});
+console.log('Care plan physiology tests passed');

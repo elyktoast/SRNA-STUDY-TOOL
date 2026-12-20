@@ -2062,6 +2062,23 @@
      "src": [
       "label-magnesium"
      ]
+    },
+    {
+     "use": "bronchospasm",
+     "label": "Severe bronchospasm, IV over 20 min",
+     "perKg": [
+      50,
+      50
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "aa-qrh-bronchospasm",
+     "maxTotal": 2000,
+     "why": "Bronchodilator when inhaled beta-2 agonist is not enough",
+     "note": "Second line after inhaled albuterol; watch for hypotension",
+     "src": [
+      "aa-qrh-bronchospasm"
+     ]
     }
    ],
    "sideEffects": [
@@ -2089,7 +2106,8 @@
     }
    ],
    "sourceIds": [
-    "label-magnesium"
+    "label-magnesium",
+    "aa-qrh-bronchospasm"
    ]
   },
   {

@@ -14,8 +14,8 @@
 
   async function load() {
     const get = async f => { const r = await fetch('data/' + f, { cache: 'no-cache' }); if (!r.ok) throw Error(f + ' HTTP ' + r.status); return r.json(); };
-    const [c, s, r, so, m, d] = await Promise.all(['conditions.json', 'surgeries.json', 'rules.json', 'sources.json', 'med-classes.json', 'drugs.json'].map(get));
-    data = { conditions: c.conditions, systems: c.systems, surgeries: s.surgeries, rules: r.rules, sources: so.sources, medClasses: m.medClasses, drugs: d.drugs };
+    const [c, s, r, so, m, d, ph] = await Promise.all(['conditions.json', 'surgeries.json', 'rules.json', 'sources.json', 'med-classes.json', 'drugs.json', 'physiology.json'].map(get));
+    data = { conditions: c.conditions, systems: c.systems, surgeries: s.surgeries, rules: r.rules, sources: so.sources, medClasses: m.medClasses, drugs: d.drugs, physiology: ph };
     src = Object.fromEntries(data.sources.map(x => [x.id, x]));
   }
 
@@ -90,7 +90,8 @@
       sec(8, 'Emergence', '<ul>' + p.emergence.map(x => li(x.text, x.sourceIds)).join('') + '</ul>'),
       sec(9, 'PACU', '<ul>' + p.pacu.map(x => li(x.text, x.sourceIds)).join('') + '</ul>'),
       sec(10, 'Anticipated complications', p.complications.length ? '<ul>' + p.complications.map(x => '<li><strong>' + esc(x.what) + ':</strong> ' + esc(x.treat) + cite(x.sourceIds) + '</li>').join('') + '</ul>' : '<p class="cp-empty">None flagged yet.</p>'),
-      sec(11, 'Crisis quick cards', (p.crises || []).map(x => '<details class="cp-crisis' + (x.relevant ? ' rel' : '') + '"' + (x.relevant ? ' open' : '') + '><summary>' + esc(x.name) + (x.relevant ? ' <span class="cp-tag">relevant to this patient</span>' : '') + '</summary><p class="cp-small"><strong>Recognize:</strong> ' + esc(x.recognize) + '</p><ol>' + x.steps.map(st => '<li>' + esc(st) + '</li>').join('') + '</ol>' + (x.weightNote ? '<p class="cp-small"><span class="cp-pending">' + esc(x.weightNote) + '</span></p>' : '') + '<p class="cp-small">' + cite(x.sourceIds) + '</p></details>').join('') + '<p class="cp-small">Doses use actual weight unless noted. Follow your facility crisis protocol.</p>'),
+      sec(11, 'Physiology and pathophysiology', p.physiology && p.physiology.length ? '<ul class="cp-phys">' + p.physiology.map(x => '<li><strong>' + esc(x.label) + ':</strong> ' + esc(x.patho) + '. <em>So:</em> ' + esc(x.so) + '.</li>').join('') + '</ul><p class="cp-small">' + cite(p.physiologySources) + '</p>' : '<p class="cp-empty">Check conditions to see the physiology behind them.</p>'),
+      sec(12, 'Crisis quick cards', (p.crises || []).map(x => '<details class="cp-crisis' + (x.relevant ? ' rel' : '') + '"' + (x.relevant ? ' open' : '') + '><summary>' + esc(x.name) + (x.relevant ? ' <span class="cp-tag">relevant to this patient</span>' : '') + '</summary><p class="cp-small"><strong>Recognize:</strong> ' + esc(x.recognize) + '</p><ol>' + x.steps.map(st => '<li>' + esc(st) + '</li>').join('') + '</ol>' + (x.weightNote ? '<p class="cp-small"><span class="cp-pending">' + esc(x.weightNote) + '</span></p>' : '') + '<p class="cp-small">' + cite(x.sourceIds) + '</p></details>').join('') + '<p class="cp-small">Doses use actual weight unless noted. Follow your facility crisis protocol.</p>'),
       p.drugs.length ? '<details><summary>Reference: drug cards</summary>' + drugCards(p.drugs) + '</details>' : '',
       '<details><summary>Reference: calculations and scores</summary>' + kv([['Height', c.heightCm && c.heightCm + ' cm'], ['Weight', c.weightKg && c.weightKg + ' kg'], ['BMI', c.bmi], ['Weight class', c.bmiClass], ['Apfel', c.apfel + ' of 4'], ['STOP-BANG', c.stopBang.score + ' (' + c.stopBang.risk + ')'], ['RCRI', c.rcri + ' of 6']]) + '</details>',
       '<details><summary>Reference: ASA class reasoning</summary><p><strong>' + esc(p.asa.label) + '</strong>' + (p.asa.overridden ? ' (your override)' : ' (suggested)') + '</p><ul>' + (p.asa.reasons.length ? p.asa.reasons.map(x => li('ASA ' + x.asa + ': ' + x.why, [x.src])).join('') : li('No condition raises the class above ASA I.', ['asa-ps'])) + '</ul></details>',
