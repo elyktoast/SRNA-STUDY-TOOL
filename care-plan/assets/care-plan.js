@@ -315,6 +315,9 @@
       ready ? '' : '<p class="cp-flag consider"><b>NEEDS INPUT</b>Add sex, height and weight for weights, doses and vent settings.</p>',
       pedBanner,
       sec(1, 'Red flags', flags),
+      p.platelets ? sec('B', 'Platelet count', '<ul>' + p.platelets.map(x => '<li><strong>'
+        + (x.level === 'avoid' ? 'AVOID' : x.level === 'caution' ? 'Caution' : 'Note')
+        + ':</strong> ' + esc(x.text) + citePage(x.sourceIds, x.page) + '</li>').join('') + '</ul>') : '',
       p.interactions.length ? sec('!', 'Interaction check', '<ul>' + p.interactions.map(x => '<li><strong>' + (x.level === 'avoid' ? 'AVOID' : 'Caution') + ':</strong> ' + esc(x.text) + citePage(x.sourceIds, x.page) + '</li>').join('') + '</ul><p class="cp-small">Only pairs where a home medication or condition meets a drug that is actually in this plan.</p>') : '',
       sec(2, 'Anesthetic plan', '<ul><li><strong>' + esc(t.chosen.label) + '</strong>: ' + esc(t.chosen.why) + cite(t.chosen.sourceIds) + '</li><li>Backup: ' + esc(t.backup.label) + '. ' + esc(t.backup.why) + cite(t.backup.sourceIds) + '</li>' + altList + '</ul>'),
       sec(3, 'Airway', '<p>Predicted difficulty: <strong>' + esc(p.airway.level) + '</strong> (LEMON ' + p.airway.lemon + ', MOANS ' + p.airway.moans + ', RODS ' + p.airway.rods + ', SMART ' + p.airway.smart + ')' + cite(p.airway.sourceIds) + '</p><ul>' + p.airwayPlan.map(x => typeof x === 'string' ? li(x, ['core-texts']) : liOf(x)).join('') + '</ul>'),

@@ -408,6 +408,18 @@
    "so": "Find out what actually happened: a patient’s idea of an allergy often turns out to be a side effect rather than anaphylaxis, and the two lead to completely different plans. If it was real, refer for testing and pick a technique that avoids a relaxant where the surgery allows",
    "src": "book-miller",
    "page": 3991
+  },
+  "thrombocytopenia": {
+   "patho": "A platelet count under 150,000. What it means for you depends on the cause and on how invasive the procedure is, not on the number alone",
+   "so": "Above 50K covers most surgery; neurosurgical, posterior ophthalmic and neuraxial want above 100K, and obstetric neuraxial 70K. In a consumptive process, DIC, TTP or heparin-induced thrombocytopenia, transfused platelets can cause thrombosis, so give them with caution there, but never withhold them from a patient who is bleeding",
+   "src": "book-miller",
+   "page": 4344
+  },
+  "anemia": {
+   "patho": "Reduced oxygen-carrying capacity, and an independent marker of risk going into surgery",
+   "so": "Raising the hemoglobin with transfusion is not reliably the answer: in a randomized trial of over 2000 hip fracture patients, transfusing at 10 g/dL was no better than transfusing at 8, and transfusion itself tracks with worse outcomes in observational work. Treat the cause before the number where the case can wait",
+   "src": "book-miller",
+   "page": 3972
   }
  }
 }

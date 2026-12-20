@@ -115,7 +115,7 @@
     const lap = input.laparoscopic === 'yes' ? true : input.laparoscopic === 'no' ? false : !!surgery?.laparoscopic;
     const prone = tags.has('prone') || /prone/i.test(input.position || '');
     const options = [];
-    const add = (id, label, why, src) => options.push({ id, label, why, sourceIds: src });
+    const add = (id, label, why, src, page) => options.push({ id, label, why, sourceIds: src, page });
 
     // Neuraxial is the default for a cesarean, not a preference to be opted into; general
     // anesthesia is the fallback for an emergency or a failed or contraindicated block.
@@ -145,7 +145,9 @@
     add('ett_fallback', 'General with ETT', 'Always available as the backup plan.', []);
     // Informational only: for these procedures neuraxial is equally standard, but the tool does not
     // pick it for you. Added last so it can never become the headline plan.
-    if (!input.regionalPreferred && (tags.has('extremity') || tags.has('turp')) && !ctx.aspirationRisk)
+    if (!input.regionalPreferred && tags.has('turp') && !ctx.aspirationRisk)
+      add('regional_option', 'Spinal is the technique of choice here', 'For a traditional monopolar TURP, spinal is considered the technique of choice: it relaxes the pelvic floor and perineum for the surgeon, and it keeps the patient awake, which is how absorption and bladder or capsular perforation get caught early. Spinal beats epidural here, being technically easier in an elderly patient and avoiding the patchy sacral block that can leave the prostate and bladder neck sensate. Keep the level low enough that a high block does not mask perforation pain. General is needed if the block is technically impossible, coagulation forbids it, or the patient refuses.', ['book-miller'], 8413);
+    else if (!input.regionalPreferred && tags.has('extremity') && !ctx.aspirationRisk)
       add('regional_option', 'Regional or neuraxial is equally standard here', 'Both general and neuraxial are routine for this procedure. Tick "regional preferred" to plan it as the primary technique, and check antithrombotic timing first.', ['asra-anticoag']);
 
     const kind = o => (o.id.startsWith('ett') ? 'ett' : o.id);
@@ -675,6 +677,52 @@
     { cond: 'parkinsons', drug: 'haloperidol', level: 'avoid', text: "Parkinson's disease: avoid butyrophenones and other dopamine antagonists.", src: ['ponv-5'] },
     { cond: 'glaucoma', drug: 'scopolamine', level: 'avoid', text: 'Angle closure glaucoma: anticholinergic pupil dilation can close the angle.', src: ['core-texts'] }
   ];
+  // Preoperative platelet targets, Miller Table 29.32. The platelet box was collected but never
+  // read, so a student could type 40 and the plan would say nothing about the neuraxial.
+  const PLATELET_TARGETS = [
+    { id: 'neuro', k: 100, label: 'neurosurgical procedures' },
+    { id: 'eye_post', k: 100, label: 'posterior ophthalmic surgery' },
+    { id: 'neuraxial', k: 100, label: 'neuraxial anesthesia' },
+    { id: 'neuraxial_ob', k: 70, label: 'obstetric neuraxial anesthesia' },
+    { id: 'major', k: 50, label: 'major surgery' },
+    { id: 'bronch', k: 50, label: 'bronchoscopy' },
+    { id: 'cvl', k: 20, label: 'central venous line placement' },
+  ];
+  function plateletCheck(pltK, tech, surgery, conds) {
+    if (pltK == null || !isFinite(pltK)) return null;
+    const tags = (surgery && surgery.tags) || [];
+    // 'regional_option' is how the tool raises neuraxial for extremity and TURP cases, so it
+    // counts here too; the target below is the neuraxial one and is worded as conditional there.
+    const NEURAXIAL_IDS = ['spinal', 'epidural', 'cse', 'neuraxial', 'neuraxial_ob', 'regional', 'regional_option'];
+    const ids = tech ? [tech.chosen && tech.chosen.id, tech.backup && tech.backup.id,
+      ...(tech.alternatives || []).map(a => a.id)].filter(Boolean) : [];
+    const neuraxial = ids.some(id => NEURAXIAL_IDS.includes(id));
+    const definite = ids.some(id => ['spinal', 'epidural', 'cse', 'neuraxial', 'neuraxial_ob'].includes(id));
+    const ob = tags.includes('obstetric') || conds.has('pregnant') || conds.has('pregnant_t2');
+    const out = [];
+    // Thrombocytopenia starts below 150.
+    if (pltK < 150) out.push({ level: pltK < 50 ? 'avoid' : 'caution',
+      text: 'Platelets ' + pltK + 'K: thrombocytopenia starts below 150K. Above 50K is enough for most surgery; spinal and intracranial procedures and neuraxial anesthesia want above 100K.',
+      sourceIds: ['book-miller'], page: 4344 });
+    if (neuraxial) {
+      const target = ob ? 70 : 100;
+      const lead = definite ? '' : 'If you go neuraxial here: ';
+      if (pltK < target) out.push({ level: 'avoid',
+        text: lead + 'platelets ' + pltK + 'K against a target of ' + target + 'K for ' + (ob ? 'obstetric ' : '') + 'neuraxial anesthesia. Discuss with your preceptor before siting a block, and have a general anesthetic planned.',
+        sourceIds: ['book-miller'], page: 4346 });
+      else out.push({ level: 'consider',
+        text: lead + 'platelets ' + pltK + 'K clears the ' + target + 'K target for ' + (ob ? 'obstetric ' : '') + 'neuraxial anesthesia.',
+        sourceIds: ['book-miller'], page: 4346 });
+    }
+    if (tags.includes('neuro') && pltK < 100) out.push({ level: 'avoid',
+      text: 'Platelets ' + pltK + 'K against the 100K target for neurosurgical procedures.',
+      sourceIds: ['book-miller'], page: 4346 });
+    if (conds.has('thrombocytopenia')) out.push({ level: 'consider',
+      text: 'Transfusing platelets in a consumptive process, DIC, TTP or heparin-induced thrombocytopenia, can cause thrombotic complications, so give them with caution there. They are not withheld from a patient who is actually bleeding.',
+      sourceIds: ['book-miller'], page: 4345 });
+    return out.length ? out : null;
+  }
+
   function interactionCheck(meds, conds, drugs) {
     const inPlan = new Set(drugs.map(d => d.drugId));
     const seen = new Set(), out = [];
@@ -992,6 +1040,7 @@
     const mac = usesGeneral ? macPlan({ age, ped, conds, meds, pregnant: conds.has('pregnant') || conds.has('pregnant_t2') }) : null;
     const antibiotics = antibioticPlan(m.weightKg, conds, surgery, surgery && surgery.durationMin);
     const interactions = interactionCheck(meds, conds, drugs);
+    const platelets = plateletCheck(C.num(input.labPlt), tech, surgery, conds);
     const blocks = adultBlocks(surgery && surgery.id, conds, meds, ped);
     const positioning = positionPlan(surgery, b);
     const extras = periopExtras({ ped, abl: r0(abl) });
@@ -1019,11 +1068,11 @@
         vent, maint: r0(maint), npoHours: r1(npoHours), deficit: maint && npoHours != null ? r0(maint * npoHours) : null,
         ebv: r0(ebv), abl: r0(abl), hgbTarget, apfel: apfelScore, apfelRisk: C.apfelRisk(apfelScore), stopBang: sb, rcri: rcriScore
       },
-      npo, monitors, ventilation, mac, pneumo, antibiotics, positioning, extras, interactions, blocks, airwayPlan, emergence, pacu, complications, crises, physiology, physiologySources: data.physiology?.sourceIds || ['core-texts'], medGuidance, drugs, equipment,
+      npo, monitors, ventilation, mac, pneumo, platelets, antibiotics, positioning, extras, interactions, blocks, airwayPlan, emergence, pacu, complications, crises, physiology, physiologySources: data.physiology?.sourceIds || ['core-texts'], medGuidance, drugs, equipment,
       usesGeneral, paralysis,
       ped, ageLabel, pedVitals, pedNotes, pedTube, pedBlocks, pedWeight, ebvKg
     };
   }
 
-  return { buildPlan, quizFromPlan, crisisCards, asaSuggest, airwayScore, technique, test, lmaSize, doseFor, macPlan };
+  return { buildPlan, quizFromPlan, crisisCards, asaSuggest, airwayScore, technique, test, lmaSize, doseFor, macPlan, plateletCheck };
 });

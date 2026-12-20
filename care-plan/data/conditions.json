@@ -1253,6 +1253,41 @@
     "anaphylaxis under anesthesia",
     "paralytic reaction"
    ]
+  },
+  {
+   "id": "thrombocytopenia",
+   "system": "heme",
+   "label": "Thrombocytopenia",
+   "asaMin": null,
+   "tags": [],
+   "sourceIds": [
+    "book-miller"
+   ],
+   "aliases": [
+    "low platelets",
+    "thrombocytopenia",
+    "itp",
+    "ttp",
+    "hit",
+    "platelet count low"
+   ]
+  },
+  {
+   "id": "anemia",
+   "system": "heme",
+   "label": "Anemia",
+   "asaMin": null,
+   "tags": [],
+   "sourceIds": [
+    "book-miller"
+   ],
+   "aliases": [
+    "anemia",
+    "low hemoglobin",
+    "low hgb",
+    "iron deficiency",
+    "low hematocrit"
+   ]
   }
  ]
 }

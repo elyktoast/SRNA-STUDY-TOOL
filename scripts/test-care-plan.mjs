@@ -1110,3 +1110,31 @@ console.log('Care plan surgeries and blocks test passed');
   assert.ok(!/predicted body weight/.test(olv.text), 'one-lung line should not say predicted body weight');
   console.log('Care plan citation-quality test passed (' + placeholders + ' placeholders left, ceiling 21)');
 }
+
+// Platelet count: the box was collected but never read, so a student could type 40 and the plan
+// would say nothing. Targets are Miller Table 29.32.
+{
+  const run = over => E.buildPlan({ age: '68', ageUnit: 'years', sex: 'male', height: '175',
+    heightUnit: 'cm', weight: '88', weightUnit: 'kg', surgeryId: 'tka', conditions: [], meds: [],
+    airway: {}, ...over }, data);
+  assert.equal(run({}).platelets, null, 'no platelet count, nothing to say');
+  assert.equal(run({ labPlt: '250' }).platelets.length, 1, 'a normal count should not raise a thrombocytopenia line');
+  const low = run({ labPlt: '40' }).platelets;
+  assert.ok(low.some(x => x.level === 'avoid'), '40K should be an avoid');
+  assert.ok(low.every(x => x.page && (x.sourceIds || []).length), 'every platelet line needs a page');
+  // The obstetric target is lower, and 85K is exactly the count that separates the two.
+  const ob = run({ age: '31', sex: 'female', surgeryId: 'cesarean', conditions: ['pregnant', 'pregnant_t2'], labPlt: '85' }).platelets;
+  assert.ok(ob.some(x => /70K target/.test(x.text) && x.level === 'consider'), '85K clears the obstetric 70K target');
+  assert.ok(!ob.some(x => /100K target/.test(x.text)), 'the general 100K target should not be applied to an obstetric neuraxial');
+  const nonOb = run({ labPlt: '85' }).platelets;
+  assert.ok(nonOb.some(x => /100K/.test(x.text) && x.level === 'avoid'), 'the same 85K fails the non-obstetric 100K target');
+  // Where neuraxial is offered rather than chosen, the wording must stay conditional.
+  assert.ok(nonOb.some(x => /If you go neuraxial here/.test(x.text)), 'conditional wording when neuraxial is only an option');
+  // TURP carries its own sourced guidance rather than the generic line.
+  const turp = run({ surgeryId: 'turp', age: '72' }).technique;
+  const opt = (turp.alternatives || []).find(a => a.id === 'regional_option');
+  assert.ok(opt && /technique of choice/.test(opt.label), 'TURP should name spinal the technique of choice');
+  assert.ok(opt.page === 8413 && opt.sourceIds.includes('book-miller'), 'TURP guidance needs its page');
+  assert.ok(/perforation/.test(opt.why), 'TURP guidance should explain why an awake patient matters');
+  console.log('Care plan platelet test passed');
+}
