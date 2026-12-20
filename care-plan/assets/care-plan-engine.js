@@ -143,12 +143,14 @@
   function fmt(x) { return x >= 100 ? String(Math.round(x)) : x >= 10 ? String(C.round(x, 0)) : x >= 1 ? String(C.round(x, 2)) : String(C.round(x, 3)); }
   function doseFor(use, w, ctx, extra = {}) {
     const unit = use.unit || 'mg';
+    if (use.rate && ctx.ped && use.weight === 'fixed') return { text: 'adult infusion, not for children', basis: 'Look up the weight-based pediatric rate', pending: true, pedPending: true };
     if (use.rate) return { text: use.rate, basis: use.weight === 'fixed' ? '' : 'mcg/kg/min on ' + (WNAME[use.weight] || 'weight') + (w[use.weight] ? ' (' + fmt(w[use.weight]) + ' kg)' : '') };
     if (use.ratio != null) {
       if (!extra.neoRange) return { text: use.label, basis: '' };
       return { text: fmt(extra.neoRange[0] * use.ratio) + ' to ' + fmt(extra.neoRange[1] * use.ratio) + ' ' + unit, basis: '0.2 mg per 1 mg neostigmine' };
     }
     if (use.fixed !== undefined) {
+      if (ctx.ped) return { text: 'adult fixed dose, not for children', basis: 'Look up the weight-based pediatric dose', pending: true, pedPending: true };
       let f = use.fixed;
       if (use.reducedFixed && ctx.ketorolacReduced) f = use.reducedFixed;
       if (!f) return { text: 'dose pending', basis: '', pending: true };
@@ -355,7 +357,11 @@
 
   function buildPlan(input, data, now = new Date()) {
     const m = C.toMetric(input);
-    const sex = input.sex, age = C.num(input.age);
+    const sex = input.sex;
+    const ageRaw = C.num(input.age);
+    const age = ageRaw == null ? null : (input.ageUnit === 'months' ? ageRaw / 12 : ageRaw);
+    const ped = C.isPed(age);
+    const ageLabel = age == null ? null : (age < 1 ? Math.round(age * 12) + ' month' + (Math.round(age * 12) === 1 ? '' : 's') : Math.round(age * 10) / 10 + (age < 2 ? ' year' : ' years'));
     const b = C.bmi(m.heightCm, m.weightKg);
     const ibwRaw = C.ibw(m.heightCm, sex);
     const weights = {
@@ -428,7 +434,8 @@
     const maint = C.maintenanceRate(m.weightKg);
     const lastIntake = [npoH.clearHours, npoH.lightHours, npoH.fattyHours].filter(v => v != null);
     const npoHours = lastIntake.length ? Math.min(...lastIntake) : null;
-    const ebv = m.weightKg ? m.weightKg * C.ebvPerKg(sex) : null;
+    const ebvKg = (ped ? C.pedEbvPerKg(age) : null) ?? C.ebvPerKg(sex);
+    const ebv = m.weightKg ? m.weightKg * ebvKg : null;
     const hgbTarget = C.num(input.hgbTarget) ?? 7;
     const abl = C.allowableBloodLoss(ebv, C.num(input.labHgb), hgbTarget);
 
@@ -451,11 +458,17 @@
     if (surgery?.tags?.includes('beachChair')) monitors.push({ text: 'Consider cerebral oximetry; measure BP at head level in beach chair', sourceIds: ['tool-cutoff'] });
 
     const airwayPlan = [];
-    if (usesEtt) {
+    const pedTube = ped ? C.pedEtt(age, m.weightKg) : null;
+    if (usesEtt && pedTube) {
+      airwayPlan.push({ text: 'Cuffed ETT ' + pedTube.cuffed + ' (age/4 + 3.5), or uncuffed ' + pedTube.uncuffed + ' (age/4 + 4); have a half size each way', sourceIds: ['duracher-2008'] });
+      airwayPlan.push({ text: 'Depth about ' + pedTube.depthCm + ' cm at the lip (3 x tube size); confirm by auscultation and EtCO2', sourceIds: ['duracher-2008', 'tool-cutoff'] });
+      if (pedTube.note) airwayPlan.push({ text: pedTube.note, sourceIds: ['duracher-2008'] });
+    } else if (usesEtt) {
       airwayPlan.push(sex === 'female' ? 'ETT 7.0 to 7.5, depth about 21 cm at the teeth' : 'ETT 7.5 to 8.0, depth about 23 cm at the teeth');
       airwayPlan.push(airway.level === 'low' ? 'Mac 3 or Miller 2; video laryngoscope available' : 'Video laryngoscope first; bougie in the room');
     }
-    if (tech.chosen.id === 'lma' || tech.backup?.id === 'lma') airwayPlan.push('LMA size ' + (lmaSize(m.weightKg) || '?') + ' by weight');
+    if (tech.chosen.id === 'lma' || tech.backup?.id === 'lma')
+      airwayPlan.push({ text: 'LMA size ' + ((ped ? C.pedLmaSize(m.weightKg) : lmaSize(m.weightKg)) || '?') + ' by weight', sourceIds: ['core-texts'] });
     if (airway.level === 'high') airwayPlan.push('Difficult airway cart in room; awake fiberoptic considered');
     if (ctx.bmi40 || ctx.osa) airwayPlan.push('Ramp to ear-to-sternal-notch line; preoxygenate to EtO2 about 90%; nasal cannula for apneic oxygenation');
 
@@ -496,11 +509,20 @@
     equipment.push('Emergency drugs drawn up: phenylephrine, ephedrine' + (usesEtt ? ', plus your rescue relaxant' : ''));
     if (usesEtt) f.add('fact:anyParalysis');
     if (m.weightKg != null && m.weightKg < 50) f.add('fact:under50kg');
-    ctx.age = age; ctx.apfel = apfelScore; ctx.opioidTolerant = meds.has('chronic_opioid') || meds.has('buprenorphine');
+    ctx.age = age; ctx.ped = ped; ctx.apfel = apfelScore; ctx.opioidTolerant = meds.has('chronic_opioid') || meds.has('buprenorphine');
     const drugs = drugPlan(data, f, ctx, tech, { TBW: m.weightKg, LBW: weights.lbw, IBW: weights.ibw });
     const ph = data.physiology?.entries || {};
     const physKeys = [...(age != null && age >= 65 ? ['age_older'] : []), ...(b != null && b >= 30 ? ['obesity'] : []), ...data.conditions.filter(c => conds.has(c.id)).map(c => c.id)];
     const physiology = physKeys.filter(k => ph[k]).map(k => ({ id: k, label: ph[k].label || condById[k]?.label || k, patho: ph[k].patho, so: ph[k].so }));
+    const pedVitals = ped ? C.pedVitals(age) : null;
+    const pedNotes = [];
+    if (ped) {
+      pedNotes.push({ text: 'Doses here are adult doses unless they are per kg. Any card marked "adult fixed dose" needs a pediatric dose looked up before use.', sourceIds: ['tool-cutoff'] });
+      pedNotes.push({ text: 'Succinylcholine carries a boxed warning in children: reserve it for emergency intubation or when a vein is not accessible, because cardiac arrest from hyperkalemic rhabdomyolysis has happened in apparently healthy children later found to have an undiagnosed myopathy', sourceIds: ['label-succinylcholine', 'label-quelicin'] });
+      pedNotes.push({ text: 'Clear liquids: ASA says 2 hours. European and Canadian pediatric societies allow 1 hour for healthy children, which most US centers have not adopted. Follow your facility policy', sourceIds: ['asa-fasting', 'ped-fasting'] });
+      pedNotes.push({ text: 'Weight-for-age formulas (IBW, LBW, adjusted) are adult formulas: dose on actual weight and check against a pediatric reference', sourceIds: ['tool-cutoff'] });
+      if (age < 1) pedNotes.push({ text: 'Infant: higher oxygen use and smaller FRC mean very fast desaturation; keep the airway and temperature plan ready before induction', sourceIds: ['core-texts'] });
+    }
     const crises = crisisCards({ TBW: m.weightKg, IBW: weights.ibw }, { mh: hasTag('mh'), regional: tech.chosen.id === 'regional', allergyRisk: conds.has('latex') || conds.has('alpha_gal') || hasTag('allergy'), reactiveAirway: hasTag('stiffLungs') || conds.has('asthma') || conds.has('copd'), laryngospasmRisk: tech.chosen.id === 'lma' || conds.has('uri') || conds.has('smoker') || conds.has('asthma') || (surgery?.tags || []).includes('sharedAirway'), embolismRisk: !!surgery?.laparoscopic || ['cement', 'cementPossible', 'beachChair', 'neuro', 'spine', 'obstetric'].some(x => (surgery?.tags || []).includes(x)) || hasTag('vte'), bradyRisk: !!surgery?.laparoscopic || ['eye', 'vascular'].some(x => (surgery?.tags || []).includes(x)) || meds.has('beta_blocker') || conds.has('pacemaker'), tachyRisk: conds.has('afib') || conds.has('hyperthyroid') });
     const medGuidance = data.medClasses.filter(mc => meds.has(mc.id)).map(mc => ({ label: mc.label, guidance: mc.guidance, sourceIds: mc.sourceIds }));
 
@@ -525,7 +547,7 @@
       },
       npo, monitors, airwayPlan, emergence, pacu, complications, crises, physiology, physiologySources: data.physiology?.sourceIds || ['core-texts'], medGuidance, drugs, equipment,
       usesGeneral, paralysis,
-      adultOnly: age != null && age < 18
+      ped, ageLabel, pedVitals, pedNotes, pedTube, ebvKg
     };
   }
 

@@ -750,6 +750,36 @@
    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11075397",
    "lastChecked": "2026-12-19",
    "reviewEveryMonths": 36
+  },
+  {
+   "id": "ped-fasting",
+   "tier": 1,
+   "org": "APAGBI, European Society for Paediatric Anaesthesiology, ADARPEF",
+   "title": "Consensus statement on clear fluids fasting for elective pediatric general anesthesia",
+   "version": "Paediatr Anaesth 2018;28(5):411-14",
+   "url": "https://doi.org/10.1111/pan.13370",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 24
+  },
+  {
+   "id": "duracher-2008",
+   "tier": 4,
+   "org": "Pediatric Anesthesia",
+   "title": "Duracher C et al. Evaluation of cuffed tracheal tube size predicted using the Khine formula in children",
+   "version": "2008;18(2):113-18",
+   "url": "https://doi.org/10.1111/j.1460-9592.2007.02382.x",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 60
+  },
+  {
+   "id": "pals-vitals",
+   "tier": 1,
+   "org": "American Heart Association PALS",
+   "title": "Normal pediatric vital signs by age (PALS reference ranges)",
+   "version": "PALS 2020, as reproduced by San Francisco EMS Agency protocol 14.1",
+   "url": "https://media.api.sf.gov/documents/EMSA-Protocol-14.1-Pediatric-Vital-Signs-Final-10.1.25.pdf",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 24
   }
  ]
 }

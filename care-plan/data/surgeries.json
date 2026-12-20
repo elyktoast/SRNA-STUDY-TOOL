@@ -225,6 +225,20 @@
    ]
   },
   {
+   "id": "tonsillectomy_ped",
+   "label": "Tonsillectomy (child)",
+   "position": "Supine, shoulder roll",
+   "laparoscopic": false,
+   "durationMin": 45,
+   "ebl": "minimal",
+   "rcriHighRisk": false,
+   "tags": [
+    "airwayArea",
+    "sharedAirway",
+    "pediatric"
+   ]
+  },
+  {
    "id": "breast_lumpectomy",
    "label": "Breast lumpectomy",
    "position": "Supine",

@@ -6,7 +6,7 @@
   // Store name starts with mbu_course_ so the site's existing account sync (app-core + supabase-sync)
   // backs it up and syncs it across devices for signed-in users, with version history.
   const STORE = 'mbu_course_care_plan_cases_v1', OLD_STORE = 'srna.carePlan.cases.v1', MAX_CASES = 300;
-  const FIELDS = ['age', 'sex', 'height', 'heightUnit', 'weight', 'weightUnit', 'ef', 'glp1Escalation', 'glp1GiSymptoms',
+  const FIELDS = ['age', 'ageUnit', 'sex', 'height', 'heightUnit', 'weight', 'weightUnit', 'ef', 'glp1Escalation', 'glp1GiSymptoms',
     'surgeryId', 'surgeryOther', 'durationMin', 'laparoscopic', 'emergency', 'regionalPreferred', 'postopOpioids',
     'labHgb', 'hgbTarget', 'labK', 'labCr', 'labPlt', 'labInr', 'npoClear', 'npoLight', 'npoFatty', 'startTime', 'asaOverride'];
   const AIRWAY = ['mallampati', 'ulbt', 'tmd', 'mouth', 'neckCirc', 'neckRom', 'cspine', 'beard', 'edentulous', 'priorNeckSurgery', 'radiation', 'mass'];
@@ -33,7 +33,7 @@
   function collect() {
     const input = { conditions: [], meds: [], airway: {} };
     for (const f of FIELDS) input[f] = val($(f));
-    if (+input.age > 89) input.age = '90'; // ages over 89 are recorded as 90 so no age can identify a patient
+    if (input.ageUnit !== 'months' && +input.age > 89) input.age = '90'; // ages over 89 are recorded as 90 so no age can identify a patient
     for (const f of AIRWAY) input.airway[f] = val($(f));
     document.querySelectorAll('[data-cond]').forEach(el => el.checked && input.conditions.push(el.dataset.cond));
     document.querySelectorAll('[data-med]').forEach(el => el.checked && input.meds.push(el.dataset.med));
@@ -73,16 +73,18 @@
   function render(p, input) {
     const c = p.calc, t = p.technique;
     const ready = c.weightKg && c.heightCm && input.sex;
-    if (p.adultOnly) return '<p class="cp-flag avoid"><b>ADULTS ONLY</b>This release covers patients 18 and over. Pediatrics comes in a later release.</p>';
+    const pedBanner = p.ped ? '<p class="cp-flag caution"><b>PEDIATRIC PATIENT (' + esc(p.ageLabel || '') + ')</b>Airway sizing, blood volume and vital sign ranges below are pediatric. Drug cards marked <em>adult fixed dose</em> have no pediatric dose in this tool yet: look those up. Per-kg doses still need checking against a pediatric reference.</p>' : '';
     const flags = p.flags.length ? p.flags.map(f => '<div class="cp-flag ' + f.level + '"><b>' + f.level.toUpperCase() + '</b>' + esc(f.text) + cite(f.sourceIds) + '</div>').join('') : '<p class="cp-empty">No red flags from the inputs so far.</p>';
     const altList = t.alternatives.length ? '<li>Other options: ' + t.alternatives.map(a => esc(a.label)).join('; ') + '</li>' : '';
     const weights = kv([['TBW', c.weightKg && c.weightKg + ' kg'], ['IBW', c.ibw && c.ibw + ' kg'], ['LBW', c.lbw && c.lbw + ' kg'], ['Adjusted BW', c.adjBw && c.adjBw + ' kg']]);
     const html = [
       '<p class="cp-summary">' + esc(p.summary) + '</p>',
       ready ? '' : '<p class="cp-flag consider"><b>NEEDS INPUT</b>Add sex, height and weight for weights, doses and vent settings.</p>',
+      pedBanner,
       sec(1, 'Red flags', flags),
       sec(2, 'Anesthetic plan', '<ul><li><strong>' + esc(t.chosen.label) + '</strong>: ' + esc(t.chosen.why) + cite(t.chosen.sourceIds) + '</li><li>Backup: ' + esc(t.backup.label) + '. ' + esc(t.backup.why) + cite(t.backup.sourceIds) + '</li>' + altList + '</ul>'),
-      sec(3, 'Airway', '<p>Predicted difficulty: <strong>' + esc(p.airway.level) + '</strong> (LEMON ' + p.airway.lemon + ', MOANS ' + p.airway.moans + ', RODS ' + p.airway.rods + ', SMART ' + p.airway.smart + ')' + cite(p.airway.sourceIds) + '</p><ul>' + p.airwayPlan.map(x => li(x, ['core-texts'])).join('') + '</ul>'),
+      sec(3, 'Airway', '<p>Predicted difficulty: <strong>' + esc(p.airway.level) + '</strong> (LEMON ' + p.airway.lemon + ', MOANS ' + p.airway.moans + ', RODS ' + p.airway.rods + ', SMART ' + p.airway.smart + ')' + cite(p.airway.sourceIds) + '</p><ul>' + p.airwayPlan.map(x => typeof x === 'string' ? li(x, ['core-texts']) : li(x.text, x.sourceIds)).join('') + '</ul>'),
+      p.ped ? '<section class="cp-sec"><h3><span class="n">P</span>Pediatric notes</h3>' + (p.pedVitals ? '<p class="cp-small"><strong>' + esc(p.pedVitals.label) + ' reference ranges:</strong> HR ' + esc(p.pedVitals.hr) + ', RR ' + esc(p.pedVitals.rr) + ', systolic ' + esc(p.pedVitals.sbp) + ' (hypotension ' + esc(p.pedVitals.low) + ')' + cite(['pals-vitals']) + '</p>' : '') + '<ul>' + p.pedNotes.map(x => li(x.text, x.sourceIds)).join('') + '</ul></section>' : '',
       sec(4, 'Medications and doses', weights + (c.ibwNote ? '<p class="cp-small">' + esc(c.ibwNote) + '</p>' : '') + drugTable(p.drugs)),
       sec(5, 'Maintenance and ventilation', p.usesGeneral && c.vent ? '<ul>' + li('Tidal volume ' + c.vent.tvLow + ' to ' + c.vent.tvHigh + ' mL (6 to 8 mL/kg IBW)', ['core-texts']) + li('RR 10 to 14, adjusted to EtCO2 35 to 45 mmHg', ['core-texts']) + li('PEEP 5 cmH2O' + ((c.bmi >= 40 || t.laparoscopic) ? '; expect to need more and consider recruitment (BMI 40+ or laparoscopy)' : ''), ['core-texts']) + li('Plateau pressure under 30 cmH2O', ['core-texts']) + '</ul>' : '<p class="cp-empty">' + (p.usesGeneral ? 'Add height and sex for vent settings.' : 'No ventilator settings for this technique.') + '</p>'),
       sec(6, 'Monitors and access', '<ul>' + p.monitors.map(m => li(m.text, m.sourceIds)).join('') + '</ul>' + '<p class="cp-small"><strong>Equipment:</strong></p><ul>' + p.equipment.map(x => li(x, ['core-texts'])).join('') + '</ul>'),
@@ -137,7 +139,7 @@
     return '<h2>' + esc(p.summary) + '</h2><div class="cols">' + [
       s('Red flags', p.flags.length ? '<ul>' + p.flags.map(f => '<li class="flag">' + esc(f.level.toUpperCase() + ': ' + f.text) + '</li>').join('') + '</ul>' : '<p>None.</p>'),
       s('Plan', L([t.chosen.label + ': ' + t.chosen.why, 'Backup: ' + t.backup.label])),
-      s('Airway (' + p.airway.level + ' risk)', L(p.airwayPlan)),
+      s('Airway (' + p.airway.level + ' risk)', L(p.airwayPlan.map(x => typeof x === 'string' ? x : x.text))),
       s('Weights', L(['TBW ' + (c.weightKg ?? '?') + ' kg, IBW ' + (c.ibw ?? '?') + ' kg, LBW ' + (c.lbw ?? '?') + ' kg' + (c.adjBw ? ', adjusted ' + c.adjBw + ' kg' : ''), 'BMI ' + (c.bmi ?? '?') + (c.bmiClass ? ' (' + c.bmiClass + ')' : '')])),
       p.drugs.length ? s('Drugs (plan)', L(p.drugs.filter(d => (d.recommended || d.role === 'Opioid' || ['phenylephrine', 'ephedrine'].includes(d.drugId) || (d.drugId === 'atropine') || (d.drugId === 'epinephrine' && d.use.startsWith('Anaphylaxis'))) && d.dose.text.length < 40).filter(d => !(d.flags[0]?.level === 'avoid')).map(d => d.name + ': ' + d.dose.text + (d.flags.length ? ' (' + d.flags[0].level + ')' : '')))) : '',
       p.usesGeneral && c.vent ? s('Vent', L(['TV ' + c.vent.tvLow + ' to ' + c.vent.tvHigh + ' mL, RR 10 to 14, PEEP 5, plateau under 30'])) : '',

@@ -79,8 +79,8 @@ t('Engine: known difficult airway is high risk', () => {
 t('Engine: K over 5.5 flags succinylcholine', () => {
   assert.ok(E.buildPlan({ ...base, labK: 5.9 }, data).flags.some(f => f.id === 'k_high'));
 });
-t('Engine: under 18 is blocked in this release', () => {
-  assert.equal(E.buildPlan({ ...base, age: 16 }, data).adultOnly, true);
+t('Engine: under 18 switches to pediatric mode', () => {
+  assert.equal(E.buildPlan({ ...base, age: 16 }, data).ped, true);
 });
 t('Data: every sourceId resolves', () => {
   const ids = new Set(sources.map(s => s.id));
@@ -281,3 +281,38 @@ t('Home medication guidance: every class has sourced guidance with valid source 
   assert.ok(/meperidine/.test(p.medGuidance.find(x => /MAOI/.test(x.label)).guidance));
 });
 console.log('Care plan home medication guidance test passed');
+
+// Pediatrics
+t('Peds: 4-year-old gets cuffed 4.5, depth 13.5 cm, LMA 2, EBV 75 mL/kg', () => {
+  const p = E.buildPlan({ age: 4, sex: 'male', height: 102, weight: 16, conditions: [], meds: [], surgeryId: 'tonsillectomy_ped' }, data);
+  assert.ok(p.ped);
+  assert.equal(p.pedTube.cuffed, 4.5);
+  assert.equal(p.pedTube.depthCm, 13.5);
+  assert.equal(p.ebvKg, 75);
+  assert.ok(p.airwayPlan.some(x => /LMA size 2/.test(x.text || x)));
+  assert.equal(p.pedVitals.label, 'Preschool (3 to 5 years)');
+});
+t('Peds: age in months works and infants get the fixed tube note', () => {
+  const p = E.buildPlan({ age: 6, ageUnit: 'months', sex: 'female', weight: 7, conditions: [], meds: [], surgeryId: 'ex_lap' }, data);
+  assert.equal(p.ageLabel, '6 months');
+  assert.equal(p.ebvKg, 80);
+  assert.ok(/do not apply/.test(p.pedTube.note));
+  assert.ok(p.pedNotes.some(n => /Infant/.test(n.text)));
+});
+t('Peds: adult fixed doses are withheld, per-kg doses still calculate', () => {
+  const p = E.buildPlan({ age: 4, sex: 'male', height: 102, weight: 16, conditions: [], meds: [], surgeryId: 'tonsillectomy_ped' }, data);
+  const mid = p.drugs.find(d => d.drugId === 'midazolam' && d.role === 'Premedication');
+  assert.match(mid.dose.text, /not for children/);
+  const prop = p.drugs.find(d => d.drugId === 'propofol' && d.role === 'Induction');
+  assert.match(prop.dose.text, /mg$/);
+});
+t('Peds: adults are unaffected and pediatric sources resolve', () => {
+  const a = E.buildPlan({ ...base, conditions: [], meds: [] }, data);
+  assert.ok(!a.ped && a.pedVitals == null && a.pedNotes.length === 0);
+  assert.match(a.drugs.find(d => d.drugId === 'fentanyl').dose.text, /mcg/);
+  const ids = new Set(data.sources.map(s => s.id));
+  const p = E.buildPlan({ age: 4, weight: 16, sex: 'male', conditions: [], meds: [], surgeryId: 'tonsillectomy_ped' }, data);
+  for (const n of p.pedNotes) assert.ok(n.sourceIds.every(id => ids.has(id)), n.text.slice(0, 30));
+  for (const x of p.airwayPlan) if (x.sourceIds) assert.ok(x.sourceIds.every(id => ids.has(id)));
+});
+console.log('Care plan pediatrics tests passed');

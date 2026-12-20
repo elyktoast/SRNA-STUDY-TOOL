@@ -42,7 +42,7 @@
 
   <details open><summary>Patient</summary>
     <div class="cp-fields">
-      <label>Age (years)<input id="age" type="number" min="18" max="120" inputmode="numeric" title="Ages over 89 are recorded as 90"></label>
+      <label>Age<span class="cp-unit"><input id="age" type="number" min="0" max="120" step="0.5" inputmode="numeric" title="Ages over 89 are recorded as 90"><select id="ageUnit" aria-label="Age unit"><option value="years">years</option><option value="months">months</option></select></span></label>
       <label>Sex<select id="sex"><option value="">Select</option><option value="female">Female</option><option value="male">Male</option></select></label>
       <label>Height<span class="cp-unit"><input id="height" type="number" min="0" step="0.1" inputmode="decimal"><select id="heightUnit" aria-label="Height unit"><option value="cm">cm</option><option value="in">in</option></select></span></label>
       <label>Weight<span class="cp-unit"><input id="weight" type="number" min="0" step="0.1" inputmode="decimal"><select id="weightUnit" aria-label="Weight unit"><option value="kg">kg</option><option value="lb">lb</option></select></span></label>

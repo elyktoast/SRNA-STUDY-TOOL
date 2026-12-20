@@ -66,6 +66,60 @@
   // Estimated blood volume, mL/kg. First release is adults only.
   function ebvPerKg(sex) { return sex === 'male' ? 70 : 65; }
 
+
+  // ---- Pediatrics ----
+  // Age in years, may be fractional for infants (3 months = 0.25).
+  function isPed(ageYears) { return ageYears != null && ageYears < 18; }
+
+  // Cuffed: Duracher (age/4 + 3.5) for over 1 year. Uncuffed: Cole (age/4 + 4).
+  // Under 1 year the formulas do not apply; fixed sizes are used instead.
+  function pedEtt(ageYears, weightKg) {
+    if (ageYears == null || ageYears >= 12) return null;
+    const round5 = x => Math.round(x * 2) / 2;
+    let cuffed, uncuffed, note = null;
+    if (ageYears < 1) {
+      cuffed = (weightKg != null && weightKg > 3.5) ? 3.0 : 3.0;
+      uncuffed = 3.5;
+      note = 'Under 1 year the age formulas do not apply: a 3.0 cuffed tube suits infants over 3.5 kg, and 3.5 uncuffed is the usual choice up to 1 year. Preterm and newborn sizes are smaller.';
+    } else {
+      cuffed = round5(ageYears / 4 + 3.5);
+      uncuffed = round5(ageYears / 4 + 4);
+    }
+    return { cuffed, uncuffed, depthCm: Math.round(cuffed * 3 * 10) / 10, note };
+  }
+
+  function pedLmaSize(kg) {
+    if (!kg) return null;
+    if (kg < 5) return '1';
+    if (kg < 10) return '1.5';
+    if (kg < 20) return '2';
+    if (kg < 30) return '2.5';
+    return '3';
+  }
+
+  // PALS reference ranges (awake heart rate, respiratory rate, systolic).
+  const PED_VITALS = [
+    { max: 0.0767, label: 'Neonate (under 28 days)', hr: '100 to 205', rr: '30 to 53', sbp: '67 to 84', low: 'under 60' },
+    { max: 1, label: 'Infant (1 to 12 months)', hr: '100 to 190', rr: '30 to 53', sbp: '72 to 104', low: 'under 70' },
+    { max: 3, label: 'Toddler (1 to 2 years)', hr: '98 to 140', rr: '22 to 37', sbp: '86 to 106', low: 'under 70 + (2 x age)' },
+    { max: 6, label: 'Preschool (3 to 5 years)', hr: '80 to 120', rr: '20 to 28', sbp: '89 to 112', low: 'under 70 + (2 x age)' },
+    { max: 12, label: 'School age (6 to 11 years)', hr: '75 to 118', rr: '18 to 25', sbp: '97 to 115', low: 'under 70 + (2 x age)' },
+    { max: 16, label: 'Adolescent (12 to 15 years)', hr: '60 to 100', rr: '12 to 20', sbp: '110 to 131', low: 'under 90' }
+  ];
+  function pedVitals(ageYears) {
+    if (ageYears == null || ageYears >= 16) return null;
+    return PED_VITALS.find(v => ageYears < v.max) || null;
+  }
+
+  // Estimated blood volume per kg falls with age.
+  function pedEbvPerKg(ageYears) {
+    if (ageYears == null) return null;
+    if (ageYears < 0.0767) return 85;
+    if (ageYears < 1) return 80;
+    if (ageYears < 12) return 75;
+    return null;
+  }
+
   function allowableBloodLoss(ebvMl, hgbStart, hgbTarget) {
     if (!ebvMl || !hgbStart || hgbTarget == null || hgbStart <= hgbTarget) return null;
     return ebvMl * (hgbStart - hgbTarget) / hgbStart;
@@ -116,6 +170,6 @@
 
   return {
     round, num, toMetric, bmi, bmiClass, ibw, lbw, adjBw, maintenanceRate, ebvPerKg,
-    allowableBloodLoss, apfel, apfelRisk, stopBang, rcri, hoursSince, npoStatus, ventSettings
+    allowableBloodLoss, isPed, pedEtt, pedLmaSize, pedVitals, pedEbvPerKg, apfel, apfelRisk, stopBang, rcri, hoursSince, npoStatus, ventSettings
   };
 });
