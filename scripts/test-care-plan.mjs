@@ -422,3 +422,20 @@ t('Peds: emergence delirium and ex-premature apnea guidance', () => {
   assert.ok(!E.buildPlan({ ...base, conditions: [], meds: [] }, data).pacu.some(x => /Emergence delirium/.test(x.text)));
 });
 console.log('Care plan pediatric emergence test passed');
+
+t('Peds: regional block doses and the weight estimate', () => {
+  const p = pedPlan(4, 16);
+  const caudal = p.pedBlocks.find(b => b.name === 'Caudal');
+  assert.match(caudal.detail, /0\.5 to 1\.2 mg\/kg = 8 to 19\.2 mg/);
+  assert.match(caudal.detail, /1 mL\/kg = 16 mL/);
+  assert.match(p.pedBlocks.find(b => b.name === 'Spinal').detail, /0\.3 mg\/kg = 4\.8 mg \(over 15 kg\)/);
+  assert.match(E.buildPlan({ age: 2, weight: 12, sex: 'male', conditions: [], meds: [], surgeryId: 'open_hernia' }, data)
+    .pedBlocks.find(b => b.name === 'Spinal').detail, /0\.4 mg\/kg/);
+  const ids = new Set(data.sources.map(s => s.id));
+  for (const b of p.pedBlocks) assert.ok(b.sourceIds.every(id => ids.has(id)), b.name);
+  assert.equal(E.buildPlan({ age: 4, sex: 'male', conditions: [], meds: [], surgeryId: 'open_hernia' }, data).pedWeight.kg, 16);
+  assert.equal(p.pedWeight, null); // not shown once a weight is entered
+  const a = E.buildPlan({ ...base, conditions: [], meds: [] }, data);
+  assert.equal(a.pedBlocks.length, 0);
+});
+console.log('Care plan pediatric block test passed');

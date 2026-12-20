@@ -120,6 +120,15 @@
     return null;
   }
 
+
+  // APLS 2011 age-based weight estimates. Planning figures only, never a dosing weight.
+  function pedWeightEstimate(ageYears) {
+    if (ageYears == null || ageYears >= 12) return null;
+    if (ageYears < 1) return { kg: round(0.5 * (ageYears * 12) + 4, 1), formula: '(0.5 x age in months) + 4' };
+    if (ageYears < 6) return { kg: round(2 * ageYears + 8, 1), formula: '(2 x age in years) + 8' };
+    return { kg: round(3 * ageYears + 7, 1), formula: '(3 x age in years) + 7' };
+  }
+
   function allowableBloodLoss(ebvMl, hgbStart, hgbTarget) {
     if (!ebvMl || !hgbStart || hgbTarget == null || hgbStart <= hgbTarget) return null;
     return ebvMl * (hgbStart - hgbTarget) / hgbStart;
@@ -170,6 +179,6 @@
 
   return {
     round, num, toMetric, bmi, bmiClass, ibw, lbw, adjBw, maintenanceRate, ebvPerKg,
-    allowableBloodLoss, isPed, pedEtt, pedLmaSize, pedVitals, pedEbvPerKg, apfel, apfelRisk, stopBang, rcri, hoursSince, npoStatus, ventSettings
+    allowableBloodLoss, isPed, pedWeightEstimate, pedEtt, pedLmaSize, pedVitals, pedEbvPerKg, apfel, apfelRisk, stopBang, rcri, hoursSince, npoStatus, ventSettings
   };
 });

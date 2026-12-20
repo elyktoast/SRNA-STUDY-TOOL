@@ -545,12 +545,22 @@
     const physKeys = [...(age != null && age >= 65 ? ['age_older'] : []), ...(b != null && b >= 30 ? ['obesity'] : []), ...(ped && age >= 1.5 && age <= 6 ? ['emergence_delirium'] : []), ...data.conditions.filter(c => conds.has(c.id)).map(c => c.id)];
     const physiology = physKeys.filter(k => ph[k]).map(k => ({ id: k, label: ph[k].label || condById[k]?.label || k, patho: ph[k].patho, so: ph[k].so }));
     const pedVitals = ped ? C.pedVitals(age) : null;
+    const pedWeight = (ped && m.weightKg == null) ? C.pedWeightEstimate(age) : null;
+    const kgB = m.weightKg;
+    const mgkg = (lo, hi) => kgB == null ? lo + ' to ' + hi + ' mg/kg' : lo + ' to ' + hi + ' mg/kg = ' + r1(lo * kgB) + ' to ' + r1(hi * kgB) + ' mg';
+    const pedBlocks = !ped ? [] : [
+      { name: 'Caudal', detail: 'Ropivacaine 0.2% or levobupivacaine 0.25%, ' + mgkg(0.5, 1.2) + '. Volume by Armitage: 0.5 mL/kg' + (kgB ? ' = ' + r1(0.5 * kgB) + ' mL' : '') + ' covers the sacral dermatomes, 1 mL/kg' + (kgB ? ' = ' + r1(kgB) + ' mL' : '') + ' sacral and lumbar, 1.25 mL/kg' + (kgB ? ' = ' + r1(1.25 * kgB) + ' mL' : '') + ' reaches at least mid-thoracic', sourceIds: ['asra-esra-peds', 'caudal-bja-2019'] },
+      { name: 'Spinal', detail: kgB == null ? 'Hyperbaric bupivacaine 0.5%: 1 mg/kg under 5 kg, 0.4 mg/kg 5 to 15 kg, 0.3 mg/kg over 15 kg' : (kgB < 5 ? 'Hyperbaric bupivacaine 0.5% 1 mg/kg = ' + r1(kgB) + ' mg (under 5 kg)' : kgB <= 15 ? 'Hyperbaric bupivacaine 0.5% 0.4 mg/kg = ' + r1(0.4 * kgB) + ' mg (5 to 15 kg)' : 'Hyperbaric bupivacaine 0.5% 0.3 mg/kg = ' + r1(0.3 * kgB) + ' mg (over 15 kg)'), sourceIds: ['asra-esra-peds'] },
+      { name: 'Upper or lower limb block', detail: 'Bupivacaine or levobupivacaine 0.25%, or ropivacaine 0.2%: ' + mgkg(0.5, 1.5), sourceIds: ['asra-esra-peds'] },
+      { name: 'Fascial plane block', detail: 'Bupivacaine 0.25% or ropivacaine 0.2%: ' + mgkg(0.2, 0.75), sourceIds: ['asra-esra-peds'] }
+    ];
     const pedNotes = [];
     if (ped) {
       pedNotes.push({ text: 'Doses here are adult doses unless they are per kg. Any card marked "adult fixed dose" needs a pediatric dose looked up before use.', sourceIds: ['tool-cutoff'] });
       pedNotes.push({ text: 'Succinylcholine carries a boxed warning in children: reserve it for emergency intubation or when a vein is not accessible, because cardiac arrest from hyperkalemic rhabdomyolysis has happened in apparently healthy children later found to have an undiagnosed myopathy', sourceIds: ['label-succinylcholine', 'label-quelicin'] });
       pedNotes.push({ text: 'Clear liquids: ASA says 2 hours. European and Canadian pediatric societies allow 1 hour for healthy children, which most US centers have not adopted. Follow your facility policy', sourceIds: ['asa-fasting', 'ped-fasting'] });
       pedNotes.push({ text: 'Weight-for-age formulas (IBW, LBW, adjusted) are adult formulas: dose on actual weight and check against a pediatric reference', sourceIds: ['tool-cutoff'] });
+      if (age < 1) pedNotes.push({ text: 'Local anesthetic clearance is immature in infants: bupivacaine clearance reaches its maximum around 12 months, so repeated or infusion dosing of long-acting agents needs extra caution. Neonates and small infants can also drop their blood pressure after a caudal', sourceIds: ['caudal-bja-2019'] });
       if (age < 1) pedNotes.push({ text: 'Infant: higher oxygen use and smaller FRC mean very fast desaturation; keep the airway and temperature plan ready before induction', sourceIds: ['core-texts'] });
     }
     const crises = crisisCards({ TBW: m.weightKg, IBW: ped ? m.weightKg : weights.ibw }, { ped, age, mh: hasTag('mh'), regional: tech.chosen.id === 'regional', allergyRisk: conds.has('latex') || conds.has('alpha_gal') || hasTag('allergy'), reactiveAirway: hasTag('stiffLungs') || conds.has('asthma') || conds.has('copd'), laryngospasmRisk: tech.chosen.id === 'lma' || conds.has('uri') || conds.has('smoker') || conds.has('asthma') || (surgery?.tags || []).includes('sharedAirway'), embolismRisk: !!surgery?.laparoscopic || ['cement', 'cementPossible', 'beachChair', 'neuro', 'spine', 'obstetric'].some(x => (surgery?.tags || []).includes(x)) || hasTag('vte'), bradyRisk: !!surgery?.laparoscopic || ['eye', 'vascular'].some(x => (surgery?.tags || []).includes(x)) || meds.has('beta_blocker') || conds.has('pacemaker'), tachyRisk: conds.has('afib') || conds.has('hyperthyroid') });
@@ -577,7 +587,7 @@
       },
       npo, monitors, airwayPlan, emergence, pacu, complications, crises, physiology, physiologySources: data.physiology?.sourceIds || ['core-texts'], medGuidance, drugs, equipment,
       usesGeneral, paralysis,
-      ped, ageLabel, pedVitals, pedNotes, pedTube, ebvKg
+      ped, ageLabel, pedVitals, pedNotes, pedTube, pedBlocks, pedWeight, ebvKg
     };
   }
 

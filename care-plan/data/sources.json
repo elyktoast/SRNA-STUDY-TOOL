@@ -830,6 +830,36 @@
    "url": "https://link.springer.com/article/10.1007/s40272-016-0201-5",
    "lastChecked": "2026-12-19",
    "reviewEveryMonths": 60
+  },
+  {
+   "id": "asra-esra-peds",
+   "tier": 1,
+   "org": "ASRA and ESRA",
+   "title": "Recommendations for single injection local anesthetic dose for neuraxial and peripheral nerve blocks in children",
+   "version": "Reproduced in BJA Education 2019;20(1):32 (erratum to 'General principles of regional anaesthesia in children')",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7807992",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 36
+  },
+  {
+   "id": "caudal-bja-2019",
+   "tier": 4,
+   "org": "British Journal of Anaesthesia",
+   "title": "Wiegele M, Marhofer P, Lonnqvist PA. Caudal epidural blocks in paediatric patients: a review and practical considerations",
+   "version": "2019;122(4):509-17",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6435837",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 60
+  },
+  {
+   "id": "apls-weight",
+   "tier": 4,
+   "org": "Advanced Paediatric Life Support (2011 formulas)",
+   "title": "Age-based weight estimation formulas, with validation studies",
+   "version": "APLS 2011; validation: Seddon 2012, Luscombe 2011",
+   "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3463167/",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 60
   }
  ]
 }
