@@ -50,7 +50,7 @@
   },
   "ischemia_ongoing": {
    "patho": "Active supply-and-demand mismatch, which counts as an active cardiac condition alongside decompensated heart failure, severe valve disease, suspected significant pulmonary hypertension and significant arrhythmias",
-   "so": "Unless the case is a genuine emergency, these are treated on their own guidelines first and the operation is then reconsidered on its risk and benefit. Cardiology before theatre",
+   "so": "Unless the case is a genuine emergency, these are treated on their own guidelines first and the operation is then reconsidered on its risk and benefit. Cardiology before the OR",
    "src": "book-miller",
    "page": 3865
   },
@@ -115,7 +115,7 @@
    "page": 1137
   },
   "home_o2": {
-   "patho": "Chronic hypoxemia from advanced lung or heart disease. Home oxygen is prescribed once the PaO2 falls below 55 mm Hg, the haematocrit climbs above 55%, or there is evidence of cor pulmonale, so the prescription itself tells you how far the disease has gone. The target is a PaO2 above 60 mm Hg, usually reached with about 2 L/min by nasal cannula",
+   "patho": "Chronic hypoxemia from advanced lung or heart disease. Home oxygen is prescribed once the PaO2 falls below 55 mm Hg, the hematocrit climbs above 55%, or there is evidence of cor pulmonale, so the prescription itself tells you how far the disease has gone. The target is a PaO2 above 60 mm Hg, usually reached with about 2 L/min by nasal cannula",
    "so": "Very little reserve: plan postoperative oxygen and a higher level of care. Assess right ventricular function by examination and echocardiography, since cor pulmonale is one of the reasons they are on oxygen at all, and keep their inhaled therapies going up to the morning of surgery",
    "src": "book-stoelting",
    "page": 38
@@ -188,7 +188,7 @@
   },
   "esrd_no_dialysis": {
    "patho": "Kidney failure without scheduled dialysis, so hyperkalemia, volume overload and drug accumulation all build. Expect anemia and platelet dysfunction, and note that renal failure itself raises the rate of delayed gastric emptying and reflux",
-   "so": "Check potassium before you start, since under 6 mEq/L is generally considered safe to proceed. Consider a modified rapid sequence for the reflux risk. Protect any AV fistula: pad it and keep the blood pressure cuff off that arm. A haematocrit in the low 20s is common and often tolerated, and transfusion has to be weighed against sensitising someone who may need a transplant",
+   "so": "Check potassium before you start, since under 6 mEq/L is generally considered safe to proceed. Consider a modified rapid sequence for the reflux risk. Protect any AV fistula: pad it and keep the blood pressure cuff off that arm. A hematocrit in the low 20s is common and often tolerated, and transfusion has to be weighed against sensitizing someone who may need a transplant",
    "src": "book-jaffe",
    "page": 2696
   },
@@ -341,7 +341,7 @@
    "page": 131
   },
   "pregnant_t2": {
-   "patho": "The gravid uterus compresses the inferior vena cava, which in a subset of women causes supine hypotension syndrome: a short burst of tachycardia, then bradycardia and profound hypotension. Most women stay symptom-free because alternate venous pathways develop. Note that Stoelting calls the familiar term aortocaval compression a misnomer, since current evidence suggests the aorta itself is not affected. Lower oesophageal sphincter tone also falls",
+   "patho": "The gravid uterus compresses the inferior vena cava, which in a subset of women causes supine hypotension syndrome: a short burst of tachycardia, then bradycardia and profound hypotension. Most women stay symptom-free because alternate venous pathways develop. Note that Stoelting calls the familiar term aortocaval compression a misnomer, since current evidence suggests the aorta itself is not affected. Lower esophageal sphincter tone also falls",
    "so": "Left uterine displacement to take the weight off the cava, and treat her as a full stomach",
    "src": "book-stoelting",
    "page": 707
@@ -367,7 +367,7 @@
   "emergence_delirium": {
    "label": "Emergence delirium risk",
    "patho": "Follows sevoflurane and desflurane in preschool-aged children, showing up in the recovery unit",
-   "so": "Symptoms usually run about 10 to 15 minutes and settle on their own; recognise it rather than treating it as pain by reflex, and keep the child safe while it passes",
+   "so": "Symptoms usually run about 10 to 15 minutes and settle on their own; recognize it rather than treating it as pain by reflex, and keep the child safe while it passes",
    "src": "book-nagelhout",
    "page": 120
   }

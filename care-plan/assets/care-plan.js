@@ -50,6 +50,14 @@
     update();
   }
 
+  // Like cite(), but renders a verified page when the entry carries one.
+  function citePage(ids, page) {
+    if (page && ids && ids.length === 1 && src[ids[0]]) {
+      return ' <span class="cp-src">[' + esc(src[ids[0]].org) + ', p. ' + esc(String(page)) + ']</span>';
+    }
+    return cite(ids);
+  }
+
   function cite(ids) {
     ids = ids || [];
     if (!ids.length) return ' <span class="cp-pending">source pending</span>';
@@ -57,6 +65,9 @@
       const s = src[id]; if (!s) return '';
       if (id === 'tool-cutoff') return '<span class="cp-src">[tool cutoff]</span>';
       if (!s.lastChecked) return '<span class="cp-pending">source pending</span>';
+      // A placeholder source names the right books but no verified page: say so precisely,
+      // rather than implying there is no source at all.
+      if (s.pagePending) return '<span class="cp-pending" title="' + esc(s.title) + '">[core texts, page not verified]</span>';
       if (!s.url) return '<span class="cp-src">[' + esc(s.org) + ']</span>';
       return '<span class="cp-src">[<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc((s.org + ' ' + (s.version.match(/\d{4}/)?.[0] || '')).trim()) + '</a>]</span>';
     }).join(' ');
@@ -85,7 +96,7 @@
       ready ? '' : '<p class="cp-flag consider"><b>NEEDS INPUT</b>Add sex, height and weight for weights, doses and vent settings.</p>',
       pedBanner,
       sec(1, 'Red flags', flags),
-      p.interactions.length ? sec('!', 'Interaction check', '<ul>' + p.interactions.map(x => '<li><strong>' + (x.level === 'avoid' ? 'AVOID' : 'Caution') + ':</strong> ' + esc(x.text) + cite(x.sourceIds) + '</li>').join('') + '</ul><p class="cp-small">Only pairs where a home medication or condition meets a drug that is actually in this plan.</p>') : '',
+      p.interactions.length ? sec('!', 'Interaction check', '<ul>' + p.interactions.map(x => '<li><strong>' + (x.level === 'avoid' ? 'AVOID' : 'Caution') + ':</strong> ' + esc(x.text) + citePage(x.sourceIds, x.page) + '</li>').join('') + '</ul><p class="cp-small">Only pairs where a home medication or condition meets a drug that is actually in this plan.</p>') : '',
       sec(2, 'Anesthetic plan', '<ul><li><strong>' + esc(t.chosen.label) + '</strong>: ' + esc(t.chosen.why) + cite(t.chosen.sourceIds) + '</li><li>Backup: ' + esc(t.backup.label) + '. ' + esc(t.backup.why) + cite(t.backup.sourceIds) + '</li>' + altList + '</ul>'),
       sec(3, 'Airway', '<p>Predicted difficulty: <strong>' + esc(p.airway.level) + '</strong> (LEMON ' + p.airway.lemon + ', MOANS ' + p.airway.moans + ', RODS ' + p.airway.rods + ', SMART ' + p.airway.smart + ')' + cite(p.airway.sourceIds) + '</p><ul>' + p.airwayPlan.map(x => typeof x === 'string' ? li(x, ['core-texts']) : li(x.text, x.sourceIds)).join('') + '</ul>'),
       p.ped ? '<section class="cp-sec"><h3><span class="n">P</span>Pediatric notes</h3>' + (p.pedVitals ? '<p class="cp-small"><strong>' + esc(p.pedVitals.label) + ' reference ranges:</strong> HR ' + esc(p.pedVitals.hr) + ', RR ' + esc(p.pedVitals.rr) + ', systolic ' + esc(p.pedVitals.sbp) + ' (hypotension ' + esc(p.pedVitals.low) + ')' + cite(['pals-vitals']) + '</p>' : '') + '<ul>' + p.pedNotes.map(x => li(x.text, x.sourceIds)).join('') + '</ul>' + (p.pedWeight ? '<p class="cp-small"><strong>No weight entered.</strong> An age-based estimate is about ' + p.pedWeight.kg + ' kg, from ' + esc(p.pedWeight.formula) + '. These formulas often underestimate real weights, so weigh the child: this is for planning only, never for dosing.' + cite(['apls-weight']) + '</p>' : '') + '<p class="cp-small"><strong>Regional blocks, single injection:</strong></p><ul>' + p.pedBlocks.map(x => li(x.name + ': ' + x.detail, x.sourceIds)).join('') + '</ul></section>' : '',

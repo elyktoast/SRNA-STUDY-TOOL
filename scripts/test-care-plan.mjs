@@ -634,3 +634,17 @@ console.log('Care plan surgeries and blocks test passed');
   assert.ok(/contraindication in critically ill/i.test(eto.flags.map(f => f.text).join(' ')), 'etomidate flag should carry the contraindication statement');
   console.log('Care plan sepsis induction test passed');
 }
+
+// Citation honesty: "source pending" must mean no source at all. A placeholder source that names
+// the right books but no page must say "page not verified" instead, and core-texts is the only one.
+{
+  const sources = JSON.parse(fs.readFileSync('care-plan/data/sources.json')).sources;
+  const trulyBare = sources.filter(s => !s.lastChecked && s.id !== 'tool-cutoff');
+  assert.equal(trulyBare.length, 0, 'no source should be left without lastChecked: ' + trulyBare.map(s => s.id).join(','));
+  const placeholders = sources.filter(s => s.pagePending);
+  assert.equal(placeholders.length, 1, 'core-texts should be the only page-pending placeholder');
+  assert.equal(placeholders[0].id, 'core-texts');
+  // Every source must carry an org so the plain-citation branch never renders empty brackets.
+  for (const s of sources) assert.ok(s.org && s.org.trim(), s.id + ' needs an org');
+  console.log('Care plan citation-honesty test passed');
+}

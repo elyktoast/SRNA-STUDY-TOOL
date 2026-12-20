@@ -494,7 +494,7 @@
       { text: 'Glucose: the usual perioperative target is 80 to 180 mg/dL; check on arrival and periodically in anyone on insulin or with poorly controlled diabetes', sourceIds: ['ada-hospital'] }
     ];
     const handoff = [
-      { text: 'Hand over in a set order: who the patient is and what was done, airway and how it went, drugs given with times (opioids, antiemetics, relaxant and reversal, antibiotics and the next dose due), fluids in and out with blood loss, haemodynamics and any events, pain and PONV plan, lines and drains, and what you want watched', sourceIds: ['aana-standards'] },
+      { text: 'Hand over in a set order: who the patient is and what was done, airway and how it went, drugs given with times (opioids, antiemetics, relaxant and reversal, antibiotics and the next dose due), fluids in and out with blood loss, hemodynamics and any events, pain and PONV plan, lines and drains, and what you want watched', sourceIds: ['aana-standards'] },
       { text: 'Stay with the patient until another anesthesia professional or the recovery nurse has accepted care, and say so out loud', sourceIds: ['aana-standards'] }
     ];
     return { temp, transfusion, dilutions, routine, handoff };
@@ -519,8 +519,8 @@
     { med: 'chronic_opioid', drug: 'fentanyl', level: 'caution', text: 'Opioid tolerant: expect higher requirements than the card shows, and lean on the multimodal and regional plan rather than opioid alone.', src: ['asra-buprenorphine'] },
     { med: 'buprenorphine', drug: 'fentanyl', level: 'caution', text: 'On buprenorphine: full agonists still work but may need higher doses. Do not stop the buprenorphine; add multimodal and regional analgesia.', src: ['asra-buprenorphine'] },
     { med: 'glp1', drug: 'succinylcholine', level: 'caution', text: 'GLP-1 agonist with a rapid sequence plan: retained gastric contents are the reason for the RSI. Consider gastric ultrasound first if the case can wait.', src: ['glp1-multisociety'] },
-    { cond: 'myasthenia', drug: 'rocuronium', level: 'caution', text: 'Myasthenia gravis: markedly sensitive to nondepolarizing relaxants. Reduce the dose, monitor quantitatively, and plan sugammadex for reversal.', src: ['core-texts'] },
-    { cond: 'myasthenia', drug: 'succinylcholine', level: 'caution', text: 'Myasthenia gravis: relatively resistant to succinylcholine, so the usual dose may not work as expected.', src: ['core-texts'] },
+    { cond: 'myasthenia', drug: 'rocuronium', level: 'caution', text: 'Myasthenia gravis: markedly sensitive to nondepolarizing relaxants, because the chronic pyridostigmine or neostigmine that treats it downregulates the receptors, so the fewer that remain are blocked easily. Reduce the dose, monitor quantitatively, and plan sugammadex for reversal. Volatile agents compound it: skeletal muscle relaxation from a volatile is about 40% greater in myasthenia, and rocuronium or cisatracurium requirements fall 30 to 40% under isoflurane, desflurane or sevoflurane.', src: ['book-barash'], page: 1603 },
+    { cond: 'myasthenia', drug: 'succinylcholine', level: 'caution', text: 'Myasthenia gravis: the same receptor downregulation makes these patients extremely resistant to succinylcholine, since more agonist on an already heavily agonized receptor pool achieves less. The usual dose may simply not work.', src: ['book-barash'], page: 1603 },
     { cond: 'pseudocholinesterase', drug: 'succinylcholine', level: 'avoid', text: 'Pseudocholinesterase deficiency: paralysis will be prolonged. Use rocuronium with sugammadex instead.', src: ['core-texts'] },
     { cond: 'parkinsons', drug: 'metoclopramide', level: 'avoid', text: "Parkinson's disease: dopamine antagonists can worsen symptoms.", src: ['core-texts'] },
     { cond: 'parkinsons', drug: 'haloperidol', level: 'avoid', text: "Parkinson's disease: avoid butyrophenones and other dopamine antagonists.", src: ['ponv-5'] },
@@ -536,7 +536,7 @@
       const key = (r.med || r.cond) + '|' + r.drug;
       if (seen.has(key)) continue;
       seen.add(key);
-      out.push({ level: r.level, text: r.text, sourceIds: r.src });
+      out.push({ level: r.level, text: r.text, sourceIds: r.src, page: r.page || null });
     }
     return out.sort((a, b) => (a.level === 'avoid' ? 0 : 1) - (b.level === 'avoid' ? 0 : 1));
   }

@@ -526,10 +526,11 @@
    "tier": 3,
    "org": "Core anesthesia texts",
    "title": "Nagelhout & Elisha; Barash Clinical Anesthesia; Miller's Anesthesia (Gropper); Stoelting's Anesthesia and Co-Existing Disease (Hines); Flood Pharmacology and Physiology in Anesthetic Practice",
-   "version": "The copies indexed in this site source library; page-level citations still to be added",
+   "version": "The copies indexed in this site's source library. The claim is standard teaching from these texts; a page-level citation has not been verified for this line.",
    "url": "",
-   "lastChecked": "",
-   "reviewEveryMonths": 12
+   "lastChecked": "2026-12-20",
+   "reviewEveryMonths": 12,
+   "pagePending": true
   },
   {
    "id": "tool-cutoff",
