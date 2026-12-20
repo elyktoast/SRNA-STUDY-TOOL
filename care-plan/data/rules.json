@@ -121,11 +121,17 @@
    },
    "then": {
     "level": "avoid",
-    "text": "MH susceptible: trigger-free anesthetic (no volatile agents, no succinylcholine), flushed machine, MH cart and dantrolene available."
+    "text": "MH susceptible: trigger-free anesthetic. No volatile agents and no succinylcholine, but most IV drugs are safe, and so is nitrous oxide. Prepare the machine: remove or close the vaporizers, change all disposable components, and flush with 100% oxygen. Charcoal filters on both limbs work as an alternative to prolonged flushing, which matters because a modern machine may otherwise need up to 60 minutes; with filters, 10 to 15 minutes is likely enough. Confirm the gas analyzer reads zero halogenated vapor on both limbs. Have the MH cart and dantrolene ready, but prophylactic dantrolene beforehand is not recommended."
    },
    "sourceIds": [
-    "core-texts"
-   ]
+    "book-barash",
+    "book-stoelting",
+    "mhaus-crisis"
+   ],
+   "pages": {
+    "book-barash": 1863,
+    "book-stoelting": 526
+   }
   },
   {
    "id": "osa",
@@ -242,11 +248,15 @@
    },
    "then": {
     "level": "avoid",
-    "text": "Potassium over 5.5 mEq/L: avoid succinylcholine; find and treat the cause before an elective case."
+    "text": "Potassium over 5.5 mEq/L (this tool's threshold): avoid succinylcholine and find and treat the cause before an elective case. An intubating dose normally raises serum potassium by up to about 0.5 mEq/L as potassium leaks from depolarized muscle, but in a patient with upregulated receptors the rise can be far larger."
    },
    "sourceIds": [
-    "core-texts"
-   ]
+    "book-nagelhout",
+    "tool-cutoff"
+   ],
+   "pages": {
+    "book-nagelhout": 202
+   }
   }
  ]
 }

@@ -752,3 +752,48 @@ console.log('Care plan surgeries and blocks test passed');
   assert.equal(overdue.length, 0, 'sources are past their review interval and need re-checking: ' + overdue.join(', '));
   console.log(`Care plan source-freshness test passed (${sources.length} sources, none overdue)`);
 }
+
+// Obstetric safety: a cesarean implies a term parturient, so aspiration risk must come from the
+// PROCEDURE and not only from a ticked condition. An LMA must never be the plan for a cesarean.
+{
+  const plan = extra => E.buildPlan({ age: 28, sex: 'female', height: 163, weight: 88, conditions: [], meds: [], surgeryId: 'cesarean', ...extra }, data);
+  for (const extra of [{}, { conditions: ['pregnant_t2'] }, { conditions: ['pregnant'] }]) {
+    const p = plan(extra);
+    assert.ok(p.aspirationRisk !== false, 'cesarean should carry aspiration risk');
+    const all = [p.technique.chosen, p.technique.backup, ...p.technique.alternatives].map(o => o.id);
+    assert.ok(!all.includes('lma'), 'an LMA must never be offered for a cesarean: ' + all.join(','));
+  }
+  // Elective leads with neuraxial; a crash section leads with general.
+  assert.equal(plan({ conditions: ['pregnant_t2'] }).technique.chosen.id, 'neuraxial_ob');
+  assert.equal(plan({ conditions: ['pregnant_t2'], emergency: true }).technique.chosen.id, 'ett_rsi');
+  console.log('Care plan obstetric technique test passed');
+}
+
+// The "neuraxial is equally standard" line is informational and must never become the plan.
+{
+  const p = E.buildPlan({ age: 67, sex: 'female', height: 160, weight: 92, conditions: [], meds: [], surgeryId: 'tka' }, data);
+  assert.notEqual(p.technique.chosen.id, 'regional_option', 'an informational note must not be the chosen technique');
+  assert.notEqual(p.technique.backup.id, 'regional_option', 'an informational note must not be the backup');
+  assert.ok(p.technique.alternatives.some(a => a.id === 'regional_option'), 'but it should be surfaced as an alternative');
+  const pref = E.buildPlan({ age: 67, sex: 'female', height: 160, weight: 92, conditions: [], meds: [], surgeryId: 'tka', regionalPreferred: true }, data);
+  assert.equal(pref.technique.chosen.id, 'regional', 'ticking regional preferred should make it the plan');
+  console.log('Care plan regional-option test passed');
+}
+
+// A carotid endarterectomy has the neck as the surgical field: a secured airway, never an LMA.
+{
+  const p = E.buildPlan({ age: 68, sex: 'female', height: 165, weight: 75, conditions: [], meds: [], surgeryId: 'carotid_endarterectomy' }, data);
+  assert.ok(p.technique.chosen.id.startsWith('ett'), 'carotid should need a secured airway, got ' + p.technique.chosen.id);
+  const all = [p.technique.chosen, p.technique.backup, ...p.technique.alternatives].map(o => o.id);
+  assert.ok(!all.includes('lma'), 'an LMA must not be offered for a carotid: ' + all.join(','));
+  assert.ok(all.includes('cervical_plexus'), 'the awake cervical plexus alternative should be surfaced');
+  // Any procedure declaring ettRequired must state its own reason.
+  const surgeries = JSON.parse(fs.readFileSync('care-plan/data/surgeries.json')).surgeries;
+  for (const sg of surgeries.filter(x => (x.tags || []).includes('ettRequired'))) {
+    assert.ok(sg.ettWhy && sg.ettWhy.trim(), sg.id + ' needs an ettWhy reason to display');
+  }
+  // A mastectomy with axillary dissection is a general anesthetic, not a MAC case.
+  const mx = E.buildPlan({ age: 60, sex: 'female', height: 165, weight: 70, conditions: [], meds: [], surgeryId: 'mastectomy' }, data);
+  assert.notEqual(mx.technique.chosen.id, 'mac', 'a mastectomy should not default to MAC');
+  console.log('Care plan carotid and mastectomy technique test passed');
+}

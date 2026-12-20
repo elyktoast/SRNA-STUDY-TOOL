@@ -881,10 +881,11 @@
       ]
      },
      "level": "avoid",
-     "text": "Pseudocholinesterase deficiency: prolonged paralysis.",
+     "text": "Pseudocholinesterase deficiency: prolonged paralysis. Block from succinylcholine or mivacurium lengthens when butyrylcholinesterase concentration or activity drops; in severe liver disease, with activity at about 20% of normal, apnea after succinylcholine runs about 9 minutes against a normal 3.",
      "src": [
-      "core-texts"
-     ]
+      "book-flood"
+     ],
+     "page": 1048
     }
    ],
    "sourceIds": [
@@ -1047,10 +1048,11 @@
       ]
      },
      "level": "caution",
-     "text": "Myasthenia gravis: very sensitive to nondepolarizers; small doses and quantitative TOF.",
+     "text": "Myasthenia gravis: very sensitive to nondepolarizers, because the pyridostigmine or neostigmine treating it downregulates receptors so the fewer left are blocked easily. Small doses and quantitative train-of-four.",
      "src": [
-      "core-texts"
-     ]
+      "book-barash"
+     ],
+     "page": 1603
     }
    ],
    "sourceIds": [
@@ -1641,10 +1643,11 @@
      "src": [
       "ponv-5"
      ],
-     "onset": "Give at induction, not at the end; 4 to 8 mg IV, with 8 mg possibly the better dose",
+     "onset": "About 1 hour, which is why it works best given before induction rather than at the end",
      "peak": null,
-     "duration": "Its late effect is the more pronounced one, which is why it pairs well with a 5-HT3 antagonist that covers the early hours",
-     "kineticSrc": "dex-ponv-review"
+     "duration": "About 72 hours, so it covers the period after discharge and complements ondansetron's much shorter duration",
+     "kineticSrc": "book-nagelhout",
+     "kineticPage": 258
     }
    ],
    "sideEffects": [
@@ -1666,10 +1669,11 @@
       ]
      },
      "level": "caution",
-     "text": "Diabetes: expect a glucose rise after dexamethasone; check glucose in PACU.",
+     "text": "Diabetes: expect a glucose rise, but later than you might think. It shows up 6 to 12 hours postoperatively in impaired glucose tolerance, type 2 diabetes or obesity, and after 4 or 8 mg IV in type 2 diabetes the rise averaged about 40 mg/dL. A PACU glucose can look reassuring and still miss it.",
      "src": [
-      "core-texts"
-     ]
+      "book-nagelhout"
+     ],
+     "page": 258
     }
    ],
    "sourceIds": [
@@ -2422,10 +2426,11 @@
       ]
      },
      "level": "consider",
-     "text": "Older patients: glycopyrrolate does not cross into the brain, so consider it for bradycardia.",
+     "text": "Older patients: atropine crosses the blood-brain barrier and glycopyrrolate does not, so consider glycopyrrolate for bradycardia when central effects are a worry.",
      "src": [
-      "core-texts"
-     ]
+      "book-flood"
+     ],
+     "page": 632
     }
    ],
    "sourceIds": [
@@ -3451,9 +3456,10 @@
       ]
      },
      "level": "avoid",
-     "text": "Dopamine antagonists can worsen Parkinson's symptoms.",
+     "text": "Dopamine antagonists can worsen Parkinson's symptoms; like metoclopramide, droperidol is contraindicated in Parkinson disease.",
      "src": [
-      "core-texts"
+      "ponv-5",
+      "book-nagelhout"
      ]
     },
     {
@@ -3465,7 +3471,7 @@
      "level": "caution",
      "text": "Avoid in pheochromocytoma.",
      "src": [
-      "core-texts"
+      "book-barash"
      ]
     }
    ],
@@ -3576,10 +3582,11 @@
       ]
      },
      "level": "avoid",
-     "text": "Dopamine antagonist: worsens Parkinson's.",
+     "text": "Dopamine antagonist: contraindicated in Parkinson disease, the same as droperidol.",
      "src": [
-      "core-texts"
-     ]
+      "book-nagelhout"
+     ],
+     "page": 260
     }
    ],
    "sourceIds": [

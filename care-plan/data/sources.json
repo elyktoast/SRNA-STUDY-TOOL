@@ -1130,6 +1130,16 @@
    "url": "https://pubmed.ncbi.nlm.nih.gov/38721956/",
    "lastChecked": "2026-12-20",
    "reviewEveryMonths": 12
+  },
+  {
+   "id": "asa-ob",
+   "tier": 1,
+   "org": "ASA and SOAP",
+   "title": "Practice Guidelines for Obstetric Anesthesia",
+   "version": "Anesthesiology 2016;124(2):270-300, task force on obstetric anesthesia with SOAP",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/26580836/",
+   "lastChecked": "2026-12-20",
+   "reviewEveryMonths": 12
   }
  ]
 }

@@ -322,8 +322,11 @@
    "ebl": "minimal",
    "rcriHighRisk": false,
    "tags": [
-    "vascular"
-   ]
+    "vascular",
+    "ettRequired",
+    "neckField"
+   ],
+   "ettWhy": "neck surgical field with the head turned and draped, and tight blood pressure control through emergence"
   },
   {
    "id": "craniotomy",
@@ -410,7 +413,7 @@
    "ebl": "minimal",
    "rcriHighRisk": false,
    "tags": [
-    "superficial"
+    "breast"
    ]
   },
   {

@@ -117,8 +117,13 @@
     const options = [];
     const add = (id, label, why, src) => options.push({ id, label, why, sourceIds: src });
 
+    // Neuraxial is the default for a cesarean, not a preference to be opted into; general
+    // anesthesia is the fallback for an emergency or a failed or contraindicated block.
+    if (tags.has('obstetric') && !input.emergency)
+      add('neuraxial_ob', 'Spinal or epidural, with general anesthesia held in reserve', 'Neuraxial is the standard for a cesarean; general anesthesia is for a true emergency or when the block fails or is contraindicated. Keep left uterine displacement and treat her as a full stomach throughout.', ['asa-ob']);
     if (input.regionalPreferred && tags.has('extremity') && !ctx.aspirationRisk)
       add('regional', 'Regional or neuraxial, with sedation as needed', 'Extremity case and regional preferred; check antithrombotic timing first.', ['asra-anticoag']);
+
     if (ctx.aspirationRisk)
       add('ett_rsi', 'General with ETT, rapid sequence induction', 'Aspiration risk: ' + ctx.aspirationWhy.join(', ') + '.', ['asa-fasting']);
     const ettWhy = [];
@@ -127,19 +132,26 @@
     if (tags.has('airwayArea') || tags.has('sharedAirway') && !tags.has('superficial')) ettWhy.push('airway or head and neck surgery');
     if (tags.has('paralysis')) ettWhy.push('paralysis needed');
     if (dur != null && dur > 180) ettWhy.push('expected duration over 3 h');
+    if (tags.has('ettRequired')) ettWhy.push(surgery?.ettWhy || 'this procedure needs a secured airway');
     if (ctx.bmi40) ettWhy.push('BMI 40 or more');
     if (ctx.airwayHigh) ettWhy.push('high predicted airway difficulty');
     if (ettWhy.length) add('ett', 'General with ETT', ettWhy.join(', ') + '.', ['tool-cutoff']);
-    if (tags.has('superficial') && !ctx.airwayHigh)
+    if (tags.has('superficial') && !tags.has('ettRequired') && !ctx.airwayHigh)
       add('mac', 'MAC (monitored anesthesia care)', 'Superficial or short procedure with an easy-to-reach airway; LMA or ETT as backup.', ['tool-cutoff']);
-    if (!prone && !tags.has('paralysis') && (dur == null || dur <= 180) && !ctx.aspirationRisk)
+    if (!prone && !tags.has('paralysis') && !tags.has('ettRequired') && (dur == null || dur <= 180) && !ctx.aspirationRisk)
       add('lma', 'General with LMA', 'Supine case without paralysis and expected under 3 h; needs low aspiration risk.', ['tool-cutoff']);
+    if (tags.has('neckField'))
+      add('cervical_plexus', 'Cervical plexus block with the patient awake is a recognized alternative', 'Regional for carotid surgery has been used for over 50 years and many centers consider it the technique of choice, blocking C2 to C4 by superficial, intermediate, deep or combined cervical plexus block. Its advantage is a neurologic exam on an awake patient.', ['book-miller']);
     add('ett_fallback', 'General with ETT', 'Always available as the backup plan.', []);
+    // Informational only: for these procedures neuraxial is equally standard, but the tool does not
+    // pick it for you. Added last so it can never become the headline plan.
+    if (!input.regionalPreferred && (tags.has('extremity') || tags.has('turp')) && !ctx.aspirationRisk)
+      add('regional_option', 'Regional or neuraxial is equally standard here', 'Both general and neuraxial are routine for this procedure. Tick "regional preferred" to plan it as the primary technique, and check antithrombotic timing first.', ['asra-anticoag']);
 
     const kind = o => (o.id.startsWith('ett') ? 'ett' : o.id);
     const seen = new Set(), list = options.filter(o => { const k = kind(o); if (seen.has(k)) return false; seen.add(k); return true; });
     const chosen = list[0];
-    const backup = list.find(o => kind(o) !== kind(chosen) && o.id !== 'regional') ||
+    const backup = list.find(o => kind(o) !== kind(chosen) && o.id !== 'regional' && o.id !== 'regional_option') ||
       { id: 'sga_rescue', label: 'Supraglottic airway as rescue', why: 'If intubation fails, follow the ASA difficult airway algorithm: SGA rescue, then front-of-neck access.', sourceIds: ['asa-difficult-airway'] };
     if (kind(chosen) === 'ett') { const lmaOpt = list.find(o => o.id === 'lma'); if (lmaOpt && backup === lmaOpt) backup.why = 'Option if the ETT reasons above do not apply. ' + lmaOpt.why; }
     return { chosen, backup, alternatives: list.filter(o => o !== chosen && o !== backup), durationMin: dur, laparoscopic: lap, prone };
@@ -670,6 +682,7 @@
     if (glp1HighRisk) aspirationWhy.push('GLP-1 agonist with higher-risk features');
     if (npo.met === false) aspirationWhy.push('fasting minimums not met');
     if (input.emergency) aspirationWhy.push('emergency case');
+    if ((surgery?.tags || []).includes('obstetric') && !aspirationWhy.some(w => /pregnan/i.test(w))) aspirationWhy.push('obstetric procedure, so treat as a full stomach');
 
     const sb = C.stopBang({
       snoring: hasTag('snoring'), tired: hasTag('tired'), observed: hasTag('observed'), pressure: hasTag('htn'),
@@ -705,7 +718,7 @@
     const f = facts(input, data, ctx);
     const srcById = Object.fromEntries(data.sources.map(s => [s.id, s]));
     const flags = data.rules.filter(rule => test(rule.when, f)).map(rule => ({
-      id: rule.id, level: rule.then.level, text: rule.then.text, sourceIds: rule.sourceIds,
+      id: rule.id, level: rule.then.level, text: rule.then.text, sourceIds: rule.sourceIds, pages: rule.pages || null,
       pending: !rule.sourceIds.length || rule.sourceIds.every(id => srcById[id]?.tier >= 3 && !srcById[id]?.lastChecked)
     }));
     const order = { avoid: 0, caution: 1, consider: 2 };
