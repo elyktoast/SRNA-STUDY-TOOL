@@ -410,3 +410,15 @@ t('Peds: no drug shows an unsourced per-kg dose in a child', () => {
   assert.equal(p.drugs.find(d => d.drugId === 'atropine').dose.text, '0.32 mg');     // 0.02 mg/kg
 });
 console.log('Care plan pediatric coverage test passed');
+
+t('Peds: emergence delirium and ex-premature apnea guidance', () => {
+  const p = pedPlan(4, 16);
+  assert.ok(p.pacu.some(x => /Emergence delirium/.test(x.text) && x.sourceIds.includes('ed-bja-2020')));
+  assert.ok(p.physiology.some(x => x.id === 'emergence_delirium'));
+  assert.ok(!pedPlan(12, 40).pacu.some(x => /Emergence delirium/.test(x.text)));
+  const inf = E.buildPlan({ age: 3, ageUnit: 'months', sex: 'male', weight: 5, conditions: ['ex_premature'], meds: [], surgeryId: 'open_hernia' }, data);
+  assert.equal(inf.asa.label, 'ASA III');
+  assert.ok(inf.pacu.some(x => /postoperative apnea/.test(x.text)));
+  assert.ok(!E.buildPlan({ ...base, conditions: [], meds: [] }, data).pacu.some(x => /Emergence delirium/.test(x.text)));
+});
+console.log('Care plan pediatric emergence test passed');

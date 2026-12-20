@@ -703,6 +703,20 @@
    "sourceIds": [
     "asa-ps"
    ]
+  },
+  {
+   "id": "ex_premature",
+   "system": "other",
+   "label": "Ex-premature infant, under 60 weeks post-conceptual age",
+   "asaMin": 3,
+   "asaReason": "Premature infant with post-conceptual age under 60 weeks",
+   "tags": [
+    "pediatric",
+    "apneaRisk"
+   ],
+   "sourceIds": [
+    "asa-ps"
+   ]
   }
  ]
 }

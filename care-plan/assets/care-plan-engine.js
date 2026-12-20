@@ -512,6 +512,8 @@
       { text: 'Pain: multimodal, opioid-sparing plan', sourceIds: ['ponv-5'] }
     ];
     if (ctx.osa || sb.risk === 'high') pacu.push({ text: 'OSA: home CPAP in PACU, head-up, continuous pulse oximetry', sourceIds: ['asa-osa'] });
+    if (ped && age >= 1.5 && age <= 6) pacu.push({ text: 'Emergence delirium: common in preschool children after sevoflurane or desflurane, usually starting within 30 min of the end of anesthesia and lasting 15 to 30 min. Score it with the PAED scale, rule out pain first, and treat if the child could hurt themselves. Propofol TIVA lowers the risk; dexmedetomidine is the most effective adjunct, then fentanyl and ketamine', sourceIds: ['ed-bja-2020', 'ed-paeddrugs-2016'] });
+    if (conds.has('ex_premature')) pacu.push({ text: 'Ex-premature infant under 60 weeks post-conceptual age: watch for postoperative apnea and plan monitored admission rather than same-day discharge', sourceIds: ['asa-ps', 'tool-cutoff'] });
 
     const complications = [];
     const addC = (what, treat, src) => complications.push({ what, treat, sourceIds: src });
@@ -540,7 +542,7 @@
     ctx.age = age; ctx.ped = ped; ctx.apfel = apfelScore; ctx.opioidTolerant = meds.has('chronic_opioid') || meds.has('buprenorphine');
     const drugs = drugPlan(data, f, ctx, tech, ped ? { TBW: m.weightKg, LBW: m.weightKg, IBW: m.weightKg } : { TBW: m.weightKg, LBW: weights.lbw, IBW: weights.ibw });
     const ph = data.physiology?.entries || {};
-    const physKeys = [...(age != null && age >= 65 ? ['age_older'] : []), ...(b != null && b >= 30 ? ['obesity'] : []), ...data.conditions.filter(c => conds.has(c.id)).map(c => c.id)];
+    const physKeys = [...(age != null && age >= 65 ? ['age_older'] : []), ...(b != null && b >= 30 ? ['obesity'] : []), ...(ped && age >= 1.5 && age <= 6 ? ['emergence_delirium'] : []), ...data.conditions.filter(c => conds.has(c.id)).map(c => c.id)];
     const physiology = physKeys.filter(k => ph[k]).map(k => ({ id: k, label: ph[k].label || condById[k]?.label || k, patho: ph[k].patho, so: ph[k].so }));
     const pedVitals = ped ? C.pedVitals(age) : null;
     const pedNotes = [];
