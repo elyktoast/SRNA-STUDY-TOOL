@@ -143,13 +143,13 @@
   function fmt(x) { return x >= 100 ? String(Math.round(x)) : x >= 10 ? String(C.round(x, 0)) : x >= 1 ? String(C.round(x, 2)) : String(C.round(x, 3)); }
   function doseFor(use, w, ctx, extra = {}) {
     const unit = use.unit || 'mg';
+    if (use.pedBlocked) return { text: 'no labeled pediatric dose for this age', basis: 'Look it up in a pediatric reference', pending: true, pedPending: true };
     if (use.rate && ctx.ped && !use.allowAdult && use.weight === 'fixed') return { text: 'adult infusion, not for children', basis: 'Look up the weight-based pediatric rate', pending: true, pedPending: true };
     if (use.rate) return { text: use.rate, basis: use.weight === 'fixed' ? '' : 'mcg/kg/min on ' + (WNAME[use.weight] || 'weight') + (w[use.weight] ? ' (' + fmt(w[use.weight]) + ' kg)' : '') };
     if (use.ratio != null) {
       if (!extra.neoRange) return { text: use.label, basis: '' };
       return { text: fmt(extra.neoRange[0] * use.ratio) + ' to ' + fmt(extra.neoRange[1] * use.ratio) + ' ' + unit, basis: '0.2 mg per 1 mg neostigmine' };
     }
-    if (use.pedBlocked) return { text: 'no labeled pediatric dose for this age', basis: 'Look it up in a pediatric reference', pending: true, pedPending: true };
     if (use.fixed !== undefined) {
       if (ctx.ped && !use.allowAdult) return { text: 'adult fixed dose, not for children', basis: 'Look up the weight-based pediatric dose', pending: true, pedPending: true };
       let f = use.fixed;
@@ -283,6 +283,7 @@
 
   // Crisis quick cards, dosed for this patient. Steps follow the cited source; see sources.json.
   function crisisCards(w, ctx) {
+    const ped = !!ctx.ped, pedAge = ctx.age;
     const kg = w.TBW, n = (x, d = 0) => (kg == null ? null : C.round(x, d));
     const per = (mgkg, max, unit = 'mg') => kg == null ? mgkg + ' ' + unit + '/kg' : fmt(Math.min(mgkg * kg, max ?? Infinity)) + ' ' + unit + ' (' + mgkg + ' ' + unit + '/kg' + (max != null && mgkg * kg > max ? ', capped at ' + max : '') + ')';
     const cards = [];
@@ -295,7 +296,7 @@
         'Dantrolene 2.5 mg/kg IV rapidly' + (dant ? ' = ' + fmt(dant) + ' mg (Ryanodex ' + Math.ceil(dant / 250) + (Math.ceil(dant / 250) === 1 ? ' vial' : ' vials') + ' of 250 mg, each in 5 mL; or Dantrium/Revonto ' + Math.ceil(dant / 20) + ' vials of 20 mg, each in 60 mL)' : '') + '. Repeat until EtCO2, rigidity and heart rate come down; more than 10 mg/kg may be needed',
         'Bicarbonate 1 to 2 mEq/kg' + (kg ? ' (' + n(kg) + ' to ' + n(2 * kg) + ' mEq)' : '') + ' if base excess worse than -8',
         'Cool if core temp over 39 C; stop cooling under 38 C',
-        'Hyperkalemia: calcium chloride ' + per(10, 2000) + '; insulin 10 units IV with 50 mL D50; check glucose hourly',
+        'Hyperkalemia: calcium chloride ' + per(10, 2000) + '; ' + (ped ? 'insulin 0.1 units/kg' + (kg ? ' = ' + fmt(0.1 * kg) + ' units' : '') + ' IV with 2 mL/kg of 25% dextrose' + (kg ? ' = ' + fmt(2 * kg) + ' mL' : '') : 'insulin 10 units IV with 50 mL D50') + '; check glucose hourly',
         'Arrhythmias: standard drugs, but no calcium channel blockers',
         'Urine output over 1 mL/kg/h; ICU or PACU for at least 24 h'
       ], sourceIds: ['mhaus-crisis'] });
@@ -306,21 +307,23 @@
         'Stop the local anesthetic; call for help and the LAST kit; alert the nearest bypass team',
         'Airway: 100% O2, avoid hyperventilation; secure the airway if needed',
         'Seizures: benzodiazepine first (midazolam); avoid large propofol doses, especially if unstable',
-        'Lipid emulsion 20%: ' + (kg == null ? 'add weight to dose it' : big ? 'bolus 100 mL over 2 to 3 min, then 200 to 250 mL over 15 to 20 min' : 'bolus 1.5 mL/kg over 2 to 3 min' + (ib ? ' = ' + fmt(1.5 * ib) + ' mL' : '') + ', then 0.25 mL/kg/min' + (ib ? ' = ' + fmt(0.25 * ib) + ' mL/min' : '') + ' (ideal body weight)') + '. Repeat the bolus once or twice and double the infusion if still unstable; upper limit about 12 mL/kg',
+        'Lipid emulsion 20%: ' + (kg == null ? 'add weight to dose it' : big ? 'bolus 100 mL over 2 to 3 min, then 200 to 250 mL over 15 to 20 min' : 'bolus 1.5 mL/kg over 2 to 3 min' + (ib ? ' = ' + fmt(1.5 * ib) + ' mL' : '') + ', then 0.25 mL/kg/min' + (ib ? ' = ' + fmt(0.25 * ib) + ' mL/min' : '') + (ped ? ' (actual weight)' : ' (ideal body weight)')) + '. Repeat the bolus once or twice and double the infusion if still unstable; upper limit about 12 mL/kg',
         'Cardiac arrest: ACLS with epinephrine reduced to 1 mcg/kg or less' + (kg ? ' (' + fmt(Math.min(kg, 100)) + ' mcg or less)' : '') + '. Avoid vasopressin, calcium channel blockers, beta blockers and more local anesthetic',
         'Monitor at least 4 to 6 h after a cardiovascular event, 2 h after a seizure only'
-      ], sourceIds: ['asra-last'], weightNote: (!big && kg != null) ? 'Ideal body weight for patients 70 kg or less: confirm against the checklist PDF' : null });
+      ], sourceIds: ['asra-last'], weightNote: ped ? 'In children the checklist doses lipid by weight: 1.5 mL/kg bolus then 0.25 mL/kg/min, same upper limit of about 12 mL/kg' : ((!big && kg != null) ? 'Ideal body weight for patients 70 kg or less: confirm against the checklist PDF' : null) });
     cards.push({ id: 'anaphylaxis', name: 'Anaphylaxis', relevant: !!ctx.allergyRisk,
       recognize: 'Hypotension, bronchospasm, rising airway pressure, falling EtCO2, rash or flushing (often absent in severe cases)',
       steps: [
         'Remove the likely trigger (antibiotic, relaxant, chlorhexidine, latex, dye); call for help; 100% O2',
-        'Epinephrine 50 mcg IV (0.5 mL of 1:10,000), repeat as needed; 0.5 mg IM if no IV',
+        ped
+          ? 'Epinephrine 1 mcg/kg IV' + (kg ? ' = ' + fmt(Math.min(kg, 50)) + ' mcg' : '') + ' (child under 12), repeat as needed; or 0.01 mg/kg IM into the thigh' + (kg ? ' = ' + fmt(Math.min(0.01 * kg, 0.5)) + ' mg' : '') + ', max 0.5 mg IM'
+          : 'Epinephrine 50 mcg IV (0.5 mL of 1:10,000), repeat as needed; 0.5 mg IM if no IV',
         'Crystalloid 20 mL/kg' + (kg ? ' (' + n(20 * kg, -1) + ' mL)' : '') + ' rapidly, repeat until BP recovers',
         'Poor response to boluses: start an epinephrine infusion; involve ICU early',
         'Refractory: vasopressin 2 units; glucagon 1 mg if on a beta blocker',
         'Systolic under 50 or arrest: start CPR',
         'Steroids and antihistamines are no longer first-line acute treatment; send tryptase'
-      ], sourceIds: ['rcuk-anaphylaxis', 'aa-qrh-anaphylaxis'] });
+      ], sourceIds: ['rcuk-anaphylaxis', 'aa-qrh-anaphylaxis'].concat(ped ? ['label-epinephrine'] : []) });
     cards.push({ id: 'bronchospasm', name: 'Bronchospasm', relevant: !!ctx.reactiveAirway,
       recognize: 'Expiratory wheeze, prolonged expiration, rising airway pressure, upsloping EtCO2 trace, falling SpO2; a silent chest can mean severe spasm',
       steps: [
@@ -355,20 +358,28 @@
       recognize: 'HR usually under 50 with hypotension, altered mental status, ischemia or heart failure',
       steps: [
         'Look for the cause first: hypoxia; vagal stimulus (insufflation, traction, eye pressure, carotid manipulation) so ask the surgeon to stop; high spinal; drugs (succinylcholine, neostigmine, dexmedetomidine, opioids, beta blockers)',
-        'Atropine 1 mg IV, repeat every 3 to 5 min, max 3 mg',
-        'Atropine not working: transcutaneous pacing, or epinephrine infusion 2 to 10 mcg/min, or dopamine 5 to 20 mcg/kg/min' + (kg ? ' (' + fmt(5 * kg) + ' to ' + fmt(20 * kg) + ' mcg/min)' : ''),
+        ped
+          ? 'Bradycardia in a child is usually hypoxia until proven otherwise: oxygenate and ventilate first. If HR stays under 60 with poor perfusion despite oxygenation and ventilation, start CPR. Then epinephrine 0.01 mg/kg' + (kg ? ' = ' + fmt(0.01 * kg) + ' mg' : '') + ', and atropine 0.02 mg/kg' + (kg ? ' = ' + fmt(0.02 * kg) + ' mg' : '') + ' for increased vagal tone or AV block (PALS)'
+          : 'Atropine 1 mg IV, repeat every 3 to 5 min, max 3 mg',
+        (ped
+          ? 'Still bradycardic: repeat epinephrine every 3 to 5 min, consider an epinephrine or dopamine infusion per your pediatric guidance, and consider pacing. Atropine may be repeated once'
+          : 'Atropine not working: transcutaneous pacing, or epinephrine infusion 2 to 10 mcg/min, or dopamine 5 to 20 mcg/kg/min') + (kg ? ' (' + fmt(5 * kg) + ' to ' + fmt(20 * kg) + ' mcg/min)' : ''),
         'Consider transvenous pacing and expert help; check potassium',
         'Milder anesthesia-related bradycardia: glycopyrrolate or a smaller atropine dose is common practice (see the drug drawer)'
-      ], sourceIds: ['aha-2025-brady', 'core-texts'] });
+      ], sourceIds: ped ? ['pals-2020', 'core-texts'] : ['aha-2025-brady', 'core-texts'] });
     cards.push({ id: 'tachycardia', name: 'Tachycardia', relevant: !!ctx.tachyRisk,
       recognize: 'HR usually 150 or more for a tachyarrhythmia; check whether it is causing hypotension, ischemia, heart failure or shock',
       steps: [
         'Sinus tachycardia: treat the cause (light anesthesia, pain, hypovolemia, bleeding, hypercarbia, hypoxia, anaphylaxis, MH); do not just slow the rate',
         'Unstable: synchronized cardioversion, sedate when feasible; use the device energy setting (maximum if unknown)',
-        'Regular narrow complex: adenosine 6 mg rapid IV push with flush, then 12 mg if needed',
-        'Stable wide complex: amiodarone 150 mg over 10 min, then 1 mg/min for 6 h; or procainamide 20 to 50 mg/min up to 17 mg/kg' + (procMax ? ' (' + fmt(procMax) + ' mg)' : '') + ', avoided with long QT or heart failure',
+        ped
+          ? 'Regular narrow complex (SVT): adenosine 0.1 mg/kg' + (kg ? ' = ' + fmt(Math.min(0.1 * kg, 6)) + ' mg' : '') + ' rapid push, max 6 mg; second dose 0.2 mg/kg' + (kg ? ' = ' + fmt(Math.min(0.2 * kg, 12)) + ' mg' : '') + ', max 12 mg. Unstable: synchronized cardioversion 0.5 to 1 J/kg' + (kg ? ' = ' + fmt(0.5 * kg) + ' to ' + fmt(kg) + ' J' : '') + ', then 2 J/kg' + (kg ? ' = ' + fmt(2 * kg) + ' J' : '') + ' (PALS)'
+          : 'Regular narrow complex: adenosine 6 mg rapid IV push with flush, then 12 mg if needed',
+        (ped
+          ? 'Stable wide complex: amiodarone 5 mg/kg' + (kg ? ' = ' + fmt(5 * kg) + ' mg' : '') + ' over 20 to 60 min, or procainamide 15 mg/kg' + (kg ? ' = ' + fmt(15 * kg) + ' mg' : '') + ' over 30 to 60 min; do not give both; expert consultation (PALS)'
+          : 'Stable wide complex: amiodarone 150 mg over 10 min, then 1 mg/min for 6 h; or procainamide 20 to 50 mg/min up to 17 mg/kg' + (procMax ? ' (' + fmt(procMax) + ' mg)' : '') + ', avoided with long QT or heart failure'),
         'Rate control for AF or flutter once stable: esmolol or metoprolol (see the drug drawer)'
-      ], sourceIds: ['aha-2025-tachy', 'core-texts'] });
+      ], sourceIds: ped ? ['pals-2020', 'core-texts'] : ['aha-2025-tachy', 'core-texts'] });
     return cards;
   }
 
@@ -540,7 +551,7 @@
       pedNotes.push({ text: 'Weight-for-age formulas (IBW, LBW, adjusted) are adult formulas: dose on actual weight and check against a pediatric reference', sourceIds: ['tool-cutoff'] });
       if (age < 1) pedNotes.push({ text: 'Infant: higher oxygen use and smaller FRC mean very fast desaturation; keep the airway and temperature plan ready before induction', sourceIds: ['core-texts'] });
     }
-    const crises = crisisCards({ TBW: m.weightKg, IBW: weights.ibw }, { mh: hasTag('mh'), regional: tech.chosen.id === 'regional', allergyRisk: conds.has('latex') || conds.has('alpha_gal') || hasTag('allergy'), reactiveAirway: hasTag('stiffLungs') || conds.has('asthma') || conds.has('copd'), laryngospasmRisk: tech.chosen.id === 'lma' || conds.has('uri') || conds.has('smoker') || conds.has('asthma') || (surgery?.tags || []).includes('sharedAirway'), embolismRisk: !!surgery?.laparoscopic || ['cement', 'cementPossible', 'beachChair', 'neuro', 'spine', 'obstetric'].some(x => (surgery?.tags || []).includes(x)) || hasTag('vte'), bradyRisk: !!surgery?.laparoscopic || ['eye', 'vascular'].some(x => (surgery?.tags || []).includes(x)) || meds.has('beta_blocker') || conds.has('pacemaker'), tachyRisk: conds.has('afib') || conds.has('hyperthyroid') });
+    const crises = crisisCards({ TBW: m.weightKg, IBW: ped ? m.weightKg : weights.ibw }, { ped, age, mh: hasTag('mh'), regional: tech.chosen.id === 'regional', allergyRisk: conds.has('latex') || conds.has('alpha_gal') || hasTag('allergy'), reactiveAirway: hasTag('stiffLungs') || conds.has('asthma') || conds.has('copd'), laryngospasmRisk: tech.chosen.id === 'lma' || conds.has('uri') || conds.has('smoker') || conds.has('asthma') || (surgery?.tags || []).includes('sharedAirway'), embolismRisk: !!surgery?.laparoscopic || ['cement', 'cementPossible', 'beachChair', 'neuro', 'spine', 'obstetric'].some(x => (surgery?.tags || []).includes(x)) || hasTag('vte'), bradyRisk: !!surgery?.laparoscopic || ['eye', 'vascular'].some(x => (surgery?.tags || []).includes(x)) || meds.has('beta_blocker') || conds.has('pacemaker'), tachyRisk: conds.has('afib') || conds.has('hyperthyroid') });
     const medGuidance = data.medClasses.filter(mc => meds.has(mc.id)).map(mc => ({ label: mc.label, guidance: mc.guidance, sourceIds: mc.sourceIds }));
 
     const topIssues = [];

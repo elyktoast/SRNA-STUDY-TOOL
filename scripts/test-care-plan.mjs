@@ -370,3 +370,30 @@ t('Peds doses: adult weight scalars are not used in children', () => {
   assert.ok(a.drugs.some(d => /lean weight/.test(d.dose.basis || '')));
 });
 console.log('Care plan pediatric weight test passed');
+
+t('Peds doses: second batch follows the labels and their floors', () => {
+  const p = pedPlan(4, 16), teen = pedPlan(12, 40);
+  assert.match(dose(p, 'etomidate'), /no labeled pediatric dose/);          // not recommended under 10
+  assert.equal(dose(teen, 'etomidate'), '8 to 24 mg; typical 12 mg');       // 0.2 to 0.6 mg/kg over 10
+  assert.equal(dose(p, 'naloxone'), '0.16 mg');                             // 0.01 mg/kg
+  assert.equal(dose(p, 'flumazenil'), '0.16 mg');                           // 0.01 mg/kg, cap 0.2
+  assert.equal(dose(pedPlan(0.5, 7), 'flumazenil'), 'no labeled pediatric dose for this age');
+  assert.equal(dose(p, 'neostigmine'), '0.48 to 1.12 mg');                  // 0.03 to 0.07 mg/kg
+  assert.equal(dose(p, 'epinephrine', 'Rescue'), '0.16 mg');                // 0.01 mg/kg IM, cap 0.3
+  assert.equal(dose(teen, 'epinephrine', 'Rescue'), '0.3 to 0.5 mg');       // 30 kg or more: adult
+  assert.match(dose(p, 'epinephrine', 'Hypotension'), /no labeled pediatric dose/);
+});
+t('Crisis cards switch to pediatric doses', () => {
+  const p = pedPlan(4, 16), c = id => p.crises.find(x => x.id === id);
+  assert.ok(c('anaphylaxis').steps.some(s => /1 mcg\/kg IV = 16 mcg/.test(s)));
+  assert.ok(c('bradycardia').steps.some(s => /hypoxia until proven otherwise/.test(s) && /0\.02 mg\/kg = 0\.32 mg/.test(s)));
+  assert.ok(c('tachycardia').steps.some(s => /adenosine 0\.1 mg\/kg = 1\.6 mg/.test(s) && /0\.5 to 1 J\/kg = 8 to 16 J/.test(s)));
+  assert.ok(c('tachycardia').steps.some(s => /amiodarone 5 mg\/kg = 80 mg/.test(s)));
+  assert.ok(c('mh').steps.some(s => /insulin 0\.1 units\/kg = 1\.6 units/.test(s)));
+  assert.ok(c('last').steps.some(s => /1\.5 mL\/kg over 2 to 3 min = 24 mL/.test(s) && /actual weight/.test(s)));
+  assert.ok(c('bradycardia').sourceIds.includes('pals-2020'));
+  const a = E.buildPlan({ ...base, conditions: [], meds: [] }, data);
+  assert.ok(a.crises.find(x => x.id === 'bradycardia').steps.some(s => /Atropine 1 mg IV/.test(s)));
+  assert.ok(a.crises.find(x => x.id === 'anaphylaxis').steps.some(s => /50 mcg IV/.test(s)));
+});
+console.log('Care plan pediatric rescue and crisis tests passed');

@@ -199,6 +199,35 @@
    "sourceIds": [
     "label-etomidate",
     "ingrande-2010"
+   ],
+   "pedUses": [
+    {
+     "use": "induction",
+     "ageMin": 10,
+     "label": "Induction, over 10 years",
+     "perKg": [
+      0.2,
+      0.6
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "label-etomidate",
+     "typicalPerKg": 0.3,
+     "note": "Usual dose 0.3 mg/kg over 30 to 60 s.",
+     "src": [
+      "label-etomidate"
+     ]
+    },
+    {
+     "use": "induction",
+     "ageMax": 10,
+     "label": "Induction under 10 years",
+     "pedBlocked": true,
+     "note": "The label says there are inadequate data to make dosage recommendations below 10 years, and that use there is not recommended.",
+     "src": [
+      "label-etomidate"
+     ]
+    }
    ]
   },
   {
@@ -262,6 +291,23 @@
    ],
    "sourceIds": [
     "label-ketamine"
+   ],
+   "pedUses": [
+    {
+     "use": "induction",
+     "label": "Induction, child (label does not establish safety under 16)",
+     "perKg": [
+      1,
+      4.5
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "label-ketamine",
+     "note": "The label gives 1 to 4.5 mg/kg IV over 60 s without separating by age, but says safety and effectiveness below 16 years are not established. IM is 6.5 to 13 mg/kg. It also warns of neuronal loss in the developing brain, with a window that may extend to about 3 years.",
+     "src": [
+      "label-ketamine"
+     ]
+    }
    ]
   },
   {
@@ -1144,6 +1190,24 @@
    ],
    "sourceIds": [
     "label-neostigmine"
+   ],
+   "pedUses": [
+    {
+     "use": "reversal",
+     "label": "Reversal, child (adult guidelines apply)",
+     "perKg": [
+      0.03,
+      0.07
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "label-neostigmine",
+     "maxTotal": 5,
+     "note": "Approved in pediatric patients of all ages at the same 0.03 to 0.07 mg/kg range as adults, up to 5 mg. Give the anticholinergic first and watch its effect: infants and neonates are sensitive to heart rate changes, and small children are at greater risk from incomplete reversal.",
+     "src": [
+      "label-neostigmine"
+     ]
+    }
    ]
   },
   {
@@ -2136,6 +2200,43 @@
    ],
    "sourceIds": [
     "label-epinephrine"
+   ],
+   "pedUses": [
+    {
+     "use": "anaphylaxis",
+     "maxWeightKg": 30,
+     "label": "Anaphylaxis, child under 30 kg (IM)",
+     "perKg": [
+      0.01,
+      0.01
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "label-epinephrine",
+     "singleMax": 0.3,
+     "note": "IM or subcutaneous only, into the anterolateral thigh, repeat every 5 to 10 min as needed. Maximum 0.3 mg per injection.",
+     "src": [
+      "label-epinephrine"
+     ]
+    },
+    {
+     "use": "anaphylaxis",
+     "minWeightKg": 30,
+     "useAdult": true,
+     "label": "Anaphylaxis, child 30 kg or more",
+     "src": [
+      "label-epinephrine"
+     ]
+    },
+    {
+     "use": "infusion",
+     "label": "Infusion in children",
+     "pedBlocked": true,
+     "note": "The label's 0.05 to 2 mcg/kg/min infusion is for adults; safety and effectiveness in children with septic shock are not established. Use your facility's pediatric infusion guidance.",
+     "src": [
+      "label-epinephrine"
+     ]
+    }
    ]
   },
   {
@@ -2671,6 +2772,23 @@
    "flags": [],
    "sourceIds": [
     "label-naloxone"
+   ],
+   "pedUses": [
+    {
+     "use": "postop",
+     "label": "Opioid depression, child",
+     "perKg": [
+      0.01,
+      0.01
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "label-naloxone",
+     "note": "Label initial dose for known or suspected overdose in children is 0.01 mg/kg; a further 0.1 mg/kg may follow if there is no response. The same 0.01 mg/kg initial dose applies to neonates. Watch for at least 24 hours: relapse can occur as naloxone wears off.",
+     "src": [
+      "label-naloxone"
+     ]
+    }
    ]
   },
   {
@@ -2724,6 +2842,36 @@
    ],
    "sourceIds": [
     "label-flumazenil"
+   ],
+   "pedUses": [
+    {
+     "use": "sedation",
+     "ageMin": 1,
+     "ageMax": 18,
+     "label": "Sedation reversal, 1 to 17 years",
+     "perKg": [
+      0.01,
+      0.01
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "label-flumazenil",
+     "singleMax": 0.2,
+     "note": "0.01 mg/kg (up to 0.2 mg) over 15 s; repeat at 60-second intervals up to 4 more times. Maximum total 0.05 mg/kg or 1 mg, whichever is lower.",
+     "src": [
+      "label-flumazenil"
+     ]
+    },
+    {
+     "use": "sedation",
+     "ageMax": 1,
+     "label": "Under 1 year",
+     "pedBlocked": true,
+     "note": "Safety and efficacy below 1 year are not established.",
+     "src": [
+      "label-flumazenil"
+     ]
+    }
    ]
   },
   {
