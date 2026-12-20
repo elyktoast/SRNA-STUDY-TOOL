@@ -283,8 +283,10 @@
    "page": 91
   },
   "prior_gastric_surgery": {
-   "patho": "Altered anatomy, sometimes poor emptying or a pouch",
-   "so": "Ask about reflux; plan for aspiration risk if symptomatic"
+   "patho": "Altered anatomy, and sometimes a pouch or impaired emptying that holds contents despite a normal fast. The strongest statement in the texts is about one operation in particular: everyone who has had an esophagectomy carries a lifelong very high risk of aspiration",
+   "so": "Ask which operation it was, because esophagectomy is the one with a stated lifelong high risk rather than a situational one, and ask about current reflux or regurgitation. Treat anyone symptomatic, and anyone post-esophagectomy, as a full stomach",
+   "src": "book-stoelting",
+   "page": 371
   },
   "mh_personal": {
    "patho": "Abnormal ryanodine receptor releases calcium uncontrollably with triggers",

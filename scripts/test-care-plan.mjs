@@ -458,10 +458,13 @@ t('Physiology: verified entries carry a book and page; the rest stay pending', (
   const cad = p.physiology.find(x => x.id === 'cad');
   assert.equal(cad.src, 'book-miller');
   assert.ok(cad.page > 0);
-  // The pending path must still render for whichever entries are not yet page-cited.
-  // Don't pin this to one condition: each gets cited over time.
+  // Every physiology entry is now page-cited. Keep it that way: a new entry must arrive with a
+  // source and page, or be added knowing this test will say so.
   const uncited = Object.entries(data.physiology.entries).filter(([, v]) => !v.src);
-  for (const [k, v] of uncited) assert.ok(!v.page, k + ' should have no page without a source');
+  assert.equal(uncited.length, 0, 'physiology entries without a source: ' + uncited.map(([k]) => k).join(', '));
+  for (const [k, v] of Object.entries(data.physiology.entries)) {
+    assert.ok(Number.isInteger(v.page) && v.page > 0, k + ' needs a page number');
+  }
   const ids = new Set(data.sources.map(s => s.id));
   for (const [k, v] of Object.entries(data.physiology.entries)) {
     if (!v.src) continue;
