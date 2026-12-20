@@ -529,3 +529,25 @@ t('New sections: antibiotics, positioning, temperature, blood and handoff', () =
     assert.ok(x.sourceIds.every(id => ids.has(id)), x.text.slice(0, 40));
 });
 console.log('Care plan perioperative sections test passed');
+
+t('Interaction check pairs home meds and conditions with drugs in the plan', () => {
+  const p = E.buildPlan({ age: 65, sex: 'male', height: 175, weight: 85, conditions: ['myasthenia', 'gerd'], meds: ['maoi', 'beta_blocker', 'acei_arb'], surgeryId: 'ex_lap' }, data);
+  assert.ok(p.interactions.some(x => x.level === 'avoid' && /ephedrine/.test(x.text)));
+  assert.ok(p.interactions.some(x => /Already beta blocked/.test(x.text)));
+  assert.ok(p.interactions.some(x => /Myasthenia gravis: markedly sensitive/.test(x.text)));
+  assert.equal(p.interactions[0].level, 'avoid'); // avoid sorts first
+  assert.equal(E.buildPlan({ age: 40, sex: 'male', height: 175, weight: 80, conditions: [], meds: [], surgeryId: 'ex_lap' }, data).interactions.length, 0);
+  const ids = new Set(data.sources.map(s => s.id));
+  for (const x of p.interactions) assert.ok(x.sourceIds.every(id => ids.has(id)), x.text.slice(0, 40));
+});
+console.log('Care plan interaction check test passed');
+
+t('Extras: dilutions, DVT and glucose lines are present and sourced', () => {
+  const e = E.buildPlan({ ...base, conditions: [], meds: [] }, data).extras;
+  assert.ok(e.dilutions.some(x => /100 mcg\/mL/.test(x.text)));
+  assert.ok(e.routine.some(x => /DVT prophylaxis/.test(x.text)));
+  assert.ok(e.routine.some(x => /80 to 180 mg\/dL/.test(x.text)));
+  const ids = new Set(data.sources.map(s => s.id));
+  for (const x of [...e.dilutions, ...e.routine]) assert.ok(x.sourceIds.every(id => ids.has(id)), x.text.slice(0, 40));
+});
+console.log('Care plan extras test passed');

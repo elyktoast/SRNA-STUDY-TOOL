@@ -475,11 +475,60 @@
       { text: 'Type and screen for most cases; crossmatch when the expected loss is large or the patient is already anemic', sourceIds: ['core-texts'] },
       { text: 'Large loss: call for the massive transfusion protocol rather than ordering unit by unit, give tranexamic acid where the surgery and patient allow, warm everything, and watch ionized calcium and potassium', sourceIds: ['core-texts'] }
     ];
+    const dilutions = [
+      { text: 'Phenylephrine: label dose 40 to 100 mcg; commonly diluted to 100 mcg/mL', sourceIds: ['nagelhout-vasoactive'] },
+      { text: 'Ephedrine: diluted to 5 or 10 mg/mL', sourceIds: ['nagelhout-vasoactive'] },
+      { text: 'Epinephrine: 10 to 100 mcg bolus doses; the cardiac-arrest ampoule is 1 mg in 10 mL (100 mcg/mL), so dilute again for a pressor bolus', sourceIds: ['nagelhout-vasoactive'] },
+      { text: 'Calcium chloride: 500 to 1000 mg of the 10% solution, pushed through a large vein or a central line', sourceIds: ['nagelhout-vasoactive'] },
+      { text: 'Check every concentration against your own facility standard before you draw it up: these differ between hospitals', sourceIds: ['tool-cutoff'] }
+    ];
+    const routine = [
+      { text: 'DVT prophylaxis: confirm what the surgeon has ordered, when the last anticoagulant dose was given, and whether it changes your regional plan', sourceIds: ['asra-anticoag'] },
+      { text: 'Glucose: the usual perioperative target is 80 to 180 mg/dL; check on arrival and periodically in anyone on insulin or with poorly controlled diabetes', sourceIds: ['ada-hospital'] }
+    ];
     const handoff = [
       { text: 'Hand over in a set order: who the patient is and what was done, airway and how it went, drugs given with times (opioids, antiemetics, relaxant and reversal, antibiotics and the next dose due), fluids in and out with blood loss, haemodynamics and any events, pain and PONV plan, lines and drains, and what you want watched', sourceIds: ['aana-standards'] },
       { text: 'Stay with the patient until another anesthesia professional or the recovery nurse has accepted care, and say so out loud', sourceIds: ['aana-standards'] }
     ];
-    return { temp, transfusion, handoff };
+    return { temp, transfusion, dilutions, routine, handoff };
+  }
+
+
+  // Cross-check: home medication or condition against a drug that is actually in this plan.
+  const INTERACTIONS = [
+    { med: 'maoi', drug: 'ephedrine', level: 'avoid', text: 'MAOI with an indirect vasopressor: ephedrine releases stored catecholamines and can cause a hypertensive crisis. Use small doses of a direct agent such as phenylephrine instead.', src: ['psychotropics-2021'] },
+    { med: 'maoi', drug: 'hydromorphone', level: 'caution', text: 'MAOI with an opioid: never give meperidine, and treat other serotonergic opioids with caution. Titrate slowly and watch for serotonin toxicity.', src: ['psychotropics-2021'] },
+    { med: 'maoi', drug: 'ondansetron', level: 'caution', text: 'MAOI with a serotonergic antiemetic: ondansetron adds serotonergic load. Watch for serotonin toxicity, and avoid methylene blue entirely.', src: ['psychotropics-2021'] },
+    { med: 'ssri', drug: 'ondansetron', level: 'caution', text: 'SSRI or SNRI with ondansetron: both are serotonergic. The bigger risks are methylene blue, meperidine, tramadol and linezolid.', src: ['psychotropics-2021'] },
+    { med: 'ssri', drug: 'ketorolac', level: 'caution', text: 'SSRI or SNRI with an NSAID: both impair platelet function, so bleeding risk rises.', src: ['psychotropics-2021'] },
+    { med: 'beta_blocker', drug: 'esmolol', level: 'caution', text: 'Already beta blocked: expect an additive effect and more bradycardia from a further beta blocker. If hypotension turns refractory, glucagon is the classic rescue.', src: ['aha-acc-periop'] },
+    { med: 'beta_blocker', drug: 'labetalol', level: 'caution', text: 'Already beta blocked: additive bradycardia and hypotension.', src: ['aha-acc-periop'] },
+    { med: 'beta_blocker', drug: 'dexmedetomidine', level: 'caution', text: 'Beta blocker with dexmedetomidine: both slow the heart. Watch the rate closely during the load.', src: ['label-dexmedetomidine'] },
+    { med: 'clonidine', drug: 'dexmedetomidine', level: 'caution', text: 'Clonidine with dexmedetomidine: both are alpha-2 agonists, so sedation, bradycardia and hypotension add up.', src: ['psychotropics-2021'] },
+    { med: 'acei_arb', drug: 'phenylephrine', level: 'caution', text: 'ACE inhibitor or ARB on board: hypotension after induction can resist the usual pressors. Vasopressin is the usual next step.', src: ['aha-acc-periop'] },
+    { med: 'chronic_opioid', drug: 'fentanyl', level: 'caution', text: 'Opioid tolerant: expect higher requirements than the card shows, and lean on the multimodal and regional plan rather than opioid alone.', src: ['asra-buprenorphine'] },
+    { med: 'buprenorphine', drug: 'fentanyl', level: 'caution', text: 'On buprenorphine: full agonists still work but may need higher doses. Do not stop the buprenorphine; add multimodal and regional analgesia.', src: ['asra-buprenorphine'] },
+    { med: 'glp1', drug: 'succinylcholine', level: 'caution', text: 'GLP-1 agonist with a rapid sequence plan: retained gastric contents are the reason for the RSI. Consider gastric ultrasound first if the case can wait.', src: ['glp1-multisociety'] },
+    { cond: 'myasthenia', drug: 'rocuronium', level: 'caution', text: 'Myasthenia gravis: markedly sensitive to nondepolarizing relaxants. Reduce the dose, monitor quantitatively, and plan sugammadex for reversal.', src: ['core-texts'] },
+    { cond: 'myasthenia', drug: 'succinylcholine', level: 'caution', text: 'Myasthenia gravis: relatively resistant to succinylcholine, so the usual dose may not work as expected.', src: ['core-texts'] },
+    { cond: 'pseudocholinesterase', drug: 'succinylcholine', level: 'avoid', text: 'Pseudocholinesterase deficiency: paralysis will be prolonged. Use rocuronium with sugammadex instead.', src: ['core-texts'] },
+    { cond: 'parkinsons', drug: 'metoclopramide', level: 'avoid', text: "Parkinson's disease: dopamine antagonists can worsen symptoms.", src: ['core-texts'] },
+    { cond: 'parkinsons', drug: 'haloperidol', level: 'avoid', text: "Parkinson's disease: avoid butyrophenones and other dopamine antagonists.", src: ['ponv-5'] },
+    { cond: 'glaucoma', drug: 'scopolamine', level: 'avoid', text: 'Angle closure glaucoma: anticholinergic pupil dilation can close the angle.', src: ['core-texts'] }
+  ];
+  function interactionCheck(meds, conds, drugs) {
+    const inPlan = new Set(drugs.map(d => d.drugId));
+    const seen = new Set(), out = [];
+    for (const r of INTERACTIONS) {
+      if (!inPlan.has(r.drug)) continue;
+      if (r.med && !meds.has(r.med)) continue;
+      if (r.cond && !conds.has(r.cond)) continue;
+      const key = (r.med || r.cond) + '|' + r.drug;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push({ level: r.level, text: r.text, sourceIds: r.src });
+    }
+    return out.sort((a, b) => (a.level === 'avoid' ? 0 : 1) - (b.level === 'avoid' ? 0 : 1));
   }
 
   function buildPlan(input, data, now = new Date()) {
@@ -664,6 +713,7 @@
     }
     const ventilation = usesGeneral ? ventPlan({ ibw: weights.ibw, bmi: b, surgery, conds, hasTag, vent, age, ped }) : null;
     const antibiotics = antibioticPlan(m.weightKg, conds, surgery, surgery && surgery.durationMin);
+    const interactions = interactionCheck(meds, conds, drugs);
     const positioning = positionPlan(surgery, b);
     const extras = periopExtras({ ped, abl: r0(abl) });
     const crises = crisisCards({ TBW: m.weightKg, IBW: ped ? m.weightKg : weights.ibw }, { ped, age, mh: hasTag('mh'), regional: tech.chosen.id === 'regional', allergyRisk: conds.has('latex') || conds.has('alpha_gal') || hasTag('allergy'), reactiveAirway: hasTag('stiffLungs') || conds.has('asthma') || conds.has('copd'), laryngospasmRisk: tech.chosen.id === 'lma' || conds.has('uri') || conds.has('smoker') || conds.has('asthma') || (surgery?.tags || []).includes('sharedAirway'), embolismRisk: !!surgery?.laparoscopic || ['cement', 'cementPossible', 'beachChair', 'neuro', 'spine', 'obstetric'].some(x => (surgery?.tags || []).includes(x)) || hasTag('vte'), bradyRisk: !!surgery?.laparoscopic || ['eye', 'vascular'].some(x => (surgery?.tags || []).includes(x)) || meds.has('beta_blocker') || conds.has('pacemaker'), tachyRisk: conds.has('afib') || conds.has('hyperthyroid') });
@@ -688,7 +738,7 @@
         vent, maint: r0(maint), npoHours: r1(npoHours), deficit: maint && npoHours != null ? r0(maint * npoHours) : null,
         ebv: r0(ebv), abl: r0(abl), hgbTarget, apfel: apfelScore, apfelRisk: C.apfelRisk(apfelScore), stopBang: sb, rcri: rcriScore
       },
-      npo, monitors, ventilation, antibiotics, positioning, extras, airwayPlan, emergence, pacu, complications, crises, physiology, physiologySources: data.physiology?.sourceIds || ['core-texts'], medGuidance, drugs, equipment,
+      npo, monitors, ventilation, antibiotics, positioning, extras, interactions, airwayPlan, emergence, pacu, complications, crises, physiology, physiologySources: data.physiology?.sourceIds || ['core-texts'], medGuidance, drugs, equipment,
       usesGeneral, paralysis,
       ped, ageLabel, pedVitals, pedNotes, pedTube, pedBlocks, pedWeight, ebvKg
     };
