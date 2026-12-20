@@ -569,3 +569,16 @@ t('Surgeries and adult blocks', () => {
   for (const x of sh.blocks.cautions) assert.ok(x.sourceIds.every(id => srcIds.has(id)));
 });
 console.log('Care plan surgeries and blocks test passed');
+
+// Offline service worker
+{
+  const sw = fs.readFileSync(new URL('../care-plan/sw.js', import.meta.url), 'utf8');
+  assert.match(sw, /build\.json/);                       // auto-update poll must not be intercepted
+  assert.match(sw, /url\.origin !== self\.location\.origin/); // cross-origin untouched
+  assert.ok(/fetch\(event\.request\)[\s\S]{0,400}catch\(\(\) => caches\.match/.test(sw.replace(/\s+/g, ' ')) || /network-first/i.test(sw), 'network-first strategy');
+  for (const f of ['care-plan.js', 'care-plan-engine.js', 'drugs.json', 'physiology.json']) assert.ok(sw.includes(f), f + ' precached');
+  const ui = fs.readFileSync(new URL('../care-plan/assets/care-plan.js', import.meta.url), 'utf8');
+  assert.match(ui, /serviceWorker/);
+  assert.match(ui, /registerOffline\(\);/);
+  console.log('Care plan offline test passed');
+}

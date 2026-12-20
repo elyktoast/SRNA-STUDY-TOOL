@@ -256,6 +256,15 @@
     });
   }
 
+  // Offline support: network-first worker so the page still opens without a connection.
+  function registerOffline() {
+    if (!('serviceWorker' in navigator) || location.protocol === 'file:') return;
+    const url = new URL('sw.js', document.baseURI).href;
+    navigator.serviceWorker.register(url, { scope: './' }).catch(() => {});
+    const show = () => { const el = $('offlineNote'); if (el) el.hidden = navigator.onLine; };
+    window.addEventListener('online', show); window.addEventListener('offline', show); show();
+  }
+
   function printAs(cls) {
     if (cls === 'print-full') document.querySelectorAll('#plan details').forEach(d => { d.dataset.wasOpen = d.open ? '1' : ''; d.open = true; });
     document.body.classList.add(cls);
@@ -270,6 +279,7 @@
     buildForm();
     $('cpForm').addEventListener('input', update);
     $('cpForm').addEventListener('change', update);
+    registerOffline();
     $('printOne').addEventListener('click', () => printAs('print-one'));
     $('printFull').addEventListener('click', () => printAs('print-full'));
     migrateOld(); wireCases(); refreshCases(); update(); syncStatus();

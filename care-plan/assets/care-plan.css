@@ -101,3 +101,5 @@ input,select{font:inherit;font-size:16px;padding:7px 9px;border:1px solid var(--
 .cp-drawer{margin-top:10px!important}.cp-drawer>summary{font-weight:700;color:var(--navy)}
 .cp-crisis{border:1px solid #d6dde8;border-radius:8px;padding:8px 12px;margin:8px 0;background:#fff}.cp-crisis>summary{font-weight:700;color:var(--navy);cursor:pointer}.cp-crisis.rel{border-color:#b42318;background:#fff7f6}.cp-crisis ol{margin:6px 0 4px 18px;padding:0}.cp-crisis li{margin:3px 0}
 @media print{.cp-crisis{break-inside:avoid}}
+.cp-offline{background:#fff4e5;border:1px solid #e0a800;border-radius:6px;padding:8px 12px;margin:0 0 10px;font-size:.92rem;color:#7a4b00}
+@media print{.cp-offline{display:none!important}}
