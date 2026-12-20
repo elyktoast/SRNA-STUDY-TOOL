@@ -347,6 +347,161 @@
    "ebl": "minimal",
    "rcriHighRisk": false,
    "tags": []
+  },
+  {
+   "id": "vats",
+   "label": "VATS / thoracoscopy",
+   "position": "Lateral decubitus",
+   "laparoscopic": false,
+   "durationMin": 150,
+   "ebl": "moderate",
+   "rcriHighRisk": true,
+   "tags": [
+    "thoracic",
+    "oneLung",
+    "paralysis"
+   ]
+  },
+  {
+   "id": "thoracotomy",
+   "label": "Open thoracotomy / lobectomy",
+   "position": "Lateral decubitus",
+   "laparoscopic": false,
+   "durationMin": 240,
+   "ebl": "large",
+   "rcriHighRisk": true,
+   "tags": [
+    "thoracic",
+    "oneLung",
+    "paralysis"
+   ]
+  },
+  {
+   "id": "turp",
+   "label": "TURP",
+   "position": "Lithotomy",
+   "laparoscopic": false,
+   "durationMin": 75,
+   "ebl": "moderate",
+   "rcriHighRisk": false,
+   "tags": [
+    "turp"
+   ]
+  },
+  {
+   "id": "nephrectomy",
+   "label": "Nephrectomy",
+   "position": "Lateral, flexed",
+   "laparoscopic": true,
+   "durationMin": 180,
+   "ebl": "moderate",
+   "rcriHighRisk": true,
+   "tags": [
+    "intraabdominal",
+    "paralysis"
+   ]
+  },
+  {
+   "id": "mastectomy",
+   "label": "Mastectomy with or without reconstruction",
+   "position": "Supine, arm abducted",
+   "laparoscopic": false,
+   "durationMin": 150,
+   "ebl": "minimal",
+   "rcriHighRisk": false,
+   "tags": [
+    "superficial"
+   ]
+  },
+  {
+   "id": "hip_orif",
+   "label": "Hip fracture ORIF",
+   "position": "Supine on a fracture table",
+   "laparoscopic": false,
+   "durationMin": 120,
+   "ebl": "moderate",
+   "rcriHighRisk": true,
+   "tags": [
+    "extremity"
+   ]
+  },
+  {
+   "id": "ankle_orif",
+   "label": "Ankle ORIF",
+   "position": "Supine, tourniquet",
+   "laparoscopic": false,
+   "durationMin": 90,
+   "ebl": "minimal",
+   "rcriHighRisk": false,
+   "tags": [
+    "extremity"
+   ]
+  },
+  {
+   "id": "acl",
+   "label": "ACL reconstruction",
+   "position": "Supine, tourniquet",
+   "laparoscopic": false,
+   "durationMin": 120,
+   "ebl": "minimal",
+   "rcriHighRisk": false,
+   "tags": [
+    "extremity"
+   ]
+  },
+  {
+   "id": "ercp",
+   "label": "ERCP",
+   "position": "Prone or semi-prone",
+   "laparoscopic": false,
+   "durationMin": 60,
+   "ebl": "minimal",
+   "rcriHighRisk": false,
+   "tags": [
+    "sharedAirway",
+    "prone",
+    "remote"
+   ]
+  },
+  {
+   "id": "bronchoscopy",
+   "label": "Rigid or flexible bronchoscopy",
+   "position": "Supine",
+   "laparoscopic": false,
+   "durationMin": 45,
+   "ebl": "minimal",
+   "rcriHighRisk": false,
+   "tags": [
+    "sharedAirway",
+    "airwayArea"
+   ]
+  },
+  {
+   "id": "av_fistula",
+   "label": "AV fistula creation",
+   "position": "Supine, arm abducted",
+   "laparoscopic": false,
+   "durationMin": 90,
+   "ebl": "minimal",
+   "rcriHighRisk": true,
+   "tags": [
+    "extremity",
+    "vascular",
+    "superficial"
+   ]
+  },
+  {
+   "id": "whipple",
+   "label": "Whipple / pancreaticoduodenectomy",
+   "position": "Supine",
+   "laparoscopic": false,
+   "durationMin": 360,
+   "ebl": "large",
+   "rcriHighRisk": true,
+   "tags": [
+    "intraabdominal",
+    "paralysis"
+   ]
   }
  ]
 }

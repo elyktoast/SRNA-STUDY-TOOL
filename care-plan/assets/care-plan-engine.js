@@ -420,6 +420,7 @@
     if (conds.has('raised_icp')) adjust.push({ text: 'Raised ICP: keep end-tidal CO2 at the low end of normal and avoid hypercarbia; brief hyperventilation only as a temporary measure', sourceIds: ['core-texts'] });
     if (surgery && (surgery.tags || []).includes('prone')) adjust.push({ text: 'Prone: compliance changes after turning, so recheck tidal volume, pressures and tube position once positioned', sourceIds: ['core-texts'] });
     if (conds.has('pregnant') || conds.has('pregnant_t2')) adjust.push({ text: 'Pregnancy: functional residual capacity is lower and oxygen use higher, so desaturation is fast; the normal end-tidal CO2 is lower too, around 30 mmHg', sourceIds: ['core-texts'] });
+    if (surgery && (surgery.tags || []).includes('oneLung')) adjust.push({ text: 'One-lung ventilation: drop to about 4 to 6 mL/kg predicted body weight on the dependent lung, keep PEEP on it, apply CPAP to the non-dependent lung if oxygenation falls, and accept permissive hypercapnia before raising the volume. Protective settings and driving pressure matter more here than anywhere', sourceIds: ['young-2019-lpv', 'core-texts'] });
     if (ped) adjust.push({ text: 'Child: use the smallest reliable tidal volume per kg with pressure-limited settings, watch for leak around an uncuffed tube, and expect a higher rate for age', sourceIds: ['core-texts'] });
     return { modes, plan, adjust };
   }
@@ -529,6 +530,44 @@
       out.push({ level: r.level, text: r.text, sourceIds: r.src });
     }
     return out.sort((a, b) => (a.level === 'avoid' ? 0 : 1) - (b.level === 'avoid' ? 0 : 1));
+  }
+
+
+  // Adult regional options, suggested by the procedure. Volumes are typical adult ranges; the
+  // max dose cards and the LAST card still govern the total local anesthetic load.
+  const ADULT_BLOCKS = {
+    shoulder_arthroscopy: [['Interscalene brachial plexus', 'Covers the shoulder and proximal humerus. Expect phrenic nerve palsy, so think twice in severe lung disease; hoarseness and Horner syndrome are common and benign.']],
+    hand_wrist: [['Supraclavicular, infraclavicular or axillary brachial plexus', 'Choose by the level of surgery; supraclavicular carries a pneumothorax risk, infraclavicular and axillary do not.']],
+    av_fistula: [['Supraclavicular or infraclavicular brachial plexus', 'Also vasodilates the arm, which may help fistula flow.']],
+    tka: [['Adductor canal', 'Spares quadriceps strength better than a femoral block, so the patient can still mobilize.'], ['IPACK', 'Adds posterior knee coverage without motor block.']],
+    acl: [['Adductor canal', 'Spares quadriceps strength.']],
+    knee_arthroscopy: [['Adductor canal', 'Spares quadriceps strength.']],
+    tha: [['PENG or fascia iliaca', 'Hip analgesia; PENG spares quadriceps better than fascia iliaca.']],
+    hip_hemi: [['PENG or fascia iliaca', 'Useful before positioning for the spinal, which is often the kindest thing you do for a hip fracture.']],
+    hip_orif: [['PENG or fascia iliaca', 'Give it before positioning for the spinal.']],
+    ankle_orif: [['Popliteal sciatic plus saphenous', 'Covers the foot and ankle; add saphenous for the medial ankle.']],
+    ex_lap: [['Epidural, or bilateral TAP or erector spinae', 'Epidural for an open abdomen in an ERAS pathway; plane blocks where an epidural is unsuitable.']],
+    whipple: [['Epidural, or bilateral erector spinae', 'Long open abdominal case: epidural is the ERAS standard where coagulation allows.']],
+    colectomy: [['Epidural, or bilateral TAP', 'TAP covers the abdominal wall only, not visceral pain.']],
+    open_hernia: [['Transversus abdominis plane or ilioinguinal/iliohypogastric', 'Often enough for an open inguinal hernia with sedation.']],
+    cesarean: [['Spinal, plus TAP or quadratus lumborum if no neuraxial morphine', 'Neuraxial morphine remains the mainstay; add a plane block if it was not given.']],
+    mastectomy: [['PECS I and II, or erector spinae', 'Covers the chest wall and axilla.']],
+    thoracotomy: [['Thoracic epidural, paravertebral or erector spinae', 'Paravertebral matches epidural analgesia with fewer hemodynamic effects.']],
+    vats: [['Paravertebral, erector spinae or serratus anterior', 'Enough for most thoracoscopic ports.']],
+    nephrectomy: [['Erector spinae or quadratus lumborum', 'Flank coverage.']],
+    lumbar_fusion: [['Erector spinae', 'Bilateral at the operated level.']]
+  };
+  function adultBlocks(surgeryId, conds, meds, ped) {
+    if (ped || !surgeryId) return null;
+    const rows = ADULT_BLOCKS[surgeryId];
+    if (!rows) return null;
+    const cautions = [];
+    if (meds.has('doac') || meds.has('warfarin') || meds.has('antiplatelet'))
+      cautions.push({ text: 'On an anticoagulant or antiplatelet: check the ASRA interval for this drug before any neuraxial or deep block, and prefer a superficial, compressible site if the timing does not work', sourceIds: ['asra-anticoag'] });
+    if (conds.has('pulm_htn') || conds.has('copd') || conds.has('home_o2'))
+      cautions.push({ text: 'Limited respiratory reserve: an interscalene block causes near-universal phrenic palsy, so pick a lower-volume or more distal approach', sourceIds: ['core-texts'] });
+    cautions.push({ text: 'Count every block toward the total local anesthetic dose, including any infiltration and any lidocaine infusion, and keep the LAST card and lipid emulsion to hand', sourceIds: ['asra-last'] });
+    return { options: rows.map(([name, note]) => ({ name, note })), cautions };
   }
 
   function buildPlan(input, data, now = new Date()) {
@@ -672,6 +711,8 @@
     if ((age != null && age >= 65) || conds.has('severe_valve') || (efNum != null && efNum < 40)) addC('Hypotension after induction', 'Titrate induction dose, fluids as indicated, phenylephrine or ephedrine', ['core-texts']);
     if (apfelScore >= 3) addC('PONV', 'Rescue with an antiemetic from a different class than prophylaxis', ['ponv-5']);
     if (paralysis) addC('Residual neuromuscular blockade', 'Quantitative TOF before extubation; reverse fully', ['asa-nmb']);
+    if (surgery && (surgery.tags || []).includes('oneLung')) addC('Hypoxemia on one-lung ventilation', 'Check tube position with the scope first, then FiO2 1.0, CPAP to the non-dependent lung, PEEP to the dependent lung, and ask the surgeon to allow brief two-lung ventilation if it does not resolve', ['core-texts']);
+    if (surgery && (surgery.tags || []).includes('turp')) addC('TURP syndrome', 'Absorbed irrigation fluid causes dilutional hyponatremia: confusion or restlessness under regional, bradycardia, hypertension then hypotension, visual changes. Stop the surgery, send sodium, treat with fluid restriction and loop diuretic, and hypertonic saline only for severe symptomatic hyponatremia, corrected slowly', ['core-texts']);
     if (tech.chosen.id === 'lma') addC('Laryngospasm', 'Remove stimulus, 100% O2 with CPAP, deepen with propofol; succinylcholine if it persists', ['core-texts']);
 
     const equipment = ['Machine check, suction on, backup oxygen and bag-valve mask'];
@@ -714,6 +755,7 @@
     const ventilation = usesGeneral ? ventPlan({ ibw: weights.ibw, bmi: b, surgery, conds, hasTag, vent, age, ped }) : null;
     const antibiotics = antibioticPlan(m.weightKg, conds, surgery, surgery && surgery.durationMin);
     const interactions = interactionCheck(meds, conds, drugs);
+    const blocks = adultBlocks(surgery && surgery.id, conds, meds, ped);
     const positioning = positionPlan(surgery, b);
     const extras = periopExtras({ ped, abl: r0(abl) });
     const crises = crisisCards({ TBW: m.weightKg, IBW: ped ? m.weightKg : weights.ibw }, { ped, age, mh: hasTag('mh'), regional: tech.chosen.id === 'regional', allergyRisk: conds.has('latex') || conds.has('alpha_gal') || hasTag('allergy'), reactiveAirway: hasTag('stiffLungs') || conds.has('asthma') || conds.has('copd'), laryngospasmRisk: tech.chosen.id === 'lma' || conds.has('uri') || conds.has('smoker') || conds.has('asthma') || (surgery?.tags || []).includes('sharedAirway'), embolismRisk: !!surgery?.laparoscopic || ['cement', 'cementPossible', 'beachChair', 'neuro', 'spine', 'obstetric'].some(x => (surgery?.tags || []).includes(x)) || hasTag('vte'), bradyRisk: !!surgery?.laparoscopic || ['eye', 'vascular'].some(x => (surgery?.tags || []).includes(x)) || meds.has('beta_blocker') || conds.has('pacemaker'), tachyRisk: conds.has('afib') || conds.has('hyperthyroid') });
@@ -738,7 +780,7 @@
         vent, maint: r0(maint), npoHours: r1(npoHours), deficit: maint && npoHours != null ? r0(maint * npoHours) : null,
         ebv: r0(ebv), abl: r0(abl), hgbTarget, apfel: apfelScore, apfelRisk: C.apfelRisk(apfelScore), stopBang: sb, rcri: rcriScore
       },
-      npo, monitors, ventilation, antibiotics, positioning, extras, interactions, airwayPlan, emergence, pacu, complications, crises, physiology, physiologySources: data.physiology?.sourceIds || ['core-texts'], medGuidance, drugs, equipment,
+      npo, monitors, ventilation, antibiotics, positioning, extras, interactions, blocks, airwayPlan, emergence, pacu, complications, crises, physiology, physiologySources: data.physiology?.sourceIds || ['core-texts'], medGuidance, drugs, equipment,
       usesGeneral, paralysis,
       ped, ageLabel, pedVitals, pedNotes, pedTube, pedBlocks, pedWeight, ebvKg
     };

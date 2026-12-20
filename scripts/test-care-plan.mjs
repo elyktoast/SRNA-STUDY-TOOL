@@ -551,3 +551,21 @@ t('Extras: dilutions, DVT and glucose lines are present and sourced', () => {
   for (const x of [...e.dilutions, ...e.routine]) assert.ok(x.sourceIds.every(id => ids.has(id)), x.text.slice(0, 40));
 });
 console.log('Care plan extras test passed');
+
+t('Surgeries and adult blocks', () => {
+  const ids = new Set(data.surgeries.map(s => s.id));
+  for (const id of ['vats', 'thoracotomy', 'turp', 'whipple', 'hip_orif', 'mastectomy', 'ercp']) assert.ok(ids.has(id), id);
+  const v = E.buildPlan({ age: 65, sex: 'male', height: 175, weight: 80, conditions: [], meds: [], surgeryId: 'vats' }, data);
+  assert.ok(v.ventilation.adjust.some(a => /One-lung ventilation/.test(a.text)));
+  assert.ok(v.complications.some(x => /one-lung/i.test(x.what)));
+  assert.ok(E.buildPlan({ age: 70, sex: 'male', height: 175, weight: 80, conditions: [], meds: [], surgeryId: 'turp' }, data)
+    .complications.some(x => /TURP syndrome/.test(x.what)));
+  const sh = E.buildPlan({ age: 65, sex: 'male', height: 175, weight: 80, conditions: ['copd'], meds: ['doac'], surgeryId: 'shoulder_arthroscopy' }, data);
+  assert.ok(sh.blocks.options.some(o => /Interscalene/.test(o.name)));
+  assert.ok(sh.blocks.cautions.some(x => /ASRA interval/.test(x.text)));
+  assert.ok(sh.blocks.cautions.some(x => /phrenic/.test(x.text)));
+  assert.equal(E.buildPlan({ age: 6, weight: 20, sex: 'male', conditions: [], meds: [], surgeryId: 'tka' }, data).blocks, null);
+  const srcIds = new Set(data.sources.map(s => s.id));
+  for (const x of sh.blocks.cautions) assert.ok(x.sourceIds.every(id => srcIds.has(id)));
+});
+console.log('Care plan surgeries and blocks test passed');
