@@ -30,6 +30,36 @@
   }
 
   const val = el => el.type === 'checkbox' ? el.checked : el.value;
+  // PHI guard. The page asks users not to enter identifiers, but a request is not a control and the
+  // free-text fields sync to the cloud. These patterns are deliberately high-precision: a false
+  // positive nags someone who did nothing wrong, which teaches them to click through warnings.
+  const PHI_PATTERNS = [
+    { re: /\b\d{3}-\d{2}-\d{4}\b/, what: 'something formatted like a Social Security number' },
+    { re: /\b\d{6,}\b/, what: 'a long run of digits, which looks like an MRN or account number' },
+    { re: /\b\d{1,2}[\/-]\d{1,2}[\/-]\d{2,4}\b/, what: 'something formatted like a date of birth' },
+    { re: /\b(mrn|dob|ssn|medical record)\b/i, what: 'the words MRN, DOB, SSN or medical record' },
+    { re: /\b(mr|mrs|ms|dr)\.?\s+[a-z]{2,}/i, what: 'a title followed by a name' },
+  ];
+  function phiWarning(text) {
+    const t = String(text || '');
+    for (const p of PHI_PATTERNS) if (p.re.test(t)) return p.what;
+    return null;
+  }
+  // Returns true when it is safe to proceed.
+  function phiCheck(fields) {
+    for (const [name, text] of fields) {
+      const found = phiWarning(text);
+      if (!found) continue;
+      return confirm(
+        'The ' + name + ' contains ' + found + '.\n\n'
+        + 'Saved cases sync to your account, so anything you type here leaves this device. '
+        + 'Never put a patient identifier in a care plan.\n\n'
+        + 'Click Cancel to go back and edit it, or OK if this is not an identifier.'
+      );
+    }
+    return true;
+  }
+
   function collect() {
     const input = { conditions: [], meds: [], airway: {} };
     for (const f of FIELDS) input[f] = val($(f));
@@ -242,6 +272,7 @@
   }
   function wireCases() {
     $('caseSave').addEventListener('click', () => {
+      if (!phiCheck([['case label', $('caseLabel').value], ['procedure description', $('surgeryOther').value]])) return;
       const list = readCases(), id = 'c' + Date.now();
       list.unshift({ id, label: $('caseLabel').value.trim() || 'Untitled case', savedAt: new Date().toISOString(), input: collect() });
       msg(writeCases(list) ? 'Saved.' : 'Could not save: browser storage is off or full.');

@@ -719,3 +719,36 @@ console.log('Care plan surgeries and blocks test passed');
   assert.equal(bogus.length, 0, 'tests reference condition ids that do not exist: ' + bogus.join(', '));
   console.log(`Care plan test-hygiene check passed (${used.size} condition ids referenced, all real)`);
 }
+
+// PHI guard: the patterns must catch identifiers without nagging on clinical shorthand.
+// A false positive teaches people to click through warnings, so precision matters more than recall.
+{
+  const js = fs.readFileSync('care-plan/assets/care-plan.js', 'utf8');
+  const block = js.slice(js.indexOf('const PHI_PATTERNS'), js.indexOf('function phiWarning'));
+  const res = [...block.matchAll(/re:\s*(\/(?:[^/\\]|\\.)+\/[gimsuy]*)/g)].map(m => eval(m[1]));
+  assert.ok(res.length >= 5, 'expected the PHI pattern list, got ' + res.length);
+  const hits = t => res.some(r => r.test(t));
+  for (const t of ['Smith MRN 4471902 chole', 'DOB 04/12/1958 hernia', 'Mr. Henderson sigmoid', 'Mrs Patel TKA', '123-45-6789', 'medical record 8812']) {
+    assert.ok(hits(t), 'PHI guard should flag: ' + t);
+  }
+  for (const t of ['Lap chole template', '68M GERD lap chole', 'CABG redo, EF 30', '4 yo T and A', 'Room 4 case 2', 'ASA 3 OSA sleeve']) {
+    assert.ok(!hits(t), 'PHI guard must not flag clinical shorthand: ' + t);
+  }
+  assert.ok(/phiCheck\(\[\['case label'/.test(js), 'save handler must run the PHI check first');
+  console.log('Care plan PHI guard test passed');
+}
+
+// Source freshness: every source carries reviewEveryMonths, so nothing silently ages past it.
+// A tool that claims current guidance has to notice when its own sources go stale.
+{
+  const sources = JSON.parse(fs.readFileSync('care-plan/data/sources.json')).sources;
+  const now = new Date();
+  const overdue = [];
+  for (const s of sources) {
+    if (s.id === 'tool-cutoff' || !s.lastChecked) continue;
+    const months = (now - new Date(s.lastChecked)) / (1000 * 60 * 60 * 24 * 30.44);
+    if (months > (s.reviewEveryMonths || 12)) overdue.push(`${s.id} (${months.toFixed(0)}mo)`);
+  }
+  assert.equal(overdue.length, 0, 'sources are past their review interval and need re-checking: ' + overdue.join(', '));
+  console.log(`Care plan source-freshness test passed (${sources.length} sources, none overdue)`);
+}
