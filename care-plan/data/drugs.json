@@ -93,6 +93,55 @@
    "sourceIds": [
     "label-propofol",
     "ingrande-2010"
+   ],
+   "pedUses": [
+    {
+     "use": "induction",
+     "ageMin": 3,
+     "ageMax": 17,
+     "label": "Induction, child 3 to 16, ASA I-II",
+     "perKg": [
+      2.5,
+      3.5
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "label-propofol",
+     "note": "Younger children often need the higher end; ASA III-IV need less. Fentanyl with propofol can cause serious bradycardia in children.",
+     "src": [
+      "label-propofol"
+     ]
+    },
+    {
+     "use": "induction",
+     "ageMax": 3,
+     "label": "Induction under 3 years",
+     "note": "The label does not recommend propofol induction under 3 years: safety and effectiveness are not established.",
+     "src": [
+      "label-propofol"
+     ],
+     "pedBlocked": true
+    },
+    {
+     "use": "maintenance",
+     "ageMin": 0.167,
+     "label": "Maintenance infusion, 2 months to 16 years",
+     "rate": "200 to 300 mcg/kg/min right after induction, then usually 125 to 150 mcg/kg/min after the first half hour",
+     "weight": "TBW",
+     "weightSrc": "label-propofol",
+     "src": [
+      "label-propofol"
+     ]
+    },
+    {
+     "use": "mac",
+     "label": "MAC sedation in children",
+     "note": "The label does not recommend propofol for MAC sedation in children: dosing is not established.",
+     "src": [
+      "label-propofol"
+     ],
+     "pedBlocked": true
+    }
    ]
   },
   {
@@ -329,6 +378,99 @@
    "sourceIds": [
     "label-midazolam-dose",
     "ingrande-2010"
+   ],
+   "pedUses": [
+    {
+     "use": "sedation",
+     "ageMin": 0.5,
+     "ageMax": 6,
+     "label": "Sedation, 6 months to 5 years",
+     "perKg": [
+      0.05,
+      0.1
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "label-midazolam-dose",
+     "note": "Total dose up to 0.6 mg/kg may be needed but usually does not exceed 6 mg.",
+     "src": [
+      "label-midazolam-dose"
+     ]
+    },
+    {
+     "use": "sedation",
+     "ageMin": 6,
+     "ageMax": 12,
+     "label": "Sedation, 6 to 12 years",
+     "perKg": [
+      0.025,
+      0.05
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "label-midazolam-dose",
+     "note": "Total dose up to 0.4 mg/kg may be needed but usually does not exceed 10 mg.",
+     "src": [
+      "label-midazolam-dose"
+     ]
+    },
+    {
+     "use": "sedation",
+     "ageMin": 12,
+     "label": "Sedation, 12 to 16 years",
+     "unit": "mg",
+     "note": "Dosed as an adult; total usually does not exceed 10 mg.",
+     "src": [
+      "label-midazolam-dose"
+     ],
+     "useAdult": true
+    },
+    {
+     "use": "sedation",
+     "ageMax": 0.5,
+     "label": "Sedation under 6 months",
+     "note": "Dosing under 6 months is unclear on the label; titrate in small increments with careful monitoring. No loading dose in neonates.",
+     "src": [
+      "label-midazolam-dose"
+     ],
+     "pedBlocked": true
+    },
+    {
+     "use": "induction",
+     "label": "Midazolam induction in children",
+     "pedBlocked": true,
+     "note": "The label's induction doses are adult doses; it gives no pediatric induction dose.",
+     "src": [
+      "label-midazolam"
+     ]
+    },
+    {
+     "use": "induction_older",
+     "label": "Midazolam induction in children",
+     "pedBlocked": true,
+     "note": "The label's induction doses are adult doses; it gives no pediatric induction dose.",
+     "src": [
+      "label-midazolam"
+     ]
+    },
+    {
+     "use": "induction_debilitated",
+     "label": "Midazolam induction in children",
+     "pedBlocked": true,
+     "note": "The label's induction doses are adult doses; it gives no pediatric induction dose.",
+     "src": [
+      "label-midazolam"
+     ]
+    },
+    {
+     "use": "sedation_older",
+     "label": "Sedation (older-patient dose)",
+     "pedBlocked": true,
+     "note": "This is the reduced dose for patients 60 and over; see the pediatric sedation doses by age instead.",
+     "src": [
+      "label-midazolam-dose"
+     ]
+    }
    ]
   },
   {
@@ -399,6 +541,53 @@
    ],
    "sourceIds": [
     "label-fentanyl"
+   ],
+   "pedUses": [
+    {
+     "use": "induction",
+     "ageMin": 2,
+     "ageMax": 12,
+     "label": "Child 2 to 12 years",
+     "perKg": [
+      2,
+      3
+     ],
+     "unit": "mcg",
+     "weight": "TBW",
+     "weightSrc": "label-fentanyl",
+     "note": "The label gives a reduced starting dose as low as 2 to 3 mcg/kg for induction and maintenance in this age group.",
+     "src": [
+      "label-fentanyl"
+     ]
+    },
+    {
+     "use": "induction",
+     "ageMax": 2,
+     "label": "Under 2 years",
+     "note": "Safety and efficacy of fentanyl injection under 2 years are not established.",
+     "src": [
+      "label-fentanyl"
+     ],
+     "pedBlocked": true
+    },
+    {
+     "use": "premed",
+     "label": "Premedication in children",
+     "note": "The adult 50 to 100 mcg fixed premedication dose does not apply to children; use a weight-based dose.",
+     "src": [
+      "label-fentanyl"
+     ],
+     "pedBlocked": true
+    },
+    {
+     "use": "induction",
+     "ageMin": 12,
+     "useAdult": true,
+     "label": "12 and older",
+     "src": [
+      "label-fentanyl"
+     ]
+    }
    ]
   },
   {
@@ -579,6 +768,40 @@
     "label-succinylcholine",
     "label-quelicin",
     "lemmens-2006-sux"
+   ],
+   "pedUses": [
+    {
+     "use": "intubation",
+     "ageMax": 2,
+     "label": "Infant or small child, emergency intubation",
+     "perKg": [
+      2,
+      2
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "label-quelicin",
+     "note": "Boxed warning: in children reserve succinylcholine for emergency intubation or when a vein is not accessible.",
+     "src": [
+      "label-quelicin"
+     ]
+    },
+    {
+     "use": "intubation",
+     "ageMin": 2,
+     "label": "Older child or adolescent, emergency intubation",
+     "perKg": [
+      1,
+      1
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "label-quelicin",
+     "note": "Boxed warning: in children reserve succinylcholine for emergency intubation or when a vein is not accessible.",
+     "src": [
+      "label-quelicin"
+     ]
+    }
    ]
   },
   {
@@ -690,6 +913,32 @@
    ],
    "sourceIds": [
     "label-rocuronium"
+   ],
+   "pedUses": [
+    {
+     "use": "intubation",
+     "label": "Intubation, child",
+     "perKg": [
+      0.45,
+      0.6
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "label-rocuronium",
+     "note": "The label does not recommend rocuronium for rapid sequence intubation in children.",
+     "src": [
+      "label-rocuronium"
+     ]
+    },
+    {
+     "use": "rsi",
+     "label": "Rapid sequence intubation, child",
+     "pedBlocked": true,
+     "note": "The label does not recommend rocuronium for rapid sequence intubation in children.",
+     "src": [
+      "label-rocuronium"
+     ]
+    }
    ]
   },
   {
@@ -786,6 +1035,46 @@
    ],
    "sourceIds": [
     "label-sugammadex"
+   ],
+   "pedUses": [
+    {
+     "use": "t2",
+     "label": "Reversal at reappearance of T2, child",
+     "perKg": [
+      2,
+      2
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "label-sugammadex",
+     "note": "Established from birth and older.",
+     "src": [
+      "label-sugammadex"
+     ]
+    },
+    {
+     "use": "ptc",
+     "label": "Reversal at 1 to 2 post-tetanic counts, child",
+     "perKg": [
+      4,
+      4
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "label-sugammadex",
+     "src": [
+      "label-sugammadex"
+     ]
+    },
+    {
+     "use": "immediate",
+     "label": "Immediate reversal, child",
+     "note": "Immediate reversal has not been studied in children.",
+     "src": [
+      "label-sugammadex"
+     ],
+     "pedBlocked": true
+    }
    ]
   },
   {
@@ -902,6 +1191,24 @@
    "flags": [],
    "sourceIds": [
     "label-glycopyrrolate"
+   ],
+   "pedUses": [
+    {
+     "use": "intraop",
+     "label": "Intraoperative bradycardia, child",
+     "perKg": [
+      4,
+      4
+     ],
+     "unit": "mcg",
+     "weight": "TBW",
+     "weightSrc": "label-glycopyrrolate",
+     "singleMax": 100,
+     "note": "Repeat every 2 to 3 minutes as needed.",
+     "src": [
+      "label-glycopyrrolate"
+     ]
+    }
    ]
   },
   {
@@ -1055,6 +1362,52 @@
    ],
    "sourceIds": [
     "label-ondansetron"
+   ],
+   "pedUses": [
+    {
+     "use": "ponv",
+     "ageMin": 0.0833,
+     "ageMax": 13,
+     "label": "PONV prevention, 1 month to 12 years",
+     "perKg": [
+      0.1,
+      0.1
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "label-ondansetron",
+     "singleMax": 4,
+     "note": "Over 40 kg give the flat 4 mg adult dose. Infuse over at least 30 seconds, preferably 2 to 5 minutes.",
+     "src": [
+      "label-ondansetron"
+     ],
+     "maxWeightKg": 40
+    },
+    {
+     "use": "ponv",
+     "ageMin": 0.0833,
+     "ageMax": 13,
+     "minWeightKg": 40,
+     "label": "PONV prevention, child over 40 kg",
+     "fixed": [
+      4,
+      4
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "src": [
+      "label-ondansetron"
+     ]
+    },
+    {
+     "use": "ponv",
+     "ageMin": 13,
+     "useAdult": true,
+     "label": "PONV prevention, 13 and older",
+     "src": [
+      "label-ondansetron"
+     ]
+    }
    ]
   },
   {
@@ -1223,6 +1576,17 @@
    ],
    "sourceIds": [
     "label-ketorolac"
+   ],
+   "pedUses": [
+    {
+     "use": "single",
+     "label": "Ketorolac in children",
+     "note": "The label says ketorolac is not indicated in pediatric patients and that safety and effectiveness under 17 are not established. A 0.5 mg/kg dose is widely used off-label; follow your facility policy.",
+     "src": [
+      "label-ketorolac"
+     ],
+     "pedBlocked": true
+    }
    ]
   },
   {
@@ -1322,6 +1686,52 @@
    "sourceIds": [
     "label-dexmedetomidine",
     "bloor-1992"
+   ],
+   "pedUses": [
+    {
+     "use": "procedural_load",
+     "ageMin": 0.0833,
+     "ageMax": 2,
+     "label": "Procedural sedation load, 1 month to under 2 years",
+     "perKg": [
+      1.5,
+      1.5
+     ],
+     "unit": "mcg",
+     "weight": "TBW",
+     "weightSrc": "label-dexmedetomidine",
+     "note": "Approved for sedation of non-intubated children for non-invasive procedures. Given over 10 minutes.",
+     "src": [
+      "label-dexmedetomidine"
+     ]
+    },
+    {
+     "use": "procedural_load",
+     "ageMin": 2,
+     "label": "Procedural sedation load, 2 to under 18 years",
+     "perKg": [
+      2,
+      2
+     ],
+     "unit": "mcg",
+     "weight": "TBW",
+     "weightSrc": "label-dexmedetomidine",
+     "note": "Approved for sedation of non-intubated children for non-invasive procedures. Given over 10 minutes.",
+     "src": [
+      "label-dexmedetomidine"
+     ]
+    },
+    {
+     "use": "procedural_maint",
+     "ageMin": 0.0833,
+     "label": "Procedural sedation maintenance, child",
+     "rate": "1.5 mcg/kg/hour, titrated 0.5 to 1.5 mcg/kg/hour",
+     "weight": "TBW",
+     "weightSrc": "label-dexmedetomidine",
+     "src": [
+      "label-dexmedetomidine"
+     ]
+    }
    ]
   },
   {
@@ -1386,6 +1796,63 @@
    ],
    "sourceIds": [
     "label-acetaminophen"
+   ],
+   "pedUses": [
+    {
+     "use": "analgesia",
+     "ageMin": 2,
+     "label": "IV, child 2 to 12 years",
+     "perKg": [
+      15,
+      15
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "label-acetaminophen",
+     "note": "15 mg/kg every 6 h, or 12.5 mg/kg every 4 h. Maximum 75 mg/kg/day.",
+     "src": [
+      "label-acetaminophen"
+     ],
+     "ageMax": 13
+    },
+    {
+     "use": "analgesia",
+     "ageMax": 2,
+     "label": "IV under 2 years",
+     "note": "Not studied under 2 years. The label's pharmacokinetics section mentions simulated reductions of about a third for infants and a half for neonates, which are not labeled dosing.",
+     "src": [
+      "label-acetaminophen"
+     ],
+     "pedBlocked": true
+    },
+    {
+     "use": "analgesia",
+     "ageMin": 13,
+     "minWeightKg": 50,
+     "useAdult": true,
+     "label": "13 and older, 50 kg or more",
+     "src": [
+      "label-acetaminophen"
+     ]
+    },
+    {
+     "use": "analgesia",
+     "ageMin": 13,
+     "maxWeightKg": 50,
+     "label": "13 and older, under 50 kg",
+     "perKg": [
+      15,
+      15
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "label-acetaminophen",
+     "singleMax": 750,
+     "note": "15 mg/kg every 6 h or 12.5 mg/kg every 4 h; maximum single dose 15 mg/kg up to 750 mg, and 75 mg/kg up to 3750 mg in 24 hours.",
+     "src": [
+      "label-acetaminophen"
+     ]
+    }
    ]
   },
   {

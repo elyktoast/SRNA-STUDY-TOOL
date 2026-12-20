@@ -301,8 +301,8 @@ t('Peds: age in months works and infants get the fixed tube note', () => {
 });
 t('Peds: adult fixed doses are withheld, per-kg doses still calculate', () => {
   const p = E.buildPlan({ age: 4, sex: 'male', height: 102, weight: 16, conditions: [], meds: [], surgeryId: 'tonsillectomy_ped' }, data);
-  const mid = p.drugs.find(d => d.drugId === 'midazolam' && d.role === 'Premedication');
-  assert.match(mid.dose.text, /not for children/);
+  const mag = p.drugs.find(d => d.drugId === 'magnesium');
+  assert.match(mag.dose.text, /not for children/); // no pediatric dose written yet
   const prop = p.drugs.find(d => d.drugId === 'propofol' && d.role === 'Induction');
   assert.match(prop.dose.text, /mg$/);
 });
@@ -316,3 +316,57 @@ t('Peds: adults are unaffected and pediatric sources resolve', () => {
   for (const x of p.airwayPlan) if (x.sourceIds) assert.ok(x.sourceIds.every(id => ids.has(id)));
 });
 console.log('Care plan pediatrics tests passed');
+
+// Pediatric drug doses
+const pedPlan = (age, weight, extra = {}) => E.buildPlan({ age, sex: 'male', weight, conditions: [], meds: [], surgeryId: 'ex_lap', ...extra }, data);
+const dose = (p, id, role) => (role ? p.drugs.find(d => d.drugId === id && d.role === role) : p.drugs.find(d => d.drugId === id)).dose.text;
+t('Peds doses: 4-year-old 16 kg matches the labels', () => {
+  const p = pedPlan(4, 16);
+  assert.equal(dose(p, 'propofol', 'Induction'), '40 to 56 mg');       // 2.5 to 3.5 mg/kg
+  assert.equal(dose(p, 'midazolam', 'Premedication'), '0.8 to 1.6 mg'); // 0.05 to 0.1 mg/kg
+  assert.equal(dose(p, 'ondansetron'), '1.6 mg');                       // 0.1 mg/kg
+  assert.equal(dose(p, 'acetaminophen'), '240 mg');                     // 15 mg/kg
+  assert.equal(dose(p, 'fentanyl', 'Opioid'), '32 to 48 mcg');          // 2 to 3 mcg/kg
+  assert.equal(dose(p, 'glycopyrrolate', 'Rescue'), '64 mcg');          // 4 mcg/kg
+});
+t('Peds doses: label age floors are enforced', () => {
+  const inf = pedPlan(0.5, 7);
+  assert.match(dose(inf, 'propofol', 'Induction'), /no labeled pediatric dose/); // not recommended under 3
+  assert.match(dose(inf, 'acetaminophen'), /no labeled pediatric dose/);          // not studied under 2
+  assert.match(dose(inf, 'fentanyl', 'Opioid'), /no labeled pediatric dose/);     // not established under 2
+  assert.equal(dose(inf, 'midazolam', 'Premedication'), '0.35 to 0.7 mg');        // 0.05 to 0.1 mg/kg
+  assert.match(pedPlan(4, 16).drugs.find(d => d.drugId === 'ketorolac').dose.text, /no labeled pediatric dose/);
+});
+t('Peds doses: adult dosing resumes where the label says so', () => {
+  const teen = pedPlan(14, 55);
+  assert.equal(dose(teen, 'ondansetron'), '4 mg');
+  assert.equal(dose(teen, 'acetaminophen'), '1000 mg');
+  assert.equal(dose(teen, 'fentanyl', 'Opioid'), '50 to 100 mcg');
+  assert.equal(dose(pedPlan(14, 40), 'acetaminophen'), '600 mg'); // under 50 kg: 15 mg/kg
+});
+t('Peds doses: succinylcholine and sugammadex follow their labels', () => {
+  assert.equal(dose(pedPlan(1, 10, { conditions: ['gerd'] }), 'succinylcholine'), '20 mg'); // 2 mg/kg small child
+  assert.equal(dose(pedPlan(8, 25, { conditions: ['gerd'] }), 'succinylcholine'), '25 mg'); // 1 mg/kg older child
+  const sg = pedPlan(4, 16).drugs.filter(d => d.drugId === 'sugammadex');
+  assert.equal(sg.find(d => /T2/.test(d.use)).dose.text, '32 mg');  // 2 mg/kg
+  assert.equal(sg.find(d => /post-tetanic/.test(d.use)).dose.text, '64 mg'); // 4 mg/kg
+});
+t('Peds doses: every pedUse cites a known source and adults are unchanged', () => {
+  const ids = new Set(data.sources.map(s => s.id));
+  for (const d of data.drugs) for (const u of d.pedUses || []) {
+    assert.ok((u.src || []).length && u.src.every(id => ids.has(id)), d.id + ' ' + u.use);
+    assert.ok(u.label, d.id + ' ' + u.use + ' label');
+  }
+  const a = E.buildPlan({ ...base, conditions: [], meds: [] }, data);
+  assert.equal(a.drugs.find(d => d.drugId === 'ondansetron').dose.text, '4 mg');
+  assert.ok(!a.drugs.some(d => /pediatric/.test(d.note || '')));
+});
+console.log('Care plan pediatric dosing tests passed');
+
+t('Peds doses: adult weight scalars are not used in children', () => {
+  const p = pedPlan(4, 16);
+  for (const d of p.drugs) if (d.dose.basis) assert.ok(!/lean weight|ideal weight/.test(d.dose.basis), d.drugId + ': ' + d.dose.basis);
+  const a = E.buildPlan({ ...base, conditions: [], meds: [] }, data);
+  assert.ok(a.drugs.some(d => /lean weight/.test(d.dose.basis || '')));
+});
+console.log('Care plan pediatric weight test passed');

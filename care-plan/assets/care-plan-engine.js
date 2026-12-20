@@ -143,21 +143,22 @@
   function fmt(x) { return x >= 100 ? String(Math.round(x)) : x >= 10 ? String(C.round(x, 0)) : x >= 1 ? String(C.round(x, 2)) : String(C.round(x, 3)); }
   function doseFor(use, w, ctx, extra = {}) {
     const unit = use.unit || 'mg';
-    if (use.rate && ctx.ped && use.weight === 'fixed') return { text: 'adult infusion, not for children', basis: 'Look up the weight-based pediatric rate', pending: true, pedPending: true };
+    if (use.rate && ctx.ped && !use.allowAdult && use.weight === 'fixed') return { text: 'adult infusion, not for children', basis: 'Look up the weight-based pediatric rate', pending: true, pedPending: true };
     if (use.rate) return { text: use.rate, basis: use.weight === 'fixed' ? '' : 'mcg/kg/min on ' + (WNAME[use.weight] || 'weight') + (w[use.weight] ? ' (' + fmt(w[use.weight]) + ' kg)' : '') };
     if (use.ratio != null) {
       if (!extra.neoRange) return { text: use.label, basis: '' };
       return { text: fmt(extra.neoRange[0] * use.ratio) + ' to ' + fmt(extra.neoRange[1] * use.ratio) + ' ' + unit, basis: '0.2 mg per 1 mg neostigmine' };
     }
+    if (use.pedBlocked) return { text: 'no labeled pediatric dose for this age', basis: 'Look it up in a pediatric reference', pending: true, pedPending: true };
     if (use.fixed !== undefined) {
-      if (ctx.ped) return { text: 'adult fixed dose, not for children', basis: 'Look up the weight-based pediatric dose', pending: true, pedPending: true };
+      if (ctx.ped && !use.allowAdult) return { text: 'adult fixed dose, not for children', basis: 'Look up the weight-based pediatric dose', pending: true, pedPending: true };
       let f = use.fixed;
       if (use.reducedFixed && ctx.ketorolacReduced) f = use.reducedFixed;
       if (!f) return { text: 'dose pending', basis: '', pending: true };
       return { text: (f[0] === f[1] ? fmt(f[0]) : fmt(f[0]) + ' to ' + fmt(f[1])) + ' ' + unit, basis: 'fixed dose' + (use.reducedFixed && ctx.ketorolacReduced ? ' (reduced: age 65+, renal or under 50 kg)' : '') };
     }
     if (use.perKg) {
-      let key = use.weight, kg = w[key];
+      let key = ctx.ped ? 'TBW' : use.weight, kg = w[key];
       let fallback = '';
       if (!kg && w.TBW) { kg = w.TBW; fallback = ' (lean weight unavailable; actual weight used)'; key = 'TBW'; }
       if (!kg) return { text: use.perKg[0] + (use.perKg[1] !== use.perKg[0] ? ' to ' + use.perKg[1] : '') + ' ' + unit + '/kg', basis: 'enter weight for a dose' };
@@ -180,8 +181,24 @@
     const out = [];
     const add = (role, id, useId, note, extra) => {
       const d = byId[id]; if (!d) return null;
-      const use = d.uses.find(u => u.use === useId) || d.uses[0];
-      const item = { role, drugId: id, name: d.name, use: use.label, weightSrc: use.weightSrc || null, dose: doseFor(use, w, ctx, extra), onset: use.onset || null, duration: use.duration || null, why: use.why || '', note: [use.note, note].filter(Boolean).join(' '), flags: flagsOf(d), sourceIds: use.src || d.sourceIds };
+      let use = d.uses.find(u => u.use === useId) || d.uses[0];
+      let pedNote = null;
+      if (ctx.ped) {
+        const kg = w.TBW;
+        const cands = (d.pedUses || []).filter(u => u.use === useId);
+        const match = cands.find(u => (u.ageMin == null || ctx.age >= u.ageMin) && (u.ageMax == null || ctx.age < u.ageMax)
+          && (u.minWeightKg == null || (kg != null && kg >= u.minWeightKg)) && (u.maxWeightKg == null || (kg != null && kg < u.maxWeightKg)));
+        if (match && match.useAdult) { use = { ...use, allowAdult: true }; pedNote = 'Adult dosing applies at this age or weight.'; }
+        else if (match) {
+          use = { ...use, ...match };
+          if (match.perKg) { delete use.fixed; delete use.rate; if (match.typicalPerKg == null) delete use.typicalPerKg; if (match.maxTotal == null) delete use.maxTotal; if (match.singleMax == null) delete use.singleMax; }
+          if (match.fixed !== undefined) { delete use.perKg; delete use.rate; }
+          if (match.rate) { delete use.fixed; delete use.perKg; }
+          pedNote = 'Pediatric dose.';
+        }
+        else if (cands.length) { use = { ...use, fixed: null, perKg: null, rate: null, pedBlocked: true }; pedNote = 'No pediatric dose on the label for this age.'; }
+      }
+      const item = { role, drugId: id, name: d.name, use: use.label, weightSrc: (ctx.ped && !(d.pedUses || []).some(u => u.use === useId && u.weightSrc)) ? null : (use.weightSrc || null), dose: doseFor(use, w, ctx, extra), onset: use.onset || null, duration: use.duration || null, why: use.why || '', note: [pedNote, use.note, note].filter(Boolean).join(' '), flags: flagsOf(d), sourceIds: use.src || d.sourceIds };
       out.push(item); return item;
     };
     const general = ['ett', 'ett_rsi', 'lma', 'ett_fallback'].includes(tech.chosen.id);
@@ -510,7 +527,7 @@
     if (usesEtt) f.add('fact:anyParalysis');
     if (m.weightKg != null && m.weightKg < 50) f.add('fact:under50kg');
     ctx.age = age; ctx.ped = ped; ctx.apfel = apfelScore; ctx.opioidTolerant = meds.has('chronic_opioid') || meds.has('buprenorphine');
-    const drugs = drugPlan(data, f, ctx, tech, { TBW: m.weightKg, LBW: weights.lbw, IBW: weights.ibw });
+    const drugs = drugPlan(data, f, ctx, tech, ped ? { TBW: m.weightKg, LBW: m.weightKg, IBW: m.weightKg } : { TBW: m.weightKg, LBW: weights.lbw, IBW: weights.ibw });
     const ph = data.physiology?.entries || {};
     const physKeys = [...(age != null && age >= 65 ? ['age_older'] : []), ...(b != null && b >= 30 ? ['obesity'] : []), ...data.conditions.filter(c => conds.has(c.id)).map(c => c.id)];
     const physiology = physKeys.filter(k => ph[k]).map(k => ({ id: k, label: ph[k].label || condById[k]?.label || k, patho: ph[k].patho, so: ph[k].so }));
