@@ -1075,3 +1075,38 @@ console.log('Care plan surgeries and blocks test passed');
   }
   console.log('Care plan new-content test passed (' + data.conditions.length + ' conditions, ' + data.medClasses.length + ' medication classes)');
 }
+
+// Citation quality: the placeholder source names the right books but admits it has no verified
+// page. It is being worked down, so this ratchets: the count may fall, never rise.
+{
+  const engine = fs.readFileSync('care-plan/assets/care-plan-engine.js', 'utf8');
+  const placeholders = (engine.match(/'core-texts'/g) || []).length;
+  assert.ok(placeholders <= 21, 'unverified core-texts citations rose to ' + placeholders
+    + '; the ceiling is 21. Cite a page instead of adding another placeholder.');
+
+  // The lines a student acts on must carry a page, not a placeholder.
+  const run = (over = {}) => E.buildPlan({ age: '62', ageUnit: 'years', sex: 'male', height: '178',
+    heightUnit: 'cm', weight: '82', weightUnit: 'kg', surgeryId: 'thoracotomy', conditions: ['copd'],
+    meds: [], airway: {}, ...over }, data);
+  const p = run();
+  const paged = (arr, match, label) => {
+    const hit = arr.find(x => match.test(x.text || ''));
+    assert.ok(hit, label + ': line not found');
+    assert.ok(hit.page || hit.pages, label + ': still has no page');
+    const ids = hit.sourceIds || [];
+    assert.ok(ids.length && !ids.includes('core-texts'), label + ': still cites the placeholder');
+  };
+  paged(p.ventilation.adjust, /auto-PEEP/, 'auto-PEEP');
+  paged(p.ventilation.adjust, /One-lung/, 'one-lung ventilation');
+  paged(p.emergence, /Extubation criteria/, 'extubation criteria');
+  paged(p.extras.temp, /[Pp]rewarming|Forced-air/, 'warming');
+  paged(p.extras.transfusion, /Type and screen/, 'type and screen');
+  paged(p.extras.transfusion, /massive transfusion/, 'massive transfusion');
+  const lat = run({ surgeryId: 'thoracotomy' }).positioning.points;
+  paged(lat, /axillary roll/, 'lateral positioning');
+  // One-lung tidal volume must match what Barash actually says: 4 to 5 mL/kg of ideal body weight.
+  const olv = p.ventilation.adjust.find(x => /One-lung/.test(x.text));
+  assert.ok(/4 to 5 mL\/kg of ideal body weight/.test(olv.text), 'one-lung volume must match the source');
+  assert.ok(!/predicted body weight/.test(olv.text), 'one-lung line should not say predicted body weight');
+  console.log('Care plan citation-quality test passed (' + placeholders + ' placeholders left, ceiling 21)');
+}

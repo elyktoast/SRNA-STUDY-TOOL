@@ -519,11 +519,11 @@
     plan.push({ text: 'Recruitment is not automatic: the panel did not reach agreement on doing it routinely after intubation, so decide case by case. Use the ventilator rather than squeezing the bag, the lowest effective pressure for the shortest time, watch blood pressure and SpO2, and re-set PEEP afterwards', sourceIds: ['young-2019-lpv'] });
     if (bmi != null && bmi >= 30) adjust.push({ text: 'Obesity: individualized PEEP matters most here. Position head-up and use noninvasive pressure support or CPAP during induction. Above BMI 35 a recruitment manoeuvre may need pressures up to 50 cmH2O', sourceIds: ['young-2019-lpv'] });
     if (surgery && surgery.laparoscopic) adjust.push({ text: 'Laparoscopy: compliance falls once the abdomen is insufflated, more so in steep Trendelenburg. Expect to adjust PEEP and re-check driving pressure after insufflation and after each position change', sourceIds: ['young-2019-lpv'] });
-    if (conds.has('asthma') || conds.has('copd') || hasTag('stiffLungs')) adjust.push({ text: 'Reactive or obstructive lungs: lengthen expiratory time (I:E 1:3 or longer), accept a lower rate, and check for auto-PEEP by watching the expiratory flow return to zero', sourceIds: ['core-texts'] });
-    if (conds.has('raised_icp')) adjust.push({ text: 'Raised ICP: keep end-tidal CO2 at the low end of normal and avoid hypercarbia; brief hyperventilation only as a temporary measure', sourceIds: ['core-texts'] });
-    if (surgery && (surgery.tags || []).includes('prone')) adjust.push({ text: 'Prone: compliance changes after turning, so recheck tidal volume, pressures and tube position once positioned', sourceIds: ['core-texts'] });
-    if (conds.has('pregnant') || conds.has('pregnant_t2')) adjust.push({ text: 'Pregnancy: functional residual capacity is lower and oxygen use higher, so desaturation is fast; the normal end-tidal CO2 is lower too, around 30 mmHg', sourceIds: ['core-texts'] });
-    if (surgery && (surgery.tags || []).includes('oneLung')) adjust.push({ text: 'One-lung ventilation: drop to about 4 to 6 mL/kg predicted body weight on the dependent lung, keep PEEP on it, apply CPAP to the non-dependent lung if oxygenation falls, and accept permissive hypercapnia before raising the volume. Protective settings and driving pressure matter more here than anywhere', sourceIds: ['young-2019-lpv', 'core-texts'] });
+    if (conds.has('asthma') || conds.has('copd') || hasTag('stiffLungs')) adjust.push({ text: 'Reactive or obstructive lungs: lengthen expiratory time (I:E 1:3 or longer), accept a lower rate, and check for auto-PEEP by watching the expiratory flow return to zero. Auto-PEEP rises with tidal volume and falls with expiratory time, and a standard anesthesia ventilator manometer does not show it', sourceIds: ['book-flood'], page: 1825 });
+    if (conds.has('raised_icp')) adjust.push({ text: 'Raised ICP: avoid hypercarbia, which raises cerebral blood volume. Deliberate hyperventilation is a secondary, temporary measure for intracranial hypertension that persists despite first-line treatment, not a routine setting', sourceIds: ['book-nagelhout'], page: 845 });
+    if (surgery && (surgery.tags || []).includes('prone')) adjust.push({ text: 'Prone: recheck tidal volume, pressures and tube position once turned. The abdomen must be free to move, or lung compliance, ventilation and oxygenation all suffer', sourceIds: ['book-barash'], page: 3871 });
+    if (conds.has('pregnant') || conds.has('pregnant_t2')) adjust.push({ text: 'Pregnancy: functional residual capacity falls about 20% at term while oxygen consumption rises about 20%, so apnea desaturates fast. Closing capacity is unchanged, so the narrowed gap favors small-airway closure and atelectasis supine', sourceIds: ['book-stoelting', 'book-flood'], pages: { 'book-stoelting': 708, 'book-flood': 2735 } });
+    if (surgery && (surgery.tags || []).includes('oneLung')) adjust.push({ text: 'One-lung ventilation: drop to 4 to 5 mL/kg of ideal body weight on the dependent lung, hold peak airway pressure under 30 cmH2O, and titrate FiO2 to keep SpO2 above 88%, accepting that weaning off 100% may not be possible. PEEP to the dependent lung, CPAP to the non-dependent lung if oxygenation falls', sourceIds: ['book-barash'], page: 4455 });
     if (ped) adjust.push({ text: 'Child: use the smallest reliable tidal volume per kg with pressure-limited settings, watch for leak around an uncuffed tube, and expect a higher rate for age', sourceIds: ['core-texts'] });
     // Which mode to reach for in this case. The tool suggests rather than dictates: most of these
     // cases are run successfully on more than one mode, and the machine you have decides a lot.
@@ -568,10 +568,10 @@
     out.push({ text: 'Supine with the arm on an armboard: keep abduction to 90 degrees or less, and position the arm so pressure is off the ulnar groove at the elbow. Prone patients may tolerate more than 90 degrees comfortably', sourceIds: ['asa-neuropathy'] });
     out.push({ text: 'Pad the pressure points and keep the patient off hard surfaces and supports that press on a nerve', sourceIds: ['asa-neuropathy'] });
     if (/lithotomy/i.test(pos)) out.push({ text: 'Lithotomy: protect the common peroneal nerve at the fibular head, limit hip flexion and abduction, and keep the time in stirrups as short as possible because of compartment syndrome risk', sourceIds: ['asa-neuropathy'] });
-    if (/prone/i.test(pos) || tags.includes('prone')) out.push({ text: 'Prone: free the eyes and check them regularly, free the abdomen so venous pressure does not rise, keep the neck neutral, and pad the breasts, genitals, knees and feet', sourceIds: ['core-texts'] });
-    if (/lateral/i.test(pos)) out.push({ text: 'Lateral: axillary roll under the chest below the axilla, not in it; pad the down ear, down eye and the down leg, with a pillow between the knees', sourceIds: ['core-texts'] });
+    if (/prone/i.test(pos) || tags.includes('prone')) out.push({ text: 'Prone: pad to protect peripheral nerves, bony prominences and the eyes, and check the eyes regularly. Keep the abdomen free, which both protects lung compliance and keeps venous pressure, and so surgical blood loss, down. Neck neutral; pad the breasts, genitals, knees and feet', sourceIds: ['book-barash'], page: 4357 });
+    if (/lateral/i.test(pos)) out.push({ text: 'Lateral: the axillary roll goes between the chest wall and the table just caudal to the dependent axilla, never in the axilla, to take the weight of the thorax off the dependent shoulder. Flex the dependent leg and pad between the knees, keep the head neutral so the brachial plexus is not stretched, check the dependent ear and eye regularly, and watch the pulse oximeter on the dependent arm, since a low reading or a low blood pressure there can be the first sign of axillary compression. Neither arm past 90 degrees of abduction', sourceIds: ['book-miller'], pages: { 'book-miller': 4411 } });
     if (/beach chair/i.test(pos) || tags.includes('beachChair')) out.push({ text: 'Beach chair: support the head neutral, measure blood pressure at head level, and watch for cerebral hypoperfusion', sourceIds: ['core-texts'] });
-    if (/trendelenburg/i.test(pos)) out.push({ text: 'Steep Trendelenburg: secure the patient against sliding without shoulder braces pressing on the brachial plexus; watch for facial, airway and conjunctival edema before extubating', sourceIds: ['core-texts'] });
+    if (/trendelenburg/i.test(pos)) out.push({ text: 'Steep Trendelenburg: brachial plexus injury is particularly associated with shoulder braces here. Placed medially they compress the proximal roots; placed laterally they stretch the plexus by pushing the shoulders against the thorax. Head midline, arms at the sides, elbows mildly flexed, forearms supinated, no pressure on the shoulders or axilla. Watch for facial, airway and conjunctival edema before extubating', sourceIds: ['book-miller'], page: 4446 });
     if (/neck extended/i.test(pos)) out.push({ text: 'Neck extended: support the head, and check that the extension is tolerable before induction in anyone with cervical disease', sourceIds: ['core-texts'] });
     if (bmi != null && bmi >= 40) out.push({ text: 'High BMI: more padding, more hands for the transfer, and check the table weight limit', sourceIds: ['core-texts'] });
     out.push({ text: 'Worth knowing: there is no direct evidence that positioning or padding alone prevents perioperative neuropathy, so document the pre- and postoperative nerve check rather than relying on padding to have settled it', sourceIds: ['asa-neuropathy'] });
@@ -605,13 +605,13 @@
   function periopExtras(ctx) {
     const temp = [
       { text: 'Measure temperature whenever a clinically significant change is intended, expected or suspected, and use active warming to hold normothermia unless it is contraindicated', sourceIds: ['aana-standards'] },
-      { text: 'Forced-air warming plus warmed IV fluids for anything beyond a short case; start warming before induction where you can', sourceIds: ['core-texts'] }
+      { text: 'Forced-air warming plus warmed IV fluids for anything beyond a short case. Prewarming before induction is what actually prevents redistribution hypothermia, since the first drop comes from heat moving core to periphery, not from heat lost to the room', sourceIds: ['book-ehrenwerth'], page: 305 }
     ];
     if (ctx.ped) temp.push({ text: 'Children lose heat fast: raise the room temperature, warm the fluids and cover the head', sourceIds: ['core-texts'] });
     const transfusion = [
       { text: ctx.abl != null ? 'Allowable loss is about ' + ctx.abl + ' mL to the trigger used here; past that, start replacing' : 'Enter hemoglobin to estimate allowable blood loss', sourceIds: ['core-texts'] },
-      { text: 'Type and screen for most cases; crossmatch when the expected loss is large or the patient is already anemic', sourceIds: ['core-texts'] },
-      { text: 'Large loss: call for the massive transfusion protocol rather than ordering unit by unit, give tranexamic acid where the surgery and patient allow, warm everything, and watch ionized calcium and potassium', sourceIds: ['core-texts'] }
+      { text: 'Type and screen for most cases; crossmatch when the expected loss is large or the patient is already anemic. Which is which is set by your hospital\u2019s maximum surgical blood order schedule, and that schedule is unique to each hospital, so check the local one rather than assuming', sourceIds: ['book-miller'], page: 6613 },
+      { text: 'Large loss: call for the massive transfusion protocol rather than ordering unit by unit, so platelets, plasma and red cells arrive in a balanced ratio instead of red cells alone, which perpetuates dilutional coagulopathy. Warm everything and watch ionized calcium and potassium', sourceIds: ['book-barash'], page: 1303 }
     ];
     const dilutions = [
       { text: 'Phenylephrine: label dose 40 to 100 mcg; commonly diluted to 100 mcg/mL', sourceIds: ['nagelhout-vasoactive'] },
@@ -671,7 +671,7 @@
     { cond: 'myasthenia', drug: 'rocuronium', level: 'caution', text: 'Myasthenia gravis: markedly sensitive to nondepolarizing relaxants, because the chronic pyridostigmine or neostigmine that treats it downregulates the receptors, so the fewer that remain are blocked easily. Reduce the dose, monitor quantitatively, and plan sugammadex for reversal. Volatile agents compound it: skeletal muscle relaxation from a volatile is about 40% greater in myasthenia, and rocuronium or cisatracurium requirements fall 30 to 40% under isoflurane, desflurane or sevoflurane.', src: ['book-barash'], page: 1603 },
     { cond: 'myasthenia', drug: 'succinylcholine', level: 'caution', text: 'Myasthenia gravis: the same receptor downregulation makes these patients extremely resistant to succinylcholine, since more agonist on an already heavily agonized receptor pool achieves less. The usual dose may simply not work.', src: ['book-barash'], page: 1603 },
     { cond: 'pseudocholinesterase', drug: 'succinylcholine', level: 'avoid', text: 'Pseudocholinesterase deficiency: paralysis will be prolonged. Use rocuronium with sugammadex instead.', src: ['core-texts'] },
-    { cond: 'parkinsons', drug: 'metoclopramide', level: 'avoid', text: "Parkinson's disease: dopamine antagonists can worsen symptoms.", src: ['core-texts'] },
+    { cond: 'parkinsons', drug: 'metoclopramide', level: 'avoid', text: "Parkinson's disease: dopamine receptor antagonist antiemetics can worsen the symptoms. Trimethobenzamide acts on the chemoreceptor trigger zone without dopaminergic action, and domperidone barely crosses the blood-brain barrier, so either is a safer choice than metoclopramide here.", src: ['book-flood'], page: 1147 },
     { cond: 'parkinsons', drug: 'haloperidol', level: 'avoid', text: "Parkinson's disease: avoid butyrophenones and other dopamine antagonists.", src: ['ponv-5'] },
     { cond: 'glaucoma', drug: 'scopolamine', level: 'avoid', text: 'Angle closure glaucoma: anticholinergic pupil dilation can close the angle.', src: ['core-texts'] }
   ];
@@ -724,7 +724,7 @@
     if (ANTITHROMBOTIC.some(m => meds.has(m)))
       cautions.push({ text: 'On an anticoagulant or antiplatelet: check the ASRA interval for this drug before any neuraxial or deep block, and prefer a superficial, compressible site if the timing does not work', sourceIds: ['asra-anticoag'] });
     if (conds.has('pulm_htn') || conds.has('copd') || conds.has('home_o2'))
-      cautions.push({ text: 'Limited respiratory reserve: an interscalene block causes near-universal phrenic palsy, so pick a lower-volume or more distal approach', sourceIds: ['core-texts'] });
+      cautions.push({ text: 'Limited respiratory reserve: interscalene block has a well-documented risk of phrenic nerve block, and the resulting hemidiaphragmatic paralysis is most likely to cause real respiratory compromise in exactly these patients, obesity and moderate to severe obstructive disease. Pick a lower-volume or more distal approach', sourceIds: ['book-miller'], page: 6223 });
     cautions.push({ text: 'Count every block toward the total local anesthetic dose, including any infiltration and any lidocaine infusion, and keep the LAST card and lipid emulsion to hand', sourceIds: ['asra-last'] });
     return { options: rows.map(([name, note]) => ({ name, note })), cautions };
   }
@@ -921,7 +921,7 @@
         airwayPlan.push({ text: 'Minimize the force on the upper incisors: a video laryngoscope levers less than a direct blade, and the teeth are a reason to reach for it early rather than after a difficult first look.', sourceIds: ['book-nagelhout'], page: 415 });
       }
     }
-    emergence.push({ text: 'Extubation criteria: following commands, adequate tidal volume, regular breathing, stable vitals', sourceIds: ['core-texts'] });
+    emergence.push({ text: 'Extubation criteria, clinical: breathing spontaneously, following commands, a five-second sustained head lift, intact gag, airway clear of debris, pain controlled, and the inhaled agent nearly gone. Objective: vital capacity 10 mL/kg or more, tidal volume over 6 mL/kg, negative inspiratory pressure beyond minus 20 cmH2O, sustained tetanus for five seconds, train-of-four ratio above 0.7 to 0.8', sourceIds: ['book-barash'], page: 2361 });
     emergence.push(ctx.aspirationRisk || ctx.osa || airway.level !== 'low'
       ? { text: 'Extubate fully awake (aspiration risk, OSA or airway concern)', sourceIds: ['asa-osa', 'asa-fasting'] }
       : { text: 'Awake extubation by default; deep extubation only with preceptor plan', sourceIds: ['tool-cutoff'] });
@@ -935,7 +935,7 @@
     if (conds.has('ex_premature')) pacu.push({ text: 'Ex-premature infant under 60 weeks post-conceptual age: watch for postoperative apnea and plan monitored admission rather than same-day discharge', sourceIds: ['asa-ps', 'tool-cutoff'] });
 
     const complications = [];
-    const addC = (what, treat, src) => complications.push({ what, treat, sourceIds: src });
+    const addC = (what, treat, src, page) => complications.push({ what, treat, sourceIds: src, page });
     if (ctx.aspirationRisk) addC('Aspiration', 'Head down, suction, secure airway, 100% O2; bronchoscopy if particulate', ['core-texts']);
     if (ctx.bmi40 || ctx.osa) addC('Fast desaturation at induction', 'Ramp, preoxygenate, apneic oxygenation, early airway adjunct', ['core-texts']);
     if (airway.level !== 'low') addC('Difficult intubation or ventilation', 'Call for help early, limit attempts, SGA rescue, front-of-neck access per algorithm', ['asa-difficult-airway']);
@@ -944,8 +944,8 @@
     if (apfelScore >= 3) addC('PONV', 'Rescue with an antiemetic from a different class than prophylaxis', ['ponv-5']);
     if (paralysis) addC('Residual neuromuscular blockade', 'Quantitative TOF before extubation; reverse fully', ['asa-nmb']);
     if (surgery && (surgery.tags || []).includes('oneLung')) addC('Hypoxemia on one-lung ventilation', 'Check tube position with the scope first, then FiO2 1.0, CPAP to the non-dependent lung, PEEP to the dependent lung, and ask the surgeon to allow brief two-lung ventilation if it does not resolve', ['core-texts']);
-    if (surgery && (surgery.tags || []).includes('turp')) addC('TURP syndrome', 'Absorbed irrigation fluid causes dilutional hyponatremia: confusion or restlessness under regional, bradycardia, hypertension then hypotension, visual changes. Stop the surgery, send sodium, treat with fluid restriction and loop diuretic, and hypertonic saline only for severe symptomatic hyponatremia, corrected slowly', ['core-texts']);
-    if (tech.chosen.id === 'lma') addC('Laryngospasm', 'Remove stimulus, 100% O2 with CPAP, deepen with propofol; succinylcholine if it persists', ['core-texts']);
+    if (surgery && (surgery.tags || []).includes('turp')) addC('TURP syndrome', 'Absorbed irrigation fluid causes dilutional hyponatremia: confusion or restlessness under regional, bradycardia, hypertension then hypotension, visual changes. It usually takes more than 2 L of absorbed irrigant, and runs as high as 1.4% of TURPs. Stop the surgery, send a sodium, treat with fluid restriction and a loop diuretic, and hypertonic saline only for severe symptomatic hyponatremia, corrected slowly', ['book-barash'], 4314);
+    if (tech.chosen.id === 'lma') addC('Laryngospasm', 'Well-fitted mask with 100% oxygen and continuous positive pressure of 15 to 20 cmH2O, an assertive jaw thrust lifting the mandible up into the mask, deepen with IV propofol, and call for help. Suction the glottis if blood or secretions are the irritant, then reseat the mask. Succinylcholine if it persists', ['book-barash'], 3756);
 
     const equipment = ['Machine check, suction on, backup oxygen and bag-valve mask'];
     if (usesEtt) equipment.push('Laryngoscope with blade, ETT plus a half size smaller, stylet, 10 mL syringe, tape, oral airways');
