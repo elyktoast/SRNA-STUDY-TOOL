@@ -930,6 +930,16 @@
    "url": null,
    "lastChecked": "2026-12-19",
    "reviewEveryMonths": 24
+  },
+  {
+   "id": "book-orguide",
+   "tier": 3,
+   "org": "The Anesthesiologist's Guide to the OR",
+   "title": "The Anesthesiologist's Guide to the OR",
+   "version": "Copy indexed in this site's source library; page numbers are that copy's pages",
+   "url": null,
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 24
   }
  ]
 }

@@ -40,7 +40,9 @@
   },
   "mi_recent": {
    "patho": "Myocardium at high risk of reinfarction; stents need antiplatelet therapy",
-   "so": "Elective surgery is usually delayed; never stop DAPT without the cardiologist"
+   "so": "Elective surgery is usually delayed; never stop DAPT without the cardiologist",
+   "src": "book-stoelting",
+   "page": 109
   },
   "ischemia_ongoing": {
    "patho": "Active supply-demand mismatch",
@@ -48,7 +50,9 @@
   },
   "chf": {
    "patho": "Reduced EF: dilated ventricle dependent on preload and afterload; preserved EF: stiff ventricle dependent on atrial kick and filling time",
-   "so": "Gentle induction, avoid fluid overload and big afterload swings; keep sinus rhythm"
+   "so": "Gentle induction, avoid fluid overload and big afterload swings; keep sinus rhythm",
+   "src": "book-stoelting",
+   "page": 212
   },
   "afib": {
    "patho": "Loss of atrial kick (up to about 20 to 30% of filling) and irregular filling",
@@ -56,11 +60,15 @@
   },
   "severe_valve": {
    "patho": "Severe AS: fixed outflow, thick LV dependent on preload, sinus rhythm and afterload for coronary flow",
-   "so": "Keep SVR and rhythm; avoid tachycardia and hypotension; treat hypotension early with phenylephrine"
+   "so": "Keep SVR and rhythm; avoid tachycardia and hypotension; treat hypotension early with phenylephrine",
+   "src": "book-nagelhout",
+   "page": 599
   },
   "pacemaker": {
    "patho": "Device may be the only source of heart rate",
-   "so": "Know the device and its dependence; plan for cautery interference (magnet or reprogram per device)"
+   "so": "Know the device and its dependence; plan for cautery interference (magnet or reprogram per device)",
+   "src": "book-miller",
+   "page": 5160
   },
   "aicd": {
    "patho": "Device can shock for sensed arrhythmia, including cautery noise",
@@ -78,11 +86,15 @@
   },
   "copd": {
    "patho": "Fixed airflow limitation, air trapping and V/Q mismatch; some patients retain CO2",
-   "so": "Long expiratory time to avoid auto-PEEP; target their usual SpO2 and CO2"
+   "so": "Long expiratory time to avoid auto-PEEP; target their usual SpO2 and CO2",
+   "src": "book-nagelhout",
+   "page": 755
   },
   "osa": {
    "patho": "Pharyngeal collapse in sleep; chronic hypoxia can lead to pulmonary hypertension",
-   "so": "Harder mask ventilation, more sensitive to opioids and sedatives; extubate awake, CPAP in PACU"
+   "so": "Harder mask ventilation, more sensitive to opioids and sedatives; extubate awake, CPAP in PACU",
+   "src": "book-nagelhout",
+   "page": 1273
   },
   "cpap": {
    "patho": "Diagnosed OSA treated at home",
@@ -98,7 +110,9 @@
   },
   "uri": {
    "patho": "Airway hyperreactivity lasting several weeks after infection",
-   "so": "More laryngospasm, bronchospasm and desaturation; weigh delaying elective cases"
+   "so": "More laryngospasm, bronchospasm and desaturation; weigh delaying elective cases",
+   "src": "book-nagelhout",
+   "page": 1442
   },
   "dm_controlled": {
    "patho": "Microvascular and macrovascular disease, autonomic neuropathy",
@@ -112,11 +126,15 @@
   },
   "insulin": {
    "patho": "No reliable endogenous insulin in type 1",
-   "so": "Keep basal insulin to avoid DKA; check glucose often"
+   "so": "Keep basal insulin to avoid DKA; check glucose often",
+   "src": "book-barash",
+   "page": 4056
   },
   "hyperthyroid": {
    "patho": "High metabolic rate, sympathetic excess, tachyarrhythmias",
-   "so": "Delay elective cases until euthyroid; watch for thyroid storm"
+   "so": "Delay elective cases until euthyroid; watch for thyroid storm",
+   "src": "book-miller",
+   "page": 3959
   },
   "hypothyroid": {
    "patho": "Low metabolic rate, blunted baroreflex, slow drug metabolism",
@@ -148,15 +166,21 @@
   },
   "hepatitis_active": {
    "patho": "Acute liver injury with poor synthetic function",
-   "so": "Elective surgery is usually delayed; drug metabolism and clotting may be impaired"
+   "so": "Elective surgery is usually delayed; drug metabolism and clotting may be impaired",
+   "src": "book-barash",
+   "page": 3955
   },
   "cirrhosis": {
    "patho": "Portal hypertension, low albumin, coagulopathy, low SVR and high cardiac output",
-   "so": "Bigger volume of distribution, slower clearance; ascites raises aspiration risk; watch for encephalopathy"
+   "so": "Bigger volume of distribution, slower clearance; ascites raises aspiration risk; watch for encephalopathy",
+   "src": "book-barash",
+   "page": 3903
   },
   "cva_remote": {
    "patho": "Old infarct; autoregulation may stay impaired",
-   "so": "Keep pressure near baseline; document deficits before surgery"
+   "so": "Keep pressure near baseline; document deficits before surgery",
+   "src": "book-stoelting",
+   "page": 298
   },
   "cva_recent": {
    "patho": "Penumbra depends on perfusion pressure; autoregulation is lost",
@@ -170,7 +194,9 @@
   },
   "myasthenia": {
    "patho": "Antibodies against postjunctional acetylcholine receptors",
-   "so": "Resistant to succinylcholine, very sensitive to nondepolarizers; sugammadex helps; watch for postop respiratory failure"
+   "so": "Resistant to succinylcholine, very sensitive to nondepolarizers; sugammadex helps; watch for postop respiratory failure",
+   "src": "book-barash",
+   "page": 1844
   },
   "lambert_eaton": {
    "patho": "Antibodies against presynaptic calcium channels lower acetylcholine release",
@@ -186,7 +212,9 @@
   },
   "sci": {
    "patho": "Above T6: autonomic dysreflexia; after the first days, denervated muscle spreads acetylcholine receptors",
-   "so": "Avoid succinylcholine after about 48 to 72 h (hyperkalemia); treat dysreflexia with depth and vasodilators"
+   "so": "Avoid succinylcholine after about 48 to 72 h (hyperkalemia); treat dysreflexia with depth and vasodilators",
+   "src": "book-stoelting",
+   "page": 322
   },
   "muscular_dystrophy": {
    "patho": "Fragile muscle membranes; cardiomyopathy is common",
@@ -194,7 +222,9 @@
   },
   "raised_icp": {
    "patho": "Brain at the steep part of the pressure-volume curve",
-   "so": "Avoid hypercarbia, hypoxia and coughing; keep CPP; head up"
+   "so": "Avoid hypercarbia, hypoxia and coughing; keep CPP; head up",
+   "src": "book-stoelting",
+   "page": 282
   },
   "gerd": {
    "patho": "Incompetent lower esophageal sphincter",
@@ -202,15 +232,21 @@
   },
   "hiatal_hernia": {
    "patho": "Stomach above the diaphragm, weak antireflux barrier",
-   "so": "Aspiration risk, especially when supine or with reflux symptoms"
+   "so": "Aspiration risk, especially when supine or with reflux symptoms",
+   "src": "book-barash",
+   "page": 3855
   },
   "gastroparesis": {
    "patho": "Delayed gastric emptying despite fasting",
-   "so": "Treat as a full stomach; consider gastric ultrasound"
+   "so": "Treat as a full stomach; consider gastric ultrasound",
+   "src": "book-nagelhout",
+   "page": 775
   },
   "bowel_obstruction": {
    "patho": "Distended bowel with fluid and electrolyte losses",
-   "so": "Full stomach: decompress with NG tube and use RSI; avoid nitrous oxide"
+   "so": "Full stomach: decompress with NG tube and use RSI; avoid nitrous oxide",
+   "src": "book-orguide",
+   "page": 91
   },
   "prior_gastric_surgery": {
    "patho": "Altered anatomy, sometimes poor emptying or a pouch",
@@ -218,11 +254,15 @@
   },
   "mh_personal": {
    "patho": "Abnormal ryanodine receptor releases calcium uncontrollably with triggers",
-   "so": "No volatile agents or succinylcholine; flush machine; dantrolene in room"
+   "so": "No volatile agents or succinylcholine; flush machine; dantrolene in room",
+   "src": "book-stoelting",
+   "page": 523
   },
   "mh_family": {
    "patho": "Possible inherited ryanodine receptor variant",
-   "so": "Treat as MH susceptible until proven otherwise"
+   "so": "Treat as MH susceptible until proven otherwise",
+   "src": "book-stoelting",
+   "page": 524
   },
   "pseudocholinesterase": {
    "patho": "Abnormal plasma cholinesterase cannot break down succinylcholine or mivacurium",
@@ -232,7 +272,9 @@
   },
   "difficult_airway_hx": {
    "patho": "Known anatomy that made ventilation or intubation hard",
-   "so": "Get the old record; plan awake or video technique and backups"
+   "so": "Get the old record; plan awake or video technique and backups",
+   "src": "book-miller",
+   "page": 5833
   },
   "latex": {
    "patho": "IgE-mediated allergy to latex proteins",
@@ -256,7 +298,9 @@
   },
   "pregnant": {
    "patho": "Higher blood volume and cardiac output, lower FRC, more O2 use, relaxed LES, aortocaval compression later on",
-   "so": "Desaturates fast; aspiration risk after mid-pregnancy; lower MAC; uterine displacement"
+   "so": "Desaturates fast; aspiration risk after mid-pregnancy; lower MAC; uterine displacement",
+   "src": "book-orguide",
+   "page": 131
   },
   "pregnant_t2": {
    "patho": "Aortocaval compression and lower LES tone",
@@ -274,7 +318,9 @@
   },
   "ex_premature": {
    "patho": "Immature respiratory control with an exaggerated response to hypoxia and to anesthetic drugs",
-   "so": "Risk of postoperative apnea: the ASA lists post-conceptual age under 60 weeks as an ASA III example. Plan monitored admission rather than same-day discharge, and discuss the apnea window with your attending"
+   "so": "Risk of postoperative apnea: the ASA lists post-conceptual age under 60 weeks as an ASA III example. Plan monitored admission rather than same-day discharge, and discuss the apnea window with your attending",
+   "src": "book-nagelhout",
+   "page": 1135
   },
   "emergence_delirium": {
    "label": "Emergence delirium risk",
