@@ -575,8 +575,8 @@
     { med: 'maoi', drug: 'ephedrine', level: 'avoid', text: 'MAOI with an indirect vasopressor: ephedrine releases stored catecholamines and can cause a hypertensive crisis. Use small doses of a direct agent such as phenylephrine instead.', src: ['psychotropics-2021'] },
     { med: 'maoi', drug: 'hydromorphone', level: 'caution', text: 'MAOI with an opioid: never give meperidine, and treat other serotonergic opioids with caution. Titrate slowly and watch for serotonin toxicity.', src: ['psychotropics-2021'] },
     { med: 'maoi', drug: 'ondansetron', level: 'caution', text: 'MAOI with a serotonergic antiemetic: ondansetron adds serotonergic load. Watch for serotonin toxicity, and avoid methylene blue entirely.', src: ['psychotropics-2021'] },
-    { med: 'ssri', drug: 'ondansetron', level: 'caution', text: 'SSRI or SNRI with ondansetron: both are serotonergic. The bigger risks are methylene blue, meperidine, tramadol and linezolid.', src: ['psychotropics-2021'] },
-    { med: 'ssri', drug: 'ketorolac', level: 'caution', text: 'SSRI or SNRI with an NSAID: both impair platelet function, so bleeding risk rises.', src: ['psychotropics-2021'] },
+    { med: ['ssri', 'snri'], drug: 'ondansetron', level: 'caution', text: 'SSRI or SNRI with ondansetron: both are serotonergic. The bigger risks are methylene blue, meperidine, tramadol and linezolid.', src: ['psychotropics-2021'] },
+    { med: ['ssri', 'snri'], drug: 'ketorolac', level: 'caution', text: 'SSRI or SNRI with an NSAID: both impair platelet function, so bleeding risk rises.', src: ['psychotropics-2021'] },
     { med: 'beta_blocker', drug: 'esmolol', level: 'caution', text: 'Already beta blocked: expect an additive effect and more bradycardia from a further beta blocker. If hypotension turns refractory, glucagon is the classic rescue.', src: ['aha-acc-periop'] },
     { med: 'beta_blocker', drug: 'labetalol', level: 'caution', text: 'Already beta blocked: additive bradycardia and hypotension.', src: ['aha-acc-periop'] },
     { med: 'beta_blocker', drug: 'dexmedetomidine', level: 'caution', text: 'Beta blocker with dexmedetomidine: both slow the heart. Watch the rate closely during the load.', src: ['label-dexmedetomidine'] },
@@ -597,9 +597,9 @@
     const seen = new Set(), out = [];
     for (const r of INTERACTIONS) {
       if (!inPlan.has(r.drug)) continue;
-      if (r.med && !meds.has(r.med)) continue;
+      if (r.med && ![].concat(r.med).some(m => meds.has(m))) continue;
       if (r.cond && !conds.has(r.cond)) continue;
-      const key = (r.med || r.cond) + '|' + r.drug;
+      const key = [].concat(r.med || r.cond).join(',') + '|' + r.drug;
       if (seen.has(key)) continue;
       seen.add(key);
       out.push({ level: r.level, text: r.text, sourceIds: r.src, page: r.page || null });
@@ -637,7 +637,8 @@
     const rows = ADULT_BLOCKS[surgeryId];
     if (!rows) return null;
     const cautions = [];
-    if (meds.has('doac') || meds.has('warfarin') || meds.has('antiplatelet'))
+    const ANTITHROMBOTIC = ['apixaban', 'rivaroxaban', 'edoxaban', 'dabigatran', 'warfarin', 'aspirin', 'p2y12'];
+    if (ANTITHROMBOTIC.some(m => meds.has(m)))
       cautions.push({ text: 'On an anticoagulant or antiplatelet: check the ASRA interval for this drug before any neuraxial or deep block, and prefer a superficial, compressible site if the timing does not work', sourceIds: ['asra-anticoag'] });
     if (conds.has('pulm_htn') || conds.has('copd') || conds.has('home_o2'))
       cautions.push({ text: 'Limited respiratory reserve: an interscalene block causes near-universal phrenic palsy, so pick a lower-volume or more distal approach', sourceIds: ['core-texts'] });

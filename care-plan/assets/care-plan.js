@@ -380,6 +380,44 @@
     }
   }
 
+
+  // Four-step form. The plan still rebuilds on every input, so stepping is only about what is on
+  // screen: nothing is gated behind a step, and "Show all" returns the original single page.
+  function initSteps() {
+    const steps = [...document.querySelectorAll('.cp-step')];
+    if (!steps.length) return;
+    const dots = [...document.querySelectorAll('.cp-step-dot')];
+    const back = $('cpBack'), next = $('cpNext'), all = $('cpAll');
+    const LAST = steps.length;
+    let current = 1, showAll = false;
+
+    function render() {
+      steps.forEach(sec => { sec.hidden = !showAll && sec.dataset.step !== String(current); });
+      dots.forEach(d => {
+        const n = Number(d.dataset.step);
+        d.classList.toggle('is-current', !showAll && n === current);
+        d.classList.toggle('is-done', !showAll && n < current);
+      });
+      document.querySelector('.cp-steps').hidden = showAll;
+      back.hidden = showAll || current === 1;
+      next.hidden = showAll || current === LAST;
+      all.textContent = showAll ? 'Back to steps' : 'Show all on one page';
+      try { localStorage.setItem('mbu_care_plan_showall', showAll ? '1' : '0'); } catch { /* storage off */ }
+    }
+    function go(n) {
+      current = Math.min(LAST, Math.max(1, n));
+      render();
+      document.querySelector('.cp-steps')?.scrollIntoView({ block: 'nearest' });
+    }
+    next.addEventListener('click', () => go(current + 1));
+    back.addEventListener('click', () => go(current - 1));
+    all.addEventListener('click', () => { showAll = !showAll; render(); });
+    dots.forEach(d => d.addEventListener('click', () => { showAll = false; go(Number(d.dataset.step)); }));
+    // Respect a saved preference for the flat layout.
+    try { showAll = localStorage.getItem('mbu_care_plan_showall') === '1'; } catch { /* storage off */ }
+    render();
+  }
+
   function printAs(cls) {
     if (cls === 'print-full') document.querySelectorAll('#plan details').forEach(d => { d.dataset.wasOpen = d.open ? '1' : ''; d.open = true; });
     document.body.classList.add(cls);
@@ -397,6 +435,7 @@
     registerOffline();
     $('printOne').addEventListener('click', () => printAs('print-one'));
     $('printFull').addEventListener('click', () => printAs('print-full'));
+    initSteps();
     $('quizMe').addEventListener('click', toggleQuiz);
     $('coverPlan').addEventListener('click', toggleCover);
     migrateOld(); wireCases(); refreshCases(); update(); syncStatus();

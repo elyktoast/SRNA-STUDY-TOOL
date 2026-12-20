@@ -566,7 +566,7 @@ t('Surgeries and adult blocks', () => {
   assert.ok(v.complications.some(x => /one-lung/i.test(x.what)));
   assert.ok(E.buildPlan({ age: 70, sex: 'male', height: 175, weight: 80, conditions: [], meds: [], surgeryId: 'turp' }, data)
     .complications.some(x => /TURP syndrome/.test(x.what)));
-  const sh = E.buildPlan({ age: 65, sex: 'male', height: 175, weight: 80, conditions: ['copd'], meds: ['doac'], surgeryId: 'shoulder_arthroscopy' }, data);
+  const sh = E.buildPlan({ age: 65, sex: 'male', height: 175, weight: 80, conditions: ['copd'], meds: ['apixaban'], surgeryId: 'shoulder_arthroscopy' }, data);
   assert.ok(sh.blocks.options.some(o => /Interscalene/.test(o.name)));
   assert.ok(sh.blocks.cautions.some(x => /ASRA interval/.test(x.text)));
   assert.ok(sh.blocks.cautions.some(x => /phrenic/.test(x.text)));
@@ -720,7 +720,15 @@ console.log('Care plan surgeries and blocks test passed');
   }
   const bogus = [...used].filter(id => !ids.has(id));
   assert.equal(bogus.length, 0, 'tests reference condition ids that do not exist: ' + bogus.join(', '));
-  console.log(`Care plan test-hygiene check passed (${used.size} condition ids referenced, all real)`);
+  // Same guard for medication ids: a split or rename must not leave a test silently matching nothing.
+  const medIds = new Set(JSON.parse(fs.readFileSync('care-plan/data/med-classes.json')).medClasses.map(m => m.id));
+  const medsUsed = new Set();
+  for (const m of src.matchAll(/meds:\s*\[([^\]]*)\]/g)) {
+    for (const q of m[1].matchAll(/'([a-z0-9_]+)'/g)) medsUsed.add(q[1]);
+  }
+  const bogusMeds = [...medsUsed].filter(id => !medIds.has(id));
+  assert.equal(bogusMeds.length, 0, 'tests reference medication ids that do not exist: ' + bogusMeds.join(', '));
+  console.log(`Care plan test-hygiene check passed (${used.size} condition ids, ${medsUsed.size} medication ids, all real)`);
 }
 
 // PHI guard: the patterns must catch identifiers without nagging on clinical shorthand.
@@ -880,4 +888,27 @@ console.log('Care plan surgeries and blocks test passed');
   assert.ok(/expiratory/i.test(mode('ex_lap', ['copd'])), 'obstruction should mention expiratory time');
   assert.ok(mode('knee_arthroscopy'), 'every general case should carry a suggestion');
   console.log('Care plan vent-mode suggestion test passed');
+}
+
+// Stepper: the four panels must cover every form section, and nothing may be gated behind a step.
+{
+  const html = fs.readFileSync('care-plan/index.html', 'utf8');
+  const stepBlocks = [...html.matchAll(/<section class="cp-step" data-step="(\d)"/g)].map(m => m[1]);
+  assert.deepEqual(stepBlocks, ['1', '2', '3', '4'], 'expected four ordered step panels');
+  // Every input the engine reads must still exist somewhere on the page.
+  for (const id of ['age', 'sex', 'height', 'weight', 'surgeryId', 'dentition', 'mallampati', 'labK', 'caseLabel']) {
+    assert.ok(new RegExp('id="' + id + '"').test(html), id + ' input went missing in the step rewrite');
+  }
+  // Steps are presentation only: the plan container and its buttons sit outside them.
+  const firstStep = html.indexOf('<section class="cp-step"');
+  const lastStepEnd = html.lastIndexOf('</section>');
+  const planIdx = html.indexOf('id="plan"');
+  assert.ok(planIdx > lastStepEnd || planIdx < firstStep, 'the plan must not live inside a step panel');
+  assert.ok(/id="cpNext"/.test(html) && /id="cpBack"/.test(html) && /id="cpAll"/.test(html), 'step controls missing');
+  // Print must not hide the steps that happen to be collapsed.
+  const css = fs.readFileSync('care-plan/assets/care-plan.css', 'utf8');
+  assert.ok(/@media print\{[^}]*\.cp-step\[hidden\]\{display:block/.test(css.replace(/\s+/g, '')) ||
+            /\.cp-step\[hidden\]\{display:block!important\}/.test(css.replace(/\s+/g, '')),
+            'hidden steps must still print');
+  console.log('Care plan stepper test passed');
 }

@@ -18,13 +18,44 @@
    ]
   },
   {
-   "id": "doac",
-   "label": "DOAC (apixaban, rivaroxaban, dabigatran, edoxaban)",
-   "guidance": "Usually held before surgery; bridging with heparin is generally not advised because of bleeding risk. Before any neuraxial or deep block, check hold times in ASRA fifth edition.",
+   "id": "apixaban",
+   "label": "Apixaban",
+   "guidance": "Factor Xa inhibitor. ASRA puts the neuraxial procedure at 72 hours after the last dose, and the first dose back no sooner than 6 hours after needle placement or catheter removal. The same intervals apply to deep plexus and peripheral blocks.",
    "sourceIds": [
-    "aha-acc-periop",
-    "asra-anticoag"
-   ]
+    "asra-anticoag",
+    "book-nagelhout"
+   ],
+   "page": 1065
+  },
+  {
+   "id": "rivaroxaban",
+   "label": "Rivaroxaban",
+   "guidance": "Factor Xa inhibitor. Neuraxial procedure 72 hours after the last dose, first dose back no sooner than 6 hours after needle placement or catheter removal, and the same for deep plexus and peripheral blocks.",
+   "sourceIds": [
+    "asra-anticoag",
+    "book-nagelhout"
+   ],
+   "page": 1065
+  },
+  {
+   "id": "edoxaban",
+   "label": "Edoxaban",
+   "guidance": "Factor Xa inhibitor, same ASRA interval as apixaban and rivaroxaban: 72 hours before a neuraxial procedure, 6 hours before the first dose back.",
+   "sourceIds": [
+    "asra-anticoag",
+    "book-nagelhout"
+   ],
+   "page": 1065
+  },
+  {
+   "id": "dabigatran",
+   "label": "Dabigatran",
+   "guidance": "Not the same as the Xa inhibitors, which is the reason to name the drug rather than tick a generic DOAC box. Dabigatran is a direct thrombin inhibitor and ASRA records neuraxial block as contraindicated per the manufacturer; first dose back no sooner than 6 hours after needle placement or catheter removal.",
+   "sourceIds": [
+    "asra-anticoag",
+    "book-nagelhout"
+   ],
+   "page": 1065
   },
   {
    "id": "warfarin",
@@ -36,13 +67,24 @@
    ]
   },
   {
-   "id": "antiplatelet",
-   "label": "Antiplatelet (aspirin, clopidogrel, ticagrelor, prasugrel)",
-   "guidance": "Before neuraxial or deep blocks, check P2Y12 inhibitor hold times in ASRA fifth edition. Recent stents: hold decisions go to the cardiology team.",
+   "id": "aspirin",
+   "label": "Aspirin",
+   "guidance": "Decided case by case rather than stopped by reflex: continue it selectively where the cardiac risk is judged to outrun the bleeding risk, and a POISE-2 subgroup analysis found benefit in patients with a prior PCI. Where it is stopped for surgery, restarting about 24 hours later once hemostasis is adequate is preferred to waiting longer.",
    "sourceIds": [
-    "asra-anticoag",
-    "aha-acc-periop"
-   ]
+    "book-miller",
+    "book-flood"
+   ],
+   "page": 3886
+  },
+  {
+   "id": "p2y12",
+   "label": "P2Y12 inhibitor (clopidogrel, prasugrel, ticagrelor)",
+   "guidance": "Different handling from aspirin, which is why they are separate boxes. Current advice is to stop 5 to 7 days before elective surgery and to avoid regional anesthesia until the effect has worn off. If the patient has a coronary stent, do not stop anything without the cardiologist: interrupting dual antiplatelet therapy in the vulnerable period risks stent thrombosis.",
+   "sourceIds": [
+    "book-flood",
+    "book-miller"
+   ],
+   "page": 2061
   },
   {
    "id": "beta_blocker",
@@ -86,8 +128,16 @@
   },
   {
    "id": "ssri",
-   "label": "SSRI or SNRI",
-   "guidance": "Usually continued; stopping abruptly causes discontinuation symptoms. Watch for platelet dysfunction and bleeding, hyponatremia, and serotonin syndrome if methylene blue, meperidine, tramadol or linezolid is given.",
+   "label": "SSRI",
+   "guidance": "Continue. Serotonergic, so watch the total serotonergic load: methylene blue, meperidine, tramadol and linezolid are the ones that matter, with ondansetron adding to it.",
+   "sourceIds": [
+    "psychotropics-2021"
+   ]
+  },
+  {
+   "id": "snri",
+   "label": "SNRI",
+   "guidance": "Continue. The same serotonergic caution as an SSRI, and perioperative handling is essentially identical, so the split is for accuracy in your history rather than a change in management. The noradrenergic component can add to sympathomimetic effects.",
    "sourceIds": [
     "psychotropics-2021"
    ]

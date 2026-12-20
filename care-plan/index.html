@@ -41,29 +41,46 @@
 <div class="cp-grid">
 <form id="cpForm" class="cp-form" autocomplete="off" onsubmit="return false">
 
-  <details open><summary>Patient</summary>
+  <nav class="cp-steps" id="cpSteps"><button type="button" class="cp-step-dot" data-step="1"><span>1</span>Patient</button><button type="button" class="cp-step-dot" data-step="2"><span>2</span>History & meds</button><button type="button" class="cp-step-dot" data-step="3"><span>3</span>Surgery</button><button type="button" class="cp-step-dot" data-step="4"><span>4</span>Airway & labs</button></nav>
+<section class="cp-step" data-step="1"><details open><summary>Patient</summary>
     <div class="cp-fields">
       <label>Age<span class="cp-unit"><input id="age" type="number" min="0" max="120" step="0.5" inputmode="numeric" title="Ages over 89 are recorded as 90"><select id="ageUnit" aria-label="Age unit"><option value="years">years</option><option value="months">months</option></select></span></label>
       <label>Sex<select id="sex"><option value="">Select</option><option value="female">Female</option><option value="male">Male</option></select></label>
       <label>Height<span class="cp-unit"><input id="height" type="number" min="0" step="0.1" inputmode="decimal"><select id="heightUnit" aria-label="Height unit"><option value="cm">cm</option><option value="in">in</option></select></span></label>
       <label>Weight<span class="cp-unit"><input id="weight" type="number" min="0" step="0.1" inputmode="decimal"><select id="weightUnit" aria-label="Weight unit"><option value="kg">kg</option><option value="lb">lb</option></select></span></label>
     </div>
-  </details>
-
-  <details open><summary>Medical history</summary>
+  </details></section>
+<section class="cp-step" data-step="2" hidden><details open><summary>Medical history</summary>
     <div id="condGroups"></div>
     <div class="cp-fields"><label>EF (%) if heart failure<input id="ef" type="number" min="5" max="80" inputmode="numeric"></label></div>
-  </details>
-
-  <details><summary>Home medications</summary>
+  </details><details><summary>Home medications</summary>
     <div id="medList" class="cp-chips"></div>
     <div class="cp-fields cp-glp1" hidden>
       <label class="cp-check"><input id="glp1Escalation" type="checkbox"> GLP-1: in dose-escalation phase</label>
       <label class="cp-check"><input id="glp1GiSymptoms" type="checkbox"> GLP-1: nausea, vomiting, bloating or abdominal pain today</label>
     </div>
-  </details>
-
-  <details open><summary>Airway exam</summary>
+  </details></section>
+<section class="cp-step" data-step="3" hidden><details open><summary>Surgery</summary>
+    <div class="cp-fields">
+      <label class="cp-wide">Procedure<select id="surgeryId"><option value="">Select</option></select></label>
+      <label class="cp-wide" id="surgeryOtherWrap" hidden>Procedure name<input id="surgeryOther" type="text" maxlength="80"></label>
+      <label>Expected duration (min)<input id="durationMin" type="number" min="0" step="5" inputmode="numeric" placeholder="typical"></label>
+      <label>Laparoscopic<select id="laparoscopic"><option value="">As listed</option><option value="yes">Yes</option><option value="no">No</option></select></label>
+    </div>
+    <div class="cp-chips">
+      <label class="cp-check"><input id="emergency" type="checkbox"> Emergency case</label>
+      <label class="cp-check"><input id="regionalPreferred" type="checkbox"> Regional preferred</label>
+      <label class="cp-check"><input id="postopOpioids" type="checkbox"> Postop opioids expected</label>
+    </div>
+  </details><details><summary>NPO (last intake, 24 h clock)</summary>
+    <div class="cp-fields">
+      <label>Clear liquids<input id="npoClear" type="time"></label>
+      <label>Light meal<input id="npoLight" type="time"></label>
+      <label>Fatty or fried meal<input id="npoFatty" type="time"></label>
+      <label>Planned start<input id="startTime" type="time"></label>
+    </div>
+  </details></section>
+<section class="cp-step" data-step="4" hidden><details open><summary>Airway exam</summary>
     <div class="cp-fields">
       <label>Mallampati<select id="mallampati"><option value="">Select</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
       <label>Upper lip bite class<select id="ulbt"><option value="">Select</option><option>1</option><option>2</option><option>3</option></select></label>
@@ -89,23 +106,7 @@
       <label class="cp-check"><input id="radiation" type="checkbox"> Neck radiation</label>
       <label class="cp-check"><input id="mass" type="checkbox"> Airway or neck mass</label>
     </div>
-  </details>
-
-  <details open><summary>Surgery</summary>
-    <div class="cp-fields">
-      <label class="cp-wide">Procedure<select id="surgeryId"><option value="">Select</option></select></label>
-      <label class="cp-wide" id="surgeryOtherWrap" hidden>Procedure name<input id="surgeryOther" type="text" maxlength="80"></label>
-      <label>Expected duration (min)<input id="durationMin" type="number" min="0" step="5" inputmode="numeric" placeholder="typical"></label>
-      <label>Laparoscopic<select id="laparoscopic"><option value="">As listed</option><option value="yes">Yes</option><option value="no">No</option></select></label>
-    </div>
-    <div class="cp-chips">
-      <label class="cp-check"><input id="emergency" type="checkbox"> Emergency case</label>
-      <label class="cp-check"><input id="regionalPreferred" type="checkbox"> Regional preferred</label>
-      <label class="cp-check"><input id="postopOpioids" type="checkbox"> Postop opioids expected</label>
-    </div>
-  </details>
-
-  <details><summary>Labs</summary>
+  </details><details><summary>Labs</summary>
     <div class="cp-fields">
       <label>Hgb (g/dL)<input id="labHgb" type="number" step="0.1" inputmode="decimal"></label>
       <label>Transfusion trigger Hgb<input id="hgbTarget" type="number" step="0.1" inputmode="decimal" placeholder="7"></label>
@@ -114,20 +115,25 @@
       <label>Platelets (K/µL)<input id="labPlt" type="number" inputmode="numeric"></label>
       <label>INR<input id="labInr" type="number" step="0.1" inputmode="decimal"></label>
     </div>
-  </details>
-
-  <details><summary>NPO (last intake, 24 h clock)</summary>
-    <div class="cp-fields">
-      <label>Clear liquids<input id="npoClear" type="time"></label>
-      <label>Light meal<input id="npoLight" type="time"></label>
-      <label>Fatty or fried meal<input id="npoFatty" type="time"></label>
-      <label>Planned start<input id="startTime" type="time"></label>
-    </div>
-  </details>
-
-  <details><summary>ASA class override</summary>
+  </details><details><summary>ASA class override</summary>
     <div class="cp-fields"><label>Your ASA class<select id="asaOverride"><option value="">Use suggestion</option><option>I</option><option>II</option><option>III</option><option>IV</option><option>V</option></select></label></div>
-  </details>
+  </details></section>
+<div class="cp-step-nav"><button type="button" id="cpBack" class="cp-ghost" hidden>&larr; Back</button><button type="button" id="cpNext">Next &rarr;</button><button type="button" id="cpAll" class="cp-ghost">Show all on one page</button></div>
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
 </form>
 
 <main class="cp-plan" id="planTop" aria-live="polite">
