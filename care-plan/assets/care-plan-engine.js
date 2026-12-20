@@ -383,6 +383,35 @@
     return cards;
   }
 
+
+  // Ventilation plan: consensus targets plus the adjustments this patient needs.
+  function ventPlan(ctx) {
+    const { ibw, bmi, surgery, conds, hasTag, vent, age, ped } = ctx;
+    const modes = [
+      { id: 'vcv', name: 'Volume control (VCV)', what: 'Delivers a set tidal volume; flow is a square pattern, so peak pressure is higher and inspiratory time shorter', when: 'A dependable default when compliance is stable and you want a guaranteed volume' },
+      { id: 'pcv', name: 'Pressure control (PCV)', what: 'Delivers a set inspiratory pressure with a decelerating ramp flow; volume varies with compliance', when: 'Useful when peak pressures are a concern, with a leak, or with an LMA; watch that the volume does not fall when compliance drops' },
+      { id: 'pcv_vg', name: 'Pressure control with volume guarantee (PCV-VG)', what: 'Decelerating flow like pressure control, but the machine adjusts pressure breath to breath to hit a set volume', when: 'Combines the lower peak pressure of pressure control with a guaranteed volume; a common default where the machine offers it' },
+      { id: 'simv', name: 'SIMV', what: 'Mandatory breaths synchronized with the patient, with spontaneous breaths allowed between, usually paired with pressure support', when: 'Transitioning to spontaneous ventilation, and commonly combined with PCV-VG' },
+      { id: 'psv', name: 'Pressure support (PSV)', what: 'Supports each spontaneous breath with a set pressure; the patient sets rate and volume', when: 'Spontaneous ventilation under an LMA, and during emergence' },
+      { id: 'cpap', name: 'CPAP', what: 'Continuous pressure with no mandatory breaths', when: 'Spontaneous ventilation, preoxygenation and induction in obesity' }
+    ];
+    const plan = [], adjust = [];
+    if (vent) plan.push({ text: 'Tidal volume ' + vent.tvLow + ' to ' + vent.tvHigh + ' mL (6 to 8 mL/kg predicted body weight). Low tidal volume without adequate PEEP can worsen atelectrauma', sourceIds: ['young-2019-lpv'] });
+    plan.push({ text: 'Rate 10 to 14, adjusted to an end-tidal CO2 of 35 to 45 mmHg', sourceIds: ['core-texts'] });
+    plan.push({ text: 'PEEP 5 cmH2O to start, then individualize. Zero PEEP is not recommended; set PEEP so driving pressure does not rise while tidal volume stays low', sourceIds: ['young-2019-lpv'] });
+    plan.push({ text: 'FiO2 about 0.4 after intubation, then the lowest FiO2 that keeps SpO2 at 94% or above. At emergence 0.4 or less may be used', sourceIds: ['young-2019-lpv'] });
+    plan.push({ text: 'Watch driving pressure (plateau minus PEEP), plateau pressure and dynamic compliance on every controlled-ventilation case, and keep driving pressure as low as you can', sourceIds: ['young-2019-lpv'] });
+    plan.push({ text: 'Recruitment is not automatic: the panel did not reach agreement on doing it routinely after intubation, so decide case by case. Use the ventilator rather than squeezing the bag, the lowest effective pressure for the shortest time, watch blood pressure and SpO2, and re-set PEEP afterwards', sourceIds: ['young-2019-lpv'] });
+    if (bmi != null && bmi >= 30) adjust.push({ text: 'Obesity: individualized PEEP matters most here. Position head-up and use noninvasive pressure support or CPAP during induction. Above BMI 35 a recruitment manoeuvre may need pressures up to 50 cmH2O', sourceIds: ['young-2019-lpv'] });
+    if (surgery && surgery.laparoscopic) adjust.push({ text: 'Laparoscopy: compliance falls once the abdomen is insufflated, more so in steep Trendelenburg. Expect to adjust PEEP and re-check driving pressure after insufflation and after each position change', sourceIds: ['young-2019-lpv'] });
+    if (conds.has('asthma') || conds.has('copd') || hasTag('stiffLungs')) adjust.push({ text: 'Reactive or obstructive lungs: lengthen expiratory time (I:E 1:3 or longer), accept a lower rate, and check for auto-PEEP by watching the expiratory flow return to zero', sourceIds: ['core-texts'] });
+    if (conds.has('raised_icp')) adjust.push({ text: 'Raised ICP: keep end-tidal CO2 at the low end of normal and avoid hypercarbia; brief hyperventilation only as a temporary measure', sourceIds: ['core-texts'] });
+    if (surgery && (surgery.tags || []).includes('prone')) adjust.push({ text: 'Prone: compliance changes after turning, so recheck tidal volume, pressures and tube position once positioned', sourceIds: ['core-texts'] });
+    if (conds.has('pregnant') || conds.has('pregnant_t2')) adjust.push({ text: 'Pregnancy: functional residual capacity is lower and oxygen use higher, so desaturation is fast; the normal end-tidal CO2 is lower too, around 30 mmHg', sourceIds: ['core-texts'] });
+    if (ped) adjust.push({ text: 'Child: use the smallest reliable tidal volume per kg with pressure-limited settings, watch for leak around an uncuffed tube, and expect a higher rate for age', sourceIds: ['core-texts'] });
+    return { modes, plan, adjust };
+  }
+
   function buildPlan(input, data, now = new Date()) {
     const m = C.toMetric(input);
     const sex = input.sex;
@@ -563,6 +592,7 @@
       if (age < 1) pedNotes.push({ text: 'Local anesthetic clearance is immature in infants: bupivacaine clearance reaches its maximum around 12 months, so repeated or infusion dosing of long-acting agents needs extra caution. Neonates and small infants can also drop their blood pressure after a caudal', sourceIds: ['caudal-bja-2019'] });
       if (age < 1) pedNotes.push({ text: 'Infant: higher oxygen use and smaller FRC mean very fast desaturation; keep the airway and temperature plan ready before induction', sourceIds: ['core-texts'] });
     }
+    const ventilation = usesGeneral ? ventPlan({ ibw: weights.ibw, bmi: b, surgery, conds, hasTag, vent, age, ped }) : null;
     const crises = crisisCards({ TBW: m.weightKg, IBW: ped ? m.weightKg : weights.ibw }, { ped, age, mh: hasTag('mh'), regional: tech.chosen.id === 'regional', allergyRisk: conds.has('latex') || conds.has('alpha_gal') || hasTag('allergy'), reactiveAirway: hasTag('stiffLungs') || conds.has('asthma') || conds.has('copd'), laryngospasmRisk: tech.chosen.id === 'lma' || conds.has('uri') || conds.has('smoker') || conds.has('asthma') || (surgery?.tags || []).includes('sharedAirway'), embolismRisk: !!surgery?.laparoscopic || ['cement', 'cementPossible', 'beachChair', 'neuro', 'spine', 'obstetric'].some(x => (surgery?.tags || []).includes(x)) || hasTag('vte'), bradyRisk: !!surgery?.laparoscopic || ['eye', 'vascular'].some(x => (surgery?.tags || []).includes(x)) || meds.has('beta_blocker') || conds.has('pacemaker'), tachyRisk: conds.has('afib') || conds.has('hyperthyroid') });
     const medGuidance = data.medClasses.filter(mc => meds.has(mc.id)).map(mc => ({ label: mc.label, guidance: mc.guidance, sourceIds: mc.sourceIds }));
 
@@ -585,7 +615,7 @@
         vent, maint: r0(maint), npoHours: r1(npoHours), deficit: maint && npoHours != null ? r0(maint * npoHours) : null,
         ebv: r0(ebv), abl: r0(abl), hgbTarget, apfel: apfelScore, apfelRisk: C.apfelRisk(apfelScore), stopBang: sb, rcri: rcriScore
       },
-      npo, monitors, airwayPlan, emergence, pacu, complications, crises, physiology, physiologySources: data.physiology?.sourceIds || ['core-texts'], medGuidance, drugs, equipment,
+      npo, monitors, ventilation, airwayPlan, emergence, pacu, complications, crises, physiology, physiologySources: data.physiology?.sourceIds || ['core-texts'], medGuidance, drugs, equipment,
       usesGeneral, paralysis,
       ped, ageLabel, pedVitals, pedNotes, pedTube, pedBlocks, pedWeight, ebvKg
     };

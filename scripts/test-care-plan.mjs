@@ -482,3 +482,17 @@ t('Kinetics: onset, peak and duration flow through with their source', () => {
   }
 });
 console.log('Care plan kinetics test passed');
+
+t('Ventilation: consensus targets, all modes, and patient-specific adjustments', () => {
+  const p = E.buildPlan({ age: 55, sex: 'male', height: 170, weight: 120, conditions: ['asthma'], meds: [], surgeryId: 'lap_chole' }, data);
+  assert.equal(p.ventilation.modes.length, 6);
+  assert.ok(p.ventilation.modes.some(m => m.id === 'pcv_vg' && /volume guarantee/i.test(m.name)));
+  assert.ok(p.ventilation.plan.some(x => /driving pressure/.test(x.text) && x.sourceIds.includes('young-2019-lpv')));
+  assert.ok(p.ventilation.plan.some(x => /FiO2 about 0\.4/.test(x.text)));
+  assert.ok(p.ventilation.plan.some(x => /Zero PEEP is not recommended/.test(x.text)));
+  assert.equal(p.ventilation.adjust.length, 3); // obesity, laparoscopy, reactive airway
+  const ids = new Set(data.sources.map(s => s.id));
+  for (const x of [...p.ventilation.plan, ...p.ventilation.adjust]) assert.ok(x.sourceIds.every(id => ids.has(id)));
+  assert.equal(E.buildPlan({ ...base, surgeryId: 'cataract', conditions: [], meds: [], airway: { mallampati: 1 } }, data).ventilation, null);
+});
+console.log('Care plan ventilation test passed');

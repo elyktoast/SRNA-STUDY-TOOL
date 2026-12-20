@@ -980,6 +980,36 @@
    "url": null,
    "lastChecked": "2026-12-19",
    "reviewEveryMonths": 24
+  },
+  {
+   "id": "young-2019-lpv",
+   "tier": 1,
+   "org": "International expert panel (Br J Anaesth)",
+   "title": "Young CC, Harris EM, Vacchiano C, et al. Lung-protective ventilation for the surgical patient: international expert panel-based consensus recommendations",
+   "version": "Br J Anaesth 2019; doi:10.1016/j.bja.2019.08.017",
+   "url": "https://doi.org/10.1016/j.bja.2019.08.017",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 24
+  },
+  {
+   "id": "ehrenwerth-modes",
+   "tier": 3,
+   "org": "Ehrenwerth, Anesthesia Equipment (3rd ed.)",
+   "title": "Ventilator modes and waveforms: volume control square flow pattern, decelerating ramp in pressure control and pressure support",
+   "version": "Copy indexed in this site's source library",
+   "url": null,
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 24
+  },
+  {
+   "id": "nagelhout-modes",
+   "tier": 3,
+   "org": "Nagelhout & Elisha, Nurse Anesthesia",
+   "title": "Anesthesia machine ventilator mode availability (VCV, PCV, PCV-VG, SIMV, PSV, CPAP, APRV, PC-BiPAP)",
+   "version": "Copy indexed in this site's source library",
+   "url": null,
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 24
   }
  ]
 }
