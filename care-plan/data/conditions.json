@@ -1,0 +1,739 @@
+{
+ "note": "asaMin values follow the ASA-approved adult examples (asa-ps). null means the ASA list gives no example, so the condition does not raise the suggested class by itself. 'tags' feed the scores and rules.",
+ "systems": [
+  {
+   "id": "cardiac",
+   "label": "Cardiac"
+  },
+  {
+   "id": "pulmonary",
+   "label": "Pulmonary"
+  },
+  {
+   "id": "endocrine",
+   "label": "Endocrine"
+  },
+  {
+   "id": "renal",
+   "label": "Renal and hepatic"
+  },
+  {
+   "id": "neuro",
+   "label": "Neuro and muscle"
+  },
+  {
+   "id": "gi",
+   "label": "GI"
+  },
+  {
+   "id": "anesthesia",
+   "label": "Anesthesia history"
+  },
+  {
+   "id": "allergy",
+   "label": "Allergies"
+  },
+  {
+   "id": "other",
+   "label": "Other"
+  }
+ ],
+ "conditions": [
+  {
+   "id": "htn_controlled",
+   "system": "cardiac",
+   "label": "HTN, well controlled",
+   "asaMin": 2,
+   "asaReason": "Well-controlled HTN",
+   "tags": [
+    "htn"
+   ],
+   "sourceIds": [
+    "asa-ps"
+   ]
+  },
+  {
+   "id": "htn_poor",
+   "system": "cardiac",
+   "label": "HTN, poorly controlled",
+   "asaMin": 3,
+   "asaReason": "Poorly controlled HTN",
+   "tags": [
+    "htn"
+   ],
+   "sourceIds": [
+    "asa-ps"
+   ]
+  },
+  {
+   "id": "cad",
+   "system": "cardiac",
+   "label": "CAD, no event in 3 months",
+   "asaMin": 3,
+   "asaReason": "History (over 3 months) of CAD or stents",
+   "tags": [
+    "ihd"
+   ],
+   "sourceIds": [
+    "asa-ps"
+   ]
+  },
+  {
+   "id": "mi_remote",
+   "system": "cardiac",
+   "label": "MI over 3 months ago",
+   "asaMin": 3,
+   "asaReason": "History (over 3 months) of MI",
+   "tags": [
+    "ihd"
+   ],
+   "sourceIds": [
+    "asa-ps"
+   ]
+  },
+  {
+   "id": "mi_recent",
+   "system": "cardiac",
+   "label": "MI or stent in last 3 months",
+   "asaMin": 4,
+   "asaReason": "Recent (under 3 months) MI or stent",
+   "tags": [
+    "ihd"
+   ],
+   "sourceIds": [
+    "asa-ps"
+   ]
+  },
+  {
+   "id": "ischemia_ongoing",
+   "system": "cardiac",
+   "label": "Ongoing cardiac ischemia",
+   "asaMin": 4,
+   "asaReason": "Ongoing cardiac ischemia",
+   "tags": [
+    "ihd"
+   ],
+   "sourceIds": [
+    "asa-ps"
+   ]
+  },
+  {
+   "id": "chf",
+   "system": "cardiac",
+   "label": "Heart failure (enter EF below)",
+   "asaMin": null,
+   "asaReason": "Set by EF",
+   "tags": [
+    "chf"
+   ],
+   "needs": "ef",
+   "sourceIds": [
+    "asa-ps"
+   ]
+  },
+  {
+   "id": "afib",
+   "system": "cardiac",
+   "label": "Atrial fibrillation",
+   "asaMin": null,
+   "tags": [],
+   "sourceIds": []
+  },
+  {
+   "id": "severe_valve",
+   "system": "cardiac",
+   "label": "Severe valve disease (e.g., severe AS)",
+   "asaMin": 4,
+   "asaReason": "Severe valve dysfunction",
+   "tags": [
+    "valve"
+   ],
+   "sourceIds": [
+    "asa-ps"
+   ]
+  },
+  {
+   "id": "pacemaker",
+   "system": "cardiac",
+   "label": "Pacemaker",
+   "asaMin": 3,
+   "asaReason": "Implanted pacemaker",
+   "tags": [
+    "device"
+   ],
+   "sourceIds": [
+    "asa-ps"
+   ]
+  },
+  {
+   "id": "aicd",
+   "system": "cardiac",
+   "label": "AICD",
+   "asaMin": null,
+   "tags": [
+    "device"
+   ],
+   "sourceIds": []
+  },
+  {
+   "id": "pulm_htn",
+   "system": "cardiac",
+   "label": "Pulmonary hypertension",
+   "asaMin": null,
+   "tags": [],
+   "sourceIds": []
+  },
+  {
+   "id": "asthma",
+   "system": "pulmonary",
+   "label": "Asthma",
+   "asaMin": 2,
+   "asaReason": "Mild lung disease",
+   "tags": [
+    "stiffLungs"
+   ],
+   "sourceIds": [
+    "asa-ps"
+   ]
+  },
+  {
+   "id": "copd",
+   "system": "pulmonary",
+   "label": "COPD",
+   "asaMin": 3,
+   "asaReason": "COPD",
+   "tags": [
+    "stiffLungs"
+   ],
+   "sourceIds": [
+    "asa-ps"
+   ]
+  },
+  {
+   "id": "osa",
+   "system": "pulmonary",
+   "label": "OSA, diagnosed",
+   "asaMin": null,
+   "tags": [
+    "osa"
+   ],
+   "sourceIds": [
+    "asa-osa"
+   ]
+  },
+  {
+   "id": "cpap",
+   "system": "pulmonary",
+   "label": "Uses home CPAP or BiPAP",
+   "asaMin": null,
+   "tags": [
+    "osa"
+   ],
+   "sourceIds": [
+    "asa-osa"
+   ]
+  },
+  {
+   "id": "snoring",
+   "system": "pulmonary",
+   "label": "Loud snoring",
+   "asaMin": null,
+   "tags": [
+    "snoring"
+   ],
+   "sourceIds": []
+  },
+  {
+   "id": "daytime_tired",
+   "system": "pulmonary",
+   "label": "Daytime tiredness",
+   "asaMin": null,
+   "tags": [
+    "tired"
+   ],
+   "sourceIds": []
+  },
+  {
+   "id": "observed_apnea",
+   "system": "pulmonary",
+   "label": "Observed apnea or gasping",
+   "asaMin": null,
+   "tags": [
+    "observed"
+   ],
+   "sourceIds": []
+  },
+  {
+   "id": "home_o2",
+   "system": "pulmonary",
+   "label": "Home oxygen",
+   "asaMin": null,
+   "tags": [
+    "stiffLungs"
+   ],
+   "sourceIds": []
+  },
+  {
+   "id": "smoker",
+   "system": "pulmonary",
+   "label": "Current smoker",
+   "asaMin": 2,
+   "asaReason": "Current smoker",
+   "tags": [
+    "smoker"
+   ],
+   "sourceIds": [
+    "asa-ps"
+   ]
+  },
+  {
+   "id": "uri",
+   "system": "pulmonary",
+   "label": "Recent URI",
+   "asaMin": null,
+   "tags": [],
+   "sourceIds": []
+  },
+  {
+   "id": "dm_controlled",
+   "system": "endocrine",
+   "label": "Diabetes, well controlled",
+   "asaMin": 2,
+   "asaReason": "Well-controlled DM",
+   "tags": [
+    "dm"
+   ],
+   "sourceIds": [
+    "asa-ps"
+   ]
+  },
+  {
+   "id": "dm_poor",
+   "system": "endocrine",
+   "label": "Diabetes, poorly controlled",
+   "asaMin": 3,
+   "asaReason": "Poorly controlled DM",
+   "tags": [
+    "dm"
+   ],
+   "sourceIds": [
+    "asa-ps"
+   ]
+  },
+  {
+   "id": "insulin",
+   "system": "endocrine",
+   "label": "On insulin",
+   "asaMin": null,
+   "tags": [
+    "insulinDm"
+   ],
+   "sourceIds": []
+  },
+  {
+   "id": "hyperthyroid",
+   "system": "endocrine",
+   "label": "Hyperthyroid",
+   "asaMin": null,
+   "tags": [],
+   "sourceIds": []
+  },
+  {
+   "id": "hypothyroid",
+   "system": "endocrine",
+   "label": "Hypothyroid",
+   "asaMin": null,
+   "tags": [],
+   "sourceIds": []
+  },
+  {
+   "id": "chronic_steroids",
+   "system": "endocrine",
+   "label": "Chronic steroids or adrenal insufficiency",
+   "asaMin": null,
+   "tags": [],
+   "sourceIds": []
+  },
+  {
+   "id": "pheo",
+   "system": "endocrine",
+   "label": "Pheochromocytoma",
+   "asaMin": null,
+   "tags": [],
+   "sourceIds": []
+  },
+  {
+   "id": "ckd",
+   "system": "renal",
+   "label": "CKD, not on dialysis",
+   "asaMin": null,
+   "tags": [],
+   "sourceIds": []
+  },
+  {
+   "id": "esrd_dialysis",
+   "system": "renal",
+   "label": "ESRD on scheduled dialysis",
+   "asaMin": 3,
+   "asaReason": "ESRD undergoing regularly scheduled dialysis",
+   "tags": [
+    "esrd"
+   ],
+   "sourceIds": [
+    "asa-ps"
+   ]
+  },
+  {
+   "id": "esrd_no_dialysis",
+   "system": "renal",
+   "label": "ESRD not on scheduled dialysis",
+   "asaMin": 4,
+   "asaReason": "ESRD not undergoing regularly scheduled dialysis",
+   "tags": [
+    "esrd"
+   ],
+   "sourceIds": [
+    "asa-ps"
+   ]
+  },
+  {
+   "id": "hepatitis_active",
+   "system": "renal",
+   "label": "Active hepatitis",
+   "asaMin": 3,
+   "asaReason": "Active hepatitis",
+   "tags": [],
+   "sourceIds": [
+    "asa-ps"
+   ]
+  },
+  {
+   "id": "cirrhosis",
+   "system": "renal",
+   "label": "Cirrhosis",
+   "asaMin": null,
+   "tags": [],
+   "sourceIds": []
+  },
+  {
+   "id": "cva_remote",
+   "system": "neuro",
+   "label": "Stroke or TIA over 3 months ago",
+   "asaMin": 3,
+   "asaReason": "History (over 3 months) of CVA or TIA",
+   "tags": [
+    "cvd"
+   ],
+   "sourceIds": [
+    "asa-ps"
+   ]
+  },
+  {
+   "id": "cva_recent",
+   "system": "neuro",
+   "label": "Stroke or TIA in last 3 months",
+   "asaMin": 4,
+   "asaReason": "Recent (under 3 months) CVA or TIA",
+   "tags": [
+    "cvd"
+   ],
+   "sourceIds": [
+    "asa-ps"
+   ]
+  },
+  {
+   "id": "seizures",
+   "system": "neuro",
+   "label": "Seizure disorder",
+   "asaMin": null,
+   "tags": [],
+   "sourceIds": [],
+   "asaMinPed": 2,
+   "asaReasonPed": "Epilepsy is an ASA II pediatric example; poorly controlled epilepsy is an ASA III example, so raise it yourself if control is poor"
+  },
+  {
+   "id": "myasthenia",
+   "system": "neuro",
+   "label": "Myasthenia gravis",
+   "asaMin": null,
+   "tags": [],
+   "sourceIds": []
+  },
+  {
+   "id": "lambert_eaton",
+   "system": "neuro",
+   "label": "Lambert-Eaton syndrome",
+   "asaMin": null,
+   "tags": [],
+   "sourceIds": []
+  },
+  {
+   "id": "parkinsons",
+   "system": "neuro",
+   "label": "Parkinson's disease",
+   "asaMin": null,
+   "tags": [],
+   "sourceIds": []
+  },
+  {
+   "id": "sci",
+   "system": "neuro",
+   "label": "Spinal cord injury",
+   "asaMin": null,
+   "tags": [],
+   "sourceIds": []
+  },
+  {
+   "id": "muscular_dystrophy",
+   "system": "neuro",
+   "label": "Muscular dystrophy",
+   "asaMin": null,
+   "tags": [],
+   "sourceIds": [],
+   "asaMinPed": 3,
+   "asaReasonPed": "Muscular dystrophy is an ASA III pediatric example"
+  },
+  {
+   "id": "raised_icp",
+   "system": "neuro",
+   "label": "Raised ICP",
+   "asaMin": null,
+   "tags": [],
+   "sourceIds": []
+  },
+  {
+   "id": "gerd",
+   "system": "gi",
+   "label": "Uncontrolled reflux (GERD)",
+   "asaMin": null,
+   "tags": [
+    "aspiration"
+   ],
+   "sourceIds": [
+    "asa-fasting"
+   ]
+  },
+  {
+   "id": "hiatal_hernia",
+   "system": "gi",
+   "label": "Hiatal hernia",
+   "asaMin": null,
+   "tags": [
+    "aspiration"
+   ],
+   "sourceIds": [
+    "asa-fasting"
+   ]
+  },
+  {
+   "id": "gastroparesis",
+   "system": "gi",
+   "label": "Gastroparesis",
+   "asaMin": null,
+   "tags": [
+    "aspiration"
+   ],
+   "sourceIds": [
+    "asa-fasting"
+   ]
+  },
+  {
+   "id": "bowel_obstruction",
+   "system": "gi",
+   "label": "Bowel obstruction",
+   "asaMin": null,
+   "tags": [
+    "aspiration"
+   ],
+   "sourceIds": [
+    "asa-fasting"
+   ]
+  },
+  {
+   "id": "prior_gastric_surgery",
+   "system": "gi",
+   "label": "Prior gastric surgery",
+   "asaMin": null,
+   "tags": [
+    "aspiration"
+   ],
+   "sourceIds": [
+    "asa-fasting"
+   ]
+  },
+  {
+   "id": "mh_personal",
+   "system": "anesthesia",
+   "label": "Malignant hyperthermia, personal",
+   "asaMin": null,
+   "tags": [
+    "mh"
+   ],
+   "sourceIds": []
+  },
+  {
+   "id": "mh_family",
+   "system": "anesthesia",
+   "label": "Malignant hyperthermia, family",
+   "asaMin": null,
+   "tags": [
+    "mh"
+   ],
+   "sourceIds": []
+  },
+  {
+   "id": "pseudocholinesterase",
+   "system": "anesthesia",
+   "label": "Pseudocholinesterase deficiency",
+   "asaMin": null,
+   "tags": [],
+   "sourceIds": []
+  },
+  {
+   "id": "ponv_hx",
+   "system": "anesthesia",
+   "label": "Prior PONV",
+   "asaMin": null,
+   "tags": [
+    "ponv"
+   ],
+   "sourceIds": [
+    "ponv-5"
+   ]
+  },
+  {
+   "id": "motion_sickness",
+   "system": "anesthesia",
+   "label": "Motion sickness",
+   "asaMin": null,
+   "tags": [
+    "ponv"
+   ],
+   "sourceIds": [
+    "ponv-5"
+   ]
+  },
+  {
+   "id": "difficult_airway_hx",
+   "system": "anesthesia",
+   "label": "Known difficult airway",
+   "asaMin": null,
+   "tags": [
+    "difficultAirway"
+   ],
+   "sourceIds": [
+    "asa-difficult-airway"
+   ]
+  },
+  {
+   "id": "latex",
+   "system": "allergy",
+   "label": "Latex allergy",
+   "asaMin": null,
+   "tags": [],
+   "sourceIds": []
+  },
+  {
+   "id": "alpha_gal",
+   "system": "allergy",
+   "label": "Alpha-gal syndrome",
+   "asaMin": null,
+   "tags": [],
+   "sourceIds": []
+  },
+  {
+   "id": "egg_soy",
+   "system": "allergy",
+   "label": "Egg or soy allergy",
+   "asaMin": null,
+   "tags": [],
+   "sourceIds": []
+  },
+  {
+   "id": "glaucoma",
+   "system": "other",
+   "label": "Angle closure glaucoma",
+   "asaMin": null,
+   "tags": [
+    "glaucoma"
+   ],
+   "sourceIds": []
+  },
+  {
+   "id": "pregnant",
+   "system": "other",
+   "label": "Pregnant",
+   "asaMin": 2,
+   "asaReason": "Pregnancy",
+   "tags": [
+    "pregnant"
+   ],
+   "sourceIds": [
+    "asa-ps"
+   ]
+  },
+  {
+   "id": "pregnant_t2",
+   "system": "other",
+   "label": "Pregnant, past first trimester",
+   "asaMin": 2,
+   "asaReason": "Pregnancy",
+   "tags": [
+    "pregnant",
+    "aspiration"
+   ],
+   "sourceIds": [
+    "asa-ps"
+   ]
+  },
+  {
+   "id": "alcohol_dependence",
+   "system": "other",
+   "label": "Alcohol dependence or abuse",
+   "asaMin": 3,
+   "asaReason": "Alcohol dependence or abuse",
+   "tags": [],
+   "sourceIds": [
+    "asa-ps"
+   ]
+  },
+  {
+   "id": "sepsis",
+   "system": "other",
+   "label": "Sepsis",
+   "asaMin": 4,
+   "asaReason": "Sepsis",
+   "tags": [],
+   "sourceIds": [
+    "asa-ps"
+   ]
+  },
+  {
+   "id": "ex_premature",
+   "system": "other",
+   "label": "Ex-premature infant, under 60 weeks post-conceptual age",
+   "asaMin": 3,
+   "asaReason": "Premature infant with post-conceptual age under 60 weeks",
+   "tags": [
+    "pediatric",
+    "apneaRisk"
+   ],
+   "sourceIds": [
+    "asa-ps"
+   ]
+  },
+  {
+   "id": "beta_lactam_allergy",
+   "system": "allergy",
+   "label": "Penicillin or cephalosporin allergy",
+   "asaMin": null,
+   "asaReason": null,
+   "tags": [
+    "abxAllergy"
+   ],
+   "sourceIds": [
+    "ashp-prophylaxis"
+   ]
+  }
+ ]
+}

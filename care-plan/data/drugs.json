@@ -1,0 +1,4354 @@
+{
+ "note": "Adult drug cards. Dose ranges, onset, duration and contraindications come from the FDA label or named guideline in sourceIds. Dosing-weight choices marked core-texts still need a textbook page cited. 'flags' use the same fact syntax as rules.json. Values not on the label stay null or are marked pending.",
+ "drugs": [
+  {
+   "id": "propofol",
+   "name": "Propofol",
+   "class": "IV sedative-hypnotic",
+   "group": "induction",
+   "moa": "Acts at GABA receptors, directly opening the channel and hyperpolarizing the cell",
+   "moaSrc": "book-flood",
+   "uses": [
+    {
+     "use": "induction",
+     "label": "Induction, adult under 65, ASA I-II",
+     "perKg": [
+      2,
+      2.5
+     ],
+     "unit": "mg",
+     "weight": "LBW",
+     "onset": "Anesthesia usually within 40 seconds of the start of injection",
+     "duration": "Rapid awakening after stopping; after long infusions tissue stores slow it",
+     "why": "Fast, smooth induction with quick wake-up; lowers PONV",
+     "src": [
+      "label-propofol",
+      "barash-obesity",
+      "stoelting-obesity"
+     ],
+     "weightSrc": "barash-obesity",
+     "note": "Sources differ on the weight: Barash's obesity table lists propofol induction on lean body weight, while Stoelting's Table 19.7 lists the loading dose under total body weight.",
+     "peak": "Blood-brain equilibration half-time about 1 to 3 minutes",
+     "kineticSrc": "label-propofol"
+    },
+    {
+     "use": "induction_reduced",
+     "label": "Induction, 65 or older, debilitated or ASA III-IV",
+     "perKg": [
+      1,
+      1.5
+     ],
+     "unit": "mg",
+     "weight": "LBW",
+     "why": "Same, at the reduced label dose",
+     "src": [
+      "label-propofol",
+      "barash-obesity",
+      "stoelting-obesity"
+     ],
+     "weightSrc": "barash-obesity",
+     "note": "Sources differ on the weight: Barash's obesity table lists propofol induction on lean body weight, while Stoelting's Table 19.7 lists the loading dose under total body weight.",
+     "onset": "Anesthesia usually within 40 seconds of the start of injection",
+     "peak": "Blood-brain equilibration half-time about 1 to 3 minutes",
+     "duration": "Rapid awakening after stopping; after long infusions tissue stores slow it",
+     "kineticSrc": "label-propofol"
+    },
+    {
+     "use": "maintenance",
+     "label": "Maintenance infusion",
+     "rate": "100 to 200 mcg/kg/min variable rate; 50 to 100 mcg/kg/min generally reached",
+     "weight": "TBW",
+     "src": [
+      "label-propofol",
+      "barash-obesity",
+      "stoelting-obesity"
+     ],
+     "weightSrc": "barash-obesity",
+     "note": "Sources differ: Barash lists the maintenance infusion on total body weight, because clearance and steady-state volume track body weight, while Stoelting's Table 19.7 lists maintenance under lean body weight.",
+     "onset": "Effect-site equilibration is short, so the depth tracks a rate change quickly",
+     "peak": null,
+     "duration": "Context-sensitive half-time stays under 40 minutes for infusions up to 8 hours and barely lengthens across ordinary surgical durations; days of ICU sedation are a different matter",
+     "kineticSrc": "book-flood",
+     "kineticPage": 548
+    },
+    {
+     "use": "mac",
+     "label": "MAC sedation",
+     "rate": "Start 100 to 150 mcg/kg/min for 3 to 5 min, then 25 to 75 mcg/kg/min",
+     "weight": "TBW",
+     "src": [
+      "label-propofol",
+      "barash-obesity",
+      "stoelting-obesity"
+     ],
+     "weightSrc": "barash-obesity",
+     "note": "Sources differ: Barash lists the maintenance infusion on total body weight, because clearance and steady-state volume track body weight, while Stoelting's Table 19.7 lists maintenance under lean body weight.",
+     "onset": "Effect-site equilibration is short, so it titrates readily",
+     "peak": null,
+     "duration": "Short context-sensitive half-time means prompt recovery without residual sedation; 25 to 100 mcg/kg/min gives minimal analgesia and variable amnesia, so pair it for painful work",
+     "kineticSrc": "book-flood",
+     "kineticPage": 551
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Hypotension",
+     "treat": "Smaller dose in older or unstable patients; fluids; phenylephrine or ephedrine"
+    },
+    {
+     "effect": "Apnea",
+     "treat": "Support ventilation"
+    },
+    {
+     "effect": "Pain on injection",
+     "treat": "Lidocaine before injection, per label instructions"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "cond:egg_soy"
+      ]
+     },
+     "level": "caution",
+     "text": "This label lists a history of anaphylaxis to eggs, egg products, soybeans or soy products as a contraindication. Ask what reaction the patient had.",
+     "src": [
+      "label-propofol"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "label-propofol",
+    "ingrande-2010",
+    "barash-obesity",
+    "stoelting-obesity"
+   ],
+   "pedUses": [
+    {
+     "use": "induction",
+     "ageMin": 3,
+     "ageMax": 17,
+     "label": "Induction, child 3 to 16, ASA I-II",
+     "perKg": [
+      2.5,
+      3.5
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "label-propofol",
+     "note": "Younger children often need the higher end; ASA III-IV need less. Fentanyl with propofol can cause serious bradycardia in children.",
+     "src": [
+      "label-propofol"
+     ]
+    },
+    {
+     "use": "induction",
+     "ageMax": 3,
+     "label": "Induction under 3 years",
+     "note": "The label does not recommend propofol induction under 3 years: safety and effectiveness are not established.",
+     "src": [
+      "label-propofol"
+     ],
+     "pedBlocked": true
+    },
+    {
+     "use": "maintenance",
+     "ageMin": 0.167,
+     "label": "Maintenance infusion, 2 months to 16 years",
+     "rate": "200 to 300 mcg/kg/min right after induction, then usually 125 to 150 mcg/kg/min after the first half hour",
+     "weight": "TBW",
+     "weightSrc": "label-propofol",
+     "src": [
+      "label-propofol"
+     ]
+    },
+    {
+     "use": "mac",
+     "label": "MAC sedation in children",
+     "note": "The label does not recommend propofol for MAC sedation in children: dosing is not established.",
+     "src": [
+      "label-propofol"
+     ],
+     "pedBlocked": true
+    }
+   ],
+   "moaPage": 260
+  },
+  {
+   "id": "etomidate",
+   "name": "Etomidate",
+   "class": "IV sedative-hypnotic (imidazole)",
+   "group": "induction",
+   "moa": "Acts at GABA receptors, directly opening the channel and hyperpolarizing the cell, the same route as propofol",
+   "moaSrc": "book-flood",
+   "uses": [
+    {
+     "use": "induction",
+     "label": "Induction",
+     "perKg": [
+      0.2,
+      0.6
+     ],
+     "typicalPerKg": 0.3,
+     "unit": "mg",
+     "weight": "LBW",
+     "onset": "Rapid, usually within 1 minute",
+     "duration": "Dose dependent and brief: about 3 to 5 minutes at an average 0.3 mg/kg dose",
+     "why": "Little effect on cardiac output and circulation at induction doses; choice when hemodynamics are fragile",
+     "src": [
+      "label-etomidate"
+     ],
+     "weightSrc": "ingrande-2010",
+     "peak": null,
+     "kineticSrc": "label-etomidate"
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Adrenal suppression: the label has cortisol low for about 6 to 8 h after 0.3 mg/kg, but Miller reports suppression of adrenal steroidogenesis lasting up to 72 h",
+     "treat": "Avoid repeat doses and infusions; consider stress-dose steroid if shock persists"
+    },
+    {
+     "effect": "Myoclonus",
+     "treat": "Label notes fentanyl about 0.1 mg IV 1 to 2 min before induction shortens it"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "cond:sepsis",
+       "cond:chronic_steroids"
+      ]
+     },
+     "level": "caution",
+     "text": "Etomidate in sepsis or adrenal insufficiency is contested. Miller states that clinically significant adrenocortical suppression after induction is a contraindication in critically ill patients, and retrospective CORTICUS analyses link it to higher 28-day mortality; against that, a 2015 Cochrane review found no conclusive evidence that a single dose raises mortality and calls the clinical impact uncertain. Ketamine is offered first here; if you choose etomidate, avoid repeat doses and plan for steroid cover.",
+     "src": [
+      "label-etomidate",
+      "book-miller"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "label-etomidate",
+    "ingrande-2010"
+   ],
+   "pedUses": [
+    {
+     "use": "induction",
+     "ageMin": 10,
+     "label": "Induction, over 10 years",
+     "perKg": [
+      0.2,
+      0.6
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "label-etomidate",
+     "typicalPerKg": 0.3,
+     "note": "Usual dose 0.3 mg/kg over 30 to 60 s.",
+     "src": [
+      "label-etomidate"
+     ]
+    },
+    {
+     "use": "induction",
+     "ageMax": 10,
+     "label": "Induction under 10 years",
+     "pedBlocked": true,
+     "note": "The label says there are inadequate data to make dosage recommendations below 10 years, and that use there is not recommended.",
+     "src": [
+      "label-etomidate"
+     ]
+    }
+   ],
+   "moaPage": 260
+  },
+  {
+   "id": "ketamine",
+   "name": "Ketamine",
+   "class": "Dissociative anesthetic",
+   "group": "induction",
+   "moa": "Noncompetitive NMDA receptor blockade at a binding site inside the ion channel",
+   "moaSrc": "book-flood",
+   "uses": [
+    {
+     "use": "induction",
+     "label": "Induction, IV over 60 s",
+     "perKg": [
+      1,
+      4.5
+     ],
+     "typicalPerKg": 2,
+     "unit": "mg",
+     "weight": "IBW",
+     "onset": "Surgical anesthesia within 30 seconds of IV injection; 3 to 4 minutes after IM",
+     "duration": "5 to 10 minutes of surgical anesthesia from a 2 mg/kg IV dose",
+     "why": "Keeps blood pressure and airway reflexes up; bronchodilates; analgesic",
+     "src": [
+      "label-ketamine"
+     ],
+     "weightSrc": "core-texts",
+     "note": "Neither Barash's nor Stoelting's obesity dosing-weight table lists this drug, so the weight choice here is the tool's.",
+     "peak": null,
+     "kineticSrc": "label-ketamine"
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Raised blood pressure and heart rate",
+     "treat": "Avoid where a BP rise is dangerous"
+    },
+    {
+     "effect": "Salivation",
+     "treat": "Label advises an antisialagogue before induction"
+    },
+    {
+     "effect": "Emergence reactions",
+     "treat": "Quiet emergence; a benzodiazepine can reduce them"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "cond:htn_poor",
+       "tag:ihd",
+       "cond:cva_recent",
+       "cond:pheo",
+       "cond:severe_valve"
+      ]
+     },
+     "level": "avoid",
+     "text": "Label contraindication: patients in whom a significant rise in blood pressure would be a serious hazard.",
+     "src": [
+      "label-ketamine"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "label-ketamine"
+   ],
+   "pedUses": [
+    {
+     "use": "induction",
+     "label": "Induction, child (label does not establish safety under 16)",
+     "perKg": [
+      1,
+      4.5
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "label-ketamine",
+     "note": "The label gives 1 to 4.5 mg/kg IV over 60 s without separating by age, but says safety and effectiveness below 16 years are not established. IM is 6.5 to 13 mg/kg. It also warns of neuronal loss in the developing brain, with a window that may extend to about 3 years.",
+     "src": [
+      "label-ketamine"
+     ]
+    }
+   ],
+   "moaPage": 629
+  },
+  {
+   "id": "midazolam",
+   "name": "Midazolam",
+   "class": "Benzodiazepine",
+   "group": "premed",
+   "moa": "Works through GABA receptors but differently from propofol: it raises the receptor sensitivity to the body’s own GABA rather than opening the channel itself",
+   "moaSrc": "book-flood",
+   "uses": [
+    {
+     "use": "sedation",
+     "label": "Anxiolysis, healthy adult under 60",
+     "fixed": [
+      1,
+      2.5
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "onset": "Sedation within 3 to 5 minutes of IV injection",
+     "why": "Anxiolysis and amnesia before induction or during MAC",
+     "note": "Label: no more than 2.5 mg over at least 2 min, wait 2 min before more; a total over 5 mg is usually unnecessary. About 30% less with opioid premedication.",
+     "src": [
+      "label-midazolam-dose"
+     ],
+     "peak": "3 to 5 minutes; wait that long between doses",
+     "duration": "Label gives no sedation duration; recovery usually within 2 hours, up to 6 in some cases",
+     "kineticSrc": "label-midazolam-dose"
+    },
+    {
+     "use": "sedation_older",
+     "label": "Anxiolysis, 60 or older or debilitated",
+     "fixed": [
+      1,
+      1.5
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "onset": "Sedation within 3 to 5 minutes of IV injection",
+     "why": "Same, at the reduced label dose",
+     "note": "Label: no more than 1.5 mg over at least 2 min, then no more than 1 mg per 2 min; a total over 3.5 mg is usually unnecessary.",
+     "src": [
+      "label-midazolam-dose"
+     ],
+     "peak": "3 to 5 minutes; wait that long between doses",
+     "duration": "Label gives no sedation duration; recovery usually within 2 hours, up to 6 in some cases",
+     "kineticSrc": "label-midazolam-dose"
+    },
+    {
+     "use": "induction",
+     "label": "Induction, unpremedicated, under 55",
+     "perKg": [
+      0.3,
+      0.35
+     ],
+     "unit": "mg",
+     "weight": "LBW",
+     "weightSrc": "ingrande-2010",
+     "onset": "Sedation within 3 to 5 minutes of IV injection",
+     "why": "Induction when propofol or etomidate are unsuitable; slow onset and long recovery",
+     "note": "Give over 20 to 30 s; increments of about 25% if needed, up to 0.6 mg/kg total in resistant cases.",
+     "src": [
+      "label-midazolam-dose"
+     ],
+     "peak": "3 to 5 minutes; wait that long between doses",
+     "duration": "Label gives no sedation duration; recovery usually within 2 hours, up to 6 in some cases",
+     "kineticSrc": "label-midazolam-dose"
+    },
+    {
+     "use": "induction_older",
+     "label": "Induction, unpremedicated, 55 or older",
+     "perKg": [
+      0.3,
+      0.3
+     ],
+     "unit": "mg",
+     "weight": "LBW",
+     "weightSrc": "ingrande-2010",
+     "why": "Same, label dose for age 55 or more",
+     "src": [
+      "label-midazolam-dose"
+     ],
+     "onset": "Sedation within 3 to 5 minutes of IV injection",
+     "peak": "3 to 5 minutes; wait that long between doses",
+     "duration": "Label gives no sedation duration; recovery usually within 2 hours, up to 6 in some cases",
+     "kineticSrc": "label-midazolam-dose"
+    },
+    {
+     "use": "induction_debilitated",
+     "label": "Induction, severe systemic disease or debilitated",
+     "perKg": [
+      0.15,
+      0.25
+     ],
+     "unit": "mg",
+     "weight": "LBW",
+     "weightSrc": "ingrande-2010",
+     "why": "Same, label dose for ASA III or more",
+     "src": [
+      "label-midazolam-dose"
+     ],
+     "onset": "Sedation within 3 to 5 minutes of IV injection",
+     "peak": "3 to 5 minutes; wait that long between doses",
+     "duration": "Label gives no sedation duration; recovery usually within 2 hours, up to 6 in some cases",
+     "kineticSrc": "label-midazolam-dose"
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Respiratory depression, worse with opioids (boxed warning)",
+     "treat": "Titrate slowly over at least 2 min; flumazenil for reversal"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "tag:osa",
+       "fact:stopBangHigh",
+       "fact:ageOver60"
+      ]
+     },
+     "level": "caution",
+     "text": "Reduce or skip: OSA, high STOP-BANG, or age over 60 raises the risk of respiratory depression.",
+     "src": [
+      "label-midazolam",
+      "asa-osa"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "fact:ageOver65"
+      ]
+     },
+     "level": "caution",
+     "text": "Age 65 and over: on the AGS Beers Criteria as potentially inappropriate, a benzodiazepine, listed for cognitive impairment and delirium. Avoid Beers-listed drugs where you reasonably can, and if you give it, use the smallest useful dose and watch for delirium.",
+     "src": [
+      "book-miller"
+     ],
+     "page": 9248
+    }
+   ],
+   "sourceIds": [
+    "label-midazolam-dose",
+    "ingrande-2010"
+   ],
+   "pedUses": [
+    {
+     "use": "sedation",
+     "ageMin": 0.5,
+     "ageMax": 6,
+     "label": "Sedation, 6 months to 5 years",
+     "perKg": [
+      0.05,
+      0.1
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "label-midazolam-dose",
+     "note": "Total dose up to 0.6 mg/kg may be needed but usually does not exceed 6 mg.",
+     "src": [
+      "label-midazolam-dose"
+     ]
+    },
+    {
+     "use": "sedation",
+     "ageMin": 6,
+     "ageMax": 12,
+     "label": "Sedation, 6 to 12 years",
+     "perKg": [
+      0.025,
+      0.05
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "label-midazolam-dose",
+     "note": "Total dose up to 0.4 mg/kg may be needed but usually does not exceed 10 mg.",
+     "src": [
+      "label-midazolam-dose"
+     ]
+    },
+    {
+     "use": "sedation",
+     "ageMin": 12,
+     "label": "Sedation, 12 to 16 years",
+     "unit": "mg",
+     "note": "Dosed as an adult; total usually does not exceed 10 mg.",
+     "src": [
+      "label-midazolam-dose"
+     ],
+     "useAdult": true
+    },
+    {
+     "use": "sedation",
+     "ageMax": 0.5,
+     "label": "Sedation under 6 months",
+     "note": "Dosing under 6 months is unclear on the label; titrate in small increments with careful monitoring. No loading dose in neonates.",
+     "src": [
+      "label-midazolam-dose"
+     ],
+     "pedBlocked": true
+    },
+    {
+     "use": "induction",
+     "label": "Midazolam induction in children",
+     "pedBlocked": true,
+     "note": "The label's induction doses are adult doses; it gives no pediatric induction dose.",
+     "src": [
+      "label-midazolam"
+     ]
+    },
+    {
+     "use": "induction_older",
+     "label": "Midazolam induction in children",
+     "pedBlocked": true,
+     "note": "The label's induction doses are adult doses; it gives no pediatric induction dose.",
+     "src": [
+      "label-midazolam"
+     ]
+    },
+    {
+     "use": "induction_debilitated",
+     "label": "Midazolam induction in children",
+     "pedBlocked": true,
+     "note": "The label's induction doses are adult doses; it gives no pediatric induction dose.",
+     "src": [
+      "label-midazolam"
+     ]
+    },
+    {
+     "use": "sedation_older",
+     "label": "Sedation (older-patient dose)",
+     "pedBlocked": true,
+     "note": "This is the reduced dose for patients 60 and over; see the pediatric sedation doses by age instead.",
+     "src": [
+      "label-midazolam-dose"
+     ]
+    }
+   ],
+   "moaPage": 260
+  },
+  {
+   "id": "fentanyl",
+   "name": "Fentanyl",
+   "class": "Opioid agonist",
+   "group": "opioid",
+   "moa": "Mu-opioid receptor agonist; the mu receptor is the predominant signaling receptor for both the affective and antinociceptive actions of opioid agonists",
+   "moaSrc": "book-miller",
+   "uses": [
+    {
+     "use": "induction",
+     "label": "Adult starting dose",
+     "fixed": [
+      50,
+      100
+     ],
+     "unit": "mcg",
+     "weight": "fixed",
+     "onset": "Almost immediate IV",
+     "duration": "30 to 60 minutes after a single IV dose up to 100 mcg; respiratory depression can outlast the analgesia",
+     "why": "Blunts the response to laryngoscopy; intraoperative analgesia",
+     "src": [
+      "label-fentanyl"
+     ],
+     "peak": "Maximal analgesia may take several minutes; peak respiratory depression 5 to 15 minutes after a single IV dose",
+     "kineticSrc": "label-fentanyl"
+    },
+    {
+     "use": "premed",
+     "label": "Premedication or anxiolysis",
+     "fixed": [
+      25,
+      50
+     ],
+     "unit": "mcg",
+     "weight": "fixed",
+     "why": "Analgesia and anxiolysis before blocks or lines",
+     "note": "Within the label's 50 to 100 mcg adult starting range when combined with midazolam; titrate to effect. The 25 mcg lower end is a tool choice.",
+     "src": [
+      "label-fentanyl",
+      "tool-cutoff"
+     ],
+     "onset": "Almost immediate IV",
+     "peak": "Maximal analgesia may take several minutes; peak respiratory depression 5 to 15 minutes after a single IV dose",
+     "duration": "30 to 60 minutes after a single IV dose up to 100 mcg; respiratory depression can outlast the analgesia",
+     "kineticSrc": "label-fentanyl"
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Respiratory depression",
+     "treat": "Support ventilation; naloxone"
+    },
+    {
+     "effect": "Chest wall rigidity with rapid large doses",
+     "treat": "Neuromuscular blocker and ventilation"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "tag:osa",
+       "fact:stopBangHigh"
+      ]
+     },
+     "level": "caution",
+     "text": "OSA: use the lowest effective opioid dose and favor multimodal analgesia.",
+     "src": [
+      "asa-osa"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "label-fentanyl"
+   ],
+   "pedUses": [
+    {
+     "use": "induction",
+     "ageMin": 2,
+     "ageMax": 12,
+     "label": "Child 2 to 12 years",
+     "perKg": [
+      2,
+      3
+     ],
+     "unit": "mcg",
+     "weight": "TBW",
+     "weightSrc": "label-fentanyl",
+     "note": "The label gives a reduced starting dose as low as 2 to 3 mcg/kg for induction and maintenance in this age group.",
+     "src": [
+      "label-fentanyl"
+     ]
+    },
+    {
+     "use": "induction",
+     "ageMax": 2,
+     "label": "Under 2 years",
+     "note": "Safety and efficacy of fentanyl injection under 2 years are not established.",
+     "src": [
+      "label-fentanyl"
+     ],
+     "pedBlocked": true
+    },
+    {
+     "use": "premed",
+     "label": "Premedication in children",
+     "note": "The adult 50 to 100 mcg fixed premedication dose does not apply to children; use a weight-based dose.",
+     "src": [
+      "label-fentanyl"
+     ],
+     "pedBlocked": true
+    },
+    {
+     "use": "induction",
+     "ageMin": 12,
+     "useAdult": true,
+     "label": "12 and older",
+     "src": [
+      "label-fentanyl"
+     ]
+    }
+   ],
+   "moaPage": 2701
+  },
+  {
+   "id": "hydromorphone",
+   "name": "Hydromorphone",
+   "class": "Opioid agonist",
+   "group": "opioid",
+   "moa": "Mu-opioid receptor agonist, five to ten times as potent as morphine",
+   "moaSrc": "book-miller",
+   "uses": [
+    {
+     "use": "analgesia",
+     "label": "IV starting dose, every 2 to 3 h as needed",
+     "fixed": [
+      0.2,
+      1
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "onset": "Faster than morphine; a bolus is working well before morphine would be",
+     "duration": "Analgesia lasts 4 to 5 hours",
+     "why": "Longer-acting opioid for postoperative pain",
+     "note": "Give slowly over at least 2 to 3 min; lower starting dose in older, debilitated, hepatic or renal patients",
+     "src": [
+      "label-hydromorphone"
+     ],
+     "peak": "About 20 minutes after an IV bolus, against about 94 minutes for an equivalent morphine bolus",
+     "kineticSrc": "book-miller",
+     "kineticPage": 2849
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Respiratory depression",
+     "treat": "Naloxone; monitor with continuous pulse oximetry in OSA"
+    },
+    {
+     "effect": "Nausea, pruritus",
+     "treat": "Antiemetic; low-dose naloxone"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "tag:osa",
+       "fact:stopBangHigh"
+      ]
+     },
+     "level": "caution",
+     "text": "OSA: lowest effective opioid dose, continuous pulse oximetry after surgery.",
+     "src": [
+      "asa-osa"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "cond:esrd_dialysis",
+       "cond:esrd_no_dialysis",
+       "cond:ckd",
+       "cond:cirrhosis"
+      ]
+     },
+     "level": "caution",
+     "text": "Start lower in renal or hepatic impairment (label).",
+     "src": [
+      "label-hydromorphone"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "label-hydromorphone"
+   ],
+   "pedUses": [
+    {
+     "use": "analgesia",
+     "label": "Hydromorphone in children",
+     "pedBlocked": true,
+     "note": "The label's adult doses do not apply to children; use a pediatric opioid reference and your facility's policy.",
+     "src": [
+      "label-hydromorphone"
+     ]
+    }
+   ],
+   "moaPage": 2701
+  },
+  {
+   "id": "succinylcholine",
+   "name": "Succinylcholine",
+   "class": "Depolarizing neuromuscular blocker",
+   "group": "nmb",
+   "moa": "Depolarizes the motor end-plate at the nicotinic acetylcholine receptor, then blocks further transmission while it remains bound",
+   "moaSrc": "book-barash",
+   "uses": [
+    {
+     "use": "intubation",
+     "label": "Intubation, average 0.6 mg/kg (range 0.3 to 1.1)",
+     "perKg": [
+      0.3,
+      1.1
+     ],
+     "typicalPerKg": 0.6,
+     "unit": "mg",
+     "weight": "TBW",
+     "onset": "30 to 60 seconds",
+     "duration": "Ultrashort, 5 to 15 minutes",
+     "why": "Fastest onset and shortest duration for RSI",
+     "note": "Label gives 0.3 to 1.1 mg/kg; many RSI references use 1 to 1.5 mg/kg (textbook page to be cited). Dosing weight per core texts. Randomized trial in BMI over 40: 1 mg/kg actual weight gave the best intubating conditions; ideal weight left a third with poor conditions. Barash and Stoelting also put succinylcholine on total body weight: pseudocholinesterase activity and extracellular fluid both rise with weight.",
+     "src": [
+      "label-quelicin",
+      "barash-obesity",
+      "stoelting-obesity"
+     ],
+     "weightSrc": "lemmens-2006-sux",
+     "peak": null,
+     "kineticSrc": "nagelhout-nmb"
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Hyperkalemia, arrhythmia, cardiac arrest",
+     "treat": "Calcium, insulin with glucose, hyperventilation; avoid in at-risk patients"
+    },
+    {
+     "effect": "Malignant hyperthermia trigger",
+     "treat": "Dantrolene and MH protocol"
+    },
+    {
+     "effect": "Bradycardia, especially with a second dose",
+     "treat": "Atropine"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "tag:mh"
+      ]
+     },
+     "level": "avoid",
+     "text": "Label contraindication: known or suspected MH susceptibility.",
+     "src": [
+      "label-succinylcholine"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "cond:muscular_dystrophy"
+      ]
+     },
+     "level": "avoid",
+     "text": "Label contraindication: skeletal muscle myopathies.",
+     "src": [
+      "label-succinylcholine"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "cond:sci"
+      ]
+     },
+     "level": "avoid",
+     "text": "Label contraindication after the acute phase of upper motor neuron injury or extensive denervation: severe hyperkalemia risk.",
+     "src": [
+      "label-succinylcholine"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "fact:kHigh"
+      ]
+     },
+     "level": "avoid",
+     "text": "Potassium over 5.5: label warns of hyperkalemic arrhythmia and arrest.",
+     "src": [
+      "label-succinylcholine"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "cond:pseudocholinesterase"
+      ]
+     },
+     "level": "avoid",
+     "text": "Pseudocholinesterase deficiency: prolonged paralysis. Block from succinylcholine or mivacurium lengthens when butyrylcholinesterase concentration or activity drops; in severe liver disease, with activity at about 20% of normal, apnea after succinylcholine runs about 9 minutes against a normal 3.",
+     "src": [
+      "book-flood"
+     ],
+     "page": 1048
+    }
+   ],
+   "sourceIds": [
+    "label-succinylcholine",
+    "label-quelicin",
+    "lemmens-2006-sux",
+    "barash-obesity",
+    "stoelting-obesity",
+    "nagelhout-nmb"
+   ],
+   "pedUses": [
+    {
+     "use": "intubation",
+     "ageMax": 2,
+     "label": "Infant or small child, emergency intubation",
+     "perKg": [
+      2,
+      2
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "label-quelicin",
+     "note": "Boxed warning: in children reserve succinylcholine for emergency intubation or when a vein is not accessible. The label also warns that IV bolus doses in children, infants included, can cause profound bradycardia and rarely asystole, more often after a second dose; anticholinergics such as atropine may reduce it.",
+     "src": [
+      "label-quelicin"
+     ]
+    },
+    {
+     "use": "intubation",
+     "ageMin": 2,
+     "label": "Older child or adolescent, emergency intubation",
+     "perKg": [
+      1,
+      1
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "label-quelicin",
+     "note": "Boxed warning: in children reserve succinylcholine for emergency intubation or when a vein is not accessible. The label also warns that IV bolus doses in children, infants included, can cause profound bradycardia and rarely asystole, more often after a second dose; anticholinergics such as atropine may reduce it.",
+     "src": [
+      "label-quelicin"
+     ]
+    }
+   ],
+   "moaPage": 1603
+  },
+  {
+   "id": "rocuronium",
+   "name": "Rocuronium",
+   "class": "Nondepolarizing neuromuscular blocker (aminosteroid)",
+   "group": "nmb",
+   "moa": "Competes with ACh at motor end-plate nicotinic receptors",
+   "moaSrc": "label-rocuronium",
+   "uses": [
+    {
+     "use": "intubation",
+     "label": "Routine intubation",
+     "perKg": [
+      0.6,
+      0.6
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "onset": "1 to 1.5 minutes",
+     "duration": "Intermediate, 30 to 60 minutes",
+     "why": "Intubating conditions without succinylcholine risks",
+     "src": [
+      "label-rocuronium",
+      "barash-obesity",
+      "stoelting-obesity"
+     ],
+     "weightSrc": "label-rocuronium",
+     "note": "Sources differ: the FDA label uses actual body weight, while Barash and Stoelting both put rocuronium on lean body weight to avoid delayed recovery in obesity.",
+     "peak": null,
+     "kineticSrc": "nagelhout-nmb"
+    },
+    {
+     "use": "rsi",
+     "label": "Rapid sequence intubation",
+     "perKg": [
+      0.6,
+      1.2
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "onset": "45 to 90 seconds for good to excellent conditions at 0.6 to 1.2 mg/kg",
+     "duration": "Intermediate, 30 to 60 minutes",
+     "why": "RSI when succinylcholine is contraindicated; reversible with sugammadex",
+     "src": [
+      "label-rocuronium",
+      "barash-obesity",
+      "stoelting-obesity"
+     ],
+     "weightSrc": "label-rocuronium",
+     "note": "Sources differ: the FDA label uses actual body weight, while Barash and Stoelting both put rocuronium on lean body weight to avoid delayed recovery in obesity.",
+     "peak": null,
+     "kineticSrc": "nagelhout-nmb"
+    },
+    {
+     "use": "maintenance",
+     "label": "Maintenance, at 25% T1 recovery",
+     "perKg": [
+      0.1,
+      0.2
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "duration": "Intermediate, 30 to 60 minutes",
+     "src": [
+      "label-rocuronium",
+      "barash-obesity",
+      "stoelting-obesity"
+     ],
+     "weightSrc": "label-rocuronium",
+     "note": "Sources differ: the FDA label uses actual body weight, while Barash and Stoelting both put rocuronium on lean body weight to avoid delayed recovery in obesity.",
+     "onset": "1 to 1.5 minutes",
+     "peak": null,
+     "kineticSrc": "nagelhout-nmb"
+    }
+   ],
+   "notes": "Label: dose obese patients by actual body weight. Some texts dose by IBW; the label is used here.",
+   "sideEffects": [
+    {
+     "effect": "Residual blockade",
+     "treat": "Quantitative TOF; sugammadex or neostigmine with glycopyrrolate"
+    },
+    {
+     "effect": "Anaphylaxis",
+     "treat": "Epinephrine, anaphylaxis protocol"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "cond:cirrhosis"
+      ]
+     },
+     "level": "caution",
+     "text": "Hepatic impairment: duration about 1.5 times longer, and onset may be incomplete at 0.6 mg/kg.",
+     "src": [
+      "label-rocuronium"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "fact:ageOver65"
+      ]
+     },
+     "level": "consider",
+     "text": "Age 65 or more: duration slightly longer (median 46 min at 0.6 mg/kg).",
+     "src": [
+      "label-rocuronium"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "cond:myasthenia"
+      ]
+     },
+     "level": "caution",
+     "text": "Myasthenia gravis: very sensitive to nondepolarizers, because the pyridostigmine or neostigmine treating it downregulates receptors so the fewer left are blocked easily. Small doses and quantitative train-of-four.",
+     "src": [
+      "book-barash"
+     ],
+     "page": 1603
+    }
+   ],
+   "sourceIds": [
+    "label-rocuronium",
+    "barash-obesity",
+    "stoelting-obesity",
+    "nagelhout-nmb"
+   ],
+   "pedUses": [
+    {
+     "use": "intubation",
+     "label": "Intubation, child",
+     "perKg": [
+      0.45,
+      0.6
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "label-rocuronium",
+     "note": "The label does not recommend rocuronium for rapid sequence intubation in children.",
+     "src": [
+      "label-rocuronium"
+     ]
+    },
+    {
+     "use": "rsi",
+     "label": "Rapid sequence intubation, child",
+     "pedBlocked": true,
+     "note": "The label does not recommend rocuronium for rapid sequence intubation in children.",
+     "src": [
+      "label-rocuronium"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sugammadex",
+   "name": "Sugammadex",
+   "class": "Selective relaxant binding agent",
+   "group": "reversal",
+   "moa": "Modified gamma cyclodextrin that encapsulates rocuronium or vecuronium",
+   "moaSrc": "label-sugammadex",
+   "uses": [
+    {
+     "use": "t2",
+     "label": "Reversal at reappearance of T2 (TOF)",
+     "perKg": [
+      2,
+      2
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "why": "Moderate block",
+     "src": [
+      "label-sugammadex"
+     ],
+     "weightSrc": "label-sugammadex",
+     "onset": "1 to 2 minutes",
+     "peak": null,
+     "duration": "2 to 16 hours",
+     "kineticSrc": "nagelhout-reversal"
+    },
+    {
+     "use": "ptc",
+     "label": "Reversal at 1 to 2 post-tetanic counts, no TOF twitches",
+     "perKg": [
+      4,
+      4
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "why": "Deep block",
+     "src": [
+      "label-sugammadex"
+     ],
+     "weightSrc": "label-sugammadex",
+     "onset": "1 to 2 minutes",
+     "peak": null,
+     "duration": "2 to 16 hours",
+     "kineticSrc": "nagelhout-reversal"
+    },
+    {
+     "use": "immediate",
+     "label": "Immediate reversal about 3 min after 1.2 mg/kg rocuronium",
+     "perKg": [
+      16,
+      16
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "why": "Cannot intubate, cannot ventilate after rocuronium RSI",
+     "src": [
+      "label-sugammadex"
+     ],
+     "weightSrc": "label-sugammadex",
+     "onset": "1 to 2 minutes",
+     "peak": null,
+     "duration": "2 to 16 hours",
+     "kineticSrc": "nagelhout-reversal"
+    }
+   ],
+   "notes": "Label: dose by actual body weight.",
+   "sideEffects": [
+    {
+     "effect": "Marked bradycardia, rarely arrest, within minutes",
+     "treat": "Atropine; monitor hemodynamics"
+    },
+    {
+     "effect": "Anaphylaxis",
+     "treat": "Be ready to treat"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "cond:esrd_dialysis",
+       "cond:esrd_no_dialysis"
+      ]
+     },
+     "level": "avoid",
+     "text": "Label: not recommended in severe renal impairment, including dialysis. Use neostigmine with glycopyrrolate.",
+     "src": [
+      "label-sugammadex"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "med:hormonal_contraception"
+      ]
+     },
+     "level": "caution",
+     "text": "Hormonal contraception: use a non-hormonal backup method for 7 days (label). Tell the patient.",
+     "src": [
+      "label-sugammadex"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "label-sugammadex",
+    "nagelhout-reversal"
+   ],
+   "pedUses": [
+    {
+     "use": "t2",
+     "label": "Reversal at reappearance of T2, child",
+     "perKg": [
+      2,
+      2
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "label-sugammadex",
+     "note": "Established from birth and older.",
+     "src": [
+      "label-sugammadex"
+     ]
+    },
+    {
+     "use": "ptc",
+     "label": "Reversal at 1 to 2 post-tetanic counts, child",
+     "perKg": [
+      4,
+      4
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "label-sugammadex",
+     "src": [
+      "label-sugammadex"
+     ]
+    },
+    {
+     "use": "immediate",
+     "label": "Immediate reversal, child",
+     "note": "Immediate reversal has not been studied in children.",
+     "src": [
+      "label-sugammadex"
+     ],
+     "pedBlocked": true
+    }
+   ]
+  },
+  {
+   "id": "neostigmine",
+   "name": "Neostigmine",
+   "class": "Cholinesterase inhibitor",
+   "group": "reversal",
+   "moa": "Inhibits acetylcholinesterase, the enzyme that breaks down acetylcholine at the neuromuscular junction, so acetylcholine accumulates and competes with the nondepolarizing blocker",
+   "moaSrc": "book-miller",
+   "uses": [
+    {
+     "use": "reversal",
+     "label": "0.03 mg/kg (shorter-acting blockers like rocuronium, or T1 well above 10% or T2 present) to 0.07 mg/kg (longer-acting blockers or weak T1)",
+     "perKg": [
+      0.03,
+      0.07
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "maxTotal": 5,
+     "onset": "5 to 15 minutes",
+     "why": "Reversal when sugammadex is not suitable",
+     "note": "Maximum 0.07 mg/kg or 5 mg, whichever is less. Give an anticholinergic before or with it. Neither Barash's nor Stoelting's obesity dosing-weight table lists this drug, so the weight choice here is the tool's.",
+     "src": [
+      "label-neostigmine"
+     ],
+     "weightSrc": "core-texts",
+     "peak": null,
+     "duration": "45 to 90 minutes",
+     "kineticSrc": "nagelhout-reversal"
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Bradycardia",
+     "treat": "Glycopyrrolate or atropine before or with the dose"
+    },
+    {
+     "effect": "Bronchospasm, secretions, GI activity",
+     "treat": "Anticholinergic"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "cond:bowel_obstruction"
+      ]
+     },
+     "level": "avoid",
+     "text": "Label contraindication: peritonitis or mechanical obstruction of the intestinal or urinary tract.",
+     "src": [
+      "label-neostigmine"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "tag:ihd",
+       "cond:afib",
+       "cond:myasthenia"
+      ]
+     },
+     "level": "caution",
+     "text": "Label: use with caution in CAD, arrhythmias, recent ACS or myasthenia gravis.",
+     "src": [
+      "label-neostigmine"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "label-neostigmine",
+    "nagelhout-reversal"
+   ],
+   "pedUses": [
+    {
+     "use": "reversal",
+     "label": "Reversal, child (adult guidelines apply)",
+     "perKg": [
+      0.03,
+      0.07
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "label-neostigmine",
+     "maxTotal": 5,
+     "note": "Approved in pediatric patients of all ages at the same 0.03 to 0.07 mg/kg range as adults, up to 5 mg. Give the anticholinergic first and watch its effect: infants and neonates are sensitive to heart rate changes, and small children are at greater risk from incomplete reversal.",
+     "src": [
+      "label-neostigmine"
+     ]
+    }
+   ],
+   "moaPage": 3360
+  },
+  {
+   "id": "glycopyrrolate",
+   "name": "Glycopyrrolate",
+   "class": "Anticholinergic (antimuscarinic)",
+   "group": "reversal",
+   "moa": "Muscarinic antagonist; quaternary, so it does not readily cross the blood-brain barrier, which is why it is often preferred over atropine or scopolamine",
+   "moaSrc": "book-flood",
+   "uses": [
+    {
+     "use": "with_neostigmine",
+     "label": "0.2 mg for each 1 mg of neostigmine",
+     "ratio": 0.2,
+     "unit": "mg",
+     "weight": "fixed",
+     "why": "Blocks the muscarinic effects of neostigmine",
+     "src": [
+      "label-glycopyrrolate"
+     ],
+     "onset": "2 minutes",
+     "peak": null,
+     "duration": "2 to 4 hours",
+     "kineticSrc": "nagelhout-reversal"
+    },
+    {
+     "use": "intraop",
+     "label": "Intraoperative, 0.004 mg/kg, not over 0.1 mg per dose, repeat every 2 to 3 min",
+     "perKg": [
+      0.004,
+      0.004
+     ],
+     "singleMax": 0.1,
+     "unit": "mg",
+     "weight": "TBW",
+     "why": "Bradycardia or secretions",
+     "src": [
+      "label-glycopyrrolate"
+     ],
+     "weightSrc": "core-texts",
+     "note": "Neither Barash's nor Stoelting's obesity dosing-weight table lists this drug, so the weight choice here is the tool's.",
+     "onset": "2 minutes",
+     "peak": null,
+     "duration": "2 to 4 hours",
+     "kineticSrc": "nagelhout-reversal"
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Tachycardia, urinary retention, dry mouth",
+     "treat": "Usually supportive"
+    }
+   ],
+   "flags": [],
+   "sourceIds": [
+    "label-glycopyrrolate",
+    "nagelhout-reversal"
+   ],
+   "pedUses": [
+    {
+     "use": "intraop",
+     "label": "Intraoperative bradycardia, child",
+     "perKg": [
+      4,
+      4
+     ],
+     "unit": "mcg",
+     "weight": "TBW",
+     "weightSrc": "label-glycopyrrolate",
+     "singleMax": 100,
+     "note": "Repeat every 2 to 3 minutes as needed.",
+     "src": [
+      "label-glycopyrrolate"
+     ]
+    }
+   ],
+   "moaPage": 632
+  },
+  {
+   "id": "phenylephrine",
+   "name": "Phenylephrine",
+   "class": "Alpha-1 adrenergic agonist",
+   "group": "pressor",
+   "moa": "Alpha-1 agonist producing arterial vasoconstriction",
+   "moaSrc": "book-miller",
+   "uses": [
+    {
+     "use": "bolus",
+     "label": "Bolus every 1 to 2 min as needed",
+     "fixed": [
+      40,
+      100
+     ],
+     "unit": "mcg",
+     "weight": "fixed",
+     "why": "Hypotension from vasodilation during anesthesia",
+     "note": "Not over 200 mcg per bolus",
+     "src": [
+      "label-phenylephrine"
+     ],
+     "onset": "Under 1 minute",
+     "peak": "1 minute",
+     "duration": "15 to 20 minutes",
+     "kineticSrc": "nagelhout-vasoactive"
+    },
+    {
+     "use": "infusion",
+     "label": "Infusion",
+     "rate": "10 to 35 mcg/min, titrated, not over 200 mcg/min",
+     "weight": "fixed",
+     "src": [
+      "label-phenylephrine"
+     ],
+     "onset": "Under 1 minute",
+     "peak": "1 minute",
+     "duration": "15 to 20 minutes",
+     "kineticSrc": "nagelhout-vasoactive"
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Reflex bradycardia",
+     "treat": "Switch to ephedrine or give glycopyrrolate"
+    }
+   ],
+   "flags": [],
+   "sourceIds": [
+    "label-phenylephrine",
+    "nagelhout-vasoactive"
+   ],
+   "moaPage": 6048
+  },
+  {
+   "id": "ephedrine",
+   "name": "Ephedrine",
+   "class": "Mixed alpha and beta agonist",
+   "group": "pressor",
+   "moa": "Alpha- and beta-adrenergic agonist and norepinephrine-releasing agent",
+   "moaSrc": "label-ephedrine",
+   "uses": [
+    {
+     "use": "bolus",
+     "label": "Bolus as needed",
+     "fixed": [
+      5,
+      10
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "maxTotal": 50,
+     "why": "Hypotension during anesthesia, especially with a low heart rate",
+     "note": "Total not over 50 mg",
+     "src": [
+      "label-ephedrine"
+     ],
+     "onset": "Under 1 minute",
+     "peak": "2 to 5 minutes",
+     "duration": "10 to 60 minutes",
+     "kineticSrc": "nagelhout-vasoactive"
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Tachycardia, hypertension",
+     "treat": "Smaller doses"
+    },
+    {
+     "effect": "Tachyphylaxis with repeat doses",
+     "treat": "Switch to phenylephrine"
+    }
+   ],
+   "flags": [],
+   "sourceIds": [
+    "label-ephedrine",
+    "nagelhout-vasoactive"
+   ]
+  },
+  {
+   "id": "ondansetron",
+   "name": "Ondansetron",
+   "class": "5-HT3 antagonist",
+   "group": "ponv",
+   "moa": "Selective 5-HT3 receptor antagonist; not a dopamine antagonist",
+   "moaSrc": "label-ondansetron",
+   "uses": [
+    {
+     "use": "ponv",
+     "label": "PONV prevention",
+     "fixed": [
+      4,
+      4
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "why": "PONV prophylaxis",
+     "note": "Label timing: immediately before induction, or postoperatively for nausea within 2 h. Give IV over at least 30 s, preferably 2 to 5 min. Many consensus protocols give it at the end of surgery.",
+     "src": [
+      "label-ondansetron"
+     ],
+     "onset": "Prophylaxis works better given toward the end of surgery",
+     "peak": null,
+     "duration": "Give at the end of surgery for prophylaxis; a second dose within about 6 hours of the first adds little",
+     "kineticSrc": "book-nagelhout",
+     "kineticPage": 1491
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "QT prolongation, dose dependent",
+     "treat": "Avoid in congenital long QT"
+    },
+    {
+     "effect": "Serotonin syndrome with serotonergic drugs",
+     "treat": "Stop the drug; supportive care"
+    },
+    {
+     "effect": "Headache",
+     "treat": "Supportive"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "med:ssri",
+       "med:maoi"
+      ]
+     },
+     "level": "caution",
+     "text": "Serotonergic home medication: watch for serotonin syndrome (label).",
+     "src": [
+      "label-ondansetron"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "cond:cirrhosis"
+      ]
+     },
+     "level": "caution",
+     "text": "Severe hepatic impairment: total daily dose not over 8 mg.",
+     "src": [
+      "label-ondansetron"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "label-ondansetron"
+   ],
+   "pedUses": [
+    {
+     "use": "ponv",
+     "ageMin": 0.0833,
+     "ageMax": 13,
+     "label": "PONV prevention, 1 month to 12 years",
+     "perKg": [
+      0.1,
+      0.1
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "label-ondansetron",
+     "singleMax": 4,
+     "note": "Over 40 kg give the flat 4 mg adult dose. Infuse over at least 30 seconds, preferably 2 to 5 minutes.",
+     "src": [
+      "label-ondansetron"
+     ],
+     "maxWeightKg": 40
+    },
+    {
+     "use": "ponv",
+     "ageMin": 0.0833,
+     "ageMax": 13,
+     "minWeightKg": 40,
+     "label": "PONV prevention, child over 40 kg",
+     "fixed": [
+      4,
+      4
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "src": [
+      "label-ondansetron"
+     ]
+    },
+    {
+     "use": "ponv",
+     "ageMin": 13,
+     "useAdult": true,
+     "label": "PONV prevention, 13 and older",
+     "src": [
+      "label-ondansetron"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dexamethasone",
+   "name": "Dexamethasone",
+   "class": "Glucocorticoid",
+   "group": "ponv",
+   "moa": "Glucocorticoid receptor agonist. The antiemetic mechanism is unclear: central inhibition of the nucleus tractus solitarii, reduced CNS serotonin through lower tryptophan, less gastrointestinal serotonin release, reduced 5-HT3 turnover and inhibition of prostaglandin synthesis have all been proposed",
+   "moaSrc": "book-nagelhout",
+   "uses": [
+    {
+     "use": "ponv",
+     "label": "PONV prevention at induction",
+     "fixed": [
+      4,
+      8
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "why": "PONV prophylaxis; longer-acting than ondansetron",
+     "note": "Fifth Consensus Guidelines: 4 to 8 mg IV at induction. PONV is not an FDA-labeled use.",
+     "src": [
+      "ponv-5"
+     ],
+     "onset": "About 1 hour, which is why it works best given before induction rather than at the end",
+     "peak": null,
+     "duration": "About 72 hours, so it covers the period after discharge and complements ondansetron's much shorter duration",
+     "kineticSrc": "book-nagelhout",
+     "kineticPage": 258
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Perineal burning or tingling after IV injection",
+     "treat": "Give to an anesthetized patient or inject slowly"
+    },
+    {
+     "effect": "Raised blood glucose",
+     "treat": "Check glucose in diabetics"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "tag:dm",
+       "cond:insulin"
+      ]
+     },
+     "level": "caution",
+     "text": "Diabetes: expect a glucose rise, but later than you might think. It shows up 6 to 12 hours postoperatively in impaired glucose tolerance, type 2 diabetes or obesity, and after 4 or 8 mg IV in type 2 diabetes the rise averaged about 40 mg/dL. A PACU glucose can look reassuring and still miss it.",
+     "src": [
+      "book-nagelhout"
+     ],
+     "page": 258
+    }
+   ],
+   "sourceIds": [
+    "label-dexamethasone"
+   ],
+   "pedUses": [
+    {
+     "use": "ponv",
+     "label": "PONV prophylaxis, child",
+     "perKg": [
+      0.15,
+      0.15
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "rch-ponv-peds",
+     "singleMax": 8,
+     "note": "0.15 mg/kg by slow IV is the dose in pediatric hospital guidelines; the FDA label has no pediatric PONV dose. Capped here at the adult 8 mg. Confirm against your facility protocol.",
+     "src": [
+      "rch-ponv-peds",
+      "nhs-ponv-peds"
+     ]
+    }
+   ],
+   "moaPage": 258
+  },
+  {
+   "id": "ketorolac",
+   "name": "Ketorolac",
+   "class": "NSAID",
+   "group": "analgesic",
+   "moa": "Prostaglandin synthesis (COX) inhibition",
+   "moaSrc": "label-ketorolac",
+   "uses": [
+    {
+     "use": "single",
+     "label": "Single IV dose",
+     "fixed": [
+      30,
+      30
+     ],
+     "reducedFixed": [
+      15,
+      15
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "onset": "About 30 minutes",
+     "duration": "4 to 6 hours",
+     "why": "Opioid-sparing analgesia",
+     "note": "15 mg if 65 or older, renally impaired, or under 50 kg. Daily max 120 mg (60 mg in those groups). Label contraindicates it as a prophylactic analgesic before major surgery, so give it near the end of the case.",
+     "src": [
+      "label-ketorolac"
+     ],
+     "peak": "1 to 2 hours",
+     "kineticSrc": "book-nagelhout",
+     "kineticPage": 187
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "GI bleeding, ulceration",
+     "treat": "Avoid with ulcer history"
+    },
+    {
+     "effect": "Bleeding (platelet inhibition)",
+     "treat": "Avoid with bleeding risk"
+    },
+    {
+     "effect": "Kidney injury",
+     "treat": "Avoid with renal impairment or low volume"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "cond:asthma"
+      ]
+     },
+     "level": "caution",
+     "text": "Label contraindication: asthma, urticaria or allergic-type reactions after aspirin or other NSAIDs. Ask whether NSAIDs trigger this patient's asthma.",
+     "src": [
+      "label-ketorolac"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "cond:esrd_dialysis",
+       "cond:esrd_no_dialysis",
+       "cond:ckd"
+      ]
+     },
+     "level": "avoid",
+     "text": "Label contraindication: advanced renal impairment or risk of renal failure.",
+     "src": [
+      "label-ketorolac"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "med:doac",
+       "med:warfarin",
+       "med:antiplatelet"
+      ]
+     },
+     "level": "caution",
+     "text": "Label contraindicates use with high bleeding risk and with current aspirin or NSAID use.",
+     "src": [
+      "label-ketorolac"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "cond:cva_recent",
+       "cond:cva_remote"
+      ]
+     },
+     "level": "caution",
+     "text": "Label contraindication: suspected or confirmed cerebrovascular bleeding. Confirm the stroke type.",
+     "src": [
+      "label-ketorolac"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "fact:obstetric"
+      ]
+     },
+     "level": "avoid",
+     "text": "Label contraindication: labor and delivery.",
+     "src": [
+      "label-ketorolac"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "label-ketorolac"
+   ],
+   "pedUses": [
+    {
+     "use": "single",
+     "label": "Ketorolac in children",
+     "note": "The label says ketorolac is not indicated in pediatric patients and that safety and effectiveness under 17 are not established. A 0.5 mg/kg dose is widely used off-label; follow your facility policy.",
+     "src": [
+      "label-ketorolac"
+     ],
+     "pedBlocked": true
+    }
+   ]
+  },
+  {
+   "id": "dexmedetomidine",
+   "name": "Dexmedetomidine",
+   "class": "Alpha-2 adrenergic agonist",
+   "group": "premed",
+   "moa": "Presynaptic alpha-2 adrenergic agonist giving cooperative sedation, anxiolysis and analgesia without respiratory depression; the sedation resembles natural sleep and differs from the GABA agonists",
+   "moaSrc": "book-nagelhout",
+   "uses": [
+    {
+     "use": "procedural_load",
+     "label": "Procedural sedation loading infusion",
+     "perKg": [
+      1,
+      1
+     ],
+     "unit": "mcg",
+     "weight": "TBW",
+     "weightSrc": "label-dexmedetomidine",
+     "onset": "Given over 10 minutes",
+     "duration": null,
+     "why": "Anxiolysis and sedation with the airway kept; useful in OSA and awake fiberoptic",
+     "note": "0.5 mcg/kg over 10 min for less invasive procedures such as ophthalmic surgery; reduce the loading dose over age 65 Barash's obesity table also lists dexmedetomidine on total body weight.",
+     "src": [
+      "label-dexmedetomidine",
+      "barash-obesity"
+     ],
+     "peak": null,
+     "kineticSrc": null
+    },
+    {
+     "use": "ivp",
+     "label": "IV push, off-label (slow, over 1 to 2 min)",
+     "perKg": [
+      0.25,
+      0.5
+     ],
+     "unit": "mcg",
+     "weight": "TBW",
+     "weightSrc": "label-dexmedetomidine",
+     "onset": "About 5 min",
+     "duration": null,
+     "why": "Quick anxiolysis or sedation top-up, emergence agitation, shivering",
+     "note": "Not in the label, which gives a 10-minute loading infusion. In volunteers, 1 to 2 mcg/kg over 2 min caused a short rise in blood pressure and a drop in heart rate. Keep to small doses, push slowly, and repeat only after you see the effect.",
+     "src": [
+      "bloor-1992",
+      "tool-cutoff"
+     ],
+     "peak": null,
+     "kineticSrc": null
+    },
+    {
+     "use": "procedural_maint",
+     "label": "Procedural sedation maintenance",
+     "rate": "Start 0.6 mcg/kg/hour, titrate 0.2 to 1 mcg/kg/hour (0.7 mcg/kg/hour for awake fiberoptic intubation)",
+     "weight": "TBW",
+     "weightSrc": "label-dexmedetomidine",
+     "src": [
+      "label-dexmedetomidine",
+      "barash-obesity"
+     ],
+     "note": "Barash's obesity table also lists dexmedetomidine on total body weight.",
+     "onset": "Sedation builds over the infusion rather than arriving with a bolus",
+     "peak": "Early redistribution half-life about 7 minutes, so the level tracks the infusion closely",
+     "duration": "Terminal elimination half-life about 2 hours; sedation lingers after the infusion stops",
+     "kineticSrc": "book-barash",
+     "kineticPage": 4687
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Bradycardia and hypotension",
+     "treat": "Slow or stop the infusion; glycopyrrolate or ephedrine"
+    },
+    {
+     "effect": "Transient hypertension during the loading dose",
+     "treat": "Label advises reducing the loading infusion rate"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "fact:ageOver65"
+      ]
+     },
+     "level": "caution",
+     "text": "Age over 65: the label recommends alternative (reduced) doses.",
+     "src": [
+      "label-dexmedetomidine"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "cond:afib",
+       "med:beta_blocker",
+       "cond:pacemaker"
+      ]
+     },
+     "level": "caution",
+     "text": "Bradycardia risk: watch heart rate closely with beta blockade or conduction disease.",
+     "src": [
+      "label-dexmedetomidine"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "label-dexmedetomidine",
+    "bloor-1992",
+    "barash-obesity"
+   ],
+   "pedUses": [
+    {
+     "use": "procedural_load",
+     "ageMin": 0.0833,
+     "ageMax": 2,
+     "label": "Procedural sedation load, 1 month to under 2 years",
+     "perKg": [
+      1.5,
+      1.5
+     ],
+     "unit": "mcg",
+     "weight": "TBW",
+     "weightSrc": "label-dexmedetomidine",
+     "note": "Approved for sedation of non-intubated children for non-invasive procedures. Given over 10 minutes.",
+     "src": [
+      "label-dexmedetomidine"
+     ]
+    },
+    {
+     "use": "procedural_load",
+     "ageMin": 2,
+     "label": "Procedural sedation load, 2 to under 18 years",
+     "perKg": [
+      2,
+      2
+     ],
+     "unit": "mcg",
+     "weight": "TBW",
+     "weightSrc": "label-dexmedetomidine",
+     "note": "Approved for sedation of non-intubated children for non-invasive procedures. Given over 10 minutes.",
+     "src": [
+      "label-dexmedetomidine"
+     ]
+    },
+    {
+     "use": "procedural_maint",
+     "ageMin": 0.0833,
+     "label": "Procedural sedation maintenance, child",
+     "rate": "1.5 mcg/kg/hour, titrated 0.5 to 1.5 mcg/kg/hour",
+     "weight": "TBW",
+     "weightSrc": "label-dexmedetomidine",
+     "src": [
+      "label-dexmedetomidine"
+     ]
+    },
+    {
+     "use": "ivp",
+     "label": "IV push in children",
+     "pedBlocked": true,
+     "note": "The off-label adult push range is not established in children; the label route for children is the 10-minute loading infusion.",
+     "src": [
+      "label-dexmedetomidine"
+     ]
+    }
+   ],
+   "moaPage": 842
+  },
+  {
+   "id": "acetaminophen",
+   "name": "Acetaminophen IV",
+   "class": "Non-opioid analgesic, antipyretic",
+   "group": "analgesic",
+   "moa": "Not fully known. Both peripheral and central antinociception, with a central effect through descending serotonergic pathways; the primary site is debated and may be prostaglandin synthesis inhibition. It inhibits COX-3 in animal models, though no such isoform has been identified in humans, and at spinal level it antagonizes NMDA, substance P and nitric oxide pathways",
+   "moaSrc": "book-flood",
+   "uses": [
+    {
+     "use": "analgesia",
+     "label": "Adults 50 kg and over",
+     "fixed": [
+      1000,
+      1000
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "onset": "Oral and IV are both dosed on a schedule rather than titrated",
+     "duration": "Dosed every 6 hours in multimodal regimens; watch the 24-hour total across every route and product",
+     "why": "Opioid-sparing baseline analgesia",
+     "note": "1000 mg every 6 h or 650 mg every 4 h, max 4000 mg/day from all sources. Under 50 kg: 15 mg/kg every 6 h, max 75 mg/kg/day. Give as a 15-minute infusion.",
+     "src": [
+      "label-acetaminophen"
+     ],
+     "peak": null,
+     "kineticSrc": "book-jaffe",
+     "kineticPage": 1561
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Hepatotoxicity with overdose (boxed warning)",
+     "treat": "Count every acetaminophen source; N-acetylcysteine for overdose"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "cond:cirrhosis",
+       "cond:hepatitis_active",
+       "cond:alcohol_dependence"
+      ]
+     },
+     "level": "caution",
+     "text": "Liver disease or alcohol dependence: reduce the daily maximum and confirm no other acetaminophen source.",
+     "src": [
+      "label-acetaminophen"
+     ]
+    },
+    {
+     "when": {
+      "all": [
+       "fact:under50kg"
+      ]
+     },
+     "level": "caution",
+     "text": "Under 50 kg: dose 15 mg/kg, not the 1000 mg fixed dose.",
+     "src": [
+      "label-acetaminophen"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "label-acetaminophen"
+   ],
+   "pedUses": [
+    {
+     "use": "analgesia",
+     "ageMin": 2,
+     "label": "IV, child 2 to 12 years",
+     "perKg": [
+      15,
+      15
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "label-acetaminophen",
+     "note": "15 mg/kg every 6 h, or 12.5 mg/kg every 4 h. Maximum 75 mg/kg/day.",
+     "src": [
+      "label-acetaminophen"
+     ],
+     "ageMax": 13
+    },
+    {
+     "use": "analgesia",
+     "ageMax": 2,
+     "label": "IV under 2 years",
+     "note": "Not studied under 2 years. The label's pharmacokinetics section mentions simulated reductions of about a third for infants and a half for neonates, which are not labeled dosing.",
+     "src": [
+      "label-acetaminophen"
+     ],
+     "pedBlocked": true
+    },
+    {
+     "use": "analgesia",
+     "ageMin": 13,
+     "minWeightKg": 50,
+     "useAdult": true,
+     "label": "13 and older, 50 kg or more",
+     "src": [
+      "label-acetaminophen"
+     ]
+    },
+    {
+     "use": "analgesia",
+     "ageMin": 13,
+     "maxWeightKg": 50,
+     "label": "13 and older, under 50 kg",
+     "perKg": [
+      15,
+      15
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "label-acetaminophen",
+     "singleMax": 750,
+     "note": "15 mg/kg every 6 h or 12.5 mg/kg every 4 h; maximum single dose 15 mg/kg up to 750 mg, and 75 mg/kg up to 3750 mg in 24 hours.",
+     "src": [
+      "label-acetaminophen"
+     ]
+    }
+   ],
+   "moaPage": 893
+  },
+  {
+   "id": "ketamine_analgesia",
+   "name": "Ketamine (analgesic dose)",
+   "class": "NMDA antagonist, subanesthetic",
+   "group": "analgesic",
+   "moa": "Noncompetitive NMDA receptor blockade reduces central sensitization and opioid tolerance",
+   "moaSrc": "book-flood",
+   "uses": [
+    {
+     "use": "bolus",
+     "label": "Subanesthetic bolus for acute pain",
+     "perKg": [
+      0.35,
+      0.35
+     ],
+     "unit": "mg",
+     "weight": "IBW",
+     "weightSrc": "core-texts",
+     "why": "Opioid-sparing analgesia, useful in opioid tolerance and OSA",
+     "note": "ASRA/AAPM/ASA consensus: boluses above 0.35 mg/kg or infusions above 1 mg/kg/h need a monitored setting with resuscitation equipment. Neither Barash's nor Stoelting's obesity dosing-weight table lists this drug, so the weight choice here is the tool's.",
+     "src": [
+      "asra-ketamine"
+     ],
+     "onset": "Prompt, as at induction doses; intense analgesia comes from subanesthetic doses of 0.2 to 0.5 mg/kg IV",
+     "peak": null,
+     "duration": "Norketamine is thought to prolong the analgesia from a bolus or an infusion; the effect is stronger for somatic than visceral pain",
+     "kineticSrc": "book-flood",
+     "kineticPage": 632
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Psychomimetic effects",
+     "treat": "Lower the dose; a benzodiazepine can help"
+    },
+    {
+     "effect": "Raised blood pressure, heart rate",
+     "treat": "Avoid where a BP rise is dangerous"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "cond:htn_poor",
+       "tag:ihd",
+       "cond:pheo"
+      ]
+     },
+     "level": "caution",
+     "text": "Same cardiovascular cautions as induction-dose ketamine, though subanesthetic doses are smaller.",
+     "src": [
+      "label-ketamine"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "asra-ketamine"
+   ],
+   "pedUses": [
+    {
+     "use": "bolus",
+     "label": "Ketamine (analgesic dose) in children",
+     "pedBlocked": true,
+     "note": "Subanesthetic ketamine dosing in children is not covered by the consensus thresholds used here; use a pediatric reference.",
+     "src": [
+      "asra-ketamine"
+     ]
+    }
+   ],
+   "moaPage": 629
+  },
+  {
+   "id": "lidocaine",
+   "name": "Lidocaine (local)",
+   "class": "Amide local anesthetic",
+   "group": "local",
+   "moa": "Suppresses voltage-gated sodium channels in neurons responding to noxious stimuli, preventing nerve conduction and pain transmission",
+   "moaSrc": "book-flood",
+   "uses": [
+    {
+     "use": "max_plain",
+     "label": "Maximum local dose, without epinephrine",
+     "perKg": [
+      4.5,
+      4.5
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "core-texts",
+     "maxTotal": 300,
+     "why": "Infiltration and nerve block; also used to blunt propofol injection pain",
+     "note": "Label: individual dose not over 4.5 mg/kg and generally not over 300 mg total. IV regional: not over 4 mg/kg. Neither Barash's nor Stoelting's obesity dosing-weight table lists this drug, so the weight choice here is the tool's.",
+     "src": [
+      "label-lidocaine"
+     ],
+     "onset": "Lumbar epidural block within 5 to 15 minutes",
+     "peak": null,
+     "duration": "Surgical anesthesia about 1 to 2 hours; epinephrine 1:200,000 lengthens it noticeably",
+     "kineticSrc": "book-miller",
+     "kineticPage": 3582
+    },
+    {
+     "use": "infusion",
+     "label": "IV infusion for multimodal analgesia (off-label)",
+     "rate": "Intraoperative 2 to 3 mg/min, then 0.5 to 1 mg/min after surgery in published protocols; weight-based regimens are also used",
+     "weight": "fixed",
+     "onset": "Run as an infusion through the case rather than given for a quick effect",
+     "peak": null,
+     "duration": "Commonly 1 to 2 mg/kg/h as part of a multimodal regimen; keep it in the running total against any local anesthetic the surgeon injects",
+     "kineticSrc": "book-miller",
+     "why": "Opioid-sparing, and it speeds return of bowel function",
+     "note": "Off-label: the optimal regimen is still uncertain. Count the infusion toward the patient's total local anesthetic load, and do not run it alongside a large block without recalculating. Follow your facility's protocol.",
+     "src": [
+      "poqi-multimodal"
+     ],
+     "kineticPage": 7284
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "LAST: perioral numbness, tinnitus, seizures, arrhythmia",
+     "treat": "Stop injecting, airway and oxygen, benzodiazepine for seizures, 20% lipid emulsion; follow the ASRA LAST checklist"
+    }
+   ],
+   "flags": [],
+   "sourceIds": [
+    "label-lidocaine",
+    "asra-last",
+    "poqi-multimodal"
+   ],
+   "pedUses": [
+    {
+     "use": "max_plain",
+     "ageMin": 3,
+     "label": "Maximum without epinephrine, child over 3",
+     "perKg": [
+      3.3,
+      4.4
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "label-lidocaine",
+     "note": "The label gives no fixed pediatric cap: the maximum varies with age and weight. Its worked example is a 5-year-old of about 23 kg at roughly 75 to 100 mg, which is 3.3 to 4.4 mg/kg. Use the lowest effective dose and concentration.",
+     "src": [
+      "label-lidocaine"
+     ]
+    },
+    {
+     "use": "max_plain",
+     "ageMax": 3,
+     "label": "Maximum under 3 years",
+     "pedBlocked": true,
+     "note": "The label's guidance covers children over 3 with normal lean body mass; it gives no figure below that. Use a pediatric reference.",
+     "src": [
+      "label-lidocaine"
+     ]
+    },
+    {
+     "use": "infusion",
+     "label": "Lidocaine infusion in children",
+     "pedBlocked": true,
+     "note": "Infusion regimens here are adult; use a pediatric reference.",
+     "src": [
+      "poqi-multimodal"
+     ]
+    }
+   ],
+   "moaPage": 901
+  },
+  {
+   "id": "bupivacaine",
+   "name": "Bupivacaine",
+   "class": "Amide local anesthetic, long acting",
+   "group": "local",
+   "moa": "Blocks voltage-gated sodium channels like other local anesthetics, but carries high cardiac toxicity if it reaches the circulation",
+   "moaSrc": "book-flood",
+   "uses": [
+    {
+     "use": "max_plain",
+     "label": "Maximum single dose, without epinephrine",
+     "fixed": [
+      175,
+      175
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "why": "Long-acting blocks and infiltration",
+     "note": "Label: most experience is with single doses up to 175 mg without epinephrine and up to 225 mg with epinephrine 1:200,000. The 0.75% concentration is not recommended for obstetric anesthesia.",
+     "src": [
+      "label-bupivacaine"
+     ],
+     "onset": "Slower than lidocaine because of its high pKa",
+     "peak": null,
+     "duration": "Suits procedures up to about 2.5 to 3 hours; epidural surgical anesthesia 3 to 4 hours",
+     "kineticSrc": "book-miller",
+     "kineticPage": 6043
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Cardiac arrest with difficult resuscitation after unintended intravascular injection",
+     "treat": "ASRA LAST checklist: lipid emulsion, reduced epinephrine doses, be ready for prolonged resuscitation"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "fact:obstetric"
+      ]
+     },
+     "level": "avoid",
+     "text": "The label does not recommend 0.75% bupivacaine for obstetric anesthesia, after reports of cardiac arrest with difficult resuscitation.",
+     "src": [
+      "label-bupivacaine"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "label-bupivacaine",
+    "asra-last"
+   ],
+   "pedUses": [
+    {
+     "use": "max_plain",
+     "label": "Bupivacaine maximum in children",
+     "pedBlocked": true,
+     "note": "The label's dosing table is for the average adult and gives no pediatric mg/kg cap. Use a pediatric reference or your facility limit before dosing a child.",
+     "src": [
+      "label-bupivacaine"
+     ]
+    }
+   ],
+   "moaPage": 901
+  },
+  {
+   "id": "atropine",
+   "name": "Atropine",
+   "class": "Anticholinergic (antimuscarinic)",
+   "group": "rescue",
+   "moa": "Muscarinic antagonist; a tertiary amine, so it crosses the blood-brain barrier easily, unlike glycopyrrolate",
+   "moaSrc": "book-flood",
+   "uses": [
+    {
+     "use": "antivagal",
+     "label": "Antisialagogue or antivagal",
+     "fixed": [
+      0.5,
+      1
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "duration": "1 to 2 hours",
+     "why": "Bradycardia from vagal stimulation, or secretions",
+     "src": [
+      "label-atropine"
+     ],
+     "onset": "1 to 2 minutes",
+     "peak": null,
+     "kineticSrc": "nagelhout-reversal"
+    },
+    {
+     "use": "arrest",
+     "label": "Bradyasystolic cardiac arrest",
+     "fixed": [
+      1,
+      1
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "duration": "1 to 2 hours",
+     "src": [
+      "label-atropine"
+     ],
+     "onset": "1 to 2 minutes",
+     "peak": null,
+     "kineticSrc": "nagelhout-reversal"
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Tachycardia, raised myocardial oxygen demand",
+     "treat": "Label: limit the total dose to 0.03 to 0.04 mg/kg in coronary artery disease"
+    },
+    {
+     "effect": "Delirium in older patients",
+     "treat": "Glycopyrrolate instead where only peripheral effect is wanted"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "tag:ihd"
+      ]
+     },
+     "level": "caution",
+     "text": "Coronary artery disease: the label limits the total dose to 0.03 to 0.04 mg/kg.",
+     "src": [
+      "label-atropine"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "fact:ageOver65"
+      ]
+     },
+     "level": "consider",
+     "text": "Older patients: atropine crosses the blood-brain barrier and glycopyrrolate does not, so consider glycopyrrolate for bradycardia when central effects are a worry. Age 65 and over: on the AGS Beers Criteria as potentially inappropriate, an anticholinergic, listed for central anticholinergic effects. Avoid Beers-listed drugs where you reasonably can, and if you give it, use the smallest useful dose and watch for delirium.",
+     "src": [
+      "book-flood",
+      "book-miller"
+     ],
+     "page": 9248
+    }
+   ],
+   "sourceIds": [
+    "label-atropine",
+    "nagelhout-reversal"
+   ],
+   "pedUses": [
+    {
+     "use": "antivagal",
+     "label": "Bradycardia or vagal tone, child",
+     "perKg": [
+      0.02,
+      0.02
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "pals-2020",
+     "note": "PALS uses 0.02 mg/kg for bradycardia from increased vagal tone or AV block. Treat hypoxia first: that is the usual cause in children.",
+     "src": [
+      "pals-2020"
+     ]
+    },
+    {
+     "use": "arrest",
+     "label": "Arrest dosing, child",
+     "perKg": [
+      0.02,
+      0.02
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "pals-2020",
+     "note": "Follow the PALS algorithm; epinephrine 0.01 mg/kg is the arrest drug.",
+     "src": [
+      "pals-2020"
+     ]
+    }
+   ],
+   "moaPage": 632
+  },
+  {
+   "id": "epinephrine",
+   "name": "Epinephrine",
+   "class": "Alpha and beta adrenergic agonist",
+   "group": "rescue",
+   "moa": "Agonist at alpha-1, beta-1 and beta-2 adrenergic receptors; the mixed beta-1 and beta-2 action is why it both bronchodilates and drives the heart",
+   "moaSrc": "book-barash",
+   "uses": [
+    {
+     "use": "anaphylaxis",
+     "label": "Anaphylaxis, IM into the anterolateral thigh",
+     "fixed": [
+      0.3,
+      0.5
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "duration": "5 to 10 minutes",
+     "why": "First-line for anaphylaxis",
+     "src": [
+      "label-epinephrine"
+     ],
+     "onset": "Under 1 minute",
+     "peak": "1 to 2 minutes",
+     "kineticSrc": "nagelhout-vasoactive"
+    },
+    {
+     "use": "infusion",
+     "label": "Hypotension, IV infusion",
+     "rate": "0.05 to 2 mcg/kg/min, titrated to mean arterial pressure, then weaned gradually",
+     "weight": "TBW",
+     "weightSrc": "label-epinephrine",
+     "note": "Label rate is for septic shock; dilute and infuse into a large vein.",
+     "src": [
+      "label-epinephrine"
+     ],
+     "onset": "Under 1 minute",
+     "peak": "1 to 2 minutes",
+     "duration": "5 to 10 minutes",
+     "kineticSrc": "nagelhout-vasoactive"
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Severe hypertension, arrhythmia",
+     "treat": "Monitor; reduce the dose"
+    },
+    {
+     "effect": "Tissue necrosis from extravasation",
+     "treat": "Infuse into a large vein"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "med:beta_blocker"
+      ]
+     },
+     "level": "caution",
+     "text": "On a beta blocker: the metoprolol label warns patients may not respond to usual epinephrine doses for allergic reactions.",
+     "src": [
+      "label-metoprolol"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "label-epinephrine",
+    "nagelhout-vasoactive"
+   ],
+   "pedUses": [
+    {
+     "use": "anaphylaxis",
+     "maxWeightKg": 30,
+     "label": "Anaphylaxis, child under 30 kg (IM)",
+     "perKg": [
+      0.01,
+      0.01
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "label-epinephrine",
+     "singleMax": 0.3,
+     "note": "IM or subcutaneous only, into the anterolateral thigh, repeat every 5 to 10 min as needed. Maximum 0.3 mg per injection.",
+     "src": [
+      "label-epinephrine"
+     ]
+    },
+    {
+     "use": "anaphylaxis",
+     "minWeightKg": 30,
+     "useAdult": true,
+     "label": "Anaphylaxis, child 30 kg or more",
+     "src": [
+      "label-epinephrine"
+     ]
+    },
+    {
+     "use": "infusion",
+     "label": "Infusion in children",
+     "pedBlocked": true,
+     "note": "The label's 0.05 to 2 mcg/kg/min infusion is for adults; safety and effectiveness in children with septic shock are not established. Use your facility's pediatric infusion guidance.",
+     "src": [
+      "label-epinephrine"
+     ]
+    }
+   ],
+   "moaPage": 3156
+  },
+  {
+   "id": "labetalol",
+   "name": "Labetalol",
+   "class": "Alpha-1 and nonselective beta blocker",
+   "group": "cardiovascular",
+   "moa": "Selective alpha-1 and nonselective beta adrenergic blockade in one molecule",
+   "moaSrc": "label-labetalol",
+   "uses": [
+    {
+     "use": "bolus",
+     "label": "Repeated IV injection",
+     "perKg": [
+      0.25,
+      0.25
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "label-labetalol",
+     "singleMax": 20,
+     "onset": "1 to 5 minutes after a bolus",
+     "why": "Hypertension, for example on emergence",
+     "note": "0.25 mg/kg up to 20 mg over 2 minutes, then 40 or 80 mg at 10-minute intervals, to a total of 300 mg.",
+     "src": [
+      "label-labetalol"
+     ],
+     "peak": "Maximal effect of each dose within 5 minutes",
+     "duration": "Clinical effect 1 to 4 hours; plasma half-life about 6 hours",
+     "kineticSrc": "book-flood",
+     "kineticPage": 1569
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Bradycardia, hypotension",
+     "treat": "Stop dosing; atropine or glycopyrrolate; fluids"
+    },
+    {
+     "effect": "Bronchospasm",
+     "treat": "Avoid in asthma; bronchodilator"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "cond:asthma"
+      ]
+     },
+     "level": "avoid",
+     "text": "Label contraindication: bronchial asthma. Use esmolol instead for rate control.",
+     "src": [
+      "label-labetalol"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "cond:copd"
+      ]
+     },
+     "level": "caution",
+     "text": "Nonselective beta blockade can worsen bronchospastic disease.",
+     "src": [
+      "label-labetalol"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "cond:chf"
+      ]
+     },
+     "level": "caution",
+     "text": "Label contraindication includes overt cardiac failure and heart block beyond first degree.",
+     "src": [
+      "label-labetalol"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "label-labetalol"
+   ],
+   "pedUses": [
+    {
+     "use": "bolus",
+     "label": "Labetalol in children",
+     "pedBlocked": true,
+     "note": "No pediatric dose is established on the label; use a pediatric reference.",
+     "src": [
+      "label-labetalol"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "esmolol",
+   "name": "Esmolol",
+   "class": "Short-acting beta-1 selective blocker",
+   "group": "cardiovascular",
+   "moa": "Cardioselective beta-1 blockade; an extra methylester group lets red blood cell esterase hydrolyze it, which is why the half-life is about 9 minutes",
+   "moaSrc": "book-barash",
+   "uses": [
+    {
+     "use": "periop",
+     "label": "Perioperative tachycardia or hypertension, loading dose",
+     "perKg": [
+      0.5,
+      0.5
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "label-esmolol",
+     "onset": "1 to 2 minutes",
+     "why": "Short-acting rate and pressure control, including in asthma where labetalol is contraindicated",
+     "note": "Loading 500 mcg/kg over 1 min, then infusion 50 mcg/kg/min, titrated at 4-minute intervals to a maximum of 200 mcg/kg/min for SVT. Immediate-control option: 1 mg/kg over 30 seconds.",
+     "src": [
+      "label-esmolol"
+     ],
+     "peak": "Elimination half-time about 9 minutes",
+     "duration": "Heart rate back to pre-drug levels within 15 minutes of stopping; drug usually undetectable by then",
+     "kineticSrc": "book-flood",
+     "kineticPage": 1518
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Hypotension",
+     "treat": "Short half-life; stop the infusion"
+    },
+    {
+     "effect": "Bradycardia",
+     "treat": "Stop; atropine or glycopyrrolate"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "cond:pulm_htn"
+      ]
+     },
+     "level": "avoid",
+     "text": "Label contraindication: pulmonary hypertension.",
+     "src": [
+      "label-esmolol"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "cond:chf"
+      ]
+     },
+     "level": "caution",
+     "text": "Label warns about cardiac failure; the label also contraindicates IV cardiodepressant calcium-channel blockers close to esmolol.",
+     "src": [
+      "label-esmolol"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "cond:asthma",
+       "cond:copd"
+      ]
+     },
+     "level": "caution",
+     "text": "Label warns about reactive airways disease, though beta-1 selectivity makes it the usual choice over labetalol in asthma.",
+     "src": [
+      "label-esmolol"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "label-esmolol"
+   ],
+   "pedUses": [
+    {
+     "use": "periop",
+     "label": "Esmolol in children",
+     "pedBlocked": true,
+     "note": "No pediatric dose is established on the label; use a pediatric reference.",
+     "src": [
+      "label-esmolol"
+     ]
+    }
+   ],
+   "moaPage": 986
+  },
+  {
+   "id": "metoprolol",
+   "name": "Metoprolol",
+   "class": "Beta-1 selective blocker",
+   "group": "cardiovascular",
+   "moa": "Cardioselective beta-1 adrenergic blockade",
+   "moaSrc": "book-flood",
+   "uses": [
+    {
+     "use": "iv",
+     "label": "IV bolus",
+     "fixed": [
+      5,
+      5
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "duration": "Clinical effect 1 to 4 hours; plasma half-life 3 to 7 hours",
+     "why": "Longer-acting rate control than esmolol",
+     "note": "Monitor blood pressure, heart rate and ECG during administration. The label's indication is early treatment in myocardial infarction.",
+     "src": [
+      "label-metoprolol"
+     ],
+     "onset": "1 to 5 minutes after a bolus",
+     "peak": null,
+     "kineticSrc": "book-flood",
+     "kineticPage": 1569
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Bradycardia, hypotension",
+     "treat": "Stop; atropine or glycopyrrolate"
+    },
+    {
+     "effect": "Masked hypoglycemia",
+     "treat": "Check glucose in diabetics"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "cond:chf"
+      ]
+     },
+     "level": "avoid",
+     "text": "Label contraindication: cardiogenic shock or decompensated heart failure; also severe bradycardia or heart block beyond first degree without a pacemaker.",
+     "src": [
+      "label-metoprolol"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "cond:asthma",
+       "cond:copd"
+      ]
+     },
+     "level": "caution",
+     "text": "Label: avoid beta blockers in bronchospastic disease.",
+     "src": [
+      "label-metoprolol"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "cond:pheo"
+      ]
+     },
+     "level": "avoid",
+     "text": "Label: in pheochromocytoma, start alpha blockade first.",
+     "src": [
+      "label-metoprolol"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "label-metoprolol"
+   ],
+   "moaPage": 1569
+  },
+  {
+   "id": "hydralazine",
+   "name": "Hydralazine",
+   "class": "Direct arterial vasodilator",
+   "group": "cardiovascular",
+   "moa": "Direct arteriolar dilator",
+   "moaSrc": "book-flood",
+   "uses": [
+    {
+     "use": "iv",
+     "label": "IV or IM for severe hypertension",
+     "fixed": [
+      20,
+      40
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "onset": "5 to 20 minutes",
+     "why": "Hypertension, including in pregnancy",
+     "note": "Label: 20 to 40 mg, repeated as necessary. Check blood pressure often.",
+     "src": [
+      "label-hydralazine"
+     ],
+     "peak": null,
+     "duration": "Clinical effect 1 to 8 hours; plasma half-life 2 to 8 hours",
+     "kineticSrc": "book-flood",
+     "kineticPage": 1569
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Reflex tachycardia",
+     "treat": "Often paired with a beta blocker where not contraindicated"
+    },
+    {
+     "effect": "Headache, flushing",
+     "treat": "Supportive"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "tag:ihd"
+      ]
+     },
+     "level": "avoid",
+     "text": "Label contraindication: coronary artery disease, and mitral valvular rheumatic heart disease.",
+     "src": [
+      "label-hydralazine"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "label-hydralazine"
+   ],
+   "pedUses": [
+    {
+     "use": "iv",
+     "label": "Hydralazine in children",
+     "pedBlocked": true,
+     "note": "No pediatric dose is established on the label; use a pediatric reference.",
+     "src": [
+      "label-hydralazine"
+     ]
+    }
+   ],
+   "moaPage": 1569
+  },
+  {
+   "id": "vasopressin",
+   "name": "Vasopressin",
+   "class": "V1 receptor agonist vasoconstrictor",
+   "group": "pressor",
+   "moa": "Stimulates V1 receptors on vascular smooth muscle, a potent nonadrenergic vasoconstrictor that works independently of adrenergic receptors",
+   "moaSrc": "book-barash",
+   "uses": [
+    {
+     "use": "infusion",
+     "label": "Vasodilatory shock infusion",
+     "rate": "Septic shock 0.01 to 0.07 units/min; post-cardiotomy shock 0.03 to 0.1 units/min, titrated by 0.005 units/min every 10 to 15 minutes",
+     "weight": "fixed",
+     "why": "Vasoplegia not responding to catecholamines, including after ACE inhibitors",
+     "src": [
+      "label-vasopressin"
+     ],
+     "onset": "Vasoconstriction through V1 receptors, independent of adrenergic receptors",
+     "peak": null,
+     "duration": "Half-life in an intact circulation 10 to 20 minutes, considerably longer than epinephrine during CPR",
+     "kineticSrc": "book-barash",
+     "kineticPage": 4919
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Reduced splanchnic and digital perfusion",
+     "treat": "Use the lowest effective rate"
+    }
+   ],
+   "flags": [],
+   "sourceIds": [
+    "label-vasopressin"
+   ],
+   "pedUses": [
+    {
+     "use": "infusion",
+     "label": "Vasopressin in children",
+     "pedBlocked": true,
+     "note": "The label's dosing is for adults; use a pediatric reference.",
+     "src": [
+      "label-vasopressin"
+     ]
+    }
+   ],
+   "moaPage": 4919
+  },
+  {
+   "id": "albuterol",
+   "name": "Albuterol",
+   "class": "Beta-2 agonist bronchodilator",
+   "group": "rescue",
+   "moa": "Selective beta-2 agonist: raises cyclic AMP, and the cAMP to cGMP balance sets bronchial smooth muscle tone, so more cAMP relaxes the airway",
+   "moaSrc": "book-barash",
+   "uses": [
+    {
+     "use": "bronchospasm",
+     "label": "Metered-dose inhaler",
+     "fixed": [
+      2,
+      2
+     ],
+     "unit": "inhalations",
+     "weight": "fixed",
+     "onset": "Mean time to a 12% FEV1 rise about 7 minutes",
+     "duration": "Mean 3 hours, up to 6 in some patients; repeat every 4 to 6 hours",
+     "why": "Bronchospasm; through the circuit with an adapter during anesthesia",
+     "note": "Label dosing is for an outpatient inhaler. Many more puffs are needed through a circuit; ask your preceptor for the facility's method.",
+     "src": [
+      "label-albuterol"
+     ],
+     "peak": null,
+     "kineticSrc": null
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Tachycardia, tremor",
+     "treat": "Usually self-limited"
+    },
+    {
+     "effect": "Hypokalemia and glucose changes",
+     "treat": "Check potassium with repeated doses"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "med:beta_blocker"
+      ]
+     },
+     "level": "caution",
+     "text": "Label: beta blockers may reduce albuterol's effect and can cause severe bronchospasm in asthma.",
+     "src": [
+      "label-albuterol"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "label-albuterol"
+   ],
+   "pedUses": [
+    {
+     "use": "bronchospasm",
+     "label": "Albuterol in children",
+     "pedBlocked": true,
+     "note": "Inhaler and nebulizer dosing in children depends on the device and the circuit; follow your facility's method.",
+     "src": [
+      "label-albuterol"
+     ]
+    }
+   ],
+   "moaPage": 3156
+  },
+  {
+   "id": "magnesium",
+   "name": "Magnesium sulfate",
+   "class": "Electrolyte, NMDA antagonist, smooth muscle relaxant",
+   "group": "analgesic",
+   "moa": "Binds inside the NMDA receptor ion channel, producing noncompetitive blockade, and relaxes smooth muscle through calcium antagonism",
+   "moaSrc": "book-flood",
+   "uses": [
+    {
+     "use": "preeclampsia",
+     "label": "Severe preeclampsia or eclampsia, IV loading",
+     "fixed": [
+      4,
+      5
+     ],
+     "unit": "g",
+     "weight": "fixed",
+     "why": "Seizure prevention and treatment in preeclampsia and eclampsia",
+     "note": "Label: 4 to 5 g IV in 250 mL as part of a 10 to 14 g total initial dose. Opioid-sparing and antiarrhythmic uses in anesthesia are off-label; dose pending a cited source.",
+     "src": [
+      "label-magnesium"
+     ],
+     "onset": "Loading dose of 4 to 6 g IV over 20 to 30 minutes",
+     "peak": null,
+     "duration": "Therapeutic level of 4 to 8 mEq/L is then held with a continuous infusion of 1 to 2 g/h; it crosses the placenta readily",
+     "kineticSrc": "book-barash",
+     "kineticPage": 3513
+    },
+    {
+     "use": "bronchospasm",
+     "label": "Severe bronchospasm, IV over 20 min",
+     "perKg": [
+      50,
+      50
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "aa-qrh-bronchospasm",
+     "maxTotal": 2000,
+     "why": "Bronchodilator when inhaled beta-2 agonist is not enough",
+     "note": "Second line after inhaled albuterol; watch for hypotension",
+     "src": [
+      "aa-qrh-bronchospasm"
+     ],
+     "onset": "1.2 to 2 g IV over about 20 minutes, as an add-on after inhaled bronchodilators and steroids",
+     "peak": null,
+     "duration": "Second-line and off-label for severe asthma; watch for hypotension from smooth muscle relaxation",
+     "kineticSrc": "mag-asthma"
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Potentiates nondepolarizing neuromuscular blockers",
+     "treat": "Reduce relaxant doses; quantitative TOF before extubation"
+    },
+    {
+     "effect": "Loss of deep tendon reflexes, respiratory depression",
+     "treat": "Stop the infusion; calcium chloride or gluconate"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "all": [
+       "fact:anyParalysis"
+      ]
+     },
+     "level": "caution",
+     "text": "Magnesium potentiates nondepolarizing blockade: expect a longer block and confirm reversal with quantitative TOF.",
+     "src": [
+      "label-rocuronium"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "label-magnesium",
+    "aa-qrh-bronchospasm"
+   ],
+   "pedUses": [
+    {
+     "use": "preeclampsia",
+     "label": "Magnesium sulfate in children",
+     "pedBlocked": true,
+     "note": "The label dose is an adult obstetric dose; use a pediatric reference for magnesium in children.",
+     "src": [
+      "label-magnesium"
+     ]
+    },
+    {
+     "use": "bronchospasm",
+     "label": "Magnesium sulfate in children",
+     "pedBlocked": true,
+     "note": "The label dose is an adult obstetric dose; use a pediatric reference for magnesium in children.",
+     "src": [
+      "label-magnesium"
+     ]
+    }
+   ],
+   "moaPage": 629
+  },
+  {
+   "id": "calcium_chloride",
+   "name": "Calcium chloride 10%",
+   "class": "Electrolyte",
+   "group": "rescue",
+   "moa": "Restores extracellular calcium for cardiac and smooth muscle contraction; used for hypocalcemia, hyperkalemia, hypermagnesemia and calcium channel blocker overdose",
+   "moaSrc": "book-barash",
+   "uses": [
+    {
+     "use": "hypocalcemia",
+     "label": "Hypocalcemic disorders",
+     "fixed": [
+      500,
+      1000
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "why": "Hypocalcemia; also used for hyperkalemia, magnesium toxicity and after large transfusions",
+     "note": "Label: 500 mg to 1 g (5 to 10 mL) slowly, not over 1 mL/min, into a central or deep vein. In hyperkalemic ECG changes, titrate by watching the ECG.",
+     "src": [
+      "label-calcium-chloride"
+     ],
+     "onset": "Under 1 minute",
+     "peak": "Under 1 minute",
+     "duration": "10 to 20 minutes",
+     "kineticSrc": "nagelhout-vasoactive"
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Tissue necrosis if it extravasates",
+     "treat": "Give centrally where possible"
+    },
+    {
+     "effect": "Bradycardia with fast injection",
+     "treat": "Inject slowly"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "fact:kHigh"
+      ]
+     },
+     "level": "consider",
+     "text": "Hyperkalemia with ECG changes: calcium stabilizes the myocardium while potassium is lowered.",
+     "src": [
+      "label-calcium-chloride"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "label-calcium-chloride",
+    "nagelhout-vasoactive"
+   ],
+   "moaPage": 4914
+  },
+  {
+   "id": "naloxone",
+   "name": "Naloxone",
+   "class": "Opioid antagonist",
+   "group": "rescue",
+   "moa": "Competitive antagonist at the mu, kappa and delta opioid receptors. Its duration is shorter than most opioid agonists, so respiratory depression can return",
+   "moaSrc": "book-nagelhout",
+   "uses": [
+    {
+     "use": "postop",
+     "label": "Postoperative opioid depression, partial reversal",
+     "fixed": [
+      0.1,
+      0.2
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "duration": "About 30 to 60 minutes; shorter than most opioids, so watch for renarcotization",
+     "why": "Opioid-induced respiratory depression after surgery",
+     "note": "Label: titrate in 0.1 to 0.2 mg increments to adequate ventilation and alertness. Naloxone may wear off before the opioid, so keep watching.",
+     "src": [
+      "label-naloxone"
+     ],
+     "onset": "1 to 2 minutes (IV)",
+     "peak": null,
+     "kineticSrc": "miller-naloxone"
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Pulmonary edema, hypertension, arrhythmia, cardiac arrest reported after surgery",
+     "treat": "Titrate in small doses; do not give the full overdose dose to a postoperative patient"
+    },
+    {
+     "effect": "Reversal of analgesia and agitation",
+     "treat": "Small increments"
+    }
+   ],
+   "flags": [],
+   "sourceIds": [
+    "label-naloxone",
+    "miller-naloxone"
+   ],
+   "pedUses": [
+    {
+     "use": "postop",
+     "label": "Opioid depression, child",
+     "perKg": [
+      0.01,
+      0.01
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "label-naloxone",
+     "note": "Label initial dose for known or suspected overdose in children is 0.01 mg/kg; a further 0.1 mg/kg may follow if there is no response. The same 0.01 mg/kg initial dose applies to neonates. Watch for at least 24 hours: relapse can occur as naloxone wears off.",
+     "src": [
+      "label-naloxone"
+     ]
+    }
+   ],
+   "moaPage": 186
+  },
+  {
+   "id": "flumazenil",
+   "name": "Flumazenil",
+   "class": "Benzodiazepine antagonist",
+   "group": "rescue",
+   "moa": "Competitive antagonist at the benzodiazepine site on the GABA-A receptor",
+   "moaSrc": "label-flumazenil",
+   "uses": [
+    {
+     "use": "sedation",
+     "label": "Reversal of conscious sedation",
+     "fixed": [
+      0.2,
+      0.2
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "onset": "1 to 2 minutes",
+     "why": "Reversal of benzodiazepine sedation",
+     "note": "Label studies: initial 0.4 mg IV as two 0.2 mg doses, with further 0.2 mg doses to a maximum total of 1 mg. Resedation can occur, so keep watching.",
+     "src": [
+      "label-flumazenil"
+     ],
+     "peak": "6 to 10 minutes",
+     "duration": "45 to 90 minutes, depending on the flumazenil dose and how much agonist there is to reverse; watch for resedation",
+     "kineticSrc": "book-nagelhout",
+     "kineticPage": 145
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Seizures, especially with benzodiazepine dependence or tricyclic overdose",
+     "treat": "Benzodiazepine; supportive care"
+    },
+    {
+     "effect": "Resedation",
+     "treat": "Continued monitoring"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "cond:seizures"
+      ]
+     },
+     "level": "caution",
+     "text": "Seizure disorder or long-term benzodiazepine use: flumazenil can provoke seizures.",
+     "src": [
+      "label-flumazenil"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "label-flumazenil"
+   ],
+   "pedUses": [
+    {
+     "use": "sedation",
+     "ageMin": 1,
+     "ageMax": 18,
+     "label": "Sedation reversal, 1 to 17 years",
+     "perKg": [
+      0.01,
+      0.01
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "label-flumazenil",
+     "singleMax": 0.2,
+     "note": "0.01 mg/kg (up to 0.2 mg) over 15 s; repeat at 60-second intervals up to 4 more times. Maximum total 0.05 mg/kg or 1 mg, whichever is lower.",
+     "src": [
+      "label-flumazenil"
+     ]
+    },
+    {
+     "use": "sedation",
+     "ageMax": 1,
+     "label": "Under 1 year",
+     "pedBlocked": true,
+     "note": "Safety and efficacy below 1 year are not established.",
+     "src": [
+      "label-flumazenil"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dantrolene",
+   "name": "Dantrolene (Ryanodex)",
+   "class": "Direct-acting skeletal muscle relaxant",
+   "group": "rescue",
+   "moa": "Binds the RYR1 receptor and blocks calcium release from the sarcoplasmic reticulum, and the subsequent entry of calcium from extracellular fluid",
+   "moaSrc": "book-stoelting",
+   "uses": [
+    {
+     "use": "mh",
+     "label": "Malignant hyperthermia treatment",
+     "perKg": [
+      1,
+      1
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "label-ryanodex",
+     "why": "MH crisis, with full supportive care",
+     "note": "Ryanodex label: IV push at a minimum of 1 mg/kg, with further boluses to a cumulative maximum of 10 mg/kg. MHAUS guidance starts at 2.5 mg/kg; follow your facility's MH protocol and call the MH hotline.",
+     "src": [
+      "label-ryanodex"
+     ],
+     "onset": "Give 2.5 mg/kg IV as fast as it can be reconstituted and pushed",
+     "peak": null,
+     "duration": "Repeat every 5 minutes until the crisis resolves or 10 mg/kg is reached, then 1 mg/kg every 6 hours for 48 hours; the 6-hour interval follows its 6-hour half-life",
+     "kineticSrc": "book-stoelting",
+     "kineticPage": 528
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Muscle weakness",
+     "treat": "Supportive; monitor respiratory effort"
+    },
+    {
+     "effect": "Phlebitis",
+     "treat": "Large vein"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "tag:mh"
+      ]
+     },
+     "level": "consider",
+     "text": "MH susceptible: confirm dantrolene is stocked and know where the MH cart is before induction.",
+     "src": [
+      "label-ryanodex"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "label-ryanodex"
+   ],
+   "pedUses": [
+    {
+     "use": "mh",
+     "label": "Malignant hyperthermia, child",
+     "perKg": [
+      1,
+      1
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "mhaus-crisis",
+     "note": "MH dosing is the same 2.5 mg/kg in children; repeat until EtCO2, rigidity and heart rate fall.",
+     "src": [
+      "mhaus-crisis"
+     ]
+    }
+   ],
+   "moaPage": 528
+  },
+  {
+   "id": "droperidol",
+   "name": "Droperidol",
+   "class": "Butyrophenone, dopamine D2 antagonist",
+   "group": "ponv",
+   "moa": "Dopamine D2 receptor blockade in the CNS",
+   "moaSrc": "book-nagelhout",
+   "uses": [
+    {
+     "use": "ponv",
+     "label": "PONV prophylaxis or rescue",
+     "fixed": [
+      0.625,
+      1.25
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "why": "PONV, as a second or third agent",
+     "note": "Label maximum initial adult dose is 2.5 mg, with further 1.25 mg doses. Rescue doses of 1 to 1.25 mg appear in the fifth consensus guideline.",
+     "src": [
+      "label-droperidol",
+      "ponv-5"
+     ],
+     "onset": "Give toward the end of surgery",
+     "peak": null,
+     "duration": "Low doses of 0.625 to 1.25 mg have been used for PONV for decades; extrapyramidal effects are the dose-related worry",
+     "kineticSrc": "book-nagelhout",
+     "kineticPage": 260
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "QT prolongation and torsades (boxed warning)",
+     "treat": "ECG before and after; avoid other QT-prolonging drugs"
+    },
+    {
+     "effect": "Sedation, dysphoria",
+     "treat": "Lower dose"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "cond:parkinsons"
+      ]
+     },
+     "level": "avoid",
+     "text": "Dopamine antagonists can worsen Parkinson's symptoms; like metoclopramide, droperidol is contraindicated in Parkinson disease.",
+     "src": [
+      "ponv-5",
+      "book-nagelhout"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "cond:pheo"
+      ]
+     },
+     "level": "caution",
+     "text": "Avoid in pheochromocytoma.",
+     "src": [
+      "book-barash"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "label-droperidol"
+   ],
+   "pedUses": [
+    {
+     "use": "ponv",
+     "label": "PONV rescue, child",
+     "perKg": [
+      0.01,
+      0.025
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "rch-ponv-peds",
+     "singleMax": 1.25,
+     "note": "Pediatric guidelines differ: 0.01 mg/kg (max 0.625 mg) in one, 0.025 mg/kg (max 1.25 mg) in another. The FDA boxed warning for QT prolongation and torsades still applies; get an ECG per your policy.",
+     "src": [
+      "rch-ponv-peds",
+      "nhs-ponv-peds",
+      "label-droperidol"
+     ]
+    }
+   ],
+   "moaPage": 260
+  },
+  {
+   "id": "metoclopramide",
+   "name": "Metoclopramide",
+   "class": "Dopamine D2 antagonist, prokinetic",
+   "group": "ponv",
+   "moa": "Mild dopamine D2 receptor blockade plus prokinetic effect: raises lower esophageal sphincter tone and speeds gastric emptying",
+   "moaSrc": "book-nagelhout",
+   "uses": [
+    {
+     "use": "ponv",
+     "label": "PONV prevention, near the end of surgery",
+     "fixed": [
+      10,
+      10
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "why": "PONV where gastric emptying also matters",
+     "note": "Label: usual adult dose 10 mg IM near the end of surgery; doses of 20 mg may be used.",
+     "src": [
+      "label-metoclopramide"
+     ],
+     "onset": "Weak as an antiemetic; little effect below about 20 mg",
+     "peak": null,
+     "duration": "Short half-life of 30 to 45 minutes, which is why it often does nothing when given at the start of a case; give it late if you give it",
+     "kineticSrc": "book-nagelhout",
+     "kineticPage": 260
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Tardive dyskinesia (boxed warning) with long use",
+     "treat": "Single perioperative doses; avoid use beyond 12 weeks"
+    },
+    {
+     "effect": "Acute dystonia",
+     "treat": "Diphenhydramine"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "cond:bowel_obstruction"
+      ]
+     },
+     "level": "avoid",
+     "text": "Label contraindication: mechanical obstruction, perforation or GI hemorrhage.",
+     "src": [
+      "label-metoclopramide"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "cond:pheo"
+      ]
+     },
+     "level": "avoid",
+     "text": "Label contraindication: pheochromocytoma, because of hypertensive crisis.",
+     "src": [
+      "label-metoclopramide"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "cond:seizures"
+      ]
+     },
+     "level": "avoid",
+     "text": "Label: do not use in epileptics or with other drugs likely to cause extrapyramidal reactions.",
+     "src": [
+      "label-metoclopramide"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "cond:parkinsons"
+      ]
+     },
+     "level": "avoid",
+     "text": "Dopamine antagonist: contraindicated in Parkinson disease, the same as droperidol.",
+     "src": [
+      "book-nagelhout"
+     ],
+     "page": 260
+    }
+   ],
+   "sourceIds": [
+    "label-metoclopramide"
+   ],
+   "pedUses": [
+    {
+     "use": "ponv",
+     "label": "Metoclopramide in children",
+     "pedBlocked": true,
+     "note": "Pediatric guidance advises avoiding metoclopramide and prochlorperazine under 12 years because of extrapyramidal effects. Use a 5-HT3 antagonist, dexamethasone or droperidol instead.",
+     "src": [
+      "nhs-ponv-peds"
+     ]
+    }
+   ],
+   "moaPage": 260
+  },
+  {
+   "id": "scopolamine",
+   "name": "Scopolamine patch",
+   "class": "Anticholinergic antiemetic",
+   "group": "ponv",
+   "moa": "Muscarinic antagonist: blocks cholinergic transmission from the vestibular nuclei to higher CNS centers, and from the reticular formation to the vomiting center",
+   "moaSrc": "book-nagelhout",
+   "uses": [
+    {
+     "use": "ponv",
+     "label": "Transdermal system, 1 mg over 3 days",
+     "fixed": [
+      1,
+      1
+     ],
+     "unit": "patch",
+     "weight": "fixed",
+     "why": "PONV prophylaxis, useful with a motion-sickness history",
+     "note": "Label: apply one system behind the ear the evening before surgery and remove 24 hours after surgery. Wash hands after applying.",
+     "src": [
+      "label-scopolamine"
+     ],
+     "onset": "Onset about 4 hours, so it goes on the evening before surgery; the label says apply at least 4 hours before the effect is needed",
+     "peak": null,
+     "duration": "At least 24 hours (Nagelhout p. 260); the system delivers about 1 mg over 3 days and a separate passage puts the antiemetic effect at 48 hours or more (p. 1385)",
+     "kineticSrc": "book-nagelhout",
+     "kineticPage": 260
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Dry mouth, blurred vision",
+     "treat": "Avoid eye contact after handling"
+    },
+    {
+     "effect": "Confusion or delirium, especially in older patients",
+     "treat": "Remove the patch"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "fact:ageOver65"
+      ]
+     },
+     "level": "caution",
+     "text": "Older patients: anticholinergic delirium risk. Age 65 and over: on the AGS Beers Criteria as potentially inappropriate, an anticholinergic, listed for central anticholinergic effects. Avoid Beers-listed drugs where you reasonably can, and if you give it, use the smallest useful dose and watch for delirium.",
+     "src": [
+      "book-miller",
+      "core-texts"
+     ],
+     "page": 9248
+    },
+    {
+     "when": {
+      "any": [
+       "fact:glaucoma"
+      ]
+     },
+     "level": "avoid",
+     "text": "Label contraindication: angle closure glaucoma.",
+     "src": [
+      "label-scopolamine"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "label-scopolamine"
+   ],
+   "pedUses": [
+    {
+     "use": "ponv",
+     "label": "Scopolamine patch in children",
+     "pedBlocked": true,
+     "note": "The transdermal patch is an adult formulation; it is not dosed for children here.",
+     "src": [
+      "label-scopolamine"
+     ]
+    }
+   ],
+   "moaPage": 260
+  },
+  {
+   "id": "aprepitant",
+   "name": "Aprepitant",
+   "class": "NK-1 receptor antagonist",
+   "group": "ponv",
+   "moa": "Substance P antagonism at central NK-1 receptors",
+   "moaSrc": "label-aprepitant",
+   "uses": [
+    {
+     "use": "ponv",
+     "label": "PONV prevention, oral",
+     "fixed": [
+      40,
+      40
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "why": "High PONV risk, in combination with other classes",
+     "note": "Label: 40 mg capsule within 3 hours before induction of anesthesia.",
+     "src": [
+      "label-aprepitant"
+     ],
+     "onset": "Oral before surgery, or the IV form at induction",
+     "peak": null,
+     "duration": "Half-life about 40 hours",
+     "kineticSrc": "book-nagelhout",
+     "kineticPage": 1491
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Hormonal contraception may be less effective",
+     "treat": "Counsel on a backup method"
+    }
+   ],
+   "flags": [],
+   "sourceIds": [
+    "label-aprepitant"
+   ],
+   "pedUses": [
+    {
+     "use": "ponv",
+     "label": "Aprepitant in children",
+     "pedBlocked": true,
+     "note": "The oral and IV doses here are adult doses; use a pediatric reference.",
+     "src": [
+      "label-aprepitant"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "amisulpride",
+   "name": "Amisulpride",
+   "class": "Dopamine D2/D3 antagonist",
+   "group": "ponv",
+   "moa": "Blocks dopamine D2 and D3 receptors in the chemoreceptor trigger zone",
+   "moaSrc": "label-amisulpride",
+   "uses": [
+    {
+     "use": "ponv",
+     "label": "PONV prevention",
+     "fixed": [
+      5,
+      5
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "onset": "Peak plasma level arrives at the end of the 1 to 2 minute infusion; give at induction",
+     "peak": "End of the infusion",
+     "duration": "Level falls to about half of peak within roughly 15 minutes; elimination half-life about 4 to 5 hours",
+     "kineticSrc": "label-amisulpride",
+     "why": "Prophylaxis, alone or with an antiemetic of a different class",
+     "note": "Single IV injection over 1 to 2 minutes at induction; no dilution needed.",
+     "src": [
+      "label-amisulpride"
+     ]
+    },
+    {
+     "use": "rescue",
+     "label": "PONV rescue after failed prophylaxis",
+     "fixed": [
+      10,
+      10
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "onset": "Peak plasma level at the end of the 1 to 2 minute infusion",
+     "peak": "End of the infusion",
+     "duration": "Level falls to about half of peak within roughly 15 minutes; elimination half-life about 4 to 5 hours",
+     "kineticSrc": "label-amisulpride",
+     "why": "The one agent FDA approved for rescue after prophylaxis with another class has failed",
+     "note": "Single IV injection over 1 to 2 minutes when nausea or vomiting occurs after surgery.",
+     "src": [
+      "label-amisulpride"
+     ]
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "QT prolongation",
+     "treat": "Check electrolytes and avoid stacking other QT-prolonging drugs"
+    },
+    {
+     "effect": "Infusion site pain, chills",
+     "treat": "Supportive"
+    }
+   ],
+   "flags": [],
+   "sourceIds": [
+    "label-amisulpride"
+   ],
+   "pedUses": [
+    {
+     "use": "ponv",
+     "label": "Amisulpride in children",
+     "pedBlocked": true,
+     "note": "The label's doses are adult doses; no pediatric dose is established.",
+     "src": [
+      "label-amisulpride"
+     ]
+    },
+    {
+     "use": "rescue",
+     "label": "Amisulpride in children",
+     "pedBlocked": true,
+     "note": "The label's doses are adult doses; no pediatric dose is established.",
+     "src": [
+      "label-amisulpride"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "haloperidol",
+   "name": "Haloperidol",
+   "class": "Butyrophenone, dopamine D2 antagonist",
+   "group": "ponv",
+   "moa": "Dopamine D2 antagonist at the chemoreceptor trigger zone",
+   "moaSrc": "ponv-5",
+   "uses": [
+    {
+     "use": "ponv",
+     "label": "PONV prophylaxis",
+     "fixed": [
+      0.5,
+      2
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "onset": "Used as an alternative to droperidol, but the injection's label does not approve the intravenous route",
+     "peak": null,
+     "duration": "Monitor the ECG if it is given IV; the QT concern is the same family of worry as droperidol's",
+     "kineticSrc": "label-haloperidol",
+     "why": "Effective antiemetic; the consensus lists ondansetron plus haloperidol as a supported combination",
+     "note": "IV or IM; optimal timing not established. Same QT caution as droperidol.",
+     "src": [
+      "ponv-5"
+     ]
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "QT prolongation and torsades",
+     "treat": "Check electrolytes, monitor the ECG per policy"
+    },
+    {
+     "effect": "Extrapyramidal symptoms, sedation",
+     "treat": "Diphenhydramine for dystonia"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "cond:parkinsons"
+      ]
+     },
+     "level": "avoid",
+     "text": "Parkinson's disease: dopamine antagonists can worsen symptoms.",
+     "src": [
+      "ponv-5"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "fact:ageOver65"
+      ]
+     },
+     "level": "caution",
+     "text": "Age 65 and over: on the AGS Beers Criteria as potentially inappropriate, an antipsychotic, listed for cognitive impairment, delirium, neuroleptic malignant syndrome and tardive dyskinesia. Avoid Beers-listed drugs where you reasonably can, and if you give it, use the smallest useful dose and watch for delirium.",
+     "src": [
+      "book-miller"
+     ],
+     "page": 9248
+    }
+   ],
+   "sourceIds": [
+    "ponv-5",
+    "label-haloperidol"
+   ],
+   "pedUses": [
+    {
+     "use": "ponv",
+     "label": "Haloperidol in children",
+     "pedBlocked": true,
+     "note": "Adult dosing only here; use a pediatric reference.",
+     "src": [
+      "ponv-5"
+     ]
+    }
+   ],
+   "notes": "The injection's own label does not approve the intravenous route, so PONV dosing by IV is off-label; the label says to monitor the ECG if it is given IV. Treat it as a droperidol alternative with the same QT caution, not a free swap."
+  },
+  {
+   "id": "palonosetron",
+   "name": "Palonosetron",
+   "class": "Second-generation 5-HT3 antagonist",
+   "group": "ponv",
+   "moa": "Long-acting serotonin 5-HT3 receptor antagonist",
+   "moaSrc": "ponv-5",
+   "uses": [
+    {
+     "use": "ponv",
+     "label": "PONV prophylaxis",
+     "fixed": [
+      0.075,
+      0.075
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "onset": "Give at the start of surgery, not the end",
+     "peak": null,
+     "duration": "Half-life about 40 hours, which is why it is dosed early and may cover the period after discharge",
+     "kineticSrc": "book-nagelhout",
+     "why": "Long-acting 5-HT3 option; optimal timing not established",
+     "note": "Long-acting agents such as palonosetron and aprepitant should not routinely be redosed in the PACU.",
+     "src": [
+      "ponv-5"
+     ],
+     "kineticPage": 1491
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Headache, constipation",
+     "treat": "Supportive"
+    },
+    {
+     "effect": "QT prolongation",
+     "treat": "Check electrolytes"
+    }
+   ],
+   "flags": [],
+   "sourceIds": [
+    "ponv-5"
+   ],
+   "pedUses": [
+    {
+     "use": "ponv",
+     "label": "Palonosetron in children",
+     "pedBlocked": true,
+     "note": "Adult dosing only here; use a pediatric reference.",
+     "src": [
+      "ponv-5"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gabapentin",
+   "name": "Gabapentin",
+   "class": "Gabapentinoid (alpha-2-delta ligand)",
+   "group": "analgesic",
+   "moa": "Binds the alpha-2-delta subunit of voltage-gated calcium channels, reducing excitatory neurotransmitter release",
+   "moaSrc": "poqi-multimodal",
+   "uses": [
+    {
+     "use": "preop",
+     "label": "Preoperative oral dose",
+     "fixed": [
+      600,
+      600
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "onset": "Oral, so give it well before incision; one described approach is 900 mg 1 to 2 hours preoperatively",
+     "peak": null,
+     "duration": null,
+     "kineticSrc": "book-barash",
+     "why": "Opioid-sparing adjunct in ERAS pathways",
+     "note": "ERAS protocols commonly give 600 mg PO (or pregabalin 150 mg) before surgery. Renally excreted. Sedation, dizziness and respiratory depression with opioids are the reasons to be careful, especially in older or frail patients; many centers have pulled back from routine use.",
+     "src": [
+      "poqi-multimodal"
+     ],
+     "kineticPage": 3262
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Sedation and dizziness",
+     "treat": "Reduce or omit the dose, especially in older patients"
+    },
+    {
+     "effect": "Respiratory depression with opioids",
+     "treat": "Monitor; avoid stacking sedatives"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "cond:ckd",
+       "cond:esrd_dialysis",
+       "cond:esrd_no_dialysis"
+      ]
+     },
+     "level": "caution",
+     "text": "Renally excreted: reduce the dose in kidney impairment.",
+     "src": [
+      "poqi-multimodal"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "fact:ageOver65"
+      ]
+     },
+     "level": "caution",
+     "text": "Older patients: higher risk of sedation and dizziness; many pathways omit it.",
+     "src": [
+      "poqi-multimodal"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "poqi-multimodal"
+   ],
+   "pedUses": [
+    {
+     "use": "preop",
+     "label": "Gabapentin in children",
+     "pedBlocked": true,
+     "note": "Adult ERAS dosing; use a pediatric reference.",
+     "src": [
+      "poqi-multimodal"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pregabalin",
+   "name": "Pregabalin",
+   "class": "Gabapentinoid (alpha-2-delta ligand)",
+   "group": "analgesic",
+   "moa": "Binds the alpha-2-delta subunit of voltage-gated calcium channels",
+   "moaSrc": "poqi-multimodal",
+   "uses": [
+    {
+     "use": "preop",
+     "label": "Preoperative oral dose",
+     "fixed": [
+      150,
+      150
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "onset": "Oral and given preoperatively; 300 mg before transperitoneal nephrectomy cut opioid use and the area of mechanical hyperalgesia",
+     "peak": null,
+     "duration": null,
+     "kineticSrc": "book-miller",
+     "why": "Opioid-sparing adjunct; the alternative to gabapentin in ERAS pathways",
+     "note": "150 mg PO before surgery in common protocols. Same sedation and renal cautions as gabapentin.",
+     "src": [
+      "poqi-multimodal"
+     ],
+     "kineticPage": 2889
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Sedation, dizziness, peripheral edema",
+     "treat": "Reduce or omit"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "cond:ckd",
+       "cond:esrd_dialysis",
+       "cond:esrd_no_dialysis"
+      ]
+     },
+     "level": "caution",
+     "text": "Renally excreted: reduce the dose in kidney impairment.",
+     "src": [
+      "poqi-multimodal"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "poqi-multimodal"
+   ],
+   "pedUses": [
+    {
+     "use": "preop",
+     "label": "Pregabalin in children",
+     "pedBlocked": true,
+     "note": "Adult ERAS dosing; use a pediatric reference.",
+     "src": [
+      "poqi-multimodal"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "celecoxib",
+   "name": "Celecoxib",
+   "class": "COX-2 selective NSAID",
+   "group": "analgesic",
+   "moa": "Selective cyclooxygenase-2 inhibition, so less platelet effect than a nonselective NSAID",
+   "moaSrc": "poqi-multimodal",
+   "uses": [
+    {
+     "use": "preop",
+     "label": "Preoperative oral dose",
+     "fixed": [
+      200,
+      200
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "onset": "Oral, so give it preoperatively rather than expecting an intraoperative effect",
+     "peak": null,
+     "duration": "Dosed 200 mg every 12 hours in multimodal regimens",
+     "kineticSrc": "book-jaffe",
+     "why": "Opioid-sparing NSAID with less platelet inhibition; common in ERAS pathways",
+     "note": "200 mg PO before surgery, up to 400 mg daily in these protocols.",
+     "src": [
+      "poqi-multimodal"
+     ],
+     "kineticPage": 1561
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Renal dysfunction",
+     "treat": "Avoid in kidney impairment and hypovolemia"
+    },
+    {
+     "effect": "GI irritation and bleeding",
+     "treat": "Avoid with active ulcer disease"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "cond:ckd",
+       "cond:esrd_dialysis",
+       "cond:esrd_no_dialysis"
+      ]
+     },
+     "level": "avoid",
+     "text": "Avoid NSAIDs in kidney impairment.",
+     "src": [
+      "poqi-multimodal"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "cond:cad",
+       "cond:mi_recent",
+       "cond:mi_remote"
+      ]
+     },
+     "level": "caution",
+     "text": "COX-2 inhibitors carry cardiovascular risk; weigh it in coronary disease.",
+     "src": [
+      "poqi-multimodal"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "poqi-multimodal"
+   ],
+   "pedUses": [
+    {
+     "use": "preop",
+     "label": "Celecoxib in children",
+     "pedBlocked": true,
+     "note": "Adult ERAS dosing; use a pediatric reference.",
+     "src": [
+      "poqi-multimodal"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "diphenhydramine",
+   "name": "Diphenhydramine",
+   "class": "H1 antihistamine",
+   "group": "ponv",
+   "moa": "Histamine H1 receptor antagonist, with central antiemetic and anticholinergic effects",
+   "moaSrc": "book-nagelhout",
+   "uses": [
+    {
+     "use": "ponv",
+     "label": "PONV prophylaxis or rescue",
+     "fixed": [
+      25,
+      50
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "onset": "Give IV; it also treats a dystonic reaction from a dopamine antagonist",
+     "peak": null,
+     "duration": "The 50 mg dose is more effective than 25 mg for PONV",
+     "kineticSrc": "book-nagelhout",
+     "kineticPage": 1491,
+     "why": "Antihistamine option in a multimodal PONV plan, and a different class from the 5-HT3 and dopamine agents",
+     "note": "Sedation is the main cost, which matters for a same-day discharge.",
+     "src": [
+      "book-nagelhout"
+     ]
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Sedation and delayed discharge",
+     "treat": "Weigh against the PONV benefit in an ambulatory case"
+    },
+    {
+     "effect": "Anticholinergic effects: dry mouth, urinary retention, confusion in older patients",
+     "treat": "Avoid or reduce in the elderly"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "fact:ageOver65"
+      ]
+     },
+     "level": "caution",
+     "text": "Age 65 and over: on the AGS Beers Criteria as potentially inappropriate, a first-generation antihistamine, listed for central anticholinergic effects. Avoid Beers-listed drugs where you reasonably can, and if you give it, use the smallest useful dose and watch for delirium.",
+     "src": [
+      "book-miller"
+     ],
+     "page": 9248
+    }
+   ],
+   "sourceIds": [
+    "book-nagelhout",
+    "ponv-5"
+   ]
+  },
+  {
+   "id": "promethazine",
+   "name": "Promethazine",
+   "class": "Phenothiazine, H1 antihistamine",
+   "group": "ponv",
+   "moa": "Histamine H1 antagonist with dopamine antagonist activity",
+   "moaSrc": "book-nagelhout",
+   "uses": [
+    {
+     "use": "ponv",
+     "label": "PONV rescue",
+     "fixed": [
+      6.25,
+      12.5
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "onset": "Nagelhout states it should preferably be given deep intramuscular rather than intravenously",
+     "peak": null,
+     "duration": "If it is given IV at all, use the smallest effective dose into a running line",
+     "kineticSrc": "book-nagelhout",
+     "kineticPage": 1491,
+     "why": "Antihistamine rescue option from a class not used for prophylaxis",
+     "note": "Route is the safety issue here, not the dose.",
+     "src": [
+      "book-nagelhout"
+     ]
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Severe tissue injury if it extravasates or goes intra-arterial, which is why deep IM is preferred",
+     "treat": "Prefer deep IM; if IV is unavoidable, dilute into a free-flowing line and stop at once for any pain on injection"
+    },
+    {
+     "effect": "Sedation and extrapyramidal symptoms",
+     "treat": "Diphenhydramine for dystonia; expect slower discharge"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "fact:ageOver65"
+      ]
+     },
+     "level": "caution",
+     "text": "Age 65 and over: on the AGS Beers Criteria as potentially inappropriate, a phenothiazine-type antiemetic, listed for central anticholinergic effects. Avoid Beers-listed drugs where you reasonably can, and if you give it, use the smallest useful dose and watch for delirium.",
+     "src": [
+      "book-miller"
+     ],
+     "page": 9248
+    }
+   ],
+   "sourceIds": [
+    "book-nagelhout",
+    "ponv-5"
+   ]
+  }
+ ]
+}

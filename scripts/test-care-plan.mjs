@@ -1,0 +1,848 @@
+// Care plan generator: calculation, engine and data-file checks.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const C = require('../care-plan/assets/care-plan-calc.js');
+const E = require('../care-plan/assets/care-plan-engine.js');
+const j = f => JSON.parse(fs.readFileSync(new URL('../care-plan/data/' + f, import.meta.url)));
+const sources = j('sources.json').sources, conds = j('conditions.json'), rules = j('rules.json').rules;
+const data = { conditions: conds.conditions, systems: conds.systems, surgeries: j('surgeries.json').surgeries, rules, sources, medClasses: j('med-classes.json').medClasses, drugs: j('drugs.json').drugs, physiology: j('physiology.json') };
+let n = 0; const t = (name, fn) => { fn(); n++; };
+const near = (a, b, tol = 0.15) => assert.ok(Math.abs(a - b) <= tol, a + ' not within ' + tol + ' of ' + b);
+
+t('BMI and WHO class', () => {
+  near(C.bmi(178, 120), 37.87, 0.01);
+  assert.equal(C.bmiClass(37.9), 'Obese class II');
+  assert.equal(C.bmiClass(24.9), 'Normal weight');
+  assert.equal(C.bmiClass(40), 'Obese class III');
+});
+t('Unit conversion', () => {
+  const m = C.toMetric({ height: 70, heightUnit: 'in', weight: 220, weightUnit: 'lb' });
+  near(m.heightCm, 177.8, 0.01); near(m.weightKg, 99.79, 0.01);
+});
+t('Devine IBW', () => {
+  near(C.ibw(177.8, 'male'), 73.0);   // 70 in man
+  near(C.ibw(162.56, 'female'), 54.7); // 64 in woman
+  assert.equal(C.ibw(140, 'female'), null); // under 60 in
+});
+t('Janmahasatian LBW', () => {
+  near(C.lbw(120, C.bmi(178, 120), 'male'), 74.9, 0.1);
+});
+t('Adjusted body weight', () => { near(C.adjBw(73.2, 120), 91.9, 0.05); });
+t('4-2-1 maintenance', () => {
+  assert.equal(C.maintenanceRate(70), 110);
+  assert.equal(C.maintenanceRate(15), 50);
+});
+t('Allowable blood loss', () => { assert.equal(Math.round(C.allowableBloodLoss(4900, 14, 7)), 2450); });
+t('Scores', () => {
+  assert.equal(C.apfel({ female: true, nonsmoker: true, ponvOrMotion: false, postopOpioids: true }), 3);
+  assert.equal(C.apfelRisk(3), 60);
+  assert.deepEqual(C.stopBang({ snoring: 1, tired: 1, observed: 0, pressure: 1, bmiOver35: 1, ageOver50: 1, neckOver40: 0, male: 1 }), { score: 6, risk: 'high' });
+});
+t('NPO status', () => {
+  assert.equal(C.npoStatus({ clearHours: 1.5, lightHours: null, fattyHours: null }).met, false);
+  assert.equal(C.npoStatus({ clearHours: 3, lightHours: 7, fattyHours: 9 }).met, true);
+  assert.equal(C.npoStatus({}).met, null);
+});
+
+const base = { age: 62, sex: 'male', height: 178, weight: 120, conditions: ['osa', 'cpap', 'gerd', 'htn_controlled'], meds: ['glp1'], glp1GiSymptoms: true, airway: { mallampati: 3, tmd: 7, mouth: 4 }, surgeryId: 'lap_chole', postopOpioids: true, labHgb: 14 };
+t('Engine: aspiration risk drives RSI', () => {
+  const p = E.buildPlan(base, data);
+  assert.equal(p.technique.chosen.id, 'ett_rsi');
+  assert.ok(p.flags.some(f => f.id === 'aspiration'));
+  assert.ok(p.flags.some(f => f.id === 'glp1_high'));
+  assert.ok(!p.technique.alternatives.some(a => a.id === 'lma'), 'LMA offered despite aspiration risk');
+});
+t('Engine: vent uses IBW, not actual weight', () => {
+  const p = E.buildPlan(base, data);
+  assert.equal(p.calc.vent.tvLow, Math.round(p.calc.ibw * 6));
+  assert.ok(p.calc.vent.tvHigh < 600);
+});
+t('Engine: ASA suggestion from conditions and BMI', () => {
+  assert.equal(E.buildPlan({ ...base, conditions: ['copd'] }, data).asa.asa, 3);
+  assert.equal(E.buildPlan({ ...base, conditions: ['mi_recent'] }, data).asa.asa, 4);
+  assert.equal(E.buildPlan({ ...base, weight: 140, conditions: [] }, data).asa.asa, 3); // BMI 44
+  assert.equal(E.buildPlan({ ...base, emergency: true }, data).asa.label.endsWith('E'), true);
+});
+t('Engine: superficial healthy case gets MAC', () => {
+  const p = E.buildPlan({ age: 40, sex: 'female', height: 165, weight: 60, conditions: [], meds: [], airway: { mallampati: 1 }, surgeryId: 'cataract' }, data);
+  assert.equal(p.technique.chosen.id, 'mac');
+  assert.equal(p.airway.level, 'low');
+});
+t('Engine: known difficult airway is high risk', () => {
+  const p = E.buildPlan({ ...base, conditions: ['difficult_airway_hx'] }, data);
+  assert.equal(p.airway.level, 'high');
+  assert.ok(p.flags.some(f => f.id === 'airway_high'));
+});
+t('Engine: K over 5.5 flags succinylcholine', () => {
+  assert.ok(E.buildPlan({ ...base, labK: 5.9 }, data).flags.some(f => f.id === 'k_high'));
+});
+t('Engine: under 18 switches to pediatric mode', () => {
+  assert.equal(E.buildPlan({ ...base, age: 16 }, data).ped, true);
+});
+t('Data: every sourceId resolves', () => {
+  const ids = new Set(sources.map(s => s.id));
+  const used = [...conds.conditions.flatMap(c => c.sourceIds), ...rules.flatMap(r => r.sourceIds), ...data.medClasses.flatMap(m => m.sourceIds)];
+  for (const id of used) assert.ok(ids.has(id), 'unknown source ' + id);
+});
+t('Data: med guidance always cites a source', () => {
+  for (const m of data.medClasses) if (m.guidance) assert.ok(m.sourceIds.length, m.id + ' guidance has no source');
+});
+t('Data: tier 1 and 2 sources have a URL and check date', () => {
+  for (const s of sources) if (s.tier === 1 || s.tier === 2) assert.ok(s.url && s.lastChecked, s.id);
+});
+t('Data: condition ids are unique', () => {
+  const ids = conds.conditions.map(c => c.id); assert.equal(new Set(ids).size, ids.length);
+});
+
+console.log('Care plan tests passed: ' + n);
+
+// Phase 3: drugs
+t('Drugs: every drug use cites a source and label sources resolve', () => {
+  const ids = new Set(sources.map(s => s.id));
+  for (const d of data.drugs) { assert.ok(d.sourceIds.every(id => ids.has(id)), d.id); for (const u of d.uses) assert.ok((u.src || []).every(id => ids.has(id)), d.id + ' ' + u.use); for (const f of d.flags) assert.ok(f.src.every(id => ids.has(id)), d.id + ' flag'); }
+});
+t('Drugs: rocuronium and sugammadex dose on actual weight (label)', () => {
+  const p = E.buildPlan({ ...base, conditions: [], meds: [] , surgeryId: 'ex_lap' }, data);
+  const roc = p.drugs.find(d => d.drugId === 'rocuronium');
+  assert.match(roc.dose.basis, /x 120 kg actual weight/);
+  const sg = p.drugs.find(d => d.drugId === 'sugammadex' && d.recommended);
+  assert.equal(sg.dose.text, '480 mg');
+});
+t('Drugs: MH avoids succinylcholine and picks rocuronium for RSI', () => {
+  const p = E.buildPlan({ ...base, conditions: ['mh_personal', 'gerd'], meds: [] }, data);
+  const sux = p.drugs.find(d => d.drugId === 'succinylcholine');
+  assert.equal(sux.flags[0].level, 'avoid'); assert.ok(!sux.recommended);
+  assert.ok(p.drugs.find(d => d.drugId === 'rocuronium').recommended);
+});
+t('Drugs: dialysis avoids sugammadex and recommends neostigmine capped at 5 mg', () => {
+  const p = E.buildPlan({ ...base, conditions: ['esrd_dialysis'], meds: [], surgeryId: 'ex_lap' }, data);
+  const neo = p.drugs.find(d => d.drugId === 'neostigmine');
+  assert.ok(neo.recommended); assert.match(neo.dose.text, /to 5 mg/);
+});
+t('Drugs: propofol uses the reduced label dose at 65 or ASA III+', () => {
+  const p = E.buildPlan({ ...base, age: 70, conditions: [], meds: [], surgeryId: 'ex_lap' }, data);
+  assert.match(p.drugs.find(d => d.drugId === 'propofol').use, /65 or older/);
+});
+t('Drugs: ketorolac reduces to 15 mg at 65+, flags asthma, avoids in CKD', () => {
+  const p = E.buildPlan({ ...base, age: 70, conditions: ['asthma', 'ckd'], meds: [] }, data);
+  const k = p.drugs.find(d => d.drugId === 'ketorolac');
+  assert.equal(k.dose.text, '15 mg'); assert.equal(k.flags[0].level, 'avoid'); assert.ok(k.flags.some(f => /aspirin/.test(f.text)));
+});
+t('Drugs: hemodynamic risk puts etomidate first', () => {
+  const p = E.buildPlan({ ...base, conditions: ['severe_valve'], meds: [], surgeryId: 'ex_lap' }, data);
+  assert.equal(p.drugs.find(d => d.role === 'Induction' && d.recommended).drugId, 'etomidate');
+});
+t('Saved-case store name is one the site sync tracks', () => {
+  const src = fs.readFileSync(new URL('../care-plan/assets/care-plan.js', import.meta.url), 'utf8');
+  const key = src.match(/STORE = '([^']+)'/)[1];
+  assert.match(key, /^mbu_(studio|study_intelligence|generated_questions|course)_/);
+});
+console.log('Care plan drug tests passed');
+
+// New drugs: premed, multimodal, rescue, cardiovascular, PONV
+t('New drugs: asthma avoids labetalol and picks esmolol', () => {
+  const p = E.buildPlan({ ...base, conditions: ['asthma'], meds: [], surgeryId: 'ex_lap' }, data);
+  const lab = p.drugs.find(d => d.drugId === 'labetalol');
+  assert.equal(lab.flags[0].level, 'avoid');
+  assert.ok(p.drugs.find(d => d.drugId === 'esmolol').recommended);
+});
+t('New drugs: midazolam induction uses the reduced label dose at 55 or more', () => {
+  const p = E.buildPlan({ ...base, age: 58, conditions: [], meds: [], surgeryId: 'ex_lap' }, data);
+  assert.match(p.drugs.find(d => d.drugId === 'midazolam' && d.role === 'Induction').use, /55 or older/);
+});
+t('New drugs: at least two PONV agents are recommended', () => {
+  const p = E.buildPlan({ ...base, conditions: [], meds: [] }, data);
+  assert.ok(p.drugs.filter(d => d.role === 'PONV' && d.recommended).length >= 2);
+});
+t('New drugs: droperidol shows 0.625 to 1.25 mg, not rounded', () => {
+  const p = E.buildPlan({ ...base, conditions: [], meds: [] }, data);
+  assert.equal(p.drugs.find(d => d.drugId === 'droperidol').dose.text, '0.625 to 1.25 mg');
+});
+t('New drugs: lidocaine max dose caps at 300 mg', () => {
+  const p = E.buildPlan({ ...base, conditions: [], meds: [] }, data);
+  assert.match(p.drugs.find(d => d.drugId === 'lidocaine' && d.role === 'Local anesthetic limits').dose.text, /^300 mg/);
+});
+t('New drugs: metoclopramide avoided with bowel obstruction and pheo', () => {
+  const p = E.buildPlan({ ...base, conditions: ['bowel_obstruction'], meds: [] }, data);
+  assert.equal(p.drugs.find(d => d.drugId === 'metoclopramide').flags[0].level, 'avoid');
+});
+t('New drugs: hydralazine avoided in CAD', () => {
+  const p = E.buildPlan({ ...base, conditions: ['cad'], meds: [] }, data);
+  assert.equal(p.drugs.find(d => d.drugId === 'hydralazine').flags[0].level, 'avoid');
+});
+t('New drugs: OSA under MAC recommends dexmedetomidine over midazolam', () => {
+  const p = E.buildPlan({ ...base, conditions: ['osa'], meds: [], surgeryId: 'cataract', airway: { mallampati: 1 } }, data);
+  if (p.technique.chosen.id === 'mac') {
+    assert.ok(p.drugs.find(d => d.drugId === 'dexmedetomidine' && d.role === 'Premedication').recommended);
+    assert.ok(!p.drugs.find(d => d.drugId === 'midazolam' && d.role === 'Premedication').recommended);
+  }
+});
+console.log('Care plan new-drug tests passed');
+
+t('New drugs: dexmedetomidine IV push is 0.25 to 0.5 mcg/kg actual weight, cited', () => {
+  const p = E.buildPlan({ ...base, weight: 80, weightUnit: 'kg', conditions: [], meds: [] }, data);
+  const ivp = p.drugs.find(d => d.drugId === 'dexmedetomidine' && /IV push/.test(d.use));
+  assert.ok(ivp, 'IV push card');
+  assert.equal(ivp.dose.text, '20 to 40 mcg');
+});
+console.log('Care plan dexmedetomidine push test passed');
+
+// Crisis quick cards
+t('Crisis: MH card is relevant with MH history and doses dantrolene by weight', () => {
+  const p = E.buildPlan({ ...base, weight: 80, conditions: ['mh_personal'], meds: [] }, data);
+  const mh = p.crises.find(c => c.id === 'mh');
+  assert.ok(mh.relevant);
+  assert.ok(mh.steps.some(s => /= 200 mg \(Ryanodex 1 vials/.test(s) || /= 200 mg/.test(s)));
+});
+t('Crisis: calcium chloride caps at 2000 mg', () => {
+  const p = E.buildPlan({ ...base, weight: 250, conditions: [], meds: [] }, data);
+  assert.ok(p.crises.find(c => c.id === 'mh').steps.some(s => /2000 mg .*capped at 2000/.test(s)));
+});
+t('Crisis: LAST lipid uses the fixed adult bolus over 70 kg', () => {
+  const p = E.buildPlan({ ...base, weight: 90, conditions: [], meds: [] }, data);
+  assert.ok(p.crises.find(c => c.id === 'last').steps.some(s => /bolus 100 mL over 2 to 3 min/.test(s)));
+});
+t('Crisis: asthma marks bronchospasm relevant; crisis sources exist', () => {
+  const p = E.buildPlan({ ...base, conditions: ['asthma'], meds: [] }, data);
+  assert.ok(p.crises.find(c => c.id === 'bronchospasm').relevant);
+  const ids = new Set(data.sources.map(s => s.id));
+  for (const c of p.crises) assert.ok(c.sourceIds.every(id => ids.has(id)), c.id);
+});
+console.log('Care plan crisis tests passed');
+
+// Crisis cards: laryngospasm, embolism, bradycardia, tachycardia
+t('Crisis: all eight cards exist with valid sources', () => {
+  const p = E.buildPlan({ ...base, weight: 80, conditions: [], meds: [] }, data);
+  assert.deepEqual(p.crises.map(c => c.id), ['mh', 'last', 'anaphylaxis', 'bronchospasm', 'laryngospasm', 'embolism', 'bradycardia', 'tachycardia']);
+  const ids = new Set(data.sources.map(s => s.id));
+  for (const c of p.crises) assert.ok(c.sourceIds.every(id => ids.has(id)), c.id);
+});
+t('Crisis: cemented hemiarthroplasty flags embolism; AHA atropine dose is 1 mg', () => {
+  const p = E.buildPlan({ ...base, weight: 80, conditions: [], meds: [], surgeryId: 'hip_hemi' }, data);
+  assert.ok(p.crises.find(c => c.id === 'embolism').relevant);
+  assert.ok(p.crises.find(c => c.id === 'bradycardia').steps.some(s => /Atropine 1 mg IV, repeat every 3 to 5 min, max 3 mg/.test(s)));
+});
+t('Crisis: laryngospasm propofol and IM succinylcholine dosed by weight; procainamide max', () => {
+  const p = E.buildPlan({ ...base, weight: 80, conditions: ['afib'], meds: [] }, data);
+  const l = p.crises.find(c => c.id === 'laryngospasm');
+  assert.ok(l.steps.some(s => /20 to 40 mg/.test(s)) && l.steps.some(s => /320 mg/.test(s)));
+  const tc = p.crises.find(c => c.id === 'tachycardia');
+  assert.ok(tc.relevant && tc.steps.some(s => /1360 mg/.test(s)));
+});
+console.log('Care plan crisis set 2 tests passed');
+
+t('Crisis: bronchospasm and embolism are now fully sourced; magnesium caps at 2 g', () => {
+  const p = E.buildPlan({ ...base, weight: 80, conditions: ['asthma'], meds: [] }, data);
+  for (const id of ['bronchospasm', 'embolism']) assert.ok(!p.crises.find(c => c.id === id).sourceIds.includes('core-texts'), id);
+  const br = p.crises.find(c => c.id === 'bronchospasm');
+  assert.ok(br.steps.some(s => /Magnesium 2000 mg .*capped at 2000/.test(s)));
+  assert.ok(br.steps.some(s => /8 to 80 mcg/.test(s)));
+});
+console.log('Care plan crisis sourcing tests passed');
+
+t('Physiology: entries follow checked conditions, older age and obesity; every condition id is valid', () => {
+  const p = E.buildPlan({ ...base, age: 70, weight: 120, conditions: ['asthma', 'pulm_htn'], meds: [] }, data);
+  assert.deepEqual(p.physiology.map(x => x.id), ['age_older', 'obesity', 'pulm_htn', 'asthma']);
+  const ids = new Set(data.conditions.map(c => c.id).concat(['age_older', 'obesity', 'emergence_delirium']));
+  for (const k of Object.keys(data.physiology.entries)) assert.ok(ids.has(k), k);
+});
+console.log('Care plan physiology tests passed');
+
+t('Monitors cite the AANA standards alongside the ASA standards', () => {
+  const p = E.buildPlan({ ...base, conditions: [], meds: [] }, data);
+  assert.ok(p.monitors.some(m => m.sourceIds.includes('aana-standards') && /no greater than 5 min/.test(m.text)));
+  assert.ok(p.monitors.some(m => /alarms on and audible/.test(m.text)));
+  assert.ok(data.sources.find(s => s.id === 'aana-standards').url.startsWith('https://'));
+});
+console.log('Care plan AANA standards test passed');
+
+t('Dosing weights: propofol, etomidate, midazolam cite Ingrande; succinylcholine cites Lemmens', () => {
+  const p = E.buildPlan({ ...base, conditions: [], meds: [] }, data);
+  for (const id of ['etomidate', 'midazolam']) {
+    const d = p.drugs.find(x => x.drugId === id && /nduction/.test(x.use));
+    assert.equal(d.weightSrc, 'ingrande-2010', id);
+  }
+  const prop = p.drugs.find(x => x.drugId === 'propofol' && /nduction/.test(x.use));
+  assert.equal(prop.weightSrc, 'barash-obesity');
+  assert.match(prop.note, /Sources differ/);
+  const rsi = E.buildPlan({ ...base, meds: [] }, data);
+  assert.equal(rsi.drugs.find(x => x.drugId === 'succinylcholine').weightSrc, 'lemmens-2006-sux');
+});
+t('Dosing weights: textbook tables are cited and conflicts are surfaced', () => {
+  const p = E.buildPlan({ ...base, conditions: [], meds: [] }, data);
+  const roc = p.drugs.find(d => d.drugId === 'rocuronium');
+  assert.equal(roc.weightSrc, 'label-rocuronium');
+  assert.match(roc.note, /FDA label uses actual body weight, while Barash and Stoelting/);
+  const maint = data.drugs.find(d => d.id === 'propofol').uses.find(u => u.use === 'maintenance');
+  assert.equal(maint.weightSrc, 'barash-obesity');
+  const ids = new Set(data.sources.map(s => s.id));
+  for (const d of data.drugs) for (const u of d.uses) if (u.weightSrc) assert.ok(ids.has(u.weightSrc), d.id + ' ' + u.use);
+});
+console.log('Care plan dosing-weight citation test passed');
+
+t('Home medication guidance: every class has sourced guidance with valid source ids', () => {
+  const ids = new Set(data.sources.map(s => s.id));
+  for (const m of data.medClasses) {
+    assert.ok(m.guidance && m.guidance.length > 20, m.id + ' guidance');
+    assert.ok((m.sourceIds || []).length && m.sourceIds.every(id => ids.has(id)), m.id + ' sources');
+  }
+  const p = E.buildPlan({ ...base, conditions: [], meds: ['maoi', 'buprenorphine'] }, data);
+  assert.equal(p.medGuidance.length, 2);
+  assert.ok(/meperidine/.test(p.medGuidance.find(x => /MAOI/.test(x.label)).guidance));
+});
+console.log('Care plan home medication guidance test passed');
+
+// Pediatrics
+t('Peds: 4-year-old gets cuffed 4.5, depth 13.5 cm, LMA 2, EBV 75 mL/kg', () => {
+  const p = E.buildPlan({ age: 4, sex: 'male', height: 102, weight: 16, conditions: [], meds: [], surgeryId: 'tonsillectomy_ped' }, data);
+  assert.ok(p.ped);
+  assert.equal(p.pedTube.cuffed, 4.5);
+  assert.equal(p.pedTube.depthCm, 13.5);
+  assert.equal(p.ebvKg, 75);
+  assert.ok(p.airwayPlan.some(x => /LMA size 2/.test(x.text || x)));
+  assert.equal(p.pedVitals.label, 'Preschool (3 to 5 years)');
+});
+t('Peds: age in months works and infants get the fixed tube note', () => {
+  const p = E.buildPlan({ age: 6, ageUnit: 'months', sex: 'female', weight: 7, conditions: [], meds: [], surgeryId: 'ex_lap' }, data);
+  assert.equal(p.ageLabel, '6 months');
+  assert.equal(p.ebvKg, 80);
+  assert.ok(/do not apply/.test(p.pedTube.note));
+  assert.ok(p.pedNotes.some(n => /Infant/.test(n.text)));
+});
+t('Peds: adult fixed doses are withheld, per-kg doses still calculate', () => {
+  const p = E.buildPlan({ age: 4, sex: 'male', height: 102, weight: 16, conditions: [], meds: [], surgeryId: 'tonsillectomy_ped' }, data);
+  const mag = p.drugs.find(d => d.drugId === 'magnesium');
+  assert.ok(mag.dose.pedPending); // no pediatric dose written yet
+  const prop = p.drugs.find(d => d.drugId === 'propofol' && d.role === 'Induction');
+  assert.match(prop.dose.text, /mg$/);
+});
+t('Peds: adults are unaffected and pediatric sources resolve', () => {
+  const a = E.buildPlan({ ...base, conditions: [], meds: [] }, data);
+  assert.ok(!a.ped && a.pedVitals == null && a.pedNotes.length === 0);
+  assert.match(a.drugs.find(d => d.drugId === 'fentanyl').dose.text, /mcg/);
+  const ids = new Set(data.sources.map(s => s.id));
+  const p = E.buildPlan({ age: 4, weight: 16, sex: 'male', conditions: [], meds: [], surgeryId: 'tonsillectomy_ped' }, data);
+  for (const n of p.pedNotes) assert.ok(n.sourceIds.every(id => ids.has(id)), n.text.slice(0, 30));
+  for (const x of p.airwayPlan) if (x.sourceIds) assert.ok(x.sourceIds.every(id => ids.has(id)));
+});
+console.log('Care plan pediatrics tests passed');
+
+// Pediatric drug doses
+const pedPlan = (age, weight, extra = {}) => E.buildPlan({ age, sex: 'male', weight, conditions: [], meds: [], surgeryId: 'ex_lap', ...extra }, data);
+const dose = (p, id, role) => (role ? p.drugs.find(d => d.drugId === id && d.role === role) : p.drugs.find(d => d.drugId === id)).dose.text;
+t('Peds doses: 4-year-old 16 kg matches the labels', () => {
+  const p = pedPlan(4, 16);
+  assert.equal(dose(p, 'propofol', 'Induction'), '40 to 56 mg');       // 2.5 to 3.5 mg/kg
+  assert.equal(dose(p, 'midazolam', 'Premedication'), '0.8 to 1.6 mg'); // 0.05 to 0.1 mg/kg
+  assert.equal(dose(p, 'ondansetron'), '1.6 mg');                       // 0.1 mg/kg
+  assert.equal(dose(p, 'acetaminophen'), '240 mg');                     // 15 mg/kg
+  assert.equal(dose(p, 'fentanyl', 'Opioid'), '32 to 48 mcg');          // 2 to 3 mcg/kg
+  assert.equal(dose(p, 'glycopyrrolate', 'Rescue'), '64 mcg');          // 4 mcg/kg
+});
+t('Peds doses: label age floors are enforced', () => {
+  const inf = pedPlan(0.5, 7);
+  assert.match(dose(inf, 'propofol', 'Induction'), /no labeled pediatric dose/); // not recommended under 3
+  assert.match(dose(inf, 'acetaminophen'), /no labeled pediatric dose/);          // not studied under 2
+  assert.match(dose(inf, 'fentanyl', 'Opioid'), /no labeled pediatric dose/);     // not established under 2
+  assert.equal(dose(inf, 'midazolam', 'Premedication'), '0.35 to 0.7 mg');        // 0.05 to 0.1 mg/kg
+  assert.match(pedPlan(4, 16).drugs.find(d => d.drugId === 'ketorolac').dose.text, /no labeled pediatric dose/);
+});
+t('Peds doses: adult dosing resumes where the label says so', () => {
+  const teen = pedPlan(14, 55);
+  assert.equal(dose(teen, 'ondansetron'), '4 mg');
+  assert.equal(dose(teen, 'acetaminophen'), '1000 mg');
+  assert.equal(dose(teen, 'fentanyl', 'Opioid'), '50 to 100 mcg');
+  assert.equal(dose(pedPlan(14, 40), 'acetaminophen'), '600 mg'); // under 50 kg: 15 mg/kg
+});
+t('Peds doses: succinylcholine and sugammadex follow their labels', () => {
+  assert.equal(dose(pedPlan(1, 10, { conditions: ['gerd'] }), 'succinylcholine'), '20 mg'); // 2 mg/kg small child
+  assert.equal(dose(pedPlan(8, 25, { conditions: ['gerd'] }), 'succinylcholine'), '25 mg'); // 1 mg/kg older child
+  const sg = pedPlan(4, 16).drugs.filter(d => d.drugId === 'sugammadex');
+  assert.equal(sg.find(d => /T2/.test(d.use)).dose.text, '32 mg');  // 2 mg/kg
+  assert.equal(sg.find(d => /post-tetanic/.test(d.use)).dose.text, '64 mg'); // 4 mg/kg
+});
+t('Peds doses: every pedUse cites a known source and adults are unchanged', () => {
+  const ids = new Set(data.sources.map(s => s.id));
+  for (const d of data.drugs) for (const u of d.pedUses || []) {
+    assert.ok((u.src || []).length && u.src.every(id => ids.has(id)), d.id + ' ' + u.use);
+    assert.ok(u.label, d.id + ' ' + u.use + ' label');
+  }
+  const a = E.buildPlan({ ...base, conditions: [], meds: [] }, data);
+  assert.equal(a.drugs.find(d => d.drugId === 'ondansetron').dose.text, '4 mg');
+  assert.ok(!a.drugs.some(d => /pediatric/.test(d.note || '')));
+});
+console.log('Care plan pediatric dosing tests passed');
+
+t('Peds doses: adult weight scalars are not used in children', () => {
+  const p = pedPlan(4, 16);
+  for (const d of p.drugs) if (d.dose.basis) assert.ok(!/lean weight|ideal weight/.test(d.dose.basis), d.drugId + ': ' + d.dose.basis);
+  const a = E.buildPlan({ ...base, conditions: [], meds: [] }, data);
+  assert.ok(a.drugs.some(d => /lean weight/.test(d.dose.basis || '')));
+});
+console.log('Care plan pediatric weight test passed');
+
+t('Peds doses: second batch follows the labels and their floors', () => {
+  const p = pedPlan(4, 16), teen = pedPlan(12, 40);
+  assert.match(dose(p, 'etomidate'), /no labeled pediatric dose/);          // not recommended under 10
+  assert.equal(dose(teen, 'etomidate'), '8 to 24 mg; typical 12 mg');       // 0.2 to 0.6 mg/kg over 10
+  assert.equal(dose(p, 'naloxone'), '0.16 mg');                             // 0.01 mg/kg
+  assert.equal(dose(p, 'flumazenil'), '0.16 mg');                           // 0.01 mg/kg, cap 0.2
+  assert.equal(dose(pedPlan(0.5, 7), 'flumazenil'), 'no labeled pediatric dose for this age');
+  assert.equal(dose(p, 'neostigmine'), '0.48 to 1.12 mg');                  // 0.03 to 0.07 mg/kg
+  assert.equal(dose(p, 'epinephrine', 'Rescue'), '0.16 mg');                // 0.01 mg/kg IM, cap 0.3
+  assert.equal(dose(teen, 'epinephrine', 'Rescue'), '0.3 to 0.5 mg');       // 30 kg or more: adult
+  assert.match(dose(p, 'epinephrine', 'Hypotension'), /no labeled pediatric dose/);
+});
+t('Crisis cards switch to pediatric doses', () => {
+  const p = pedPlan(4, 16), c = id => p.crises.find(x => x.id === id);
+  assert.ok(c('anaphylaxis').steps.some(s => /1 mcg\/kg IV = 16 mcg/.test(s)));
+  assert.ok(c('bradycardia').steps.some(s => /hypoxia until proven otherwise/.test(s) && /0\.02 mg\/kg = 0\.32 mg/.test(s)));
+  assert.ok(c('tachycardia').steps.some(s => /adenosine 0\.1 mg\/kg = 1\.6 mg/.test(s) && /0\.5 to 1 J\/kg = 8 to 16 J/.test(s)));
+  assert.ok(c('tachycardia').steps.some(s => /amiodarone 5 mg\/kg = 80 mg/.test(s)));
+  assert.ok(c('mh').steps.some(s => /insulin 0\.1 units\/kg = 1\.6 units/.test(s)));
+  assert.ok(c('last').steps.some(s => /1\.5 mL\/kg over 2 to 3 min = 24 mL/.test(s) && /actual weight/.test(s)));
+  assert.ok(c('bradycardia').sourceIds.includes('pals-2020'));
+  const a = E.buildPlan({ ...base, conditions: [], meds: [] }, data);
+  assert.ok(a.crises.find(x => x.id === 'bradycardia').steps.some(s => /Atropine 1 mg IV/.test(s)));
+  assert.ok(a.crises.find(x => x.id === 'anaphylaxis').steps.some(s => /50 mcg IV/.test(s)));
+});
+console.log('Care plan pediatric rescue and crisis tests passed');
+
+t('Peds: no drug shows an unsourced per-kg dose in a child', () => {
+  const p = pedPlan(4, 16, { conditions: ['asthma'] });
+  for (const d of p.drugs) {
+    if (d.dose.pending) continue;
+    if (/\/kg x /.test(d.dose.basis || '')) assert.ok(d.weightSrc, d.drugId + ' (' + d.use + ') has no pediatric weight source');
+  }
+  assert.ok(p.drugs.some(d => d.drugId === 'metoclopramide' && d.dose.pedPending));
+  assert.ok(p.drugs.some(d => d.drugId === 'scopolamine' && d.dose.pedPending));
+  assert.equal(p.drugs.find(d => d.drugId === 'dexamethasone').dose.text, '2.4 mg'); // 0.15 mg/kg
+  assert.equal(p.drugs.find(d => d.drugId === 'atropine').dose.text, '0.32 mg');     // 0.02 mg/kg
+});
+console.log('Care plan pediatric coverage test passed');
+
+t('Peds: emergence delirium and ex-premature apnea guidance', () => {
+  const p = pedPlan(4, 16);
+  assert.ok(p.pacu.some(x => /Emergence delirium/.test(x.text) && x.sourceIds.includes('ed-bja-2020')));
+  assert.ok(p.physiology.some(x => x.id === 'emergence_delirium'));
+  assert.ok(!pedPlan(12, 40).pacu.some(x => /Emergence delirium/.test(x.text)));
+  const inf = E.buildPlan({ age: 3, ageUnit: 'months', sex: 'male', weight: 5, conditions: ['ex_premature'], meds: [], surgeryId: 'open_hernia' }, data);
+  assert.equal(inf.asa.label, 'ASA III');
+  assert.ok(inf.pacu.some(x => /postoperative apnea/.test(x.text)));
+  assert.ok(!E.buildPlan({ ...base, conditions: [], meds: [] }, data).pacu.some(x => /Emergence delirium/.test(x.text)));
+});
+console.log('Care plan pediatric emergence test passed');
+
+t('Peds: regional block doses and the weight estimate', () => {
+  const p = pedPlan(4, 16);
+  const caudal = p.pedBlocks.find(b => b.name === 'Caudal');
+  assert.match(caudal.detail, /0\.5 to 1\.2 mg\/kg = 8 to 19\.2 mg/);
+  assert.match(caudal.detail, /1 mL\/kg = 16 mL/);
+  assert.match(p.pedBlocks.find(b => b.name === 'Spinal').detail, /0\.3 mg\/kg = 4\.8 mg \(over 15 kg\)/);
+  assert.match(E.buildPlan({ age: 2, weight: 12, sex: 'male', conditions: [], meds: [], surgeryId: 'open_hernia' }, data)
+    .pedBlocks.find(b => b.name === 'Spinal').detail, /0\.4 mg\/kg/);
+  const ids = new Set(data.sources.map(s => s.id));
+  for (const b of p.pedBlocks) assert.ok(b.sourceIds.every(id => ids.has(id)), b.name);
+  assert.equal(E.buildPlan({ age: 4, sex: 'male', conditions: [], meds: [], surgeryId: 'open_hernia' }, data).pedWeight.kg, 16);
+  assert.equal(p.pedWeight, null); // not shown once a weight is entered
+  const a = E.buildPlan({ ...base, conditions: [], meds: [] }, data);
+  assert.equal(a.pedBlocks.length, 0);
+});
+console.log('Care plan pediatric block test passed');
+
+t('Physiology: verified entries carry a book and page; the rest stay pending', () => {
+  const p = E.buildPlan({ ...base, age: 70, conditions: ['cad', 'pulm_htn', 'gerd'], meds: [] }, data);
+  const cad = p.physiology.find(x => x.id === 'cad');
+  assert.equal(cad.src, 'book-miller');
+  assert.ok(cad.page > 0);
+  // Every physiology entry is now page-cited. Keep it that way: a new entry must arrive with a
+  // source and page, or be added knowing this test will say so.
+  const uncited = Object.entries(data.physiology.entries).filter(([, v]) => !v.src);
+  assert.equal(uncited.length, 0, 'physiology entries without a source: ' + uncited.map(([k]) => k).join(', '));
+  for (const [k, v] of Object.entries(data.physiology.entries)) {
+    assert.ok(Number.isInteger(v.page) && v.page > 0, k + ' needs a page number');
+  }
+  const ids = new Set(data.sources.map(s => s.id));
+  for (const [k, v] of Object.entries(data.physiology.entries)) {
+    if (!v.src) continue;
+    assert.ok(ids.has(v.src), k + ' source');
+    assert.ok(Number.isInteger(v.page) && v.page > 0, k + ' page');
+  }
+});
+console.log('Care plan physiology citation test passed');
+
+t('Kinetics: onset, peak and duration flow through with their source', () => {
+  const p = E.buildPlan({ ...base, conditions: [], meds: [] }, data);
+  const phen = p.drugs.find(d => d.drugId === 'phenylephrine');
+  assert.equal(phen.onset, 'Under 1 minute');
+  assert.equal(phen.peak, '1 minute');
+  assert.equal(phen.duration, '15 to 20 minutes');
+  assert.equal(phen.kineticSrc, 'nagelhout-vasoactive');
+  const ids = new Set(data.sources.map(s => s.id));
+  for (const d of data.drugs) for (const u of d.uses) {
+    if (u.kineticSrc) assert.ok(ids.has(u.kineticSrc), d.id);
+    if (u.onset || u.peak || u.duration) assert.ok(u.kineticSrc || u.src, d.id + ' ' + u.use + ' kinetics need a source');
+  }
+});
+console.log('Care plan kinetics test passed');
+
+t('Ventilation: consensus targets, all modes, and patient-specific adjustments', () => {
+  const p = E.buildPlan({ age: 55, sex: 'male', height: 170, weight: 120, conditions: ['asthma'], meds: [], surgeryId: 'lap_chole' }, data);
+  assert.equal(p.ventilation.modes.length, 7); // includes PSV Pro
+  assert.ok(p.ventilation.modes.some(m => m.id === 'pcv_vg' && /volume guarantee/i.test(m.name)));
+  assert.ok(p.ventilation.plan.some(x => /driving pressure/.test(x.text) && x.sourceIds.includes('young-2019-lpv')));
+  assert.ok(p.ventilation.plan.some(x => /FiO2 about 0\.4/.test(x.text)));
+  assert.ok(p.ventilation.plan.some(x => /Zero PEEP is not recommended/.test(x.text)));
+  assert.equal(p.ventilation.adjust.length, 3); // obesity, laparoscopy, reactive airway
+  const ids = new Set(data.sources.map(s => s.id));
+  for (const x of [...p.ventilation.plan, ...p.ventilation.adjust]) assert.ok(x.sourceIds.every(id => ids.has(id)));
+  assert.equal(E.buildPlan({ ...base, surgeryId: 'cataract', conditions: [], meds: [], airway: { mallampati: 1 } }, data).ventilation, null);
+});
+console.log('Care plan ventilation test passed');
+
+t('PONV: new agents present and no two from the same class are recommended', () => {
+  const p = E.buildPlan({ age: 45, sex: 'female', height: 165, weight: 70, conditions: ['ponv_hx', 'motion_sickness'], meds: [], surgeryId: 'lap_chole', postopOpioids: true }, data);
+  const ponv = p.drugs.filter(d => d.role === 'PONV');
+  for (const id of ['amisulpride', 'palonosetron', 'haloperidol']) assert.ok(ponv.some(d => d.drugId === id), id);
+  const rec = ponv.filter(d => d.recommended).map(d => d.drugId);
+  assert.ok(!(rec.includes('ondansetron') && rec.includes('palonosetron')), 'two 5-HT3 agents recommended');
+  assert.ok(ponv.some(d => d.drugId === 'amisulpride' && /rescue/i.test(d.use) && d.dose.text === '10 mg'));
+  const mm = p.drugs.filter(d => d.role === 'Multimodal analgesia').map(d => d.drugId);
+  for (const id of ['celecoxib', 'gabapentin', 'pregabalin', 'lidocaine']) assert.ok(mm.includes(id), id);
+  assert.ok(p.ventilation.modes.some(m => m.id === 'psv_pro'));
+});
+console.log('Care plan PONV and multimodal expansion test passed');
+
+t('New sections: antibiotics, positioning, temperature, blood and handoff', () => {
+  const heavy = E.buildPlan({ age: 60, sex: 'male', height: 175, weight: 130, conditions: [], meds: [], surgeryId: 'tka' }, data);
+  assert.ok(heavy.antibiotics.some(x => /Cefazolin 3 g/.test(x.text)));
+  assert.ok(heavy.antibiotics.some(x => /tourniquet goes up/.test(x.text)));
+  const light = E.buildPlan({ age: 60, sex: 'male', height: 175, weight: 70, conditions: [], meds: [], surgeryId: 'ex_lap' }, data);
+  assert.ok(light.antibiotics.some(x => /Cefazolin 2 g/.test(x.text)));
+  const allergic = E.buildPlan({ age: 60, sex: 'male', height: 175, weight: 70, conditions: ['beta_lactam_allergy'], meds: [], surgeryId: 'ex_lap' }, data);
+  assert.ok(allergic.antibiotics.some(x => /clindamycin/.test(x.text)));
+  assert.ok(allergic.antibiotics.some(x => /clindamycin every 6 hours/.test(x.text)));
+  const robot = E.buildPlan({ age: 60, sex: 'male', height: 175, weight: 95, conditions: [], meds: [], surgeryId: 'robotic_prostatectomy' }, data);
+  assert.ok(robot.positioning.points.some(x => /peroneal/.test(x.text)));
+  assert.ok(robot.positioning.points.some(x => /Trendelenburg/.test(x.text)));
+  assert.ok(robot.positioning.points.some(x => /90 degrees or less/.test(x.text)));
+  assert.ok(robot.extras.temp.length && robot.extras.transfusion.length && robot.extras.handoff.length);
+  const ids = new Set(data.sources.map(s => s.id));
+  for (const x of [...robot.antibiotics, ...robot.positioning.points, ...robot.extras.temp, ...robot.extras.transfusion, ...robot.extras.handoff])
+    assert.ok(x.sourceIds.every(id => ids.has(id)), x.text.slice(0, 40));
+});
+console.log('Care plan perioperative sections test passed');
+
+t('Interaction check pairs home meds and conditions with drugs in the plan', () => {
+  const p = E.buildPlan({ age: 65, sex: 'male', height: 175, weight: 85, conditions: ['myasthenia', 'gerd'], meds: ['maoi', 'beta_blocker', 'acei_arb'], surgeryId: 'ex_lap' }, data);
+  assert.ok(p.interactions.some(x => x.level === 'avoid' && /ephedrine/.test(x.text)));
+  assert.ok(p.interactions.some(x => /Already beta blocked/.test(x.text)));
+  assert.ok(p.interactions.some(x => /Myasthenia gravis: markedly sensitive/.test(x.text)));
+  assert.equal(p.interactions[0].level, 'avoid'); // avoid sorts first
+  assert.equal(E.buildPlan({ age: 40, sex: 'male', height: 175, weight: 80, conditions: [], meds: [], surgeryId: 'ex_lap' }, data).interactions.length, 0);
+  const ids = new Set(data.sources.map(s => s.id));
+  for (const x of p.interactions) assert.ok(x.sourceIds.every(id => ids.has(id)), x.text.slice(0, 40));
+});
+console.log('Care plan interaction check test passed');
+
+t('Extras: dilutions, DVT and glucose lines are present and sourced', () => {
+  const e = E.buildPlan({ ...base, conditions: [], meds: [] }, data).extras;
+  assert.ok(e.dilutions.some(x => /100 mcg\/mL/.test(x.text)));
+  assert.ok(e.routine.some(x => /DVT prophylaxis/.test(x.text)));
+  assert.ok(e.routine.some(x => /80 to 180 mg\/dL/.test(x.text)));
+  const ids = new Set(data.sources.map(s => s.id));
+  for (const x of [...e.dilutions, ...e.routine]) assert.ok(x.sourceIds.every(id => ids.has(id)), x.text.slice(0, 40));
+});
+console.log('Care plan extras test passed');
+
+t('Surgeries and adult blocks', () => {
+  const ids = new Set(data.surgeries.map(s => s.id));
+  for (const id of ['vats', 'thoracotomy', 'turp', 'whipple', 'hip_orif', 'mastectomy', 'ercp']) assert.ok(ids.has(id), id);
+  const v = E.buildPlan({ age: 65, sex: 'male', height: 175, weight: 80, conditions: [], meds: [], surgeryId: 'vats' }, data);
+  assert.ok(v.ventilation.adjust.some(a => /One-lung ventilation/.test(a.text)));
+  assert.ok(v.complications.some(x => /one-lung/i.test(x.what)));
+  assert.ok(E.buildPlan({ age: 70, sex: 'male', height: 175, weight: 80, conditions: [], meds: [], surgeryId: 'turp' }, data)
+    .complications.some(x => /TURP syndrome/.test(x.what)));
+  const sh = E.buildPlan({ age: 65, sex: 'male', height: 175, weight: 80, conditions: ['copd'], meds: ['doac'], surgeryId: 'shoulder_arthroscopy' }, data);
+  assert.ok(sh.blocks.options.some(o => /Interscalene/.test(o.name)));
+  assert.ok(sh.blocks.cautions.some(x => /ASRA interval/.test(x.text)));
+  assert.ok(sh.blocks.cautions.some(x => /phrenic/.test(x.text)));
+  assert.equal(E.buildPlan({ age: 6, weight: 20, sex: 'male', conditions: [], meds: [], surgeryId: 'tka' }, data).blocks, null);
+  const srcIds = new Set(data.sources.map(s => s.id));
+  for (const x of sh.blocks.cautions) assert.ok(x.sourceIds.every(id => srcIds.has(id)));
+});
+console.log('Care plan surgeries and blocks test passed');
+
+// Offline service worker
+{
+  const sw = fs.readFileSync(new URL('../care-plan/sw.js', import.meta.url), 'utf8');
+  assert.match(sw, /build\.json/);                       // auto-update poll must not be intercepted
+  assert.match(sw, /url\.origin !== self\.location\.origin/); // cross-origin untouched
+  assert.ok(/fetch\(event\.request\)[\s\S]{0,400}catch\(\(\) => caches\.match/.test(sw.replace(/\s+/g, ' ')) || /network-first/i.test(sw), 'network-first strategy');
+  for (const f of ['care-plan.js', 'care-plan-engine.js', 'drugs.json', 'physiology.json']) assert.ok(sw.includes(f), f + ' precached');
+  const ui = fs.readFileSync(new URL('../care-plan/assets/care-plan.js', import.meta.url), 'utf8');
+  assert.match(ui, /serviceWorker/);
+  assert.match(ui, /registerOffline\(\);/);
+  console.log('Care plan offline test passed');
+}
+
+// Kinetics page citations: every kineticPage must pair with a real kineticSrc that exists.
+{
+  const drugs = JSON.parse(fs.readFileSync('care-plan/data/drugs.json')).drugs;
+  const ids = new Set(JSON.parse(fs.readFileSync('care-plan/data/sources.json')).sources.map(s => s.id));
+  let paged = 0, withOnset = 0, total = 0;
+  for (const d of drugs) for (const u of (d.uses || [])) {
+    total++;
+    if (u.onset) withOnset++;
+    if (u.kineticPage != null) {
+      paged++;
+      assert(u.kineticSrc, `${d.id}/${u.use}: kineticPage with no kineticSrc`);
+      assert(ids.has(u.kineticSrc), `${d.id}/${u.use}: unknown kineticSrc ${u.kineticSrc}`);
+      assert(Number.isInteger(u.kineticPage) && u.kineticPage > 0, `${d.id}/${u.use}: bad page`);
+    }
+    if (u.kineticSrc) assert(ids.has(u.kineticSrc), `${d.id}/${u.use}: unknown kineticSrc ${u.kineticSrc}`);
+  }
+  assert(paged >= 27, `expected at least 27 page-cited kinetics, got ${paged}`);
+  assert(withOnset >= 65, `expected at least 65 uses with onset, got ${withOnset}`);
+  console.log(`Care plan kinetics test passed (${withOnset}/${total} uses with onset, ${paged} page-cited)`);
+}
+
+// Alpha-gal must warn on the specific plan drugs reported to carry it, not just in general.
+{
+  const p = E.buildPlan({ age: 55, sex: 'male', height: 175, weight: 85, conditions: ['alpha_gal'], meds: [], surgeryId: 'lap_chole' }, data);
+  const txt = p.interactions.map(x => x.text).join(' ');
+  for (const d of ['haloperidol', 'hydromorphone', 'acetaminophen']) {
+    assert(new RegExp(d, 'i').test(txt), `alpha-gal should flag ${d}`);
+  }
+  // The general rule must also state that an injected product can react immediately.
+  const flags = p.flags.map(f => f.text).join(' ');
+  assert(/immediate reaction/i.test(flags), 'alpha-gal flag should note the immediate reaction to injected product');
+  console.log('Care plan alpha-gal test passed');
+}
+
+// Induction choice: sepsis should not prefer etomidate (adrenal question), but valve disease still should.
+{
+  const ind = p => p.drugs.filter(d => d.role === 'Induction');
+  const rec = p => (ind(p).find(d => d.recommended) || {}).drugId;
+  const sep = E.buildPlan({ age: 60, sex: 'male', height: 175, weight: 80, conditions: ['sepsis'], meds: [], surgeryId: 'ex_lap' }, data);
+  assert.equal(rec(sep), 'ketamine', 'sepsis should recommend ketamine, not etomidate');
+  assert.ok(ind(sep).some(d => d.drugId === 'etomidate'), 'etomidate should still be offered in sepsis');
+  const valve = E.buildPlan({ age: 72, sex: 'male', height: 175, weight: 80, conditions: ['severe_valve'], meds: [], surgeryId: 'ex_lap' }, data);
+  assert.equal(rec(valve), 'etomidate', 'valve disease should still recommend etomidate');
+  // The sepsis caution must state the contradiction rather than a bare "weigh this".
+  const eto = sep.drugs.find(d => d.drugId === 'etomidate');
+  assert.ok(/contraindication in critically ill/i.test(eto.flags.map(f => f.text).join(' ')), 'etomidate flag should carry the contraindication statement');
+  console.log('Care plan sepsis induction test passed');
+}
+
+// Citation honesty: "source pending" must mean no source at all. A placeholder source that names
+// the right books but no page must say "page not verified" instead, and core-texts is the only one.
+{
+  const sources = JSON.parse(fs.readFileSync('care-plan/data/sources.json')).sources;
+  const trulyBare = sources.filter(s => !s.lastChecked && s.id !== 'tool-cutoff');
+  assert.equal(trulyBare.length, 0, 'no source should be left without lastChecked: ' + trulyBare.map(s => s.id).join(','));
+  const placeholders = sources.filter(s => s.pagePending);
+  assert.equal(placeholders.length, 1, 'core-texts should be the only page-pending placeholder');
+  assert.equal(placeholders[0].id, 'core-texts');
+  // Every source must carry an org so the plain-citation branch never renders empty brackets.
+  for (const s of sources) assert.ok(s.org && s.org.trim(), s.id + ' needs an org');
+  console.log('Care plan citation-honesty test passed');
+}
+
+// ASA: the table's BMI examples are adult and absolute; the pediatric column is percentile-based.
+// Adult cutoffs must not be applied to a child, and full-term infants under 6 weeks are ASA III.
+{
+  const asaOf = i => E.buildPlan({ sex: 'male', conditions: [], meds: [], surgeryId: 'tonsillectomy_ped', ...i }, data).asa;
+  const kid = asaOf({ age: 10, height: 140, weight: 85 });            // BMI over 40
+  assert.equal(kid.asa, 1, 'adult BMI cutoff must not raise a child to ASA III');
+  assert.ok(kid.notes.some(n => /percentile for age/i.test(n)), 'child with a BMI should get the percentile note');
+  const adult = asaOf({ age: 50, height: 175, weight: 130, surgeryId: 'lap_chole' });
+  assert.equal(adult.asa, 3, 'adult BMI 40+ should still be ASA III');
+  assert.equal(adult.notes.length, 0, 'adults get no pediatric note');
+  const newborn = asaOf({ age: 1, ageUnit: 'months', weight: 4 });
+  assert.equal(newborn.asa, 3, 'full-term infant under 6 weeks should be ASA III');
+  assert.ok(newborn.reasons.some(r => /under 6 weeks/i.test(r.why)));
+  const older = asaOf({ age: 3, ageUnit: 'months', weight: 6 });
+  assert.equal(older.asa, 1, 'a 3-month-old is past the 6-week example');
+  console.log('Care plan pediatric ASA test passed');
+}
+
+// Pediatric ASA: conditions that sit at a different class in the pediatric column.
+{
+  const plan = (age, conds) => E.buildPlan({ age, sex: 'male', height: 128, weight: 26, conditions: conds, meds: [], surgeryId: 'tonsillectomy_ped' }, data);
+  assert.equal(plan(8, ['muscular_dystrophy']).asa.asa, 3, 'muscular dystrophy is an ASA III pediatric example');
+  assert.equal(plan(8, ['seizures']).asa.asa, 2, 'epilepsy is an ASA II pediatric example');
+  // Adults must not inherit a pediatric-only class.
+  const adult = E.buildPlan({ age: 40, sex: 'male', height: 175, weight: 80, conditions: ['muscular_dystrophy'], meds: [], surgeryId: 'lap_chole' }, data);
+  assert.equal(adult.asa.asa, 1, 'adults must not pick up the pediatric class');
+  // Every asaMinPed must be a valid class and carry a reason to print.
+  const conds = JSON.parse(fs.readFileSync('care-plan/data/conditions.json')).conditions;
+  for (const c of conds.filter(x => x.asaMinPed)) {
+    assert.ok([2, 3, 4, 5].includes(c.asaMinPed), c.id + ' asaMinPed out of range');
+    assert.ok(c.asaReasonPed || c.asaReason, c.id + ' needs a reason to display');
+  }
+  console.log('Care plan pediatric ASA condition test passed');
+}
+
+// Fixed doses are authored values from labels and guidelines: never round away a fraction.
+{
+  const p = E.buildPlan({ age: 35, sex: 'female', height: 165, weight: 62, conditions: ['ponv_hx'], meds: [], surgeryId: 'lap_chole', postopOpioids: true }, data);
+  const prom = p.drugs.find(d => d.drugId === 'promethazine');
+  assert.ok(prom, 'promethazine should be offered as a PONV option');
+  assert.ok(/12\.5 mg/.test(prom.dose.text), 'promethazine 12.5 mg must not round to 13 mg: ' + prom.dose.text);
+  assert.ok(/deep intramuscular/i.test(prom.onset + ' ' + JSON.stringify(prom)), 'promethazine should carry the deep IM route warning');
+  const dip = p.drugs.find(d => d.drugId === 'diphenhydramine');
+  assert.ok(dip && /25 to 50 mg/.test(dip.dose.text), 'diphenhydramine should show 25 to 50 mg');
+  // Guard every authored fixed dose against the same rounding bug.
+  const drugs = JSON.parse(fs.readFileSync('care-plan/data/drugs.json')).drugs;
+  for (const d of drugs) for (const u of (d.uses || [])) {
+    if (!u.fixed) continue;
+    for (const v of u.fixed) {
+      if (v >= 10 && v % 1 !== 0) {
+        const line = E.doseFor({ ...u, fixed: [v, v] }, { TBW: 70 }, { ped: false });
+        assert.ok(line.text.includes(String(v)), d.id + ' fixed dose ' + v + ' rendered as ' + line.text);
+      }
+    }
+  }
+  console.log('Care plan fixed-dose formatting test passed');
+}
+
+// Guard against tests silently passing on condition ids that do not exist.
+{
+  const ids = new Set(JSON.parse(fs.readFileSync('care-plan/data/conditions.json')).conditions.map(c => c.id));
+  const src = fs.readFileSync('scripts/test-care-plan.mjs', 'utf8');
+  const used = new Set();
+  for (const m of src.matchAll(/conditions:\s*\[([^\]]*)\]/g)) {
+    for (const q of m[1].matchAll(/'([a-z0-9_]+)'/g)) used.add(q[1]);
+  }
+  const bogus = [...used].filter(id => !ids.has(id));
+  assert.equal(bogus.length, 0, 'tests reference condition ids that do not exist: ' + bogus.join(', '));
+  console.log(`Care plan test-hygiene check passed (${used.size} condition ids referenced, all real)`);
+}
+
+// PHI guard: the patterns must catch identifiers without nagging on clinical shorthand.
+// A false positive teaches people to click through warnings, so precision matters more than recall.
+{
+  const js = fs.readFileSync('care-plan/assets/care-plan.js', 'utf8');
+  const block = js.slice(js.indexOf('const PHI_PATTERNS'), js.indexOf('function phiWarning'));
+  const res = [...block.matchAll(/re:\s*(\/(?:[^/\\]|\\.)+\/[gimsuy]*)/g)].map(m => eval(m[1]));
+  assert.ok(res.length >= 5, 'expected the PHI pattern list, got ' + res.length);
+  const hits = t => res.some(r => r.test(t));
+  for (const t of ['Smith MRN 4471902 chole', 'DOB 04/12/1958 hernia', 'Mr. Henderson sigmoid', 'Mrs Patel TKA', '123-45-6789', 'medical record 8812']) {
+    assert.ok(hits(t), 'PHI guard should flag: ' + t);
+  }
+  for (const t of ['Lap chole template', '68M GERD lap chole', 'CABG redo, EF 30', '4 yo T and A', 'Room 4 case 2', 'ASA 3 OSA sleeve']) {
+    assert.ok(!hits(t), 'PHI guard must not flag clinical shorthand: ' + t);
+  }
+  assert.ok(/phiCheck\(\[\['case label'/.test(js), 'save handler must run the PHI check first');
+  console.log('Care plan PHI guard test passed');
+}
+
+// Source freshness: every source carries reviewEveryMonths, so nothing silently ages past it.
+// A tool that claims current guidance has to notice when its own sources go stale.
+{
+  const sources = JSON.parse(fs.readFileSync('care-plan/data/sources.json')).sources;
+  const now = new Date();
+  const overdue = [];
+  for (const s of sources) {
+    if (s.id === 'tool-cutoff' || !s.lastChecked) continue;
+    const months = (now - new Date(s.lastChecked)) / (1000 * 60 * 60 * 24 * 30.44);
+    if (months > (s.reviewEveryMonths || 12)) overdue.push(`${s.id} (${months.toFixed(0)}mo)`);
+  }
+  assert.equal(overdue.length, 0, 'sources are past their review interval and need re-checking: ' + overdue.join(', '));
+  console.log(`Care plan source-freshness test passed (${sources.length} sources, none overdue)`);
+}
+
+// Obstetric safety: a cesarean implies a term parturient, so aspiration risk must come from the
+// PROCEDURE and not only from a ticked condition. An LMA must never be the plan for a cesarean.
+{
+  const plan = extra => E.buildPlan({ age: 28, sex: 'female', height: 163, weight: 88, conditions: [], meds: [], surgeryId: 'cesarean', ...extra }, data);
+  for (const extra of [{}, { conditions: ['pregnant_t2'] }, { conditions: ['pregnant'] }]) {
+    const p = plan(extra);
+    assert.ok(p.aspirationRisk !== false, 'cesarean should carry aspiration risk');
+    const all = [p.technique.chosen, p.technique.backup, ...p.technique.alternatives].map(o => o.id);
+    assert.ok(!all.includes('lma'), 'an LMA must never be offered for a cesarean: ' + all.join(','));
+  }
+  // Elective leads with neuraxial; a crash section leads with general.
+  assert.equal(plan({ conditions: ['pregnant_t2'] }).technique.chosen.id, 'neuraxial_ob');
+  assert.equal(plan({ conditions: ['pregnant_t2'], emergency: true }).technique.chosen.id, 'ett_rsi');
+  console.log('Care plan obstetric technique test passed');
+}
+
+// The "neuraxial is equally standard" line is informational and must never become the plan.
+{
+  const p = E.buildPlan({ age: 67, sex: 'female', height: 160, weight: 92, conditions: [], meds: [], surgeryId: 'tka' }, data);
+  assert.notEqual(p.technique.chosen.id, 'regional_option', 'an informational note must not be the chosen technique');
+  assert.notEqual(p.technique.backup.id, 'regional_option', 'an informational note must not be the backup');
+  assert.ok(p.technique.alternatives.some(a => a.id === 'regional_option'), 'but it should be surfaced as an alternative');
+  const pref = E.buildPlan({ age: 67, sex: 'female', height: 160, weight: 92, conditions: [], meds: [], surgeryId: 'tka', regionalPreferred: true }, data);
+  assert.equal(pref.technique.chosen.id, 'regional', 'ticking regional preferred should make it the plan');
+  console.log('Care plan regional-option test passed');
+}
+
+// A carotid endarterectomy has the neck as the surgical field: a secured airway, never an LMA.
+{
+  const p = E.buildPlan({ age: 68, sex: 'female', height: 165, weight: 75, conditions: [], meds: [], surgeryId: 'carotid_endarterectomy' }, data);
+  assert.ok(p.technique.chosen.id.startsWith('ett'), 'carotid should need a secured airway, got ' + p.technique.chosen.id);
+  const all = [p.technique.chosen, p.technique.backup, ...p.technique.alternatives].map(o => o.id);
+  assert.ok(!all.includes('lma'), 'an LMA must not be offered for a carotid: ' + all.join(','));
+  assert.ok(all.includes('cervical_plexus'), 'the awake cervical plexus alternative should be surfaced');
+  // Any procedure declaring ettRequired must state its own reason.
+  const surgeries = JSON.parse(fs.readFileSync('care-plan/data/surgeries.json')).surgeries;
+  for (const sg of surgeries.filter(x => (x.tags || []).includes('ettRequired'))) {
+    assert.ok(sg.ettWhy && sg.ettWhy.trim(), sg.id + ' needs an ettWhy reason to display');
+  }
+  // A mastectomy with axillary dissection is a general anesthetic, not a MAC case.
+  const mx = E.buildPlan({ age: 60, sex: 'female', height: 165, weight: 70, conditions: [], meds: [], surgeryId: 'mastectomy' }, data);
+  assert.notEqual(mx.technique.chosen.id, 'mac', 'a mastectomy should not default to MAC');
+  console.log('Care plan carotid and mastectomy technique test passed');
+}
+
+// Beers Criteria: drugs the tool offers that are potentially inappropriate in older adults must
+// say so at 65 and over, and must not nag on a young patient.
+{
+  const BEERS = ['diphenhydramine', 'promethazine', 'haloperidol', 'midazolam', 'scopolamine', 'atropine'];
+  const older = E.buildPlan({ age: 78, sex: 'female', height: 160, weight: 65, conditions: ['ponv_hx'], meds: [], surgeryId: 'lap_chole' }, data);
+  const flagged = new Set(older.drugs.filter(d => (d.flags || []).some(f => /Beers/.test(f.text))).map(d => d.drugId));
+  for (const id of BEERS) {
+    if (!older.drugs.some(d => d.drugId === id)) continue; // only assert for drugs this plan offers
+    assert.ok(flagged.has(id), id + ' should carry a Beers warning for a patient over 65');
+  }
+  const young = E.buildPlan({ age: 35, sex: 'female', height: 160, weight: 65, conditions: ['ponv_hx'], meds: [], surgeryId: 'lap_chole' }, data);
+  assert.equal(young.drugs.filter(d => (d.flags || []).some(f => /Beers/.test(f.text))).length, 0, 'a young patient should get no Beers warnings');
+  console.log(`Care plan Beers Criteria test passed (${flagged.size} drugs flagged at 78, none at 35)`);
+}
+
+// Every mechanism-of-action line must now name a real source, and a page where one is claimed.
+{
+  const drugs = JSON.parse(fs.readFileSync('care-plan/data/drugs.json')).drugs;
+  const ids = new Set(JSON.parse(fs.readFileSync('care-plan/data/sources.json')).sources.map(s => s.id));
+  const bare = drugs.filter(d => !d.moaSrc || d.moaSrc === 'core-texts').map(d => d.id);
+  assert.equal(bare.length, 0, 'mechanism lines still unverified: ' + bare.join(', '));
+  for (const d of drugs) {
+    assert.ok(ids.has(d.moaSrc), d.id + ' unknown moaSrc ' + d.moaSrc);
+    if (d.moaPage != null) assert.ok(Number.isInteger(d.moaPage) && d.moaPage > 0, d.id + ' bad moaPage');
+  }
+  console.log(`Care plan mechanism-citation test passed (${drugs.length} drugs, all sourced)`);
+}
+
+// core-texts is the honest placeholder for standard teaching with no verified page. It is allowed,
+// but it must never be the ONLY source behind a safety-critical rule or a drug mechanism.
+{
+  const rules = JSON.parse(fs.readFileSync('care-plan/data/rules.json')).rules;
+  for (const r of rules) {
+    assert.ok(!(r.sourceIds || []).includes('core-texts'), 'rule ' + r.id + ' must not rest on the unverified placeholder');
+  }
+  const drugs = JSON.parse(fs.readFileSync('care-plan/data/drugs.json')).drugs;
+  for (const d of drugs) {
+    assert.notEqual(d.moaSrc, 'core-texts', d.id + ' mechanism must not rest on the placeholder');
+    for (const f of (d.flags || [])) {
+      const only = (f.src || []).length === 1 && f.src[0] === 'core-texts';
+      assert.ok(!only || f.level !== 'avoid', d.id + ' has an AVOID flag on the placeholder alone');
+    }
+  }
+  console.log('Care plan placeholder-scope test passed (no rule or mechanism rests on core-texts)');
+}

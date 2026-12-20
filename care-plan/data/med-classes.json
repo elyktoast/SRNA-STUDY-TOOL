@@ -1,0 +1,129 @@
+{
+ "note": "Home medication classes. 'guidance' is shown only when it has a source; entries with guidance null get one in Phase 4.",
+ "medClasses": [
+  {
+   "id": "glp1",
+   "label": "GLP-1 agonist (semaglutide, tirzepatide, etc.)",
+   "guidance": "Most patients can continue. Higher risk of retained gastric contents: dose-escalation phase, GI symptoms on the day of surgery. Higher-risk patients: liquid diet for 24 h before, and treat as an aspiration risk. Gastric ultrasound can help when unsure.",
+   "sourceIds": [
+    "glp1-multisociety"
+   ]
+  },
+  {
+   "id": "sglt2",
+   "label": "SGLT2 inhibitor (-gliflozin)",
+   "guidance": "Stop canagliflozin, dapagliflozin and empagliflozin at least 3 days before scheduled surgery; ertugliflozin at least 4 days. Risk if continued: euglycemic ketoacidosis.",
+   "sourceIds": [
+    "fda-sglt2"
+   ]
+  },
+  {
+   "id": "doac",
+   "label": "DOAC (apixaban, rivaroxaban, dabigatran, edoxaban)",
+   "guidance": "Usually held before surgery; bridging with heparin is generally not advised because of bleeding risk. Before any neuraxial or deep block, check hold times in ASRA fifth edition.",
+   "sourceIds": [
+    "aha-acc-periop",
+    "asra-anticoag"
+   ]
+  },
+  {
+   "id": "warfarin",
+   "label": "Warfarin",
+   "guidance": "Usually held before surgery; most patients do not need heparin bridging. Check INR. Before neuraxial, follow ASRA fifth edition.",
+   "sourceIds": [
+    "aha-acc-periop",
+    "asra-anticoag"
+   ]
+  },
+  {
+   "id": "antiplatelet",
+   "label": "Antiplatelet (aspirin, clopidogrel, ticagrelor, prasugrel)",
+   "guidance": "Before neuraxial or deep blocks, check P2Y12 inhibitor hold times in ASRA fifth edition. Recent stents: hold decisions go to the cardiology team.",
+   "sourceIds": [
+    "asra-anticoag",
+    "aha-acc-periop"
+   ]
+  },
+  {
+   "id": "beta_blocker",
+   "label": "Beta blocker",
+   "guidance": "Continue in patients already taking it.",
+   "sourceIds": [
+    "aha-acc-periop"
+   ]
+  },
+  {
+   "id": "acei_arb",
+   "label": "ACE inhibitor or ARB",
+   "guidance": "Individualize. The 2024 AHA/ACC guideline takes a tailored approach: holding 24 h before an elevated-risk procedure may limit intraoperative hypotension, while continuing is reasonable in heart failure with reduced EF. Expect refractory hypotension if continued; vasopressin may help.",
+   "sourceIds": [
+    "aha-acc-periop"
+   ]
+  },
+  {
+   "id": "insulin_med",
+   "label": "Insulin",
+   "guidance": "Hold short- and rapid-acting insulin the morning of surgery. On the day of surgery give about 75 to 80% of a long-acting analog or pump basal dose, or half an NPH dose, and hold other glucose-lowering drugs. Never hold basal insulin in type 1. Target 80 to 180 mg/dL; check glucose on arrival.",
+   "sourceIds": [
+    "ada-hospital"
+   ]
+  },
+  {
+   "id": "clonidine",
+   "label": "Clonidine",
+   "guidance": "Continue. Stopping abruptly causes rebound hypertension. Expect lower anesthetic requirement and more intraoperative hypotension and bradycardia.",
+   "sourceIds": [
+    "psychotropics-2021"
+   ]
+  },
+  {
+   "id": "maoi",
+   "label": "MAOI",
+   "guidance": "Continuing is now usual, with an MAOI-safe anesthetic. Never give meperidine: it is the best-documented and most dangerous opioid interaction. Avoid other serotonergic drugs and methylene blue, and avoid indirect-acting vasopressors such as ephedrine; use small doses of a direct agent like phenylephrine.",
+   "sourceIds": [
+    "psychotropics-2021"
+   ]
+  },
+  {
+   "id": "ssri",
+   "label": "SSRI or SNRI",
+   "guidance": "Usually continued; stopping abruptly causes discontinuation symptoms. Watch for platelet dysfunction and bleeding, hyponatremia, and serotonin syndrome if methylene blue, meperidine, tramadol or linezolid is given.",
+   "sourceIds": [
+    "psychotropics-2021"
+   ]
+  },
+  {
+   "id": "chronic_opioid",
+   "label": "Chronic opioids",
+   "guidance": "Continue the baseline dose, including the morning of surgery. Expect tolerance and higher requirements; plan multimodal and regional analgesia rather than opioids alone.",
+   "sourceIds": [
+    "asra-buprenorphine"
+   ]
+  },
+  {
+   "id": "buprenorphine",
+   "label": "Buprenorphine",
+   "guidance": "Do not routinely stop it. The multisociety panel says buprenorphine should not be routinely discontinued in the perioperative setting, because stopping raises the risk of opioid use disorder recurrence. Add multimodal and regional analgesia; full agonists still work but may need higher doses.",
+   "sourceIds": [
+    "asra-buprenorphine"
+   ]
+  },
+  {
+   "id": "hormonal_contraception",
+   "label": "Hormonal contraception",
+   "guidance": "Estrogen-containing contraception and HRT raise VTE risk; progestogen-only methods do not. One consensus suggests stopping 2 to 4 weeks before major surgery with immobilization, and alternative contraception must be arranged. Many UK sources quote a 4-week rule credited to NICE, which this tool could not confirm on the NICE page itself. If it is not stopped, or for emergency surgery, use VTE prophylaxis.",
+   "sourceIds": [
+    "hormones-vte"
+   ]
+  },
+  {
+   "id": "herbals",
+   "label": "Herbal supplements",
+   "guidance": "Ask specifically, since most patients do not report them. ASA and AANA advise stopping herbal products 1 to 2 weeks before surgery. Common problems: bleeding with garlic, ginkgo and ginseng; cardiovascular instability with ephedra; hypoglycemia with ginseng; sedation with kava and valerian; enzyme induction and serotonin effects with St. John's wort.",
+   "sourceIds": [
+    "herbal-2024",
+    "ang-lee-2001"
+   ]
+  }
+ ]
+}

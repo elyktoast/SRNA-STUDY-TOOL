@@ -1,0 +1,262 @@
+{
+ "note": "Red-flag rules. 'when' tests facts: cond:<condition id>, tag:<condition tag>, med:<med class id>, fact:<computed fact>. Levels: avoid (red), caution (amber), consider (blue). A rule with no sourceIds shows as 'source pending'.",
+ "rules": [
+  {
+   "id": "aspiration",
+   "when": {
+    "any": [
+     "fact:aspirationRisk"
+    ]
+   },
+   "then": {
+    "level": "caution",
+    "text": "Aspiration risk: plan RSI with an ETT."
+   },
+   "sourceIds": [
+    "asa-fasting"
+   ]
+  },
+  {
+   "id": "npo",
+   "when": {
+    "all": [
+     "fact:npoNotMet"
+    ],
+    "not": [
+     "fact:emergency"
+    ]
+   },
+   "then": {
+    "level": "avoid",
+    "text": "Fasting minimums not met for an elective case: discuss delaying, or treat as full stomach."
+   },
+   "sourceIds": [
+    "asa-fasting"
+   ]
+  },
+  {
+   "id": "glp1_high",
+   "when": {
+    "all": [
+     "fact:glp1HighRisk"
+    ]
+   },
+   "then": {
+    "level": "caution",
+    "text": "GLP-1 agonist with higher-risk features: treat as possible retained gastric contents; consider gastric ultrasound."
+   },
+   "sourceIds": [
+    "glp1-multisociety"
+   ]
+  },
+  {
+   "id": "glp1_low",
+   "when": {
+    "all": [
+     "med:glp1"
+    ],
+    "not": [
+     "fact:glp1HighRisk"
+    ]
+   },
+   "then": {
+    "level": "consider",
+    "text": "GLP-1 agonist without higher-risk features: may continue per multisociety guidance; ask about GI symptoms today."
+   },
+   "sourceIds": [
+    "glp1-multisociety"
+   ]
+  },
+  {
+   "id": "sglt2",
+   "when": {
+    "all": [
+     "med:sglt2"
+    ]
+   },
+   "then": {
+    "level": "caution",
+    "text": "SGLT2 inhibitor: confirm it was stopped 3 days before (4 for ertugliflozin); watch for euglycemic ketoacidosis."
+   },
+   "sourceIds": [
+    "fda-sglt2"
+   ]
+  },
+  {
+   "id": "airway_high",
+   "when": {
+    "all": [
+     "fact:airwayHigh"
+    ]
+   },
+   "then": {
+    "level": "avoid",
+    "text": "High predicted airway difficulty: difficult airway cart in room, consider awake intubation, follow the ASA difficult airway algorithm."
+   },
+   "sourceIds": [
+    "asa-difficult-airway"
+   ]
+  },
+  {
+   "id": "airway_mod",
+   "when": {
+    "all": [
+     "fact:airwayModerate"
+    ]
+   },
+   "then": {
+    "level": "caution",
+    "text": "Moderate predicted airway difficulty: video laryngoscope first, bougie ready, preoxygenate well."
+   },
+   "sourceIds": [
+    "asa-difficult-airway"
+   ]
+  },
+  {
+   "id": "mh",
+   "when": {
+    "any": [
+     "tag:mh"
+    ]
+   },
+   "then": {
+    "level": "avoid",
+    "text": "MH susceptible: trigger-free anesthetic. No volatile agents and no succinylcholine, but most IV drugs are safe, and so is nitrous oxide. Prepare the machine: remove or close the vaporizers, change all disposable components, and flush with 100% oxygen. Charcoal filters on both limbs work as an alternative to prolonged flushing, which matters because a modern machine may otherwise need up to 60 minutes; with filters, 10 to 15 minutes is likely enough. Confirm the gas analyzer reads zero halogenated vapor on both limbs. Have the MH cart and dantrolene ready, but prophylactic dantrolene beforehand is not recommended."
+   },
+   "sourceIds": [
+    "book-barash",
+    "book-stoelting",
+    "mhaus-crisis"
+   ],
+   "pages": {
+    "book-barash": 1863,
+    "book-stoelting": 526
+   }
+  },
+  {
+   "id": "osa",
+   "when": {
+    "any": [
+     "tag:osa",
+     "fact:stopBangHigh"
+    ]
+   },
+   "then": {
+    "level": "caution",
+    "text": "OSA or high STOP-BANG: opioid-sparing plan, head-up position, extubate fully awake, continuous pulse oximetry after surgery, CPAP in PACU if used at home."
+   },
+   "sourceIds": [
+    "asa-osa"
+   ]
+  },
+  {
+   "id": "recent_event",
+   "when": {
+    "any": [
+     "cond:mi_recent",
+     "cond:cva_recent",
+     "cond:ischemia_ongoing"
+    ]
+   },
+   "then": {
+    "level": "avoid",
+    "text": "Recent MI, stent, stroke or ongoing ischemia: elective timing needs team and cardiology review."
+   },
+   "sourceIds": [
+    "aha-acc-periop"
+   ]
+  },
+  {
+   "id": "anticoag_regional",
+   "when": {
+    "any": [
+     "med:doac",
+     "med:warfarin",
+     "med:antiplatelet"
+    ]
+   },
+   "then": {
+    "level": "caution",
+    "text": "Antithrombotic on board: check last dose against ASRA fifth edition before any neuraxial or deep block."
+   },
+   "sourceIds": [
+    "asra-anticoag"
+   ]
+  },
+  {
+   "id": "latex",
+   "when": {
+    "any": [
+     "cond:latex"
+    ]
+   },
+   "then": {
+    "level": "caution",
+    "text": "Latex allergy: latex-free room and supplies; first case of the day if your facility requires it."
+   },
+   "sourceIds": []
+  },
+  {
+   "id": "alpha_gal",
+   "when": {
+    "any": [
+     "cond:alpha_gal"
+    ]
+   },
+   "then": {
+    "level": "caution",
+    "text": "Alpha-gal syndrome: review every animal-derived product before use, including gelatin-based hemostatics, porcine or bovine heparin, and bovine or porcine grafts and valves. An injected alpha-gal product can cause an immediate reaction, unlike the delayed reaction after eating, so do not count on a slow build."
+   },
+   "sourceIds": [
+    "ags-anesth-analg",
+    "ags-apsf",
+    "ags-route"
+   ]
+  },
+  {
+   "id": "device",
+   "when": {
+    "any": [
+     "tag:device"
+    ]
+   },
+   "then": {
+    "level": "caution",
+    "text": "Cardiac device: get device type, dependence and last check; plan magnet or reprogramming with the device team; bipolar cautery when possible."
+   },
+   "sourceIds": []
+  },
+  {
+   "id": "bmi40",
+   "when": {
+    "all": [
+     "fact:bmi40"
+    ]
+   },
+   "then": {
+    "level": "caution",
+    "text": "BMI 40 or more: ramp position, preoxygenate, expect faster desaturation; dose by the weights shown, not actual weight alone."
+   },
+   "sourceIds": []
+  },
+  {
+   "id": "k_high",
+   "when": {
+    "all": [
+     "fact:kHigh"
+    ]
+   },
+   "then": {
+    "level": "avoid",
+    "text": "Potassium over 5.5 mEq/L (this tool's threshold): avoid succinylcholine and find and treat the cause before an elective case. An intubating dose normally raises serum potassium by up to about 0.5 mEq/L as potassium leaks from depolarized muscle, but in a patient with upregulated receptors the rise can be far larger."
+   },
+   "sourceIds": [
+    "book-nagelhout",
+    "tool-cutoff"
+   ],
+   "pages": {
+    "book-nagelhout": 202
+   }
+  }
+ ]
+}

@@ -1,0 +1,874 @@
+/* Care plan generator: turns form input + data files into a plan object.
+   No DOM access. Cutoffs the tool chose itself carry the 'tool-cutoff' source id. */
+(function (root, factory) {
+  const api = factory(root.CarePlanCalc || (typeof require === 'function' ? require('./care-plan-calc.js') : null));
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.CarePlanEngine = api;
+})(typeof self !== 'undefined' ? self : this, function (C) {
+  'use strict';
+
+  const r1 = x => C.round(x, 1), r0 = x => C.round(x, 0);
+
+  function facts(input, data, ctx) {
+    const f = new Set();
+    const condById = Object.fromEntries(data.conditions.map(c => [c.id, c]));
+    for (const id of input.conditions || []) {
+      f.add('cond:' + id);
+      for (const t of condById[id]?.tags || []) f.add('tag:' + t);
+    }
+    for (const id of input.meds || []) f.add('med:' + id);
+    for (const [k, v] of Object.entries(ctx)) if (v === true) f.add('fact:' + k);
+    return f;
+  }
+
+  function test(when, f) {
+    if (!when) return false;
+    if (when.all && !when.all.every(x => f.has(x))) return false;
+    if (when.any && !when.any.some(x => f.has(x))) return false;
+    if (when.not && when.not.some(x => f.has(x))) return false;
+    return true;
+  }
+
+  function asaSuggest(input, data, b, ageYears) {
+    const reasons = [], notes = [];
+    const ped = C.isPed(ageYears);
+    const condById = Object.fromEntries(data.conditions.map(c => [c.id, c]));
+    for (const id of input.conditions || []) {
+      const c = condById[id];
+      if (!c) continue;
+      // Some conditions sit at a different class in the table's pediatric column than its adult one.
+      if (ped && c.asaMinPed) reasons.push({ asa: c.asaMinPed, why: c.asaReasonPed || c.asaReason, src: 'asa-ps' });
+      else if (c.asaMin) reasons.push({ asa: c.asaMin, why: c.asaReason, src: 'asa-ps' });
+    }
+    // The ASA table's BMI examples are in the ADULT column and are absolute values.
+    // The pediatric column uses "abnormal BMI for age" and "morbid obesity" instead, which are
+    // percentile judgements, so adult cutoffs must not be applied to a child.
+    if (!ped) {
+      if (b != null && b >= 40) reasons.push({ asa: 3, why: 'BMI 40 or more', src: 'asa-ps' });
+      else if (b != null && b > 30) reasons.push({ asa: 2, why: 'Obesity (BMI 30 to 40)', src: 'asa-ps' });
+    } else if (b != null) {
+      notes.push('Pediatric ASA uses BMI percentile for age, not the adult BMI cutoffs: abnormal BMI for age is an ASA II example and morbid obesity an ASA III example. This tool does not calculate percentile, so judge that part yourself.');
+    }
+    // Full-term infants under 6 weeks are an ASA III pediatric example in their own right.
+    if (ageYears != null && ageYears < (6 * 7) / 365 && !(input.conditions || []).includes('ex_premature')) {
+      reasons.push({ asa: 3, why: 'Full term infant under 6 weeks of age', src: 'asa-ps' });
+    }
+    const ef = C.num(input.ef);
+    if ((input.conditions || []).includes('chf') && ef != null) {
+      if (ef < 30) reasons.push({ asa: 4, why: 'Severe reduction of EF (tool uses EF under 30%)', src: 'tool-cutoff' });
+      else if (ef < 50) reasons.push({ asa: 3, why: 'Moderate reduction of EF (tool uses EF 30 to 49%)', src: 'tool-cutoff' });
+    }
+    const asa = reasons.reduce((m, x) => Math.max(m, x.asa), 1);
+    reasons.sort((a, b) => b.asa - a.asa);
+    return { asa, emergency: !!input.emergency, label: 'ASA ' + ['', 'I', 'II', 'III', 'IV', 'V', 'VI'][asa] + (input.emergency ? 'E' : ''), reasons, notes, ped };
+  }
+
+  function airwayScore(input, ctx) {
+    const a = input.airway || {}, n = C.num;
+    const mall = n(a.mallampati), tmd = n(a.tmd), mouth = n(a.mouth), neckCirc = n(a.neckCirc), age = n(input.age);
+    const obese = ctx.bmi != null && ctx.bmi >= 30;
+    const neckLimited = a.neckRom === 'limited' || !!a.cspine;
+    const lemon = {
+      'Look: prior airway surgery, radiation or mass': !!(a.priorNeckSurgery || a.radiation || a.mass),
+      'Evaluate 3-3-2: mouth under 3 cm or TMD under 6 cm': (mouth != null && mouth < 3) || (tmd != null && tmd < 6),
+      'Mallampati 3 or 4': mall != null && mall >= 3,
+      'Obstruction or obesity': obese || ctx.osa || !!a.mass,
+      'Neck mobility limited': neckLimited
+    };
+    const moans = {
+      'Mask seal (beard)': !!a.beard,
+      'Obesity or obstruction': obese || ctx.osa,
+      'Age over 55': age != null && age > 55,
+      'No teeth': !!a.edentulous,
+      'Snoring or stiff lungs': ctx.snoring || ctx.stiffLungs
+    };
+    const rods = {
+      'Restricted mouth opening': mouth != null && mouth < 3,
+      'Obstruction (mass)': !!a.mass,
+      'Distorted airway (surgery or radiation)': !!(a.priorNeckSurgery || a.radiation),
+      'Stiff lungs': ctx.stiffLungs
+    };
+    const smart = {
+      'Prior neck surgery': !!a.priorNeckSurgery,
+      'Mass or tumor': !!a.mass,
+      'Access or anatomy (obesity, neck limited)': obese || neckLimited,
+      'Radiation': !!a.radiation
+    };
+    const count = o => Object.values(o).filter(Boolean).length;
+    const L = count(lemon), M = count(moans);
+    const ulbt3 = C.num(a.ulbt) === 3;
+    let level = 'low';
+    if (ctx.difficultAirway || L >= 3 || (L >= 2 && M >= 3) || ulbt3) level = 'high';
+    else if (L >= 1 || M >= 2 || (neckCirc != null && neckCirc > 40)) level = 'moderate';
+    const hits = o => Object.entries(o).filter(([, v]) => v).map(([k]) => k);
+    return {
+      level, lemon: L, moans: M, rods: count(rods), smart: count(smart),
+      findings: { LEMON: hits(lemon), MOANS: hits(moans), RODS: hits(rods), SMART: hits(smart) },
+      note: 'Risk level is a teaching heuristic built from the four predictor sets (tool cutoff).',
+      sourceIds: ['asa-difficult-airway', 'tool-cutoff']
+    };
+  }
+
+  function technique(input, ctx, surgery) {
+    const tags = new Set(surgery?.tags || []);
+    const dur = C.num(input.durationMin) ?? surgery?.durationMin ?? null;
+    const lap = input.laparoscopic === 'yes' ? true : input.laparoscopic === 'no' ? false : !!surgery?.laparoscopic;
+    const prone = tags.has('prone') || /prone/i.test(input.position || '');
+    const options = [];
+    const add = (id, label, why, src) => options.push({ id, label, why, sourceIds: src });
+
+    // Neuraxial is the default for a cesarean, not a preference to be opted into; general
+    // anesthesia is the fallback for an emergency or a failed or contraindicated block.
+    if (tags.has('obstetric') && !input.emergency)
+      add('neuraxial_ob', 'Spinal or epidural, with general anesthesia held in reserve', 'Neuraxial is the standard for a cesarean; general anesthesia is for a true emergency or when the block fails or is contraindicated. Keep left uterine displacement and treat her as a full stomach throughout.', ['asa-ob']);
+    if (input.regionalPreferred && tags.has('extremity') && !ctx.aspirationRisk)
+      add('regional', 'Regional or neuraxial, with sedation as needed', 'Extremity case and regional preferred; check antithrombotic timing first.', ['asra-anticoag']);
+
+    if (ctx.aspirationRisk)
+      add('ett_rsi', 'General with ETT, rapid sequence induction', 'Aspiration risk: ' + ctx.aspirationWhy.join(', ') + '.', ['asa-fasting']);
+    const ettWhy = [];
+    if (prone) ettWhy.push('prone position');
+    if (lap) ettWhy.push('laparoscopy');
+    if (tags.has('airwayArea') || tags.has('sharedAirway') && !tags.has('superficial')) ettWhy.push('airway or head and neck surgery');
+    if (tags.has('paralysis')) ettWhy.push('paralysis needed');
+    if (dur != null && dur > 180) ettWhy.push('expected duration over 3 h');
+    if (tags.has('ettRequired')) ettWhy.push(surgery?.ettWhy || 'this procedure needs a secured airway');
+    if (ctx.bmi40) ettWhy.push('BMI 40 or more');
+    if (ctx.airwayHigh) ettWhy.push('high predicted airway difficulty');
+    if (ettWhy.length) add('ett', 'General with ETT', ettWhy.join(', ') + '.', ['tool-cutoff']);
+    if (tags.has('superficial') && !tags.has('ettRequired') && !ctx.airwayHigh)
+      add('mac', 'MAC (monitored anesthesia care)', 'Superficial or short procedure with an easy-to-reach airway; LMA or ETT as backup.', ['tool-cutoff']);
+    if (!prone && !tags.has('paralysis') && !tags.has('ettRequired') && (dur == null || dur <= 180) && !ctx.aspirationRisk)
+      add('lma', 'General with LMA', 'Supine case without paralysis and expected under 3 h; needs low aspiration risk.', ['tool-cutoff']);
+    if (tags.has('neckField'))
+      add('cervical_plexus', 'Cervical plexus block with the patient awake is a recognized alternative', 'Regional for carotid surgery has been used for over 50 years and many centers consider it the technique of choice, blocking C2 to C4 by superficial, intermediate, deep or combined cervical plexus block. Its advantage is a neurologic exam on an awake patient.', ['book-miller']);
+    add('ett_fallback', 'General with ETT', 'Always available as the backup plan.', []);
+    // Informational only: for these procedures neuraxial is equally standard, but the tool does not
+    // pick it for you. Added last so it can never become the headline plan.
+    if (!input.regionalPreferred && (tags.has('extremity') || tags.has('turp')) && !ctx.aspirationRisk)
+      add('regional_option', 'Regional or neuraxial is equally standard here', 'Both general and neuraxial are routine for this procedure. Tick "regional preferred" to plan it as the primary technique, and check antithrombotic timing first.', ['asra-anticoag']);
+
+    const kind = o => (o.id.startsWith('ett') ? 'ett' : o.id);
+    const seen = new Set(), list = options.filter(o => { const k = kind(o); if (seen.has(k)) return false; seen.add(k); return true; });
+    const chosen = list[0];
+    const backup = list.find(o => kind(o) !== kind(chosen) && o.id !== 'regional' && o.id !== 'regional_option') ||
+      { id: 'sga_rescue', label: 'Supraglottic airway as rescue', why: 'If intubation fails, follow the ASA difficult airway algorithm: SGA rescue, then front-of-neck access.', sourceIds: ['asa-difficult-airway'] };
+    if (kind(chosen) === 'ett') { const lmaOpt = list.find(o => o.id === 'lma'); if (lmaOpt && backup === lmaOpt) backup.why = 'Option if the ETT reasons above do not apply. ' + lmaOpt.why; }
+    return { chosen, backup, alternatives: list.filter(o => o !== chosen && o !== backup), durationMin: dur, laparoscopic: lap, prone };
+  }
+
+  function lmaSize(kg) {
+    if (!kg) return null;
+    if (kg < 50) return '3';
+    if (kg < 70) return '4';
+    if (kg <= 100) return '5';
+    return '6';
+  }
+
+
+  const WNAME = { TBW: 'actual weight', LBW: 'lean weight', IBW: 'ideal weight' };
+  function fmt(x) { return x >= 100 ? String(Math.round(x)) : x >= 10 ? String(C.round(x, 0)) : x >= 1 ? String(C.round(x, 2)) : String(C.round(x, 3)); }
+  // A fixed dose is an authored value from a label or guideline, so print it as written.
+  // Rounding a computed per-kg dose to whole mg is fine; rounding 12.5 mg to 13 mg is not.
+  function fmtFixed(x) { return String(Math.round(x * 1000) / 1000); }
+  function doseFor(use, w, ctx, extra = {}) {
+    const unit = use.unit || 'mg';
+    if (use.pedBlocked) return { text: 'no labeled pediatric dose for this age', basis: 'Look it up in a pediatric reference', pending: true, pedPending: true };
+    if (use.rate && ctx.ped && !use.allowAdult && use.weight === 'fixed') return { text: 'adult infusion, not for children', basis: 'Look up the weight-based pediatric rate', pending: true, pedPending: true };
+    if (use.rate) return { text: use.rate, basis: use.weight === 'fixed' ? '' : 'mcg/kg/min on ' + (WNAME[use.weight] || 'weight') + (w[use.weight] ? ' (' + fmt(w[use.weight]) + ' kg)' : '') };
+    if (use.ratio != null) {
+      if (!extra.neoRange) return { text: use.label, basis: '' };
+      return { text: fmt(extra.neoRange[0] * use.ratio) + ' to ' + fmt(extra.neoRange[1] * use.ratio) + ' ' + unit, basis: '0.2 mg per 1 mg neostigmine' };
+    }
+    if (use.fixed !== undefined) {
+      if (ctx.ped && !use.allowAdult) return { text: 'adult fixed dose, not for children', basis: 'Look up the weight-based pediatric dose', pending: true, pedPending: true };
+      let f = use.fixed;
+      if (use.reducedFixed && ctx.ketorolacReduced) f = use.reducedFixed;
+      if (!f) return { text: 'dose pending', basis: '', pending: true };
+      return { text: (f[0] === f[1] ? fmtFixed(f[0]) : fmtFixed(f[0]) + ' to ' + fmtFixed(f[1])) + ' ' + unit, basis: 'fixed dose' + (use.reducedFixed && ctx.ketorolacReduced ? ' (reduced: age 65+, renal or under 50 kg)' : '') };
+    }
+    if (use.perKg) {
+      let key = ctx.ped ? 'TBW' : use.weight, kg = w[key];
+      let fallback = '';
+      if (!kg && w.TBW) { kg = w.TBW; fallback = ' (lean weight unavailable; actual weight used)'; key = 'TBW'; }
+      if (!kg) return { text: use.perKg[0] + (use.perKg[1] !== use.perKg[0] ? ' to ' + use.perKg[1] : '') + ' ' + unit + '/kg', basis: 'enter weight for a dose' };
+      let lo = use.perKg[0] * kg, hi = use.perKg[1] * kg, cap = '';
+      if (use.maxTotal != null && hi > use.maxTotal) { hi = use.maxTotal; lo = Math.min(lo, hi); cap = ', capped at ' + use.maxTotal + ' ' + unit; }
+      if (use.singleMax != null && hi > use.singleMax) { hi = use.singleMax; lo = Math.min(lo, hi); cap = ', capped at ' + use.singleMax + ' ' + unit + ' per dose'; }
+      const range = lo === hi ? fmt(lo) : fmt(lo) + ' to ' + fmt(hi);
+      const typ = use.typicalPerKg ? '; typical ' + fmt(use.typicalPerKg * kg) + ' ' + unit : '';
+      return { text: range + ' ' + unit + typ, basis: use.perKg[0] + (use.perKg[1] !== use.perKg[0] ? ' to ' + use.perKg[1] : '') + ' ' + unit + '/kg x ' + fmt(kg) + ' kg ' + (WNAME[key] || '') + fallback + cap, lo, hi };
+    }
+    return { text: use.label, basis: '' };
+  }
+
+  function drugPlan(data, f, ctx, tech, w, extraFacts) {
+    const byId = Object.fromEntries((data.drugs || []).map(d => [d.id, d]));
+    if (!data.drugs || !data.drugs.length) return [];
+    const order = { avoid: 0, caution: 1, consider: 2 };
+    const flagsOf = d => (d.flags || []).filter(x => test(x.when, f)).map(x => ({ level: x.level, text: x.text, sourceIds: x.src || [] })).sort((a, b) => order[a.level] - order[b.level]);
+    const avoid = id => flagsOf(byId[id]).some(x => x.level === 'avoid');
+    const out = [];
+    const add = (role, id, useId, note, extra) => {
+      const d = byId[id]; if (!d) return null;
+      let use = d.uses.find(u => u.use === useId) || d.uses[0];
+      let pedNote = null;
+      if (ctx.ped) {
+        const kg = w.TBW;
+        const cands = (d.pedUses || []).filter(u => u.use === useId);
+        const match = cands.find(u => (u.ageMin == null || ctx.age >= u.ageMin) && (u.ageMax == null || ctx.age < u.ageMax)
+          && (u.minWeightKg == null || (kg != null && kg >= u.minWeightKg)) && (u.maxWeightKg == null || (kg != null && kg < u.maxWeightKg)));
+        if (match && match.useAdult) { use = { ...use, allowAdult: true }; pedNote = 'Adult dosing applies at this age or weight.'; }
+        else if (match) {
+          use = { ...use, ...match };
+          if (match.perKg) { delete use.fixed; delete use.rate; if (match.typicalPerKg == null) delete use.typicalPerKg; if (match.maxTotal == null) delete use.maxTotal; if (match.singleMax == null) delete use.singleMax; }
+          if (match.fixed !== undefined) { delete use.perKg; delete use.rate; }
+          if (match.rate) { delete use.fixed; delete use.perKg; }
+          pedNote = 'Pediatric dose.';
+        }
+        else if (cands.length) { use = { ...use, fixed: null, perKg: null, rate: null, pedBlocked: true }; pedNote = 'No pediatric dose on the label for this age.'; }
+      }
+      const item = { role, drugId: id, name: d.name, use: use.label, weightSrc: (ctx.ped && !(d.pedUses || []).some(u => u.use === useId && u.weightSrc)) ? null : (use.weightSrc || null), dose: doseFor(use, w, ctx, extra), onset: use.onset || null, peak: use.peak || null, duration: use.duration || null, kineticSrc: use.kineticSrc || null, kineticPage: use.kineticPage || null, why: use.why || '', note: [pedNote, use.note, note].filter(Boolean).join(' '), flags: flagsOf(d), sourceIds: use.src || d.sourceIds };
+      out.push(item); return item;
+    };
+    const general = ['ett', 'ett_rsi', 'lma', 'ett_fallback'].includes(tech.chosen.id);
+    const ett = ['ett', 'ett_rsi', 'ett_fallback'].includes(tech.chosen.id);
+    const midazUse = ctx.ageOver60 || ctx.propofolReduced ? 'sedation_older' : 'sedation';
+    // Premedication and anxiolysis
+    const mz = add('Premedication', 'midazolam', midazUse); if (mz) mz.recommended = !ctx.osa && !ctx.stopBangHigh;
+    const dex = add('Premedication', 'dexmedetomidine', 'procedural_load', 'Option when benzodiazepines are best avoided (OSA, older patients).'); if (dex) dex.recommended = tech.chosen.id === 'mac' && (ctx.osa || ctx.stopBangHigh);
+    add('Premedication', 'dexmedetomidine', 'ivp');
+    add('Premedication', 'fentanyl', 'premed');
+    if (tech.chosen.id === 'mac') {
+      const pr = add('Sedation', 'propofol', 'mac'); if (pr) pr.recommended = true;
+      add('Sedation', 'dexmedetomidine', 'procedural_maint');
+    } else if (general) {
+      // In sepsis and critical illness the adrenal question makes etomidate contested, so it is
+      // offered but not preferred; for valve disease or a poor EF that concern does not apply.
+      const order1 = ctx.septicRisk
+        ? ['ketamine', 'etomidate', 'propofol', 'midazolam']
+        : ctx.hemoRisk
+          ? ['etomidate', 'ketamine', 'propofol', 'midazolam']
+          : ['propofol', 'etomidate', 'ketamine', 'midazolam'];
+      const pick = order1.find(id => !avoid(id)) || order1[0];
+      const mzInd = ctx.propofolReduced && !ctx.ageOver65 ? 'induction_debilitated' : (ctx.age != null && ctx.age >= 55 ? 'induction_older' : 'induction');
+      for (const id of order1) {
+        const useId = id === 'propofol' ? (ctx.propofolReduced ? 'induction_reduced' : 'induction') : id === 'midazolam' ? mzInd : 'induction';
+        const it = add('Induction', id, useId, id === pick ? '' : 'Alternative.');
+        if (it) it.recommended = id === pick;
+      }
+      add('Opioid', 'fentanyl', 'induction');
+      if (tech.chosen.id === 'ett_rsi') {
+        const sAvoid = avoid('succinylcholine');
+        const s = add('Muscle relaxant', 'succinylcholine', 'intubation'); if (s) s.recommended = !sAvoid;
+        const r = add('Muscle relaxant', 'rocuronium', 'rsi'); if (r) r.recommended = sAvoid;
+      } else if (['ett', 'ett_fallback'].includes(tech.chosen.id)) {
+        const r = add('Muscle relaxant', 'rocuronium', 'intubation'); if (r) r.recommended = true;
+      }
+      if (ett) {
+        const sg = add('Reversal', 'sugammadex', 'ptc'); if (sg) sg.recommended = !avoid('sugammadex');
+        add('Reversal', 'sugammadex', 't2');
+        add('Reversal', 'sugammadex', 'immediate', 'Rescue dose after rocuronium RSI when you cannot intubate or ventilate.');
+        const neo = add('Reversal', 'neostigmine', 'reversal'); if (neo) neo.recommended = avoid('sugammadex');
+        add('Reversal', 'glycopyrrolate', 'with_neostigmine', '', { neoRange: neo && neo.dose.lo != null ? [neo.dose.lo, neo.dose.hi] : null });
+      }
+    } else if (tech.chosen.id === 'regional') {
+      add('Sedation', 'propofol', 'mac');
+      add('Sedation', 'dexmedetomidine', 'procedural_maint');
+    }
+    // Multimodal analgesia
+    const apap = add('Multimodal analgesia', 'acetaminophen', 'analgesia'); if (apap) apap.recommended = !avoid('acetaminophen');
+    const kt = add('Multimodal analgesia', 'ketorolac', 'single'); if (kt) kt.recommended = !avoid('ketorolac') && !kt.flags.some(x => x.level === 'caution');
+    const ka = add('Multimodal analgesia', 'ketamine_analgesia', 'bolus'); if (ka) ka.recommended = (ctx.osa || ctx.stopBangHigh || ctx.opioidTolerant) && !avoid('ketamine_analgesia');
+    add('Multimodal analgesia', 'magnesium', 'preeclampsia');
+    add('Multimodal analgesia', 'celecoxib', 'preop');
+    add('Multimodal analgesia', 'gabapentin', 'preop');
+    add('Multimodal analgesia', 'pregabalin', 'preop');
+    add('Multimodal analgesia', 'lidocaine', 'infusion');
+    if (general) add('Multimodal analgesia', 'hydromorphone', 'analgesia');
+    add('Local anesthetic limits', 'lidocaine', 'max_plain');
+    add('Local anesthetic limits', 'bupivacaine', 'max_plain');
+    // PONV: fifth consensus guideline advises at least two interventions at any risk level
+    const ponvOrder = ['ondansetron', 'dexamethasone', 'amisulpride', 'palonosetron', 'haloperidol', 'aprepitant', 'scopolamine', 'droperidol', 'metoclopramide', 'diphenhydramine', 'promethazine'];
+    const want = Math.max(2, Math.min(4, ctx.apfel || 0));
+    // Prophylaxis must combine different classes, so only one agent per class is recommended.
+    const ponvClass = { ondansetron: '5HT3', palonosetron: '5HT3', dexamethasone: 'steroid', amisulpride: 'D2', haloperidol: 'D2', droperidol: 'D2', metoclopramide: 'D2', aprepitant: 'NK1', scopolamine: 'anticholinergic', diphenhydramine: 'antihistamine', promethazine: 'antihistamine' };
+    let chosen = 0; const usedClasses = new Set();
+    for (const id of ponvOrder) {
+      const cls = ponvClass[id];
+      const classTaken = usedClasses.has(cls);
+      const it = add('PONV', id, 'ponv',
+        classTaken ? 'Same class as an agent already chosen; prophylaxis should combine different classes.'
+        : (chosen >= 2 && chosen < want ? 'Third or fourth agent at higher Apfel scores is a tool choice; the guideline sets two interventions as the minimum and does not clearly endorse more than two.' : ''));
+      if (!it) continue;
+      if (chosen < want && !classTaken && !avoid(id) && !(id === 'scopolamine' && ctx.ageOver65)) { it.recommended = true; chosen++; usedClasses.add(cls); }
+    }
+    add('PONV', 'amisulpride', 'rescue', 'The one agent FDA approved for rescue after prophylaxis of another class has failed; treat breakthrough PONV with a different class than the prophylaxis.');
+    // Top drawer and rescue
+    add('Hypotension', 'phenylephrine', 'bolus');
+    add('Hypotension', 'ephedrine', 'bolus');
+    add('Hypotension', 'epinephrine', 'infusion');
+    add('Hypotension', 'vasopressin', 'infusion');
+    add('Hypertension and heart rate', 'labetalol', 'bolus');
+    add('Hypertension and heart rate', 'esmolol', 'periop');
+    add('Hypertension and heart rate', 'metoprolol', 'iv');
+    add('Hypertension and heart rate', 'hydralazine', 'iv');
+    add('Rescue', 'atropine', 'antivagal');
+    add('Rescue', 'glycopyrrolate', 'intraop');
+    add('Rescue', 'epinephrine', 'anaphylaxis');
+    add('Rescue', 'albuterol', 'bronchospasm');
+    add('Rescue', 'calcium_chloride', 'hypocalcemia');
+    add('Rescue', 'naloxone', 'postop');
+    add('Rescue', 'flumazenil', 'sedation');
+    add('Rescue', 'dantrolene', 'mh');
+    // Mark the best pick in each cardiovascular group for this patient
+    const hr = out.filter(x => x.role === 'Hypertension and heart rate');
+    const firstOk = hr.find(x => !x.flags.some(fl => fl.level === 'avoid')); if (firstOk) firstOk.recommended = true;
+    return out;
+  }
+
+
+  // Crisis quick cards, dosed for this patient. Steps follow the cited source; see sources.json.
+  function crisisCards(w, ctx) {
+    const ped = !!ctx.ped, pedAge = ctx.age;
+    const kg = w.TBW, n = (x, d = 0) => (kg == null ? null : C.round(x, d));
+    const per = (mgkg, max, unit = 'mg') => kg == null ? mgkg + ' ' + unit + '/kg' : fmt(Math.min(mgkg * kg, max ?? Infinity)) + ' ' + unit + ' (' + mgkg + ' ' + unit + '/kg' + (max != null && mgkg * kg > max ? ', capped at ' + max : '') + ')';
+    const cards = [];
+    const dant = kg == null ? null : 2.5 * kg;
+    cards.push({ id: 'mh', name: 'Malignant hyperthermia', relevant: !!ctx.mh,
+      recognize: 'Rising EtCO2 despite more ventilation, tachycardia, rigidity or masseter spasm, acidosis; temperature rise is often late',
+      steps: [
+        'Stop volatile agent and succinylcholine; tell the surgeon; call for help and the MH cart. MHAUS hotline 1-800-644-9737',
+        'Hyperventilate with 100% O2 at 10 L/min; add charcoal filters to both limbs if available',
+        'Dantrolene 2.5 mg/kg IV rapidly' + (dant ? ' = ' + fmt(dant) + ' mg (Ryanodex ' + Math.ceil(dant / 250) + (Math.ceil(dant / 250) === 1 ? ' vial' : ' vials') + ' of 250 mg, each in 5 mL; or Dantrium/Revonto ' + Math.ceil(dant / 20) + ' vials of 20 mg, each in 60 mL)' : '') + '. Repeat until EtCO2, rigidity and heart rate come down; more than 10 mg/kg may be needed',
+        'Bicarbonate 1 to 2 mEq/kg' + (kg ? ' (' + n(kg) + ' to ' + n(2 * kg) + ' mEq)' : '') + ' if base excess worse than -8',
+        'Cool if core temp over 39 C; stop cooling under 38 C',
+        'Hyperkalemia: calcium chloride ' + per(10, 2000) + '; ' + (ped ? 'insulin 0.1 units/kg' + (kg ? ' = ' + fmt(0.1 * kg) + ' units' : '') + ' IV with 2 mL/kg of 25% dextrose' + (kg ? ' = ' + fmt(2 * kg) + ' mL' : '') : 'insulin 10 units IV with 50 mL D50') + '; check glucose hourly',
+        'Arrhythmias: standard drugs, but no calcium channel blockers',
+        'Urine output over 1 mL/kg/h; ICU or PACU for at least 24 h'
+      ], sourceIds: ['mhaus-crisis'] });
+    const big = kg != null && kg > 70, ib = w.IBW;
+    cards.push({ id: 'last', name: 'Local anesthetic systemic toxicity (LAST)', relevant: !!ctx.regional,
+      recognize: 'Perioral numbness, tinnitus, agitation, seizures, then arrhythmia or cardiovascular collapse; can be delayed up to an hour',
+      steps: [
+        'Stop the local anesthetic; call for help and the LAST kit; alert the nearest bypass team',
+        'Airway: 100% O2, avoid hyperventilation; secure the airway if needed',
+        'Seizures: benzodiazepine first (midazolam); avoid large propofol doses, especially if unstable',
+        'Lipid emulsion 20%: ' + (kg == null ? 'add weight to dose it' : big ? 'bolus 100 mL over 2 to 3 min, then 200 to 250 mL over 15 to 20 min' : 'bolus 1.5 mL/kg over 2 to 3 min' + (ib ? ' = ' + fmt(1.5 * ib) + ' mL' : '') + ', then 0.25 mL/kg/min' + (ib ? ' = ' + fmt(0.25 * ib) + ' mL/min' : '') + (ped ? ' (actual weight)' : ' (ideal body weight)')) + '. Repeat the bolus once or twice and double the infusion if still unstable; upper limit about 12 mL/kg',
+        'Cardiac arrest: ACLS with epinephrine reduced to 1 mcg/kg or less' + (kg ? ' (' + fmt(Math.min(kg, 100)) + ' mcg or less)' : '') + '. Avoid vasopressin, calcium channel blockers, beta blockers and more local anesthetic',
+        'Monitor at least 4 to 6 h after a cardiovascular event, 2 h after a seizure only'
+      ], sourceIds: ['asra-last'], weightNote: ped ? 'In children the checklist doses lipid by weight: 1.5 mL/kg bolus then 0.25 mL/kg/min, same upper limit of about 12 mL/kg' : ((!big && kg != null) ? 'Ideal body weight for patients 70 kg or less: confirm against the checklist PDF' : null) });
+    cards.push({ id: 'anaphylaxis', name: 'Anaphylaxis', relevant: !!ctx.allergyRisk,
+      recognize: 'Hypotension, bronchospasm, rising airway pressure, falling EtCO2, rash or flushing (often absent in severe cases)',
+      steps: [
+        'Remove the likely trigger (antibiotic, relaxant, chlorhexidine, latex, dye); call for help; 100% O2',
+        ped
+          ? 'Epinephrine 1 mcg/kg IV' + (kg ? ' = ' + fmt(Math.min(kg, 50)) + ' mcg' : '') + ' (child under 12), repeat as needed; or 0.01 mg/kg IM into the thigh' + (kg ? ' = ' + fmt(Math.min(0.01 * kg, 0.5)) + ' mg' : '') + ', max 0.5 mg IM'
+          : 'Epinephrine 50 mcg IV (0.5 mL of 1:10,000), repeat as needed; 0.5 mg IM if no IV',
+        'Crystalloid 20 mL/kg' + (kg ? ' (' + n(20 * kg, -1) + ' mL)' : '') + ' rapidly, repeat until BP recovers',
+        'Poor response to boluses: start an epinephrine infusion; involve ICU early',
+        'Refractory: vasopressin 2 units; glucagon 1 mg if on a beta blocker',
+        'Systolic under 50 or arrest: start CPR',
+        'Steroids and antihistamines are no longer first-line acute treatment; send tryptase'
+      ], sourceIds: ['rcuk-anaphylaxis', 'aa-qrh-anaphylaxis'].concat(ped ? ['label-epinephrine'] : []) });
+    cards.push({ id: 'bronchospasm', name: 'Bronchospasm', relevant: !!ctx.reactiveAirway,
+      recognize: 'Expiratory wheeze, prolonged expiration, rising airway pressure, upsloping EtCO2 trace, falling SpO2; a silent chest can mean severe spasm',
+      steps: [
+        'Rule out mimics first: kinked, mainstem or misplaced tube, secretions, pulmonary edema, laryngospasm; consider anaphylaxis and aspiration',
+        '100% O2; deepen with propofol or volatile agent; hand ventilate to feel compliance; longer expiratory time and watch for auto-PEEP',
+        'First line: inhaled albuterol (salbutamol) by inhaler into the circuit or nebulizer, 5 mg nebulized in adults',
+        'Epinephrine slow IV 0.1 to 1 mcg/kg' + (kg ? ' (' + fmt(Math.min(0.1 * kg, 10)) + ' to ' + fmt(Math.min(kg, 100)) + ' mcg)' : ' (adult 10 to 100 mcg)'),
+        'Magnesium ' + per(50, 2000) + ' IV over 20 min',
+        'Ketamine 20 mg bolus in adults, then 1 to 3 mg/kg/h if needed; hydrocortisone ' + per(4, 200) + ' IV'
+      ], sourceIds: ['aa-qrh-bronchospasm'] });
+    const procMax = kg == null ? null : 17 * kg;
+    cards.push({ id: 'laryngospasm', name: 'Laryngospasm', relevant: !!ctx.laryngospasmRisk,
+      recognize: 'Stridor or silent obstruction, chest moving with no bag movement, falling SpO2; usually in a light plane or at emergence',
+      steps: [
+        'Remove the stimulus; suction under direct view; call for help',
+        'Jaw thrust and 100% O2 by tight mask with CPAP',
+        'Deepen with propofol 0.25 to 0.5 mg/kg' + (kg ? ' (' + fmt(0.25 * kg) + ' to ' + fmt(0.5 * kg) + ' mg)' : ''),
+        'Still obstructed or SpO2 falling: succinylcholine IV (QRH lists 0.25 to 0.5 mg/kg' + (kg ? ', ' + fmt(0.25 * kg) + ' to ' + fmt(0.5 * kg) + ' mg' : '') + '), or 4 mg/kg IM if no IV' + (kg ? ' (' + fmt(4 * kg) + ' mg)' : '') + '; then intubate if needed',
+        'Atropine for bradycardia, especially after succinylcholine',
+        'Afterward: watch for aspiration and negative-pressure pulmonary edema'
+      ], sourceIds: ['aa-qrh-laryngospasm', 'gavel-2014'] });
+    cards.push({ id: 'embolism', name: 'Embolism: air, thrombus or cement', relevant: !!ctx.embolismRisk,
+      recognize: 'Sudden drop in EtCO2 with hypoxia and hypotension, then arrhythmia or arrest. Air: open veins above the heart (sitting, beach chair, craniotomy, spine, cesarean, laparoscopy). Cement: at cementing or prosthesis insertion',
+      steps: [
+        'All: tell the surgeon, 100% O2, call for help; support the right heart with fluids and vasopressors (epinephrine for collapse); CPR if arrest',
+        'Air: flood the field with saline, stop nitrous oxide, lower the surgical site below the heart if possible, aspirate from a multi-orifice central line; left side down with head down may move air out of the RV outflow',
+        'Laparoscopy: stop insufflation and release the pneumoperitoneum',
+        'Cement prevention: surgeon announces cementing; cement placed retrograde with a suction catheter and plug, without excess pressure; arterial line or cuff on stat mode; vasopressors drawn up and patient fluid-resuscitated before cementing',
+        'Thrombus (PE): echo for RV dilation or clot; avoid hypoxia, hypercarbia and acidosis that raise PVR; support the RV with vasopressors; with surgeon and team, choose a perfusion step (systemic thrombolysis, catheter treatment or surgical embolectomy); CPR if arrest'
+      ], sourceIds: ['mirski-2007', 'aagbi-bcis-2015', 'cruz-2023-pe'] });
+    cards.push({ id: 'bradycardia', name: 'Bradycardia', relevant: !!ctx.bradyRisk,
+      recognize: 'HR usually under 50 with hypotension, altered mental status, ischemia or heart failure',
+      steps: [
+        'Look for the cause first: hypoxia; vagal stimulus (insufflation, traction, eye pressure, carotid manipulation) so ask the surgeon to stop; high spinal; drugs (succinylcholine, neostigmine, dexmedetomidine, opioids, beta blockers)',
+        ped
+          ? 'Bradycardia in a child is usually hypoxia until proven otherwise: oxygenate and ventilate first. If HR stays under 60 with poor perfusion despite oxygenation and ventilation, start CPR. Then epinephrine 0.01 mg/kg' + (kg ? ' = ' + fmt(0.01 * kg) + ' mg' : '') + ', and atropine 0.02 mg/kg' + (kg ? ' = ' + fmt(0.02 * kg) + ' mg' : '') + ' for increased vagal tone or AV block (PALS)'
+          : 'Atropine 1 mg IV, repeat every 3 to 5 min, max 3 mg',
+        (ped
+          ? 'Still bradycardic: repeat epinephrine every 3 to 5 min, consider an epinephrine or dopamine infusion per your pediatric guidance, and consider pacing. Atropine may be repeated once'
+          : 'Atropine not working: transcutaneous pacing, or epinephrine infusion 2 to 10 mcg/min, or dopamine 5 to 20 mcg/kg/min') + (kg ? ' (' + fmt(5 * kg) + ' to ' + fmt(20 * kg) + ' mcg/min)' : ''),
+        'Consider transvenous pacing and expert help; check potassium',
+        'Milder anesthesia-related bradycardia: glycopyrrolate or a smaller atropine dose is common practice (see the drug drawer)'
+      ], sourceIds: ped ? ['pals-2020', 'core-texts'] : ['aha-2025-brady', 'core-texts'] });
+    cards.push({ id: 'tachycardia', name: 'Tachycardia', relevant: !!ctx.tachyRisk,
+      recognize: 'HR usually 150 or more for a tachyarrhythmia; check whether it is causing hypotension, ischemia, heart failure or shock',
+      steps: [
+        'Sinus tachycardia: treat the cause (light anesthesia, pain, hypovolemia, bleeding, hypercarbia, hypoxia, anaphylaxis, MH); do not just slow the rate',
+        'Unstable: synchronized cardioversion, sedate when feasible; use the device energy setting (maximum if unknown)',
+        ped
+          ? 'Regular narrow complex (SVT): adenosine 0.1 mg/kg' + (kg ? ' = ' + fmt(Math.min(0.1 * kg, 6)) + ' mg' : '') + ' rapid push, max 6 mg; second dose 0.2 mg/kg' + (kg ? ' = ' + fmt(Math.min(0.2 * kg, 12)) + ' mg' : '') + ', max 12 mg. Unstable: synchronized cardioversion 0.5 to 1 J/kg' + (kg ? ' = ' + fmt(0.5 * kg) + ' to ' + fmt(kg) + ' J' : '') + ', then 2 J/kg' + (kg ? ' = ' + fmt(2 * kg) + ' J' : '') + ' (PALS)'
+          : 'Regular narrow complex: adenosine 6 mg rapid IV push with flush, then 12 mg if needed',
+        (ped
+          ? 'Stable wide complex: amiodarone 5 mg/kg' + (kg ? ' = ' + fmt(5 * kg) + ' mg' : '') + ' over 20 to 60 min, or procainamide 15 mg/kg' + (kg ? ' = ' + fmt(15 * kg) + ' mg' : '') + ' over 30 to 60 min; do not give both; expert consultation (PALS)'
+          : 'Stable wide complex: amiodarone 150 mg over 10 min, then 1 mg/min for 6 h; or procainamide 20 to 50 mg/min up to 17 mg/kg' + (procMax ? ' (' + fmt(procMax) + ' mg)' : '') + ', avoided with long QT or heart failure'),
+        'Rate control for AF or flutter once stable: esmolol or metoprolol (see the drug drawer)'
+      ], sourceIds: ped ? ['pals-2020', 'core-texts'] : ['aha-2025-tachy', 'core-texts'] });
+    return cards;
+  }
+
+
+  // Ventilation plan: consensus targets plus the adjustments this patient needs.
+  function ventPlan(ctx) {
+    const { ibw, bmi, surgery, conds, hasTag, vent, age, ped } = ctx;
+    const modes = [
+      { id: 'vcv', name: 'Volume control (VCV)', what: 'Delivers a set tidal volume; flow is a square pattern, so peak pressure is higher and inspiratory time shorter', when: 'A dependable default when compliance is stable and you want a guaranteed volume' },
+      { id: 'pcv', name: 'Pressure control (PCV)', what: 'Delivers a set inspiratory pressure with a decelerating ramp flow; volume varies with compliance', when: 'Useful when peak pressures are a concern, with a leak, or with an LMA; watch that the volume does not fall when compliance drops' },
+      { id: 'pcv_vg', name: 'Pressure control with volume guarantee (PCV-VG)', what: 'Decelerating flow like pressure control, but the machine adjusts pressure breath to breath to hit a set volume', when: 'Combines the lower peak pressure of pressure control with a guaranteed volume; a common default where the machine offers it' },
+      { id: 'simv', name: 'SIMV', what: 'Mandatory breaths synchronized with the patient, with spontaneous breaths allowed between, usually paired with pressure support', when: 'Transitioning to spontaneous ventilation, and commonly combined with PCV-VG' },
+      { id: 'psv', name: 'Pressure support (PSV)', what: 'Supports each spontaneous breath with a set pressure; the patient sets rate and volume', when: 'Spontaneous ventilation under an LMA, and during emergence' },
+      { id: 'psv_pro', name: 'PSV Pro', what: 'Pressure support with an apnoea backup: if the patient stops breathing the machine delivers mandatory breaths, then returns to support when they resume', when: 'Spontaneous ventilation under an LMA or during emergence, when you want support without losing a safety net' },
+      { id: 'cpap', name: 'CPAP', what: 'Continuous pressure with no mandatory breaths', when: 'Spontaneous ventilation, preoxygenation and induction in obesity' }
+    ];
+    const plan = [], adjust = [];
+    if (vent) plan.push({ text: 'Tidal volume ' + vent.tvLow + ' to ' + vent.tvHigh + ' mL (6 to 8 mL/kg predicted body weight). Low tidal volume without adequate PEEP can worsen atelectrauma', sourceIds: ['young-2019-lpv'] });
+    plan.push({ text: 'Rate 10 to 14, adjusted to an end-tidal CO2 of 35 to 45 mmHg', sourceIds: ['core-texts'] });
+    plan.push({ text: 'PEEP 5 cmH2O to start, then individualize. Zero PEEP is not recommended; set PEEP so driving pressure does not rise while tidal volume stays low', sourceIds: ['young-2019-lpv'] });
+    plan.push({ text: 'FiO2 about 0.4 after intubation, then the lowest FiO2 that keeps SpO2 at 94% or above. At emergence 0.4 or less may be used', sourceIds: ['young-2019-lpv'] });
+    plan.push({ text: 'Watch driving pressure (plateau minus PEEP), plateau pressure and dynamic compliance on every controlled-ventilation case, and keep driving pressure as low as you can', sourceIds: ['young-2019-lpv'] });
+    plan.push({ text: 'Recruitment is not automatic: the panel did not reach agreement on doing it routinely after intubation, so decide case by case. Use the ventilator rather than squeezing the bag, the lowest effective pressure for the shortest time, watch blood pressure and SpO2, and re-set PEEP afterwards', sourceIds: ['young-2019-lpv'] });
+    if (bmi != null && bmi >= 30) adjust.push({ text: 'Obesity: individualized PEEP matters most here. Position head-up and use noninvasive pressure support or CPAP during induction. Above BMI 35 a recruitment manoeuvre may need pressures up to 50 cmH2O', sourceIds: ['young-2019-lpv'] });
+    if (surgery && surgery.laparoscopic) adjust.push({ text: 'Laparoscopy: compliance falls once the abdomen is insufflated, more so in steep Trendelenburg. Expect to adjust PEEP and re-check driving pressure after insufflation and after each position change', sourceIds: ['young-2019-lpv'] });
+    if (conds.has('asthma') || conds.has('copd') || hasTag('stiffLungs')) adjust.push({ text: 'Reactive or obstructive lungs: lengthen expiratory time (I:E 1:3 or longer), accept a lower rate, and check for auto-PEEP by watching the expiratory flow return to zero', sourceIds: ['core-texts'] });
+    if (conds.has('raised_icp')) adjust.push({ text: 'Raised ICP: keep end-tidal CO2 at the low end of normal and avoid hypercarbia; brief hyperventilation only as a temporary measure', sourceIds: ['core-texts'] });
+    if (surgery && (surgery.tags || []).includes('prone')) adjust.push({ text: 'Prone: compliance changes after turning, so recheck tidal volume, pressures and tube position once positioned', sourceIds: ['core-texts'] });
+    if (conds.has('pregnant') || conds.has('pregnant_t2')) adjust.push({ text: 'Pregnancy: functional residual capacity is lower and oxygen use higher, so desaturation is fast; the normal end-tidal CO2 is lower too, around 30 mmHg', sourceIds: ['core-texts'] });
+    if (surgery && (surgery.tags || []).includes('oneLung')) adjust.push({ text: 'One-lung ventilation: drop to about 4 to 6 mL/kg predicted body weight on the dependent lung, keep PEEP on it, apply CPAP to the non-dependent lung if oxygenation falls, and accept permissive hypercapnia before raising the volume. Protective settings and driving pressure matter more here than anywhere', sourceIds: ['young-2019-lpv', 'core-texts'] });
+    if (ped) adjust.push({ text: 'Child: use the smallest reliable tidal volume per kg with pressure-limited settings, watch for leak around an uncuffed tube, and expect a higher rate for age', sourceIds: ['core-texts'] });
+    return { modes, plan, adjust };
+  }
+
+
+  // Surgical antibiotic prophylaxis: ASHP/IDSA/SIS/SHEA.
+  function antibioticPlan(weightKg, conds, surgery, durationMin) {
+    const out = [];
+    const allergy = conds.has('beta_lactam_allergy');
+    const heavy = weightKg != null && weightKg >= 120;
+    if (!allergy) {
+      out.push({ text: 'Cefazolin ' + (weightKg == null ? '2 g (3 g at 120 kg or more)' : (heavy ? '3 g (120 kg or more)' : '2 g (under 120 kg)')), sourceIds: ['ashp-prophylaxis'] });
+    } else {
+      out.push({ text: 'Beta-lactam allergy: clindamycin 900 mg or vancomycin by weight is the usual substitute; the right choice depends on the procedure and your facility list', sourceIds: ['ashp-prophylaxis'] });
+    }
+    out.push({ text: 'Give within 60 minutes before incision. Vancomycin and fluoroquinolones need 120 minutes, so start those earlier', sourceIds: ['ashp-prophylaxis'] });
+    if (surgery && (surgery.tags || []).includes('extremity')) out.push({ text: 'Tourniquet case: the dose must be in before the tourniquet goes up', sourceIds: ['ashp-prophylaxis'] });
+    const redose = allergy ? 'clindamycin every 6 hours' : 'cefazolin every 4 hours';
+    const longCase = durationMin != null && durationMin >= 240;
+    out.push({ text: 'Redose if the case runs past two half-lives of the drug or there is major blood loss: ' + redose + (longCase ? '. This case is scheduled past 4 hours, so plan a redose' : ''), sourceIds: ['ashp-prophylaxis'] });
+    out.push({ text: 'Stop after a single dose, or within 24 hours; longer courses are not recommended for prophylaxis', sourceIds: ['ashp-prophylaxis'] });
+    out.push({ text: 'Confirm the agent with the surgeon: the right drug depends on the procedure and on local resistance', sourceIds: ['ashp-prophylaxis'] });
+    return out;
+  }
+
+
+  // Positioning and nerve protection, by the position this case uses.
+  function positionPlan(surgery, bmi) {
+    const pos = (surgery && surgery.position) || '';
+    const tags = (surgery && surgery.tags) || [];
+    const out = [{ text: 'Check and document nerve function in the limbs before and after: a focused preoperative assessment can identify patients at higher risk, and a simple postoperative check catches a neuropathy early', sourceIds: ['asa-neuropathy'] }];
+    out.push({ text: 'Supine with the arm on an armboard: keep abduction to 90 degrees or less, and position the arm so pressure is off the ulnar groove at the elbow. Prone patients may tolerate more than 90 degrees comfortably', sourceIds: ['asa-neuropathy'] });
+    out.push({ text: 'Pad the pressure points and keep the patient off hard surfaces and supports that press on a nerve', sourceIds: ['asa-neuropathy'] });
+    if (/lithotomy/i.test(pos)) out.push({ text: 'Lithotomy: protect the common peroneal nerve at the fibular head, limit hip flexion and abduction, and keep the time in stirrups as short as possible because of compartment syndrome risk', sourceIds: ['asa-neuropathy'] });
+    if (/prone/i.test(pos) || tags.includes('prone')) out.push({ text: 'Prone: free the eyes and check them regularly, free the abdomen so venous pressure does not rise, keep the neck neutral, and pad the breasts, genitals, knees and feet', sourceIds: ['core-texts'] });
+    if (/lateral/i.test(pos)) out.push({ text: 'Lateral: axillary roll under the chest below the axilla, not in it; pad the down ear, down eye and the down leg, with a pillow between the knees', sourceIds: ['core-texts'] });
+    if (/beach chair/i.test(pos) || tags.includes('beachChair')) out.push({ text: 'Beach chair: support the head neutral, measure blood pressure at head level, and watch for cerebral hypoperfusion', sourceIds: ['core-texts'] });
+    if (/trendelenburg/i.test(pos)) out.push({ text: 'Steep Trendelenburg: secure the patient against sliding without shoulder braces pressing on the brachial plexus; watch for facial, airway and conjunctival edema before extubating', sourceIds: ['core-texts'] });
+    if (/neck extended/i.test(pos)) out.push({ text: 'Neck extended: support the head, and check that the extension is tolerable before induction in anyone with cervical disease', sourceIds: ['core-texts'] });
+    if (bmi != null && bmi >= 40) out.push({ text: 'High BMI: more padding, more hands for the transfer, and check the table weight limit', sourceIds: ['core-texts'] });
+    out.push({ text: 'Worth knowing: there is no direct evidence that positioning or padding alone prevents perioperative neuropathy, so document the pre- and postoperative nerve check rather than relying on padding to have settled it', sourceIds: ['asa-neuropathy'] });
+    return { position: pos || 'not set', points: out };
+  }
+
+  // Temperature, transfusion and PACU handover.
+  function periopExtras(ctx) {
+    const temp = [
+      { text: 'Measure temperature whenever a clinically significant change is intended, expected or suspected, and use active warming to hold normothermia unless it is contraindicated', sourceIds: ['aana-standards'] },
+      { text: 'Forced-air warming plus warmed IV fluids for anything beyond a short case; start warming before induction where you can', sourceIds: ['core-texts'] }
+    ];
+    if (ctx.ped) temp.push({ text: 'Children lose heat fast: raise the room temperature, warm the fluids and cover the head', sourceIds: ['core-texts'] });
+    const transfusion = [
+      { text: ctx.abl != null ? 'Allowable loss is about ' + ctx.abl + ' mL to the trigger used here; past that, start replacing' : 'Enter hemoglobin to estimate allowable blood loss', sourceIds: ['core-texts'] },
+      { text: 'Type and screen for most cases; crossmatch when the expected loss is large or the patient is already anemic', sourceIds: ['core-texts'] },
+      { text: 'Large loss: call for the massive transfusion protocol rather than ordering unit by unit, give tranexamic acid where the surgery and patient allow, warm everything, and watch ionized calcium and potassium', sourceIds: ['core-texts'] }
+    ];
+    const dilutions = [
+      { text: 'Phenylephrine: label dose 40 to 100 mcg; commonly diluted to 100 mcg/mL', sourceIds: ['nagelhout-vasoactive'] },
+      { text: 'Ephedrine: diluted to 5 or 10 mg/mL', sourceIds: ['nagelhout-vasoactive'] },
+      { text: 'Epinephrine: 10 to 100 mcg bolus doses; the cardiac-arrest ampoule is 1 mg in 10 mL (100 mcg/mL), so dilute again for a pressor bolus', sourceIds: ['nagelhout-vasoactive'] },
+      { text: 'Calcium chloride: 500 to 1000 mg of the 10% solution, pushed through a large vein or a central line', sourceIds: ['nagelhout-vasoactive'] },
+      { text: 'Check every concentration against your own facility standard before you draw it up: these differ between hospitals', sourceIds: ['tool-cutoff'] }
+    ];
+    const routine = [
+      { text: 'DVT prophylaxis: confirm what the surgeon has ordered, when the last anticoagulant dose was given, and whether it changes your regional plan', sourceIds: ['asra-anticoag'] },
+      { text: 'Glucose: the usual perioperative target is 80 to 180 mg/dL; check on arrival and periodically in anyone on insulin or with poorly controlled diabetes', sourceIds: ['ada-hospital'] }
+    ];
+    const handoff = [
+      { text: 'Hand over in a set order: who the patient is and what was done, airway and how it went, drugs given with times (opioids, antiemetics, relaxant and reversal, antibiotics and the next dose due), fluids in and out with blood loss, hemodynamics and any events, pain and PONV plan, lines and drains, and what you want watched', sourceIds: ['aana-standards'] },
+      { text: 'Stay with the patient until another anesthesia professional or the recovery nurse has accepted care, and say so out loud', sourceIds: ['aana-standards'] }
+    ];
+    return { temp, transfusion, dilutions, routine, handoff };
+  }
+
+
+  // Cross-check: home medication or condition against a drug that is actually in this plan.
+  const INTERACTIONS = [
+    { cond: 'alpha_gal', drug: 'haloperidol', level: 'caution', text: 'Alpha-gal with haloperidol: the injection has been reported among perioperative drugs carrying alpha-gal, through animal-derived lactic acid. Verify the product or choose another antiemetic class.', src: ['ags-apsf'] },
+    { cond: 'alpha_gal', drug: 'hydromorphone', level: 'caution', text: 'Alpha-gal with hydromorphone: the injection appears on reported alpha-gal lists because the source of its lactic acid is not always clear. Verify the product or pick another opioid.', src: ['ags-apsf'] },
+    { cond: 'alpha_gal', drug: 'acetaminophen', level: 'caution', text: 'Alpha-gal with acetaminophen: tablets have been reported to contain alpha-gal through gelatin and magnesium stearate. The IV form avoids the tablet excipients, but check the specific product.', src: ['ags-apsf'] },
+    { med: 'maoi', drug: 'ephedrine', level: 'avoid', text: 'MAOI with an indirect vasopressor: ephedrine releases stored catecholamines and can cause a hypertensive crisis. Use small doses of a direct agent such as phenylephrine instead.', src: ['psychotropics-2021'] },
+    { med: 'maoi', drug: 'hydromorphone', level: 'caution', text: 'MAOI with an opioid: never give meperidine, and treat other serotonergic opioids with caution. Titrate slowly and watch for serotonin toxicity.', src: ['psychotropics-2021'] },
+    { med: 'maoi', drug: 'ondansetron', level: 'caution', text: 'MAOI with a serotonergic antiemetic: ondansetron adds serotonergic load. Watch for serotonin toxicity, and avoid methylene blue entirely.', src: ['psychotropics-2021'] },
+    { med: 'ssri', drug: 'ondansetron', level: 'caution', text: 'SSRI or SNRI with ondansetron: both are serotonergic. The bigger risks are methylene blue, meperidine, tramadol and linezolid.', src: ['psychotropics-2021'] },
+    { med: 'ssri', drug: 'ketorolac', level: 'caution', text: 'SSRI or SNRI with an NSAID: both impair platelet function, so bleeding risk rises.', src: ['psychotropics-2021'] },
+    { med: 'beta_blocker', drug: 'esmolol', level: 'caution', text: 'Already beta blocked: expect an additive effect and more bradycardia from a further beta blocker. If hypotension turns refractory, glucagon is the classic rescue.', src: ['aha-acc-periop'] },
+    { med: 'beta_blocker', drug: 'labetalol', level: 'caution', text: 'Already beta blocked: additive bradycardia and hypotension.', src: ['aha-acc-periop'] },
+    { med: 'beta_blocker', drug: 'dexmedetomidine', level: 'caution', text: 'Beta blocker with dexmedetomidine: both slow the heart. Watch the rate closely during the load.', src: ['label-dexmedetomidine'] },
+    { med: 'clonidine', drug: 'dexmedetomidine', level: 'caution', text: 'Clonidine with dexmedetomidine: both are alpha-2 agonists, so sedation, bradycardia and hypotension add up.', src: ['psychotropics-2021'] },
+    { med: 'acei_arb', drug: 'phenylephrine', level: 'caution', text: 'ACE inhibitor or ARB on board: hypotension after induction can resist the usual pressors. Vasopressin is the usual next step.', src: ['aha-acc-periop'] },
+    { med: 'chronic_opioid', drug: 'fentanyl', level: 'caution', text: 'Opioid tolerant: expect higher requirements than the card shows, and lean on the multimodal and regional plan rather than opioid alone.', src: ['asra-buprenorphine'] },
+    { med: 'buprenorphine', drug: 'fentanyl', level: 'caution', text: 'On buprenorphine: full agonists still work but may need higher doses. Do not stop the buprenorphine; add multimodal and regional analgesia.', src: ['asra-buprenorphine'] },
+    { med: 'glp1', drug: 'succinylcholine', level: 'caution', text: 'GLP-1 agonist with a rapid sequence plan: retained gastric contents are the reason for the RSI. Consider gastric ultrasound first if the case can wait.', src: ['glp1-multisociety'] },
+    { cond: 'myasthenia', drug: 'rocuronium', level: 'caution', text: 'Myasthenia gravis: markedly sensitive to nondepolarizing relaxants, because the chronic pyridostigmine or neostigmine that treats it downregulates the receptors, so the fewer that remain are blocked easily. Reduce the dose, monitor quantitatively, and plan sugammadex for reversal. Volatile agents compound it: skeletal muscle relaxation from a volatile is about 40% greater in myasthenia, and rocuronium or cisatracurium requirements fall 30 to 40% under isoflurane, desflurane or sevoflurane.', src: ['book-barash'], page: 1603 },
+    { cond: 'myasthenia', drug: 'succinylcholine', level: 'caution', text: 'Myasthenia gravis: the same receptor downregulation makes these patients extremely resistant to succinylcholine, since more agonist on an already heavily agonized receptor pool achieves less. The usual dose may simply not work.', src: ['book-barash'], page: 1603 },
+    { cond: 'pseudocholinesterase', drug: 'succinylcholine', level: 'avoid', text: 'Pseudocholinesterase deficiency: paralysis will be prolonged. Use rocuronium with sugammadex instead.', src: ['core-texts'] },
+    { cond: 'parkinsons', drug: 'metoclopramide', level: 'avoid', text: "Parkinson's disease: dopamine antagonists can worsen symptoms.", src: ['core-texts'] },
+    { cond: 'parkinsons', drug: 'haloperidol', level: 'avoid', text: "Parkinson's disease: avoid butyrophenones and other dopamine antagonists.", src: ['ponv-5'] },
+    { cond: 'glaucoma', drug: 'scopolamine', level: 'avoid', text: 'Angle closure glaucoma: anticholinergic pupil dilation can close the angle.', src: ['core-texts'] }
+  ];
+  function interactionCheck(meds, conds, drugs) {
+    const inPlan = new Set(drugs.map(d => d.drugId));
+    const seen = new Set(), out = [];
+    for (const r of INTERACTIONS) {
+      if (!inPlan.has(r.drug)) continue;
+      if (r.med && !meds.has(r.med)) continue;
+      if (r.cond && !conds.has(r.cond)) continue;
+      const key = (r.med || r.cond) + '|' + r.drug;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push({ level: r.level, text: r.text, sourceIds: r.src, page: r.page || null });
+    }
+    return out.sort((a, b) => (a.level === 'avoid' ? 0 : 1) - (b.level === 'avoid' ? 0 : 1));
+  }
+
+
+  // Adult regional options, suggested by the procedure. Volumes are typical adult ranges; the
+  // max dose cards and the LAST card still govern the total local anesthetic load.
+  const ADULT_BLOCKS = {
+    shoulder_arthroscopy: [['Interscalene brachial plexus', 'Covers the shoulder and proximal humerus. Expect phrenic nerve palsy, so think twice in severe lung disease; hoarseness and Horner syndrome are common and benign.']],
+    hand_wrist: [['Supraclavicular, infraclavicular or axillary brachial plexus', 'Choose by the level of surgery; supraclavicular carries a pneumothorax risk, infraclavicular and axillary do not.']],
+    av_fistula: [['Supraclavicular or infraclavicular brachial plexus', 'Also vasodilates the arm, which may help fistula flow.']],
+    tka: [['Adductor canal', 'Spares quadriceps strength better than a femoral block, so the patient can still mobilize.'], ['IPACK', 'Adds posterior knee coverage without motor block.']],
+    acl: [['Adductor canal', 'Spares quadriceps strength.']],
+    knee_arthroscopy: [['Adductor canal', 'Spares quadriceps strength.']],
+    tha: [['PENG or fascia iliaca', 'Hip analgesia; PENG spares quadriceps better than fascia iliaca.']],
+    hip_hemi: [['PENG or fascia iliaca', 'Useful before positioning for the spinal, which is often the kindest thing you do for a hip fracture.']],
+    hip_orif: [['PENG or fascia iliaca', 'Give it before positioning for the spinal.']],
+    ankle_orif: [['Popliteal sciatic plus saphenous', 'Covers the foot and ankle; add saphenous for the medial ankle.']],
+    ex_lap: [['Epidural, or bilateral TAP or erector spinae', 'Epidural for an open abdomen in an ERAS pathway; plane blocks where an epidural is unsuitable.']],
+    whipple: [['Epidural, or bilateral erector spinae', 'Long open abdominal case: epidural is the ERAS standard where coagulation allows.']],
+    colectomy: [['Epidural, or bilateral TAP', 'TAP covers the abdominal wall only, not visceral pain.']],
+    open_hernia: [['Transversus abdominis plane or ilioinguinal/iliohypogastric', 'Often enough for an open inguinal hernia with sedation.']],
+    cesarean: [['Spinal, plus TAP or quadratus lumborum if no neuraxial morphine', 'Neuraxial morphine remains the mainstay; add a plane block if it was not given.']],
+    mastectomy: [['PECS I and II, or erector spinae', 'Covers the chest wall and axilla.']],
+    thoracotomy: [['Thoracic epidural, paravertebral or erector spinae', 'Paravertebral matches epidural analgesia with fewer hemodynamic effects.']],
+    vats: [['Paravertebral, erector spinae or serratus anterior', 'Enough for most thoracoscopic ports.']],
+    nephrectomy: [['Erector spinae or quadratus lumborum', 'Flank coverage.']],
+    lumbar_fusion: [['Erector spinae', 'Bilateral at the operated level.']]
+  };
+  function adultBlocks(surgeryId, conds, meds, ped) {
+    if (ped || !surgeryId) return null;
+    const rows = ADULT_BLOCKS[surgeryId];
+    if (!rows) return null;
+    const cautions = [];
+    if (meds.has('doac') || meds.has('warfarin') || meds.has('antiplatelet'))
+      cautions.push({ text: 'On an anticoagulant or antiplatelet: check the ASRA interval for this drug before any neuraxial or deep block, and prefer a superficial, compressible site if the timing does not work', sourceIds: ['asra-anticoag'] });
+    if (conds.has('pulm_htn') || conds.has('copd') || conds.has('home_o2'))
+      cautions.push({ text: 'Limited respiratory reserve: an interscalene block causes near-universal phrenic palsy, so pick a lower-volume or more distal approach', sourceIds: ['core-texts'] });
+    cautions.push({ text: 'Count every block toward the total local anesthetic dose, including any infiltration and any lidocaine infusion, and keep the LAST card and lipid emulsion to hand', sourceIds: ['asra-last'] });
+    return { options: rows.map(([name, note]) => ({ name, note })), cautions };
+  }
+
+
+  // Preceptor-style questions generated from the plan that was actually built.
+  function quizFromPlan(p, input) {
+    const q = [], add = (ask, answer, why) => q.push({ ask, answer, why: why || '' });
+    const t = p.technique;
+    add('What is your anesthetic plan for this case, and why?',
+        t.chosen.label + '. ' + t.chosen.why,
+        'Backup: ' + t.backup.label + '. ' + t.backup.why);
+    add('What ASA class is this patient, and what drives it?',
+        p.asa.label,
+        p.asa.reasons.length ? p.asa.reasons.map(r => 'ASA ' + r.asa + ': ' + r.why).join('; ') : 'Nothing in the history raises it above ASA I.');
+    add('How difficult do you expect this airway to be, and what is your backup?',
+        'Predicted ' + p.airway.level + ' (LEMON ' + p.airway.lemon + ', MOANS ' + p.airway.moans + ', RODS ' + p.airway.rods + ', SMART ' + p.airway.smart + ')',
+        p.airwayPlan.map(x => typeof x === 'string' ? x : x.text).join(' '));
+    const ind = p.drugs.find(d => d.role === 'Induction' && d.recommended) || p.drugs.find(d => d.role === 'Induction');
+    if (ind) add('What are you inducing with, at what dose, and why that drug?',
+        ind.name + ' ' + ind.dose.text + (ind.dose.basis ? ' (' + ind.dose.basis + ')' : ''), ind.why);
+    if (p.ventilation) {
+      const dp = p.ventilation.plan.find(x => /driving pressure/.test(x.text));
+      add('How will you ventilate this patient?',
+          p.ventilation.plan.slice(0, 3).map(x => x.text).join(' '),
+          (dp ? dp.text + ' ' : '') + p.ventilation.adjust.map(x => x.text).join(' '));
+    }
+    if (p.flags.length) add('What are the main risks here, and what are you doing about each?',
+        p.flags.map(f => f.text).join(' '), 'These came from the history and the procedure.');
+    if (p.interactions.length) add('Does anything this patient takes interact with your plan?',
+        p.interactions.map(x => x.text).join(' '), 'Each pairs a home medication or condition with a drug in this plan.');
+    add('What is your PONV plan, and why that many agents?',
+        'Apfel ' + p.calc.apfel + ' of 4 (about ' + p.calc.apfelRisk + '%). ' + (p.drugs.filter(d => d.role === 'PONV' && d.recommended).map(d => d.name + ' ' + d.dose.text).join(', ') || 'none chosen'),
+        'The fifth consensus guideline sets two interventions as the minimum at any risk level, and rescue should use a different class.');
+    add('What antibiotic, what dose, and when?',
+        p.antibiotics[0].text, p.antibiotics.slice(1).map(x => x.text).join(' '));
+    add('How are you positioning, and which nerves are you protecting?',
+        p.positioning.position, p.positioning.points.map(x => x.text).join(' '));
+    const rel = (p.crises || []).filter(c => c.relevant);
+    if (rel.length) add('Which emergency is most likely in this case, and what are the first three steps?',
+        rel.map(c => c.name).join(', '), rel.map(c => c.name + ': ' + c.steps.slice(0, 3).join(' ')).join(' | '));
+    if (p.physiology.length) add('Explain the physiology behind one of this patient\'s problems.',
+        p.physiology[0].label, p.physiology[0].patho + '. So: ' + p.physiology[0].so + '.');
+    return q;
+  }
+
+  function buildPlan(input, data, now = new Date()) {
+    const m = C.toMetric(input);
+    const sex = input.sex;
+    const ageRaw = C.num(input.age);
+    const age = ageRaw == null ? null : (input.ageUnit === 'months' ? ageRaw / 12 : ageRaw);
+    const ped = C.isPed(age);
+    const ageLabel = age == null ? null : (age < 1 ? Math.round(age * 12) + ' month' + (Math.round(age * 12) === 1 ? '' : 's') : Math.round(age * 10) / 10 + (age < 2 ? ' year' : ' years'));
+    const b = C.bmi(m.heightCm, m.weightKg);
+    const ibwRaw = C.ibw(m.heightCm, sex);
+    const weights = {
+      tbw: m.weightKg, ibw: ibwRaw ?? m.weightKg, ibwNote: ibwRaw == null && m.weightKg ? 'Height under 60 in: actual weight used in place of IBW.' : null,
+      lbw: C.lbw(m.weightKg, b, sex),
+      adjBw: b != null && b >= 30 ? C.adjBw(ibwRaw, m.weightKg) : null
+    };
+    const conds = new Set(input.conditions || []), meds = new Set(input.meds || []);
+    const condById = Object.fromEntries(data.conditions.map(c => [c.id, c]));
+    const hasTag = t => [...conds].some(id => (condById[id]?.tags || []).includes(t));
+    const surgery = data.surgeries.find(s => s.id === input.surgeryId) || null;
+
+    const npoH = {
+      clearHours: C.hoursSince(input.npoClear, now),
+      lightHours: C.hoursSince(input.npoLight, now),
+      fattyHours: C.hoursSince(input.npoFatty, now)
+    };
+    const npo = C.npoStatus(npoH);
+    const glp1HighRisk = meds.has('glp1') && !!(input.glp1Escalation || input.glp1GiSymptoms);
+    const aspirationWhy = [];
+    for (const id of conds) if ((condById[id]?.tags || []).includes('aspiration')) aspirationWhy.push(condById[id].label);
+    if (glp1HighRisk) aspirationWhy.push('GLP-1 agonist with higher-risk features');
+    if (npo.met === false) aspirationWhy.push('fasting minimums not met');
+    if (input.emergency) aspirationWhy.push('emergency case');
+    if ((surgery?.tags || []).includes('obstetric') && !aspirationWhy.some(w => /pregnan/i.test(w))) aspirationWhy.push('obstetric procedure, so treat as a full stomach');
+
+    const sb = C.stopBang({
+      snoring: hasTag('snoring'), tired: hasTag('tired'), observed: hasTag('observed'), pressure: hasTag('htn'),
+      bmiOver35: b != null && b > 35, ageOver50: age != null && age > 50,
+      neckOver40: C.num(input.airway?.neckCirc) != null && C.num(input.airway.neckCirc) > 40, male: sex === 'male'
+    });
+
+    const ctx = {
+      bmi: b, bmi40: b != null && b >= 40, osa: hasTag('osa'), snoring: hasTag('snoring'), stiffLungs: hasTag('stiffLungs'),
+      difficultAirway: hasTag('difficultAirway'), emergency: !!input.emergency,
+      npoNotMet: npo.met === false, glp1HighRisk, aspirationRisk: aspirationWhy.length > 0, aspirationWhy,
+      stopBangHigh: sb.risk === 'high', kHigh: C.num(input.labK) != null && C.num(input.labK) > 5.5
+    };
+    ctx.ageOver60 = age != null && age > 60;
+    ctx.ageOver65 = age != null && age >= 65;
+    ctx.obstetric = !!surgery?.tags?.includes('obstetric');
+    const airway = airwayScore(input, ctx);
+    ctx.airwayHigh = airway.level === 'high';
+    ctx.airwayModerate = airway.level === 'moderate';
+
+    const asa = asaSuggest(input, data, b, age);
+    if (input.asaOverride) {
+      asa.overridden = true;
+      asa.label = 'ASA ' + input.asaOverride + (input.emergency ? 'E' : '');
+    }
+    const tech = technique(input, ctx, surgery);
+
+    const efVal = C.num(input.ef);
+    ctx.hemoRisk = conds.has('severe_valve') || conds.has('sepsis') || conds.has('ischemia_ongoing') || (conds.has('chf') && efVal != null && efVal < 30);
+    ctx.septicRisk = conds.has('sepsis');
+    ctx.propofolReduced = (age != null && age >= 65) || asa.asa >= 3;
+    ctx.ketorolacReduced = (age != null && age >= 65) || (m.weightKg != null && m.weightKg < 50) || conds.has('ckd') || conds.has('esrd_dialysis') || conds.has('esrd_no_dialysis');
+    const f = facts(input, data, ctx);
+    const srcById = Object.fromEntries(data.sources.map(s => [s.id, s]));
+    const flags = data.rules.filter(rule => test(rule.when, f)).map(rule => ({
+      id: rule.id, level: rule.then.level, text: rule.then.text, sourceIds: rule.sourceIds, pages: rule.pages || null,
+      pending: !rule.sourceIds.length || rule.sourceIds.every(id => srcById[id]?.tier >= 3 && !srcById[id]?.lastChecked)
+    }));
+    const order = { avoid: 0, caution: 1, consider: 2 };
+    flags.sort((a, b2) => order[a.level] - order[b2.level]);
+
+    const usesGeneral = ['ett', 'ett_rsi', 'lma', 'ett_fallback'].includes(tech.chosen.id);
+    const usesEtt = ['ett', 'ett_rsi', 'ett_fallback'].includes(tech.chosen.id);
+    const paralysis = usesEtt;
+    const vent = usesGeneral ? C.ventSettings(weights.ibw) : null;
+
+    const maint = C.maintenanceRate(m.weightKg);
+    const lastIntake = [npoH.clearHours, npoH.lightHours, npoH.fattyHours].filter(v => v != null);
+    const npoHours = lastIntake.length ? Math.min(...lastIntake) : null;
+    const ebvKg = (ped ? C.pedEbvPerKg(age) : null) ?? C.ebvPerKg(sex);
+    const ebv = m.weightKg ? m.weightKg * ebvKg : null;
+    const hgbTarget = C.num(input.hgbTarget) ?? 7;
+    const abl = C.allowableBloodLoss(ebv, C.num(input.labHgb), hgbTarget);
+
+    const apfelScore = C.apfel({ female: sex === 'female', nonsmoker: !conds.has('smoker'), ponvOrMotion: hasTag('ponv'), postopOpioids: !!input.postopOpioids });
+    const rcriScore = C.rcri({
+      highRiskSurgery: !!surgery?.rcriHighRisk, ihd: hasTag('ihd'), chf: conds.has('chf'), cvd: hasTag('cvd'),
+      insulinDm: conds.has('insulin') || meds.has('insulin_med'), creatinineOver2: C.num(input.labCr) != null && C.num(input.labCr) > 2
+    });
+
+    const monitors = [
+      { text: 'Continuous pulse oximetry and ECG; noninvasive blood pressure at intervals no greater than 5 min', sourceIds: ['asa-monitoring', 'aana-standards'] },
+      { text: usesGeneral ? 'Continual end-tidal CO2 (quantitative capnography recommended), oxygen analyzer with low-oxygen alarm, circuit disconnect alarm' : 'Expired CO2 for moderate or deep sedation', sourceIds: ['asa-monitoring', 'aana-standards'] },
+      { text: 'Temperature when a clinically significant change is intended, expected or suspected; active warming to keep normothermia', sourceIds: ['aana-standards'] },
+      { text: 'Turn monitor alarms on and audible', sourceIds: ['aana-standards'] }
+    ];
+    if (paralysis) monitors.push({ text: 'Monitor neuromuscular response; quantitative train-of-four at the adductor pollicis is recommended when available', sourceIds: ['asa-nmb', 'aana-standards'] });
+    const efNum = C.num(input.ef);
+    if (conds.has('severe_valve') || (conds.has('chf') && efNum != null && efNum < 30) || conds.has('pulm_htn') || surgery?.ebl === 'large')
+      monitors.push({ text: 'Consider arterial line: ' + [conds.has('severe_valve') && 'severe valve disease', conds.has('chf') && efNum < 30 && 'EF under 30%', conds.has('pulm_htn') && 'pulmonary hypertension', surgery?.ebl === 'large' && 'large expected blood loss'].filter(Boolean).join(', '), sourceIds: ['tool-cutoff'] });
+    if (surgery?.tags?.includes('beachChair')) monitors.push({ text: 'Consider cerebral oximetry; measure BP at head level in beach chair', sourceIds: ['tool-cutoff'] });
+
+    const airwayPlan = [];
+    const pedTube = ped ? C.pedEtt(age, m.weightKg) : null;
+    if (usesEtt && pedTube) {
+      airwayPlan.push({ text: 'Cuffed ETT ' + pedTube.cuffed + ' (age/4 + 3.5), or uncuffed ' + pedTube.uncuffed + ' (age/4 + 4); have a half size each way', sourceIds: ['duracher-2008'] });
+      airwayPlan.push({ text: 'Depth about ' + pedTube.depthCm + ' cm at the lip (3 x tube size); confirm by auscultation and EtCO2', sourceIds: ['duracher-2008', 'tool-cutoff'] });
+      if (pedTube.note) airwayPlan.push({ text: pedTube.note, sourceIds: ['duracher-2008'] });
+    } else if (usesEtt) {
+      airwayPlan.push(sex === 'female' ? 'ETT 7.0 to 7.5, depth about 21 cm at the teeth' : 'ETT 7.5 to 8.0, depth about 23 cm at the teeth');
+      airwayPlan.push(airway.level === 'low' ? 'Mac 3 or Miller 2; video laryngoscope available' : 'Video laryngoscope first; bougie in the room');
+    }
+    if (tech.chosen.id === 'lma' || tech.backup?.id === 'lma')
+      airwayPlan.push({ text: 'LMA size ' + ((ped ? C.pedLmaSize(m.weightKg) : lmaSize(m.weightKg)) || '?') + ' by weight', sourceIds: ['core-texts'] });
+    if (airway.level === 'high') airwayPlan.push('Difficult airway cart in room; awake fiberoptic considered');
+    if (ctx.bmi40 || ctx.osa) airwayPlan.push('Ramp to ear-to-sternal-notch line; preoxygenate to EtO2 about 90%; nasal cannula for apneic oxygenation');
+
+    const emergence = [];
+    if (paralysis) emergence.push({ text: 'Confirm quantitative TOF ratio 0.9 or more before extubation; sugammadex preferred over neostigmine for rocuronium block', sourceIds: ['asa-nmb'] });
+    emergence.push({ text: 'Extubation criteria: following commands, adequate tidal volume, regular breathing, stable vitals', sourceIds: ['core-texts'] });
+    emergence.push(ctx.aspirationRisk || ctx.osa || airway.level !== 'low'
+      ? { text: 'Extubate fully awake (aspiration risk, OSA or airway concern)', sourceIds: ['asa-osa', 'asa-fasting'] }
+      : { text: 'Awake extubation by default; deep extubation only with preceptor plan', sourceIds: ['tool-cutoff'] });
+
+    const pacu = [
+      { text: 'PONV: Apfel ' + apfelScore + ' of 4 (about ' + C.apfelRisk(apfelScore) + '% risk). Give at least two prophylactic interventions for any risk level; add more as risk rises', sourceIds: ['ponv-5'] },
+      { text: 'Pain: multimodal, opioid-sparing plan', sourceIds: ['ponv-5'] }
+    ];
+    if (ctx.osa || sb.risk === 'high') pacu.push({ text: 'OSA: home CPAP in PACU, head-up, continuous pulse oximetry', sourceIds: ['asa-osa'] });
+    if (ped && age >= 1.5 && age <= 6) pacu.push({ text: 'Emergence delirium: common in preschool children after sevoflurane or desflurane, usually starting within 30 min of the end of anesthesia and lasting 15 to 30 min. Score it with the PAED scale, rule out pain first, and treat if the child could hurt themselves. Propofol TIVA lowers the risk; dexmedetomidine is the most effective adjunct, then fentanyl and ketamine', sourceIds: ['ed-bja-2020', 'ed-paeddrugs-2016'] });
+    if (conds.has('ex_premature')) pacu.push({ text: 'Ex-premature infant under 60 weeks post-conceptual age: watch for postoperative apnea and plan monitored admission rather than same-day discharge', sourceIds: ['asa-ps', 'tool-cutoff'] });
+
+    const complications = [];
+    const addC = (what, treat, src) => complications.push({ what, treat, sourceIds: src });
+    if (ctx.aspirationRisk) addC('Aspiration', 'Head down, suction, secure airway, 100% O2; bronchoscopy if particulate', ['core-texts']);
+    if (ctx.bmi40 || ctx.osa) addC('Fast desaturation at induction', 'Ramp, preoxygenate, apneic oxygenation, early airway adjunct', ['core-texts']);
+    if (airway.level !== 'low') addC('Difficult intubation or ventilation', 'Call for help early, limit attempts, SGA rescue, front-of-neck access per algorithm', ['asa-difficult-airway']);
+    if (hasTag('stiffLungs')) addC('Bronchospasm', 'Deepen anesthetic, 100% O2, inhaled beta-2 agonist; epinephrine if severe', ['core-texts']);
+    if ((age != null && age >= 65) || conds.has('severe_valve') || (efNum != null && efNum < 40)) addC('Hypotension after induction', 'Titrate induction dose, fluids as indicated, phenylephrine or ephedrine', ['core-texts']);
+    if (apfelScore >= 3) addC('PONV', 'Rescue with an antiemetic from a different class than prophylaxis', ['ponv-5']);
+    if (paralysis) addC('Residual neuromuscular blockade', 'Quantitative TOF before extubation; reverse fully', ['asa-nmb']);
+    if (surgery && (surgery.tags || []).includes('oneLung')) addC('Hypoxemia on one-lung ventilation', 'Check tube position with the scope first, then FiO2 1.0, CPAP to the non-dependent lung, PEEP to the dependent lung, and ask the surgeon to allow brief two-lung ventilation if it does not resolve', ['core-texts']);
+    if (surgery && (surgery.tags || []).includes('turp')) addC('TURP syndrome', 'Absorbed irrigation fluid causes dilutional hyponatremia: confusion or restlessness under regional, bradycardia, hypertension then hypotension, visual changes. Stop the surgery, send sodium, treat with fluid restriction and loop diuretic, and hypertonic saline only for severe symptomatic hyponatremia, corrected slowly', ['core-texts']);
+    if (tech.chosen.id === 'lma') addC('Laryngospasm', 'Remove stimulus, 100% O2 with CPAP, deepen with propofol; succinylcholine if it persists', ['core-texts']);
+
+    const equipment = ['Machine check, suction on, backup oxygen and bag-valve mask'];
+    if (usesEtt) equipment.push('Laryngoscope with blade, ETT plus a half size smaller, stylet, 10 mL syringe, tape, oral airways');
+    if (tech.chosen.id === 'lma' || tech.backup?.id === 'lma' || tech.backup?.id === 'sga_rescue') equipment.push('Supraglottic airway size ' + (lmaSize(m.weightKg) || '?') + ' and one size each way');
+    if (airway.level !== 'low') equipment.push('Video laryngoscope and bougie in the room');
+    if (airway.level === 'high') equipment.push('Difficult airway cart; fiberoptic scope; front-of-neck access kit');
+    equipment.push('IV access (' + (surgery?.ebl === 'large' ? 'two large-bore IVs' : 'one working IV') + '), fluid warmer and forced-air warmer');
+    if (surgery?.ebl === 'large') equipment.push('Type and crossmatch; rapid infuser; consider cell saver');
+    if (hasTag('mh')) equipment.push('MH cart with dantrolene in the room; machine flushed of volatile agent per your facility protocol');
+    if (tech.chosen.id === 'regional') equipment.push('Ultrasound, block needles, local anesthetic, lipid emulsion available');
+    if (paralysis) equipment.push('Quantitative TOF monitor');
+    equipment.push('Emergency drugs drawn up: phenylephrine, ephedrine' + (usesEtt ? ', plus your rescue relaxant' : ''));
+    if (usesEtt) f.add('fact:anyParalysis');
+    if (m.weightKg != null && m.weightKg < 50) f.add('fact:under50kg');
+    ctx.age = age; ctx.ped = ped; ctx.apfel = apfelScore; ctx.opioidTolerant = meds.has('chronic_opioid') || meds.has('buprenorphine');
+    const drugs = drugPlan(data, f, ctx, tech, ped ? { TBW: m.weightKg, LBW: m.weightKg, IBW: m.weightKg } : { TBW: m.weightKg, LBW: weights.lbw, IBW: weights.ibw });
+    const ph = data.physiology?.entries || {};
+    const physKeys = [...(age != null && age >= 65 ? ['age_older'] : []), ...(b != null && b >= 30 ? ['obesity'] : []), ...(ped && age >= 1.5 && age <= 6 ? ['emergence_delirium'] : []), ...data.conditions.filter(c => conds.has(c.id)).map(c => c.id)];
+    const physiology = physKeys.filter(k => ph[k]).map(k => ({ id: k, label: ph[k].label || condById[k]?.label || k, patho: ph[k].patho, so: ph[k].so, src: ph[k].src || null, page: ph[k].page || null }));
+    const pedVitals = ped ? C.pedVitals(age) : null;
+    const pedWeight = (ped && m.weightKg == null) ? C.pedWeightEstimate(age) : null;
+    const kgB = m.weightKg;
+    const mgkg = (lo, hi) => kgB == null ? lo + ' to ' + hi + ' mg/kg' : lo + ' to ' + hi + ' mg/kg = ' + r1(lo * kgB) + ' to ' + r1(hi * kgB) + ' mg';
+    const pedBlocks = !ped ? [] : [
+      { name: 'Caudal', detail: 'Ropivacaine 0.2% or levobupivacaine 0.25%, ' + mgkg(0.5, 1.2) + '. Volume by Armitage: 0.5 mL/kg' + (kgB ? ' = ' + r1(0.5 * kgB) + ' mL' : '') + ' covers the sacral dermatomes, 1 mL/kg' + (kgB ? ' = ' + r1(kgB) + ' mL' : '') + ' sacral and lumbar, 1.25 mL/kg' + (kgB ? ' = ' + r1(1.25 * kgB) + ' mL' : '') + ' reaches at least mid-thoracic', sourceIds: ['asra-esra-peds', 'caudal-bja-2019'] },
+      { name: 'Spinal', detail: kgB == null ? 'Hyperbaric bupivacaine 0.5%: 1 mg/kg under 5 kg, 0.4 mg/kg 5 to 15 kg, 0.3 mg/kg over 15 kg' : (kgB < 5 ? 'Hyperbaric bupivacaine 0.5% 1 mg/kg = ' + r1(kgB) + ' mg (under 5 kg)' : kgB <= 15 ? 'Hyperbaric bupivacaine 0.5% 0.4 mg/kg = ' + r1(0.4 * kgB) + ' mg (5 to 15 kg)' : 'Hyperbaric bupivacaine 0.5% 0.3 mg/kg = ' + r1(0.3 * kgB) + ' mg (over 15 kg)'), sourceIds: ['asra-esra-peds'] },
+      { name: 'Upper or lower limb block', detail: 'Bupivacaine or levobupivacaine 0.25%, or ropivacaine 0.2%: ' + mgkg(0.5, 1.5), sourceIds: ['asra-esra-peds'] },
+      { name: 'Fascial plane block', detail: 'Bupivacaine 0.25% or ropivacaine 0.2%: ' + mgkg(0.2, 0.75), sourceIds: ['asra-esra-peds'] }
+    ];
+    const pedNotes = [];
+    if (ped) {
+      pedNotes.push({ text: 'Doses here are adult doses unless they are per kg. Any card marked "adult fixed dose" needs a pediatric dose looked up before use.', sourceIds: ['tool-cutoff'] });
+      pedNotes.push({ text: 'Succinylcholine carries a boxed warning in children: reserve it for emergency intubation or when a vein is not accessible, because cardiac arrest from hyperkalemic rhabdomyolysis has happened in apparently healthy children later found to have an undiagnosed myopathy', sourceIds: ['label-succinylcholine', 'label-quelicin'] });
+      pedNotes.push({ text: 'Clear liquids: ASA says 2 hours. European and Canadian pediatric societies allow 1 hour for healthy children, which most US centers have not adopted. Follow your facility policy', sourceIds: ['asa-fasting', 'ped-fasting'] });
+      pedNotes.push({ text: 'Weight-for-age formulas (IBW, LBW, adjusted) are adult formulas: dose on actual weight and check against a pediatric reference', sourceIds: ['tool-cutoff'] });
+      if (age < 1) pedNotes.push({ text: 'Local anesthetic clearance is immature in infants: bupivacaine clearance reaches its maximum around 12 months, so repeated or infusion dosing of long-acting agents needs extra caution. Neonates and small infants can also drop their blood pressure after a caudal', sourceIds: ['caudal-bja-2019'] });
+      if (age < 1) pedNotes.push({ text: 'Infant: higher oxygen use and smaller FRC mean very fast desaturation; keep the airway and temperature plan ready before induction', sourceIds: ['core-texts'] });
+    }
+    const ventilation = usesGeneral ? ventPlan({ ibw: weights.ibw, bmi: b, surgery, conds, hasTag, vent, age, ped }) : null;
+    const antibiotics = antibioticPlan(m.weightKg, conds, surgery, surgery && surgery.durationMin);
+    const interactions = interactionCheck(meds, conds, drugs);
+    const blocks = adultBlocks(surgery && surgery.id, conds, meds, ped);
+    const positioning = positionPlan(surgery, b);
+    const extras = periopExtras({ ped, abl: r0(abl) });
+    const crises = crisisCards({ TBW: m.weightKg, IBW: ped ? m.weightKg : weights.ibw }, { ped, age, mh: hasTag('mh'), regional: tech.chosen.id === 'regional', allergyRisk: conds.has('latex') || conds.has('alpha_gal') || hasTag('allergy'), reactiveAirway: hasTag('stiffLungs') || conds.has('asthma') || conds.has('copd'), laryngospasmRisk: tech.chosen.id === 'lma' || conds.has('uri') || conds.has('smoker') || conds.has('asthma') || (surgery?.tags || []).includes('sharedAirway'), embolismRisk: !!surgery?.laparoscopic || ['cement', 'cementPossible', 'beachChair', 'neuro', 'spine', 'obstetric'].some(x => (surgery?.tags || []).includes(x)) || hasTag('vte'), bradyRisk: !!surgery?.laparoscopic || ['eye', 'vascular'].some(x => (surgery?.tags || []).includes(x)) || meds.has('beta_blocker') || conds.has('pacemaker'), tachyRisk: conds.has('afib') || conds.has('hyperthyroid') });
+    const medGuidance = data.medClasses.filter(mc => meds.has(mc.id)).map(mc => ({ label: mc.label, guidance: mc.guidance, sourceIds: mc.sourceIds }));
+
+    const topIssues = [];
+    if (ctx.aspirationRisk) topIssues.push('aspiration risk');
+    if (airway.level !== 'low') topIssues.push(airway.level + ' airway risk');
+    if (ctx.osa || sb.risk === 'high') topIssues.push(ctx.osa ? 'OSA' : 'high STOP-BANG');
+    if (ctx.bmi40) topIssues.push('BMI ' + r1(b));
+    topIssues.push(...asa.reasons.filter(x => x.asa >= 3).map(x => x.why));
+    if (!topIssues.length && asa.reasons[0]) topIssues.push(asa.reasons[0].why);
+    const sexLetter = sex === 'male' ? 'M' : sex === 'female' ? 'F' : '';
+    const summary = [age != null ? age + sexLetter : sexLetter, surgery ? (surgery.id === 'other' ? (input.surgeryOther || 'other procedure') : surgery.label) : 'procedure not set', asa.label]
+      .filter(Boolean).join(', ') + (topIssues.length ? '. Key issues: ' + [...new Set(topIssues)].slice(0, 3).join('; ') + '.' : '.');
+
+    return {
+      summary, asa, airway, technique: tech, flags, surgery,
+      calc: {
+        heightCm: r1(m.heightCm), weightKg: r1(m.weightKg), bmi: r1(b), bmiClass: C.bmiClass(b),
+        ibw: r1(weights.ibw), ibwNote: weights.ibwNote, lbw: r1(weights.lbw), adjBw: r1(weights.adjBw),
+        vent, maint: r0(maint), npoHours: r1(npoHours), deficit: maint && npoHours != null ? r0(maint * npoHours) : null,
+        ebv: r0(ebv), abl: r0(abl), hgbTarget, apfel: apfelScore, apfelRisk: C.apfelRisk(apfelScore), stopBang: sb, rcri: rcriScore
+      },
+      npo, monitors, ventilation, antibiotics, positioning, extras, interactions, blocks, airwayPlan, emergence, pacu, complications, crises, physiology, physiologySources: data.physiology?.sourceIds || ['core-texts'], medGuidance, drugs, equipment,
+      usesGeneral, paralysis,
+      ped, ageLabel, pedVitals, pedNotes, pedTube, pedBlocks, pedWeight, ebvKg
+    };
+  }
+
+  return { buildPlan, quizFromPlan, crisisCards, asaSuggest, airwayScore, technique, test, lmaSize, doseFor };
+});
