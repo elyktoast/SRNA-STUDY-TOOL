@@ -90,6 +90,7 @@
       sec(8, 'Emergence', '<ul>' + p.emergence.map(x => li(x.text, x.sourceIds)).join('') + '</ul>'),
       sec(9, 'PACU', '<ul>' + p.pacu.map(x => li(x.text, x.sourceIds)).join('') + '</ul>'),
       sec(10, 'Anticipated complications', p.complications.length ? '<ul>' + p.complications.map(x => '<li><strong>' + esc(x.what) + ':</strong> ' + esc(x.treat) + cite(x.sourceIds) + '</li>').join('') + '</ul>' : '<p class="cp-empty">None flagged yet.</p>'),
+      sec(11, 'Crisis quick cards', (p.crises || []).map(x => '<details class="cp-crisis' + (x.relevant ? ' rel' : '') + '"' + (x.relevant ? ' open' : '') + '><summary>' + esc(x.name) + (x.relevant ? ' <span class="cp-tag">relevant to this patient</span>' : '') + '</summary><p class="cp-small"><strong>Recognize:</strong> ' + esc(x.recognize) + '</p><ol>' + x.steps.map(st => '<li>' + esc(st) + '</li>').join('') + '</ol>' + (x.weightNote ? '<p class="cp-small"><span class="cp-pending">' + esc(x.weightNote) + '</span></p>' : '') + '<p class="cp-small">' + cite(x.sourceIds) + '</p></details>').join('') + '<p class="cp-small">Doses use actual weight unless noted. Follow your facility crisis protocol.</p>'),
       p.drugs.length ? '<details><summary>Reference: drug cards</summary>' + drugCards(p.drugs) + '</details>' : '',
       '<details><summary>Reference: calculations and scores</summary>' + kv([['Height', c.heightCm && c.heightCm + ' cm'], ['Weight', c.weightKg && c.weightKg + ' kg'], ['BMI', c.bmi], ['Weight class', c.bmiClass], ['Apfel', c.apfel + ' of 4'], ['STOP-BANG', c.stopBang.score + ' (' + c.stopBang.risk + ')'], ['RCRI', c.rcri + ' of 6']]) + '</details>',
       '<details><summary>Reference: ASA class reasoning</summary><p><strong>' + esc(p.asa.label) + '</strong>' + (p.asa.overridden ? ' (your override)' : ' (suggested)') + '</p><ul>' + (p.asa.reasons.length ? p.asa.reasons.map(x => li('ASA ' + x.asa + ': ' + x.why, [x.src])).join('') : li('No condition raises the class above ASA I.', ['asa-ps'])) + '</ul></details>',
@@ -237,8 +238,9 @@
   }
 
   function printAs(cls) {
+    if (cls === 'print-full') document.querySelectorAll('#plan details').forEach(d => { d.dataset.wasOpen = d.open ? '1' : ''; d.open = true; });
     document.body.classList.add(cls);
-    const done = () => { document.body.classList.remove(cls); window.removeEventListener('afterprint', done); };
+    const done = () => { document.querySelectorAll('#plan details[data-was-open]').forEach(d => { d.open = !!d.dataset.wasOpen; delete d.dataset.wasOpen; }); document.body.classList.remove(cls); window.removeEventListener('afterprint', done); };
     window.addEventListener('afterprint', done);
     window.print();
     setTimeout(done, 1500);

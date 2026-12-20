@@ -189,3 +189,47 @@ t('New drugs: dexmedetomidine IV push is 0.25 to 0.5 mcg/kg actual weight, cited
   assert.equal(ivp.dose.text, '20 to 40 mcg');
 });
 console.log('Care plan dexmedetomidine push test passed');
+
+// Crisis quick cards
+t('Crisis: MH card is relevant with MH history and doses dantrolene by weight', () => {
+  const p = E.buildPlan({ ...base, weight: 80, conditions: ['mh_personal'], meds: [] }, data);
+  const mh = p.crises.find(c => c.id === 'mh');
+  assert.ok(mh.relevant);
+  assert.ok(mh.steps.some(s => /= 200 mg \(Ryanodex 1 vials/.test(s) || /= 200 mg/.test(s)));
+});
+t('Crisis: calcium chloride caps at 2000 mg', () => {
+  const p = E.buildPlan({ ...base, weight: 250, conditions: [], meds: [] }, data);
+  assert.ok(p.crises.find(c => c.id === 'mh').steps.some(s => /2000 mg .*capped at 2000/.test(s)));
+});
+t('Crisis: LAST lipid uses the fixed adult bolus over 70 kg', () => {
+  const p = E.buildPlan({ ...base, weight: 90, conditions: [], meds: [] }, data);
+  assert.ok(p.crises.find(c => c.id === 'last').steps.some(s => /bolus 100 mL over 2 to 3 min/.test(s)));
+});
+t('Crisis: asthma marks bronchospasm relevant; crisis sources exist', () => {
+  const p = E.buildPlan({ ...base, conditions: ['asthma'], meds: [] }, data);
+  assert.ok(p.crises.find(c => c.id === 'bronchospasm').relevant);
+  const ids = new Set(data.sources.map(s => s.id));
+  for (const c of p.crises) assert.ok(c.sourceIds.every(id => ids.has(id)), c.id);
+});
+console.log('Care plan crisis tests passed');
+
+// Crisis cards: laryngospasm, embolism, bradycardia, tachycardia
+t('Crisis: all eight cards exist with valid sources', () => {
+  const p = E.buildPlan({ ...base, weight: 80, conditions: [], meds: [] }, data);
+  assert.deepEqual(p.crises.map(c => c.id), ['mh', 'last', 'anaphylaxis', 'bronchospasm', 'laryngospasm', 'embolism', 'bradycardia', 'tachycardia']);
+  const ids = new Set(data.sources.map(s => s.id));
+  for (const c of p.crises) assert.ok(c.sourceIds.every(id => ids.has(id)), c.id);
+});
+t('Crisis: cemented hemiarthroplasty flags embolism; AHA atropine dose is 1 mg', () => {
+  const p = E.buildPlan({ ...base, weight: 80, conditions: [], meds: [], surgeryId: 'hip_hemi' }, data);
+  assert.ok(p.crises.find(c => c.id === 'embolism').relevant);
+  assert.ok(p.crises.find(c => c.id === 'bradycardia').steps.some(s => /Atropine 1 mg IV, repeat every 3 to 5 min, max 3 mg/.test(s)));
+});
+t('Crisis: laryngospasm propofol and IM succinylcholine dosed by weight; procainamide max', () => {
+  const p = E.buildPlan({ ...base, weight: 80, conditions: ['afib'], meds: [] }, data);
+  const l = p.crises.find(c => c.id === 'laryngospasm');
+  assert.ok(l.steps.some(s => /20 to 40 mg/.test(s)) && l.steps.some(s => /320 mg/.test(s)));
+  const tc = p.crises.find(c => c.id === 'tachycardia');
+  assert.ok(tc.relevant && tc.steps.some(s => /1360 mg/.test(s)));
+});
+console.log('Care plan crisis set 2 tests passed');

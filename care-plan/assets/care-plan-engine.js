@@ -261,6 +261,97 @@
     return out;
   }
 
+
+  // Crisis quick cards, dosed for this patient. Steps follow the cited source; see sources.json.
+  function crisisCards(w, ctx) {
+    const kg = w.TBW, n = (x, d = 0) => (kg == null ? null : C.round(x, d));
+    const per = (mgkg, max, unit = 'mg') => kg == null ? mgkg + ' ' + unit + '/kg' : fmt(Math.min(mgkg * kg, max ?? Infinity)) + ' ' + unit + ' (' + mgkg + ' ' + unit + '/kg' + (max != null && mgkg * kg > max ? ', capped at ' + max : '') + ')';
+    const cards = [];
+    const dant = kg == null ? null : 2.5 * kg;
+    cards.push({ id: 'mh', name: 'Malignant hyperthermia', relevant: !!ctx.mh,
+      recognize: 'Rising EtCO2 despite more ventilation, tachycardia, rigidity or masseter spasm, acidosis; temperature rise is often late',
+      steps: [
+        'Stop volatile agent and succinylcholine; tell the surgeon; call for help and the MH cart. MHAUS hotline 1-800-644-9737',
+        'Hyperventilate with 100% O2 at 10 L/min; add charcoal filters to both limbs if available',
+        'Dantrolene 2.5 mg/kg IV rapidly' + (dant ? ' = ' + fmt(dant) + ' mg (Ryanodex ' + Math.ceil(dant / 250) + ' vials of 250 mg, each in 5 mL; or Dantrium/Revonto ' + Math.ceil(dant / 20) + ' vials of 20 mg, each in 60 mL)' : '') + '. Repeat until EtCO2, rigidity and heart rate come down; more than 10 mg/kg may be needed',
+        'Bicarbonate 1 to 2 mEq/kg' + (kg ? ' (' + n(kg) + ' to ' + n(2 * kg) + ' mEq)' : '') + ' if base excess worse than -8',
+        'Cool if core temp over 39 C; stop cooling under 38 C',
+        'Hyperkalemia: calcium chloride ' + per(10, 2000) + '; insulin 10 units IV with 50 mL D50; check glucose hourly',
+        'Arrhythmias: standard drugs, but no calcium channel blockers',
+        'Urine output over 1 mL/kg/h; ICU or PACU for at least 24 h'
+      ], sourceIds: ['mhaus-crisis'] });
+    const big = kg != null && kg > 70, ib = w.IBW;
+    cards.push({ id: 'last', name: 'Local anesthetic systemic toxicity (LAST)', relevant: !!ctx.regional,
+      recognize: 'Perioral numbness, tinnitus, agitation, seizures, then arrhythmia or cardiovascular collapse; can be delayed up to an hour',
+      steps: [
+        'Stop the local anesthetic; call for help and the LAST kit; alert the nearest bypass team',
+        'Airway: 100% O2, avoid hyperventilation; secure the airway if needed',
+        'Seizures: benzodiazepine first (midazolam); avoid large propofol doses, especially if unstable',
+        'Lipid emulsion 20%: ' + (kg == null ? 'add weight to dose it' : big ? 'bolus 100 mL over 2 to 3 min, then 200 to 250 mL over 15 to 20 min' : 'bolus 1.5 mL/kg over 2 to 3 min' + (ib ? ' = ' + fmt(1.5 * ib) + ' mL' : '') + ', then 0.25 mL/kg/min' + (ib ? ' = ' + fmt(0.25 * ib) + ' mL/min' : '') + ' (ideal body weight)') + '. Repeat the bolus once or twice and double the infusion if still unstable; upper limit about 12 mL/kg',
+        'Cardiac arrest: ACLS with epinephrine reduced to 1 mcg/kg or less' + (kg ? ' (' + fmt(Math.min(kg, 100)) + ' mcg or less)' : '') + '. Avoid vasopressin, calcium channel blockers, beta blockers and more local anesthetic',
+        'Monitor at least 4 to 6 h after a cardiovascular event, 2 h after a seizure only'
+      ], sourceIds: ['asra-last'], weightNote: (!big && kg != null) ? 'Ideal body weight for patients 70 kg or less: confirm against the checklist PDF' : null });
+    cards.push({ id: 'anaphylaxis', name: 'Anaphylaxis', relevant: !!ctx.allergyRisk,
+      recognize: 'Hypotension, bronchospasm, rising airway pressure, falling EtCO2, rash or flushing (often absent in severe cases)',
+      steps: [
+        'Remove the likely trigger (antibiotic, relaxant, chlorhexidine, latex, dye); call for help; 100% O2',
+        'Epinephrine 50 mcg IV (0.5 mL of 1:10,000), repeat as needed; 0.5 mg IM if no IV',
+        'Crystalloid 20 mL/kg' + (kg ? ' (' + n(20 * kg, -1) + ' mL)' : '') + ' rapidly, repeat until BP recovers',
+        'Poor response to boluses: start an epinephrine infusion; involve ICU early',
+        'Refractory: vasopressin 2 units; glucagon 1 mg if on a beta blocker',
+        'Systolic under 50 or arrest: start CPR',
+        'Steroids and antihistamines are no longer first-line acute treatment; send tryptase'
+      ], sourceIds: ['rcuk-anaphylaxis', 'aa-qrh-anaphylaxis'] });
+    cards.push({ id: 'bronchospasm', name: 'Bronchospasm', relevant: !!ctx.reactiveAirway,
+      recognize: 'Wheeze, rising peak pressure, upsloping EtCO2 trace, falling SpO2',
+      steps: [
+        'Rule out kinked or mainstem tube, secretions, light anesthesia and anaphylaxis',
+        '100% O2; deepen with propofol or volatile agent; hand ventilate to feel compliance',
+        'Inhaled albuterol through the circuit (many puffs needed through an ETT)',
+        'Longer expiratory time; watch for auto-PEEP',
+        'Severe: small IV epinephrine boluses; consider ketamine or magnesium'
+      ], sourceIds: ['core-texts'] });
+    const procMax = kg == null ? null : 17 * kg;
+    cards.push({ id: 'laryngospasm', name: 'Laryngospasm', relevant: !!ctx.laryngospasmRisk,
+      recognize: 'Stridor or silent obstruction, chest moving with no bag movement, falling SpO2; usually in a light plane or at emergence',
+      steps: [
+        'Remove the stimulus; suction under direct view; call for help',
+        'Jaw thrust and 100% O2 by tight mask with CPAP',
+        'Deepen with propofol 0.25 to 0.5 mg/kg' + (kg ? ' (' + fmt(0.25 * kg) + ' to ' + fmt(0.5 * kg) + ' mg)' : ''),
+        'Still obstructed or SpO2 falling: succinylcholine IV (QRH lists 0.25 to 0.5 mg/kg' + (kg ? ', ' + fmt(0.25 * kg) + ' to ' + fmt(0.5 * kg) + ' mg' : '') + '), or 4 mg/kg IM if no IV' + (kg ? ' (' + fmt(4 * kg) + ' mg)' : '') + '; then intubate if needed',
+        'Atropine for bradycardia, especially after succinylcholine',
+        'Afterward: watch for aspiration and negative-pressure pulmonary edema'
+      ], sourceIds: ['aa-qrh-laryngospasm', 'gavel-2014'] });
+    cards.push({ id: 'embolism', name: 'Embolism: air, thrombus or cement', relevant: !!ctx.embolismRisk,
+      recognize: 'Sudden drop in EtCO2 with hypoxia and hypotension, then arrhythmia or arrest. Air: open veins above the heart (sitting, beach chair, craniotomy, spine, cesarean, laparoscopy). Cement: at cementing or prosthesis insertion',
+      steps: [
+        'All: tell the surgeon, 100% O2, call for help; support the right heart with fluids and vasopressors (epinephrine for collapse); CPR if arrest',
+        'Air: flood the field with saline, stop nitrous oxide, lower the surgical site below the heart if possible, aspirate from a multi-orifice central line; left side down with head down may move air out of the RV outflow',
+        'Laparoscopy: stop insufflation and release the pneumoperitoneum',
+        'Cement prevention: surgeon announces cementing; cement placed retrograde with a suction catheter and plug, without excess pressure; arterial line or cuff on stat mode; vasopressors drawn up and patient fluid-resuscitated before cementing',
+        'Thrombus (PE): avoid hypoxia, hypercarbia and acidosis that raise PVR; RV support; early consult for thrombolysis or embolectomy'
+      ], sourceIds: ['mirski-2007', 'aagbi-bcis-2015', 'core-texts'] });
+    cards.push({ id: 'bradycardia', name: 'Bradycardia', relevant: !!ctx.bradyRisk,
+      recognize: 'HR usually under 50 with hypotension, altered mental status, ischemia or heart failure',
+      steps: [
+        'Look for the cause first: hypoxia; vagal stimulus (insufflation, traction, eye pressure, carotid manipulation) so ask the surgeon to stop; high spinal; drugs (succinylcholine, neostigmine, dexmedetomidine, opioids, beta blockers)',
+        'Atropine 1 mg IV, repeat every 3 to 5 min, max 3 mg',
+        'Atropine not working: transcutaneous pacing, or epinephrine infusion 2 to 10 mcg/min, or dopamine 5 to 20 mcg/kg/min' + (kg ? ' (' + fmt(5 * kg) + ' to ' + fmt(20 * kg) + ' mcg/min)' : ''),
+        'Consider transvenous pacing and expert help; check potassium',
+        'Milder anesthesia-related bradycardia: glycopyrrolate or a smaller atropine dose is common practice (see the drug drawer)'
+      ], sourceIds: ['aha-2025-brady', 'core-texts'] });
+    cards.push({ id: 'tachycardia', name: 'Tachycardia', relevant: !!ctx.tachyRisk,
+      recognize: 'HR usually 150 or more for a tachyarrhythmia; check whether it is causing hypotension, ischemia, heart failure or shock',
+      steps: [
+        'Sinus tachycardia: treat the cause (light anesthesia, pain, hypovolemia, bleeding, hypercarbia, hypoxia, anaphylaxis, MH); do not just slow the rate',
+        'Unstable: synchronized cardioversion, sedate when feasible; use the device energy setting (maximum if unknown)',
+        'Regular narrow complex: adenosine 6 mg rapid IV push with flush, then 12 mg if needed',
+        'Stable wide complex: amiodarone 150 mg over 10 min, then 1 mg/min for 6 h; or procainamide 20 to 50 mg/min up to 17 mg/kg' + (procMax ? ' (' + fmt(procMax) + ' mg)' : '') + ', avoided with long QT or heart failure',
+        'Rate control for AF or flutter once stable: esmolol or metoprolol (see the drug drawer)'
+      ], sourceIds: ['aha-2025-tachy', 'core-texts'] });
+    return cards;
+  }
+
   function buildPlan(input, data, now = new Date()) {
     const m = C.toMetric(input);
     const sex = input.sex, age = C.num(input.age);
@@ -404,6 +495,7 @@
     if (m.weightKg != null && m.weightKg < 50) f.add('fact:under50kg');
     ctx.age = age; ctx.apfel = apfelScore; ctx.opioidTolerant = meds.has('chronic_opioid') || meds.has('buprenorphine');
     const drugs = drugPlan(data, f, ctx, tech, { TBW: m.weightKg, LBW: weights.lbw, IBW: weights.ibw });
+    const crises = crisisCards({ TBW: m.weightKg, IBW: weights.ibw }, { mh: hasTag('mh'), regional: tech.chosen.id === 'regional', allergyRisk: conds.has('latex') || conds.has('alpha_gal') || hasTag('allergy'), reactiveAirway: hasTag('stiffLungs') || conds.has('asthma') || conds.has('copd'), laryngospasmRisk: tech.chosen.id === 'lma' || conds.has('uri') || conds.has('smoker') || conds.has('asthma') || (surgery?.tags || []).includes('sharedAirway'), embolismRisk: !!surgery?.laparoscopic || ['cement', 'cementPossible', 'beachChair', 'neuro', 'spine', 'obstetric'].some(x => (surgery?.tags || []).includes(x)) || hasTag('vte'), bradyRisk: !!surgery?.laparoscopic || ['eye', 'vascular'].some(x => (surgery?.tags || []).includes(x)) || meds.has('beta_blocker') || conds.has('pacemaker'), tachyRisk: conds.has('afib') || conds.has('hyperthyroid') });
     const medGuidance = data.medClasses.filter(mc => meds.has(mc.id)).map(mc => ({ label: mc.label, guidance: mc.guidance, sourceIds: mc.sourceIds }));
 
     const topIssues = [];
@@ -425,11 +517,11 @@
         vent, maint: r0(maint), npoHours: r1(npoHours), deficit: maint && npoHours != null ? r0(maint * npoHours) : null,
         ebv: r0(ebv), abl: r0(abl), hgbTarget, apfel: apfelScore, apfelRisk: C.apfelRisk(apfelScore), stopBang: sb, rcri: rcriScore
       },
-      npo, monitors, airwayPlan, emergence, pacu, complications, medGuidance, drugs, equipment,
+      npo, monitors, airwayPlan, emergence, pacu, complications, crises, medGuidance, drugs, equipment,
       usesGeneral, paralysis,
       adultOnly: age != null && age < 18
     };
   }
 
-  return { buildPlan, asaSuggest, airwayScore, technique, test, lmaSize, doseFor };
+  return { buildPlan, crisisCards, asaSuggest, airwayScore, technique, test, lmaSize, doseFor };
 });

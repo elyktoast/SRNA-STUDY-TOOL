@@ -76,7 +76,7 @@
    "tier": 1,
    "org": "ASRA",
    "title": "Checklist for Treatment of Local Anesthetic Systemic Toxicity",
-   "version": "2020",
+   "version": "2020; ASRA says an update is expected early 2027",
    "url": "https://asra.com/advisory-guidelines/article/3/local-anesthetic-systemic-toxicity",
    "lastChecked": "2026-12-19",
    "reviewEveryMonths": 12
@@ -550,6 +550,96 @@
    "url": "https://pubmed.ncbi.nlm.nih.gov/1361311",
    "lastChecked": "2026-12-19",
    "reviewEveryMonths": 60
+  },
+  {
+   "id": "mhaus-crisis",
+   "tier": 1,
+   "org": "MHAUS",
+   "title": "Managing an MH crisis: emergency therapy for malignant hyperthermia",
+   "version": "Web page, checked Dec 2026",
+   "url": "https://www.mhaus.org/healthcare-professionals/managing-a-crisis/",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "rcuk-anaphylaxis",
+   "tier": 1,
+   "org": "Resuscitation Council UK and Association of Anaesthetists",
+   "title": "Peri-operative anaphylaxis: for anaesthetists and intensivists",
+   "version": "Card, Jan 2024",
+   "url": "https://www.resus.org.uk/sites/default/files/2024-01/2526%20AAP%20RCUK%20periop%20anaphylaxis-8C.pdf",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 24
+  },
+  {
+   "id": "aa-qrh-anaphylaxis",
+   "tier": 1,
+   "org": "Association of Anaesthetists",
+   "title": "Quick Reference Handbook 3-1: Anaphylaxis",
+   "version": "QRH, reproduced by NHS Lothian",
+   "url": "https://rightdecisions.scot.nhs.uk/media/hqufftg4/anaphyl.pdf",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 24
+  },
+  {
+   "id": "aha-2025-brady",
+   "tier": 1,
+   "org": "American Heart Association",
+   "title": "Adult Bradycardia With a Pulse Algorithm (2025 Guidelines)",
+   "version": "2025",
+   "url": "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/Algorithm-ACLS-Bradycardia-250514.pdf",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 24
+  },
+  {
+   "id": "aha-2025-tachy",
+   "tier": 1,
+   "org": "American Heart Association",
+   "title": "Adult Tachyarrhythmia With a Pulse Algorithm (2025 Guidelines)",
+   "version": "2025",
+   "url": "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/Algorithm-ACLS-Tachycardia-250514.pdf",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 24
+  },
+  {
+   "id": "aa-qrh-laryngospasm",
+   "tier": 1,
+   "org": "Association of Anaesthetists",
+   "title": "Quick Reference Handbook 3-6: Laryngospasm and stridor",
+   "version": "QRH v.1, 2019 edition",
+   "url": "https://wuth.nhs.uk/media/21630/qrh-laryngospasm.pdf",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 24
+  },
+  {
+   "id": "gavel-2014",
+   "tier": 4,
+   "org": "BJA Education",
+   "title": "Gavel G, Walker RWM. Laryngospasm in anaesthesia",
+   "version": "CEACCP 2014;14(2):47-51",
+   "url": "https://doi.org/10.1093/bjaceaccp/mkt031",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 60
+  },
+  {
+   "id": "mirski-2007",
+   "tier": 4,
+   "org": "Anesthesiology",
+   "title": "Mirski MA et al. Diagnosis and treatment of vascular air embolism",
+   "version": "2007;106(1):164-77",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/17197859/",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 60
+  },
+  {
+   "id": "aagbi-bcis-2015",
+   "tier": 1,
+   "org": "Association of Anaesthetists, BOA, BGS",
+   "title": "Safety guideline: reducing the risk from cemented hemiarthroplasty for hip fracture",
+   "version": "Anaesthesia 2015;70:623-6 (now archived as a reference document)",
+   "url": "https://anaesthetists.org/Home/Resources-publications/Guidelines/Reducing-the-risk-from-cemented-hemiarthroplasty-for-hip-fracture",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 24
   }
  ]
 }

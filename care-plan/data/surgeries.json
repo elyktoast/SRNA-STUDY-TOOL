@@ -1,31 +1,338 @@
 {
-  "note": "Starter procedure list. Durations and blood loss are typical teaching values (tool-cutoff); the student can override duration and blood loss on the form. rcriHighRisk = intraperitoneal, intrathoracic or suprainguinal vascular surgery.",
-  "surgeries": [
-    {"id":"lap_chole","label":"Laparoscopic cholecystectomy","position":"Supine, reverse Trendelenburg","laparoscopic":true,"durationMin":90,"ebl":"minimal","rcriHighRisk":true,"tags":["intraabdominal"]},
-    {"id":"lap_appy","label":"Laparoscopic appendectomy","position":"Supine, Trendelenburg","laparoscopic":true,"durationMin":60,"ebl":"minimal","rcriHighRisk":true,"tags":["intraabdominal"]},
-    {"id":"lap_hernia","label":"Laparoscopic inguinal hernia repair","position":"Supine, Trendelenburg","laparoscopic":true,"durationMin":90,"ebl":"minimal","rcriHighRisk":false,"tags":[]},
-    {"id":"open_hernia","label":"Open inguinal hernia repair","position":"Supine","laparoscopic":false,"durationMin":75,"ebl":"minimal","rcriHighRisk":false,"tags":["superficial"]},
-    {"id":"ex_lap","label":"Exploratory laparotomy","position":"Supine","laparoscopic":false,"durationMin":180,"ebl":"large","rcriHighRisk":true,"tags":["intraabdominal","paralysis"]},
-    {"id":"colectomy","label":"Colectomy (laparoscopic or robotic)","position":"Lithotomy, steep Trendelenburg","laparoscopic":true,"durationMin":210,"ebl":"moderate","rcriHighRisk":true,"tags":["intraabdominal"]},
-    {"id":"robotic_prostatectomy","label":"Robotic prostatectomy","position":"Lithotomy, steep Trendelenburg","laparoscopic":true,"durationMin":210,"ebl":"moderate","rcriHighRisk":true,"tags":["intraabdominal"]},
-    {"id":"hysterectomy_lap","label":"Laparoscopic hysterectomy","position":"Lithotomy, Trendelenburg","laparoscopic":true,"durationMin":150,"ebl":"moderate","rcriHighRisk":true,"tags":["intraabdominal"]},
-    {"id":"tka","label":"Total knee arthroplasty","position":"Supine, tourniquet","laparoscopic":false,"durationMin":120,"ebl":"moderate","rcriHighRisk":false,"tags":["extremity"]},
-    {"id":"tha","label":"Total hip arthroplasty","position":"Lateral or supine","laparoscopic":false,"durationMin":120,"ebl":"moderate","rcriHighRisk":false,"tags":["extremity"]},
-    {"id":"shoulder_arthroscopy","label":"Shoulder arthroscopy","position":"Beach chair or lateral","laparoscopic":false,"durationMin":120,"ebl":"minimal","rcriHighRisk":false,"tags":["extremity","beachChair"]},
-    {"id":"hand_wrist","label":"Hand or wrist surgery","position":"Supine, arm board","laparoscopic":false,"durationMin":60,"ebl":"minimal","rcriHighRisk":false,"tags":["extremity","superficial"]},
-    {"id":"knee_arthroscopy","label":"Knee arthroscopy","position":"Supine","laparoscopic":false,"durationMin":45,"ebl":"minimal","rcriHighRisk":false,"tags":["extremity"]},
-    {"id":"lumbar_fusion","label":"Posterior lumbar fusion","position":"Prone","laparoscopic":false,"durationMin":240,"ebl":"large","rcriHighRisk":false,"tags":["prone","spine"]},
-    {"id":"acdf","label":"Anterior cervical discectomy and fusion","position":"Supine, neck extended","laparoscopic":false,"durationMin":150,"ebl":"minimal","rcriHighRisk":false,"tags":["airwayArea","spine"]},
-    {"id":"thyroidectomy","label":"Thyroidectomy","position":"Supine, neck extended","laparoscopic":false,"durationMin":120,"ebl":"minimal","rcriHighRisk":false,"tags":["airwayArea"]},
-    {"id":"tonsillectomy_adult","label":"Tonsillectomy (adult)","position":"Supine, shoulder roll","laparoscopic":false,"durationMin":45,"ebl":"minimal","rcriHighRisk":false,"tags":["airwayArea","sharedAirway"]},
-    {"id":"breast_lumpectomy","label":"Breast lumpectomy","position":"Supine","laparoscopic":false,"durationMin":60,"ebl":"minimal","rcriHighRisk":false,"tags":["superficial"]},
-    {"id":"cataract","label":"Cataract extraction","position":"Supine","laparoscopic":false,"durationMin":20,"ebl":"minimal","rcriHighRisk":false,"tags":["superficial","eye"]},
-    {"id":"cysto_ureteroscopy","label":"Cystoscopy or ureteroscopy","position":"Lithotomy","laparoscopic":false,"durationMin":45,"ebl":"minimal","rcriHighRisk":false,"tags":[]},
-    {"id":"egd_colonoscopy","label":"EGD or colonoscopy","position":"Lateral","laparoscopic":false,"durationMin":30,"ebl":"minimal","rcriHighRisk":false,"tags":["superficial","sharedAirway"]},
-    {"id":"cesarean","label":"Cesarean delivery","position":"Supine, left uterine displacement","laparoscopic":false,"durationMin":60,"ebl":"moderate","rcriHighRisk":true,"tags":["intraabdominal","obstetric"]},
-    {"id":"aaa_open","label":"Open abdominal aortic aneurysm repair","position":"Supine","laparoscopic":false,"durationMin":240,"ebl":"large","rcriHighRisk":true,"tags":["intraabdominal","vascular","paralysis"]},
-    {"id":"carotid_endarterectomy","label":"Carotid endarterectomy","position":"Supine, head turned","laparoscopic":false,"durationMin":120,"ebl":"minimal","rcriHighRisk":false,"tags":["vascular"]},
-    {"id":"craniotomy","label":"Craniotomy","position":"Supine or prone, head pinned","laparoscopic":false,"durationMin":240,"ebl":"moderate","rcriHighRisk":false,"tags":["neuro","paralysis"]},
-    {"id":"other","label":"Other (enter details below)","position":"","laparoscopic":false,"durationMin":null,"ebl":"minimal","rcriHighRisk":false,"tags":[]}
-  ]
+ "note": "Starter procedure list. Durations and blood loss are typical teaching values (tool-cutoff); the student can override duration and blood loss on the form. rcriHighRisk = intraperitoneal, intrathoracic or suprainguinal vascular surgery.",
+ "surgeries": [
+  {
+   "id": "lap_chole",
+   "label": "Laparoscopic cholecystectomy",
+   "position": "Supine, reverse Trendelenburg",
+   "laparoscopic": true,
+   "durationMin": 90,
+   "ebl": "minimal",
+   "rcriHighRisk": true,
+   "tags": [
+    "intraabdominal"
+   ]
+  },
+  {
+   "id": "lap_appy",
+   "label": "Laparoscopic appendectomy",
+   "position": "Supine, Trendelenburg",
+   "laparoscopic": true,
+   "durationMin": 60,
+   "ebl": "minimal",
+   "rcriHighRisk": true,
+   "tags": [
+    "intraabdominal"
+   ]
+  },
+  {
+   "id": "lap_hernia",
+   "label": "Laparoscopic inguinal hernia repair",
+   "position": "Supine, Trendelenburg",
+   "laparoscopic": true,
+   "durationMin": 90,
+   "ebl": "minimal",
+   "rcriHighRisk": false,
+   "tags": []
+  },
+  {
+   "id": "open_hernia",
+   "label": "Open inguinal hernia repair",
+   "position": "Supine",
+   "laparoscopic": false,
+   "durationMin": 75,
+   "ebl": "minimal",
+   "rcriHighRisk": false,
+   "tags": [
+    "superficial"
+   ]
+  },
+  {
+   "id": "ex_lap",
+   "label": "Exploratory laparotomy",
+   "position": "Supine",
+   "laparoscopic": false,
+   "durationMin": 180,
+   "ebl": "large",
+   "rcriHighRisk": true,
+   "tags": [
+    "intraabdominal",
+    "paralysis"
+   ]
+  },
+  {
+   "id": "colectomy",
+   "label": "Colectomy (laparoscopic or robotic)",
+   "position": "Lithotomy, steep Trendelenburg",
+   "laparoscopic": true,
+   "durationMin": 210,
+   "ebl": "moderate",
+   "rcriHighRisk": true,
+   "tags": [
+    "intraabdominal"
+   ]
+  },
+  {
+   "id": "robotic_prostatectomy",
+   "label": "Robotic prostatectomy",
+   "position": "Lithotomy, steep Trendelenburg",
+   "laparoscopic": true,
+   "durationMin": 210,
+   "ebl": "moderate",
+   "rcriHighRisk": true,
+   "tags": [
+    "intraabdominal"
+   ]
+  },
+  {
+   "id": "hysterectomy_lap",
+   "label": "Laparoscopic hysterectomy",
+   "position": "Lithotomy, Trendelenburg",
+   "laparoscopic": true,
+   "durationMin": 150,
+   "ebl": "moderate",
+   "rcriHighRisk": true,
+   "tags": [
+    "intraabdominal"
+   ]
+  },
+  {
+   "id": "tka",
+   "label": "Total knee arthroplasty",
+   "position": "Supine, tourniquet",
+   "laparoscopic": false,
+   "durationMin": 120,
+   "ebl": "moderate",
+   "rcriHighRisk": false,
+   "tags": [
+    "cementPossible",
+    "extremity"
+   ]
+  },
+  {
+   "id": "tha",
+   "label": "Total hip arthroplasty",
+   "position": "Lateral or supine",
+   "laparoscopic": false,
+   "durationMin": 120,
+   "ebl": "moderate",
+   "rcriHighRisk": false,
+   "tags": [
+    "cementPossible",
+    "extremity"
+   ]
+  },
+  {
+   "id": "hip_hemi",
+   "label": "Cemented hip hemiarthroplasty (hip fracture)",
+   "position": "Lateral",
+   "laparoscopic": false,
+   "durationMin": 120,
+   "ebl": "moderate",
+   "rcriHighRisk": false,
+   "tags": [
+    "extremity",
+    "cement"
+   ]
+  },
+  {
+   "id": "shoulder_arthroscopy",
+   "label": "Shoulder arthroscopy",
+   "position": "Beach chair or lateral",
+   "laparoscopic": false,
+   "durationMin": 120,
+   "ebl": "minimal",
+   "rcriHighRisk": false,
+   "tags": [
+    "extremity",
+    "beachChair"
+   ]
+  },
+  {
+   "id": "hand_wrist",
+   "label": "Hand or wrist surgery",
+   "position": "Supine, arm board",
+   "laparoscopic": false,
+   "durationMin": 60,
+   "ebl": "minimal",
+   "rcriHighRisk": false,
+   "tags": [
+    "extremity",
+    "superficial"
+   ]
+  },
+  {
+   "id": "knee_arthroscopy",
+   "label": "Knee arthroscopy",
+   "position": "Supine",
+   "laparoscopic": false,
+   "durationMin": 45,
+   "ebl": "minimal",
+   "rcriHighRisk": false,
+   "tags": [
+    "extremity"
+   ]
+  },
+  {
+   "id": "lumbar_fusion",
+   "label": "Posterior lumbar fusion",
+   "position": "Prone",
+   "laparoscopic": false,
+   "durationMin": 240,
+   "ebl": "large",
+   "rcriHighRisk": false,
+   "tags": [
+    "prone",
+    "spine"
+   ]
+  },
+  {
+   "id": "acdf",
+   "label": "Anterior cervical discectomy and fusion",
+   "position": "Supine, neck extended",
+   "laparoscopic": false,
+   "durationMin": 150,
+   "ebl": "minimal",
+   "rcriHighRisk": false,
+   "tags": [
+    "airwayArea",
+    "spine"
+   ]
+  },
+  {
+   "id": "thyroidectomy",
+   "label": "Thyroidectomy",
+   "position": "Supine, neck extended",
+   "laparoscopic": false,
+   "durationMin": 120,
+   "ebl": "minimal",
+   "rcriHighRisk": false,
+   "tags": [
+    "airwayArea"
+   ]
+  },
+  {
+   "id": "tonsillectomy_adult",
+   "label": "Tonsillectomy (adult)",
+   "position": "Supine, shoulder roll",
+   "laparoscopic": false,
+   "durationMin": 45,
+   "ebl": "minimal",
+   "rcriHighRisk": false,
+   "tags": [
+    "airwayArea",
+    "sharedAirway"
+   ]
+  },
+  {
+   "id": "breast_lumpectomy",
+   "label": "Breast lumpectomy",
+   "position": "Supine",
+   "laparoscopic": false,
+   "durationMin": 60,
+   "ebl": "minimal",
+   "rcriHighRisk": false,
+   "tags": [
+    "superficial"
+   ]
+  },
+  {
+   "id": "cataract",
+   "label": "Cataract extraction",
+   "position": "Supine",
+   "laparoscopic": false,
+   "durationMin": 20,
+   "ebl": "minimal",
+   "rcriHighRisk": false,
+   "tags": [
+    "superficial",
+    "eye"
+   ]
+  },
+  {
+   "id": "cysto_ureteroscopy",
+   "label": "Cystoscopy or ureteroscopy",
+   "position": "Lithotomy",
+   "laparoscopic": false,
+   "durationMin": 45,
+   "ebl": "minimal",
+   "rcriHighRisk": false,
+   "tags": []
+  },
+  {
+   "id": "egd_colonoscopy",
+   "label": "EGD or colonoscopy",
+   "position": "Lateral",
+   "laparoscopic": false,
+   "durationMin": 30,
+   "ebl": "minimal",
+   "rcriHighRisk": false,
+   "tags": [
+    "superficial",
+    "sharedAirway"
+   ]
+  },
+  {
+   "id": "cesarean",
+   "label": "Cesarean delivery",
+   "position": "Supine, left uterine displacement",
+   "laparoscopic": false,
+   "durationMin": 60,
+   "ebl": "moderate",
+   "rcriHighRisk": true,
+   "tags": [
+    "intraabdominal",
+    "obstetric"
+   ]
+  },
+  {
+   "id": "aaa_open",
+   "label": "Open abdominal aortic aneurysm repair",
+   "position": "Supine",
+   "laparoscopic": false,
+   "durationMin": 240,
+   "ebl": "large",
+   "rcriHighRisk": true,
+   "tags": [
+    "intraabdominal",
+    "vascular",
+    "paralysis"
+   ]
+  },
+  {
+   "id": "carotid_endarterectomy",
+   "label": "Carotid endarterectomy",
+   "position": "Supine, head turned",
+   "laparoscopic": false,
+   "durationMin": 120,
+   "ebl": "minimal",
+   "rcriHighRisk": false,
+   "tags": [
+    "vascular"
+   ]
+  },
+  {
+   "id": "craniotomy",
+   "label": "Craniotomy",
+   "position": "Supine or prone, head pinned",
+   "laparoscopic": false,
+   "durationMin": 240,
+   "ebl": "moderate",
+   "rcriHighRisk": false,
+   "tags": [
+    "neuro",
+    "paralysis"
+   ]
+  },
+  {
+   "id": "other",
+   "label": "Other (enter details below)",
+   "position": "",
+   "laparoscopic": false,
+   "durationMin": null,
+   "ebl": "minimal",
+   "rcriHighRisk": false,
+   "tags": []
+  }
+ ]
 }
