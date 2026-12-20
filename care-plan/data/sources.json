@@ -1030,6 +1030,26 @@
    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8635081/table/T2",
    "lastChecked": "2026-12-19",
    "reviewEveryMonths": 36
+  },
+  {
+   "id": "ashp-prophylaxis",
+   "tier": 1,
+   "org": "ASHP, IDSA, SIS and SHEA",
+   "title": "Bratzler DW, Dellinger EP, Olsen KM, et al. Clinical practice guidelines for antimicrobial prophylaxis in surgery",
+   "version": "Am J Health Syst Pharm 2013;70:195-283",
+   "url": "https://www.unmc.edu/intmed/_documents/id/asp/surgical-ashp-surgical-prophylaxis-guidelines.pdf",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 24
+  },
+  {
+   "id": "asa-neuropathy",
+   "tier": 1,
+   "org": "American Society of Anesthesiologists",
+   "title": "Practice Advisory for the Prevention of Perioperative Peripheral Neuropathies",
+   "version": "Anesthesiology 2011;114:741; advisory updated 2018, reviewed 2022",
+   "url": "https://asa2.silverchair.com/anesthesiology/article/114/4/741/10482/Practice-Advisory-for-the-Prevention-of",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 24
   }
  ]
 }

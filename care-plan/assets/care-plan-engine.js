@@ -424,6 +424,64 @@
     return { modes, plan, adjust };
   }
 
+
+  // Surgical antibiotic prophylaxis: ASHP/IDSA/SIS/SHEA.
+  function antibioticPlan(weightKg, conds, surgery, durationMin) {
+    const out = [];
+    const allergy = conds.has('beta_lactam_allergy');
+    const heavy = weightKg != null && weightKg >= 120;
+    if (!allergy) {
+      out.push({ text: 'Cefazolin ' + (weightKg == null ? '2 g (3 g at 120 kg or more)' : (heavy ? '3 g (120 kg or more)' : '2 g (under 120 kg)')), sourceIds: ['ashp-prophylaxis'] });
+    } else {
+      out.push({ text: 'Beta-lactam allergy: clindamycin 900 mg or vancomycin by weight is the usual substitute; the right choice depends on the procedure and your facility list', sourceIds: ['ashp-prophylaxis'] });
+    }
+    out.push({ text: 'Give within 60 minutes before incision. Vancomycin and fluoroquinolones need 120 minutes, so start those earlier', sourceIds: ['ashp-prophylaxis'] });
+    if (surgery && (surgery.tags || []).includes('extremity')) out.push({ text: 'Tourniquet case: the dose must be in before the tourniquet goes up', sourceIds: ['ashp-prophylaxis'] });
+    const redose = allergy ? 'clindamycin every 6 hours' : 'cefazolin every 4 hours';
+    const longCase = durationMin != null && durationMin >= 240;
+    out.push({ text: 'Redose if the case runs past two half-lives of the drug or there is major blood loss: ' + redose + (longCase ? '. This case is scheduled past 4 hours, so plan a redose' : ''), sourceIds: ['ashp-prophylaxis'] });
+    out.push({ text: 'Stop after a single dose, or within 24 hours; longer courses are not recommended for prophylaxis', sourceIds: ['ashp-prophylaxis'] });
+    out.push({ text: 'Confirm the agent with the surgeon: the right drug depends on the procedure and on local resistance', sourceIds: ['ashp-prophylaxis'] });
+    return out;
+  }
+
+
+  // Positioning and nerve protection, by the position this case uses.
+  function positionPlan(surgery, bmi) {
+    const pos = (surgery && surgery.position) || '';
+    const tags = (surgery && surgery.tags) || [];
+    const out = [{ text: 'Check and document nerve function in the limbs before and after: a focused preoperative assessment can identify patients at higher risk, and a simple postoperative check catches a neuropathy early', sourceIds: ['asa-neuropathy'] }];
+    out.push({ text: 'Supine with the arm on an armboard: keep abduction to 90 degrees or less, and position the arm so pressure is off the ulnar groove at the elbow. Prone patients may tolerate more than 90 degrees comfortably', sourceIds: ['asa-neuropathy'] });
+    out.push({ text: 'Pad the pressure points and keep the patient off hard surfaces and supports that press on a nerve', sourceIds: ['asa-neuropathy'] });
+    if (/lithotomy/i.test(pos)) out.push({ text: 'Lithotomy: protect the common peroneal nerve at the fibular head, limit hip flexion and abduction, and keep the time in stirrups as short as possible because of compartment syndrome risk', sourceIds: ['core-texts'] });
+    if (/prone/i.test(pos) || tags.includes('prone')) out.push({ text: 'Prone: free the eyes and check them regularly, free the abdomen so venous pressure does not rise, keep the neck neutral, and pad the breasts, genitals, knees and feet', sourceIds: ['core-texts'] });
+    if (/lateral/i.test(pos)) out.push({ text: 'Lateral: axillary roll under the chest below the axilla, not in it; pad the down ear, down eye and the down leg, with a pillow between the knees', sourceIds: ['core-texts'] });
+    if (/beach chair/i.test(pos) || tags.includes('beachChair')) out.push({ text: 'Beach chair: support the head neutral, measure blood pressure at head level, and watch for cerebral hypoperfusion', sourceIds: ['core-texts'] });
+    if (/trendelenburg/i.test(pos)) out.push({ text: 'Steep Trendelenburg: secure the patient against sliding without shoulder braces pressing on the brachial plexus; watch for facial, airway and conjunctival edema before extubating', sourceIds: ['core-texts'] });
+    if (/neck extended/i.test(pos)) out.push({ text: 'Neck extended: support the head, and check that the extension is tolerable before induction in anyone with cervical disease', sourceIds: ['core-texts'] });
+    if (bmi != null && bmi >= 40) out.push({ text: 'High BMI: more padding, more hands for the transfer, and check the table weight limit', sourceIds: ['core-texts'] });
+    return { position: pos || 'not set', points: out };
+  }
+
+  // Temperature, transfusion and PACU handover.
+  function periopExtras(ctx) {
+    const temp = [
+      { text: 'Measure temperature whenever a clinically significant change is intended, expected or suspected, and use active warming to hold normothermia unless it is contraindicated', sourceIds: ['aana-standards'] },
+      { text: 'Forced-air warming plus warmed IV fluids for anything beyond a short case; start warming before induction where you can', sourceIds: ['core-texts'] }
+    ];
+    if (ctx.ped) temp.push({ text: 'Children lose heat fast: raise the room temperature, warm the fluids and cover the head', sourceIds: ['core-texts'] });
+    const transfusion = [
+      { text: ctx.abl != null ? 'Allowable loss is about ' + ctx.abl + ' mL to the trigger used here; past that, start replacing' : 'Enter hemoglobin to estimate allowable blood loss', sourceIds: ['core-texts'] },
+      { text: 'Type and screen for most cases; crossmatch when the expected loss is large or the patient is already anemic', sourceIds: ['core-texts'] },
+      { text: 'Large loss: call for the massive transfusion protocol rather than ordering unit by unit, give tranexamic acid where the surgery and patient allow, warm everything, and watch ionized calcium and potassium', sourceIds: ['core-texts'] }
+    ];
+    const handoff = [
+      { text: 'Hand over in a set order: who the patient is and what was done, airway and how it went, drugs given with times (opioids, antiemetics, relaxant and reversal, antibiotics and the next dose due), fluids in and out with blood loss, haemodynamics and any events, pain and PONV plan, lines and drains, and what you want watched', sourceIds: ['aana-standards'] },
+      { text: 'Stay with the patient until another anesthesia professional or the recovery nurse has accepted care, and say so out loud', sourceIds: ['aana-standards'] }
+    ];
+    return { temp, transfusion, handoff };
+  }
+
   function buildPlan(input, data, now = new Date()) {
     const m = C.toMetric(input);
     const sex = input.sex;
@@ -605,6 +663,9 @@
       if (age < 1) pedNotes.push({ text: 'Infant: higher oxygen use and smaller FRC mean very fast desaturation; keep the airway and temperature plan ready before induction', sourceIds: ['core-texts'] });
     }
     const ventilation = usesGeneral ? ventPlan({ ibw: weights.ibw, bmi: b, surgery, conds, hasTag, vent, age, ped }) : null;
+    const antibiotics = antibioticPlan(m.weightKg, conds, surgery, surgery && surgery.durationMin);
+    const positioning = positionPlan(surgery, b);
+    const extras = periopExtras({ ped, abl: r0(abl) });
     const crises = crisisCards({ TBW: m.weightKg, IBW: ped ? m.weightKg : weights.ibw }, { ped, age, mh: hasTag('mh'), regional: tech.chosen.id === 'regional', allergyRisk: conds.has('latex') || conds.has('alpha_gal') || hasTag('allergy'), reactiveAirway: hasTag('stiffLungs') || conds.has('asthma') || conds.has('copd'), laryngospasmRisk: tech.chosen.id === 'lma' || conds.has('uri') || conds.has('smoker') || conds.has('asthma') || (surgery?.tags || []).includes('sharedAirway'), embolismRisk: !!surgery?.laparoscopic || ['cement', 'cementPossible', 'beachChair', 'neuro', 'spine', 'obstetric'].some(x => (surgery?.tags || []).includes(x)) || hasTag('vte'), bradyRisk: !!surgery?.laparoscopic || ['eye', 'vascular'].some(x => (surgery?.tags || []).includes(x)) || meds.has('beta_blocker') || conds.has('pacemaker'), tachyRisk: conds.has('afib') || conds.has('hyperthyroid') });
     const medGuidance = data.medClasses.filter(mc => meds.has(mc.id)).map(mc => ({ label: mc.label, guidance: mc.guidance, sourceIds: mc.sourceIds }));
 
@@ -627,7 +688,7 @@
         vent, maint: r0(maint), npoHours: r1(npoHours), deficit: maint && npoHours != null ? r0(maint * npoHours) : null,
         ebv: r0(ebv), abl: r0(abl), hgbTarget, apfel: apfelScore, apfelRisk: C.apfelRisk(apfelScore), stopBang: sb, rcri: rcriScore
       },
-      npo, monitors, ventilation, airwayPlan, emergence, pacu, complications, crises, physiology, physiologySources: data.physiology?.sourceIds || ['core-texts'], medGuidance, drugs, equipment,
+      npo, monitors, ventilation, antibiotics, positioning, extras, airwayPlan, emergence, pacu, complications, crises, physiology, physiologySources: data.physiology?.sourceIds || ['core-texts'], medGuidance, drugs, equipment,
       usesGeneral, paralysis,
       ped, ageLabel, pedVitals, pedNotes, pedTube, pedBlocks, pedWeight, ebvKg
     };

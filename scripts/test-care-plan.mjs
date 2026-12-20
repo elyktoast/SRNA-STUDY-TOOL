@@ -509,3 +509,23 @@ t('PONV: new agents present and no two from the same class are recommended', () 
   assert.ok(p.ventilation.modes.some(m => m.id === 'psv_pro'));
 });
 console.log('Care plan PONV and multimodal expansion test passed');
+
+t('New sections: antibiotics, positioning, temperature, blood and handoff', () => {
+  const heavy = E.buildPlan({ age: 60, sex: 'male', height: 175, weight: 130, conditions: [], meds: [], surgeryId: 'tka' }, data);
+  assert.ok(heavy.antibiotics.some(x => /Cefazolin 3 g/.test(x.text)));
+  assert.ok(heavy.antibiotics.some(x => /tourniquet goes up/.test(x.text)));
+  const light = E.buildPlan({ age: 60, sex: 'male', height: 175, weight: 70, conditions: [], meds: [], surgeryId: 'ex_lap' }, data);
+  assert.ok(light.antibiotics.some(x => /Cefazolin 2 g/.test(x.text)));
+  const allergic = E.buildPlan({ age: 60, sex: 'male', height: 175, weight: 70, conditions: ['beta_lactam_allergy'], meds: [], surgeryId: 'ex_lap' }, data);
+  assert.ok(allergic.antibiotics.some(x => /clindamycin/.test(x.text)));
+  assert.ok(allergic.antibiotics.some(x => /clindamycin every 6 hours/.test(x.text)));
+  const robot = E.buildPlan({ age: 60, sex: 'male', height: 175, weight: 95, conditions: [], meds: [], surgeryId: 'robotic_prostatectomy' }, data);
+  assert.ok(robot.positioning.points.some(x => /peroneal/.test(x.text)));
+  assert.ok(robot.positioning.points.some(x => /Trendelenburg/.test(x.text)));
+  assert.ok(robot.positioning.points.some(x => /90 degrees or less/.test(x.text)));
+  assert.ok(robot.extras.temp.length && robot.extras.transfusion.length && robot.extras.handoff.length);
+  const ids = new Set(data.sources.map(s => s.id));
+  for (const x of [...robot.antibiotics, ...robot.positioning.points, ...robot.extras.temp, ...robot.extras.transfusion, ...robot.extras.handoff])
+    assert.ok(x.sourceIds.every(id => ids.has(id)), x.text.slice(0, 40));
+});
+console.log('Care plan perioperative sections test passed');

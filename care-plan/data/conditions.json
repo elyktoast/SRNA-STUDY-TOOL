@@ -717,6 +717,19 @@
    "sourceIds": [
     "asa-ps"
    ]
+  },
+  {
+   "id": "beta_lactam_allergy",
+   "system": "allergy",
+   "label": "Penicillin or cephalosporin allergy",
+   "asaMin": null,
+   "asaReason": null,
+   "tags": [
+    "abxAllergy"
+   ],
+   "sourceIds": [
+    "ashp-prophylaxis"
+   ]
   }
  ]
 }
