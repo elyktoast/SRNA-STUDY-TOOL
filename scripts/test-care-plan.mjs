@@ -246,7 +246,7 @@ console.log('Care plan crisis sourcing tests passed');
 t('Physiology: entries follow checked conditions, older age and obesity; every condition id is valid', () => {
   const p = E.buildPlan({ ...base, age: 70, weight: 120, conditions: ['asthma', 'pulm_htn'], meds: [] }, data);
   assert.deepEqual(p.physiology.map(x => x.id), ['age_older', 'obesity', 'pulm_htn', 'asthma']);
-  const ids = new Set(data.conditions.map(c => c.id).concat(['age_older', 'obesity']));
+  const ids = new Set(data.conditions.map(c => c.id).concat(['age_older', 'obesity', 'emergence_delirium']));
   for (const k of Object.keys(data.physiology.entries)) assert.ok(ids.has(k), k);
 });
 console.log('Care plan physiology tests passed');
