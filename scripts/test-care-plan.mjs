@@ -269,3 +269,15 @@ t('Dosing weights: propofol, etomidate, midazolam cite Ingrande; succinylcholine
   assert.equal(rsi.drugs.find(x => x.drugId === 'succinylcholine').weightSrc, 'lemmens-2006-sux');
 });
 console.log('Care plan dosing-weight citation test passed');
+
+t('Home medication guidance: every class has sourced guidance with valid source ids', () => {
+  const ids = new Set(data.sources.map(s => s.id));
+  for (const m of data.medClasses) {
+    assert.ok(m.guidance && m.guidance.length > 20, m.id + ' guidance');
+    assert.ok((m.sourceIds || []).length && m.sourceIds.every(id => ids.has(id)), m.id + ' sources');
+  }
+  const p = E.buildPlan({ ...base, conditions: [], meds: ['maoi', 'buprenorphine'] }, data);
+  assert.equal(p.medGuidance.length, 2);
+  assert.ok(/meperidine/.test(p.medGuidance.find(x => /MAOI/.test(x.label)).guidance));
+});
+console.log('Care plan home medication guidance test passed');

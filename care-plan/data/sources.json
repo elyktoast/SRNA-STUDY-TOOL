@@ -690,6 +690,66 @@
    "url": "https://doi.org/10.1213/01.ane.0000194876.00551.0e",
    "lastChecked": "2026-12-19",
    "reviewEveryMonths": 60
+  },
+  {
+   "id": "asra-buprenorphine",
+   "tier": 1,
+   "org": "ASRA Pain Medicine, ASA, AAPM, ASAM, ASHP",
+   "title": "Buprenorphine management in the perioperative period: multisociety expert panel recommendations",
+   "version": "Reg Anesth Pain Med 2021;46(10):840-59 (panel said it would be reviewed again in 2026)",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/34385292/",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "ada-hospital",
+   "tier": 1,
+   "org": "American Diabetes Association",
+   "title": "Diabetes Care in the Hospital: Standards of Care in Diabetes",
+   "version": "Diabetes Care 2024;47(Suppl 1):S295-S306; confirm the current year's edition",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10725815",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "ang-lee-2001",
+   "tier": 4,
+   "org": "JAMA",
+   "title": "Ang-Lee MK, Moss J, Yuan CS. Herbal medicines and perioperative care",
+   "version": "2001;286(2):208-16",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/11448284/",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 60
+  },
+  {
+   "id": "herbal-2024",
+   "tier": 4,
+   "org": "Journal of Clinical Anesthesia (review)",
+   "title": "Use of herbal medication in the perioperative period: potential adverse drug interactions",
+   "version": "2024",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/38613937/",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 36
+  },
+  {
+   "id": "psychotropics-2021",
+   "tier": 4,
+   "org": "Medicina (review)",
+   "title": "Perioperative management of psychotropic medications",
+   "version": "2021",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8708655/",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 36
+  },
+  {
+   "id": "hormones-vte",
+   "tier": 4,
+   "org": "Thrombosis Research / expert consensus",
+   "title": "Use of hormones and contraception: what are the risks of VTE?",
+   "version": "2024 review and recommendations",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11075397",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 36
   }
  ]
 }
