@@ -37,8 +37,10 @@
    "page": 7532
   },
   "mi_remote": {
-   "patho": "Healed infarct with possible scar, reduced EF or conduction disease",
-   "so": "Same supply-demand goals as CAD; check functional capacity"
+   "patho": "Healed infarct, possibly with scar, a reduced ejection fraction or conduction disease. The dividing line that matters is time: in a series of about 560,000 major noncardiac surgeries the risk of 30-day postoperative infarction or death was significantly higher when surgery happened within 60 days of a prior infarct",
+   "so": "Same supply-and-demand goals as coronary disease, and check functional capacity. Past 60 days this is a healed infarct; inside 60 days the ACC/AHA advice is to defer anything non-urgent",
+   "src": "book-miller",
+   "page": 3865
   },
   "mi_recent": {
    "patho": "Myocardium at high risk of reinfarction; stents need antiplatelet therapy",
@@ -47,8 +49,10 @@
    "page": 109
   },
   "ischemia_ongoing": {
-   "patho": "Active supply-demand mismatch",
-   "so": "Cardiology first unless the case is an emergency"
+   "patho": "Active supply-and-demand mismatch, which counts as an active cardiac condition alongside decompensated heart failure, severe valve disease, suspected significant pulmonary hypertension and significant arrhythmias",
+   "so": "Unless the case is a genuine emergency, these are treated on their own guidelines first and the operation is then reconsidered on its risk and benefit. Cardiology before theatre",
+   "src": "book-miller",
+   "page": 3865
   },
   "chf": {
    "patho": "Reduced EF: dilated ventricle dependent on preload and afterload; preserved EF: stiff ventricle dependent on atrial kick and filling time",
@@ -111,8 +115,10 @@
    "page": 1137
   },
   "home_o2": {
-   "patho": "Chronic hypoxemia from advanced lung or heart disease",
-   "so": "Little reserve; plan postop oxygen and a higher level of care"
+   "patho": "Chronic hypoxemia from advanced lung or heart disease. Home oxygen is prescribed once the PaO2 falls below 55 mm Hg, the haematocrit climbs above 55%, or there is evidence of cor pulmonale, so the prescription itself tells you how far the disease has gone. The target is a PaO2 above 60 mm Hg, usually reached with about 2 L/min by nasal cannula",
+   "so": "Very little reserve: plan postoperative oxygen and a higher level of care. Assess right ventricular function by examination and echocardiography, since cor pulmonale is one of the reasons they are on oxygen at all, and keep their inhaled therapies going up to the morning of surgery",
+   "src": "book-stoelting",
+   "page": 38
   },
   "smoker": {
    "patho": "Raised carboxyhemoglobin cuts oxygen delivery, and ciliary function falls while sputum production rises, with nicotine stimulating the cardiovascular system on top",
