@@ -1640,10 +1640,10 @@
      "src": [
       "ponv-5"
      ],
-     "onset": null,
+     "onset": "Give at induction, not at the end; 4 to 8 mg IV, with 8 mg possibly the better dose",
      "peak": null,
-     "duration": null,
-     "kineticSrc": null
+     "duration": "Its late effect is the more pronounced one, which is why it pairs well with a 5-HT3 antagonist that covers the early hours",
+     "kineticSrc": "dex-ponv-review"
     }
    ],
    "sideEffects": [
@@ -3067,10 +3067,10 @@
      "src": [
       "aa-qrh-bronchospasm"
      ],
-     "onset": null,
+     "onset": "1.2 to 2 g IV over about 20 minutes, as an add-on after inhaled bronchodilators and steroids",
      "peak": null,
-     "duration": null,
-     "kineticSrc": null
+     "duration": "Second-line and off-label for severe asthma; watch for hypotension from smooth muscle relaxation",
+     "kineticSrc": "mag-asthma"
     }
    ],
    "sideEffects": [
@@ -3744,10 +3744,10 @@
      ],
      "unit": "mg",
      "weight": "fixed",
-     "onset": null,
-     "peak": null,
-     "duration": null,
-     "kineticSrc": null,
+     "onset": "Peak plasma level arrives at the end of the 1 to 2 minute infusion; give at induction",
+     "peak": "End of the infusion",
+     "duration": "Level falls to about half of peak within roughly 15 minutes; elimination half-life about 4 to 5 hours",
+     "kineticSrc": "label-amisulpride",
      "why": "Prophylaxis, alone or with an antiemetic of a different class",
      "note": "Single IV injection over 1 to 2 minutes at induction; no dilution needed.",
      "src": [
@@ -3763,10 +3763,10 @@
      ],
      "unit": "mg",
      "weight": "fixed",
-     "onset": null,
-     "peak": null,
-     "duration": null,
-     "kineticSrc": null,
+     "onset": "Peak plasma level at the end of the 1 to 2 minute infusion",
+     "peak": "End of the infusion",
+     "duration": "Level falls to about half of peak within roughly 15 minutes; elimination half-life about 4 to 5 hours",
+     "kineticSrc": "label-amisulpride",
      "why": "The one agent FDA approved for rescue after prophylaxis with another class has failed",
      "note": "Single IV injection over 1 to 2 minutes when nausea or vomiting occurs after surgery.",
      "src": [
@@ -3826,10 +3826,10 @@
      ],
      "unit": "mg",
      "weight": "fixed",
-     "onset": null,
+     "onset": "Used as an alternative to droperidol, but the injection's label does not approve the intravenous route",
      "peak": null,
-     "duration": null,
-     "kineticSrc": null,
+     "duration": "Monitor the ECG if it is given IV; the QT concern is the same family of worry as droperidol's",
+     "kineticSrc": "label-haloperidol",
      "why": "Effective antiemetic; the consensus lists ondansetron plus haloperidol as a supported combination",
      "note": "IV or IM; optimal timing not established. Same QT caution as droperidol.",
      "src": [
@@ -3862,7 +3862,8 @@
     }
    ],
    "sourceIds": [
-    "ponv-5"
+    "ponv-5",
+    "label-haloperidol"
    ],
    "pedUses": [
     {
@@ -3874,7 +3875,8 @@
       "ponv-5"
      ]
     }
-   ]
+   ],
+   "notes": "The injection's own label does not approve the intravenous route, so PONV dosing by IV is off-label; the label says to monitor the ECG if it is given IV. Treat it as a droperidol alternative with the same QT caution, not a free swap."
   },
   {
    "id": "palonosetron",

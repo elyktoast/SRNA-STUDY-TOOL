@@ -600,6 +600,6 @@ console.log('Care plan surgeries and blocks test passed');
     if (u.kineticSrc) assert(ids.has(u.kineticSrc), `${d.id}/${u.use}: unknown kineticSrc ${u.kineticSrc}`);
   }
   assert(paged >= 27, `expected at least 27 page-cited kinetics, got ${paged}`);
-  assert(withOnset >= 60, `expected at least 60 uses with onset, got ${withOnset}`);
+  assert(withOnset >= 65, `expected at least 65 uses with onset, got ${withOnset}`);
   console.log(`Care plan kinetics test passed (${withOnset}/${total} uses with onset, ${paged} page-cited)`);
 }

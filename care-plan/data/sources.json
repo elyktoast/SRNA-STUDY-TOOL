@@ -1059,6 +1059,36 @@
    "version": "Copy indexed in this site's source library; page numbers are that copy's pages",
    "lastChecked": "2026-12-19",
    "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-haloperidol",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Haloperidol (HALDOL) injection, for immediate release",
+   "version": "Label states the injection is not approved for intravenous administration",
+   "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2019/015923s095,018701s073lbl.pdf",
+   "lastChecked": "2026-12-20",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "mag-asthma",
+   "tier": 4,
+   "org": "FPIN clinical inquiry, Am Fam Physician",
+   "title": "Intravenous magnesium sulfate for acute asthma exacerbations",
+   "version": "Am Fam Physician 2019;99(2):127-128",
+   "url": "https://www.aafp.org/pubs/afp/issues/2019/0115/p127.html",
+   "lastChecked": "2026-12-20",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "dex-ponv-review",
+   "tier": 4,
+   "org": "Henzi, Walder & Tramer, Anesth Analg",
+   "title": "Dexamethasone for the prevention of PONV: a quantitative systematic review",
+   "version": "Anesth Analg 2000;90(1):186-94",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/10625002/",
+   "lastChecked": "2026-12-20",
+   "reviewEveryMonths": 12
   }
  ]
 }
