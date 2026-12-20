@@ -467,3 +467,18 @@ t('Physiology: verified entries carry a book and page; the rest stay pending', (
   }
 });
 console.log('Care plan physiology citation test passed');
+
+t('Kinetics: onset, peak and duration flow through with their source', () => {
+  const p = E.buildPlan({ ...base, conditions: [], meds: [] }, data);
+  const phen = p.drugs.find(d => d.drugId === 'phenylephrine');
+  assert.equal(phen.onset, 'Under 1 minute');
+  assert.equal(phen.peak, '1 minute');
+  assert.equal(phen.duration, '15 to 20 minutes');
+  assert.equal(phen.kineticSrc, 'nagelhout-vasoactive');
+  const ids = new Set(data.sources.map(s => s.id));
+  for (const d of data.drugs) for (const u of d.uses) {
+    if (u.kineticSrc) assert.ok(ids.has(u.kineticSrc), d.id);
+    if (u.onset || u.peak || u.duration) assert.ok(u.kineticSrc || u.src, d.id + ' ' + u.use + ' kinetics need a source');
+  }
+});
+console.log('Care plan kinetics test passed');
