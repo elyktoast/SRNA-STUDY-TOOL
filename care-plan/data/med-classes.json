@@ -124,6 +124,60 @@
     "herbal-2024",
     "ang-lee-2001"
    ]
+  },
+  {
+   "id": "ccb",
+   "label": "Calcium channel blocker",
+   "guidance": "Continue. The one to remember: if malignant hyperthermia is in play, a calcium channel blocker is avoided, both because it raises intracellular calcium in skeletal muscle and because combining it with dantrolene can worsen hyperkalemia to the point of cardiac arrest.",
+   "sourceIds": [
+    "book-stoelting"
+   ],
+   "page": 528
+  },
+  {
+   "id": "anticonvulsant",
+   "label": "Anticonvulsant (phenytoin, carbamazepine, levetiracetam, valproate)",
+   "guidance": "Continue through the morning of surgery. Chronic anticonvulsants induce liver enzymes, so expect resistance to long-acting nondepolarizing relaxants and plan to monitor quantitatively rather than guess the dose.",
+   "sourceIds": [
+    "book-nagelhout"
+   ],
+   "page": 843
+  },
+  {
+   "id": "inhaled_pulm",
+   "label": "Inhalers (beta-2 agonist, inhaled steroid, LAMA)",
+   "guidance": "Continue chronic inhaled therapy up to the morning of surgery, and have the patient bring the rescue inhaler.",
+   "sourceIds": [
+    "book-stoelting"
+   ],
+   "page": 38
+  },
+  {
+   "id": "diuretic",
+   "label": "Diuretic (loop or thiazide)",
+   "guidance": "Usually held the morning of surgery. Check potassium and volume status before induction: more than 90% of thiazides and about 70% of furosemide are renally excreted, so both last longer when kidney function is poor.",
+   "sourceIds": [
+    "book-miller"
+   ],
+   "page": 8402
+  },
+  {
+   "id": "oral_hypoglycemic",
+   "label": "Oral hypoglycemic other than SGLT2 or GLP-1 (metformin, sulfonylurea)",
+   "guidance": "Held on the day in most protocols. A sulfonylurea is the hypoglycemia risk on a fasting patient, so check a glucose on arrival and again intraoperatively.",
+   "sourceIds": [
+    "ada-hospital"
+   ]
+  },
+  {
+   "id": "antipsychotic",
+   "label": "Antipsychotic",
+   "guidance": "Continue. Watch the QT, and remember it stacks with the antiemetics from the same families: droperidol, haloperidol and metoclopramide are all dopamine antagonists. In an older patient, antipsychotics are also on the Beers list for delirium risk.",
+   "sourceIds": [
+    "book-miller",
+    "beers"
+   ],
+   "page": 9248
   }
  ]
 }

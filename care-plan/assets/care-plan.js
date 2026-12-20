@@ -9,7 +9,7 @@
   const FIELDS = ['age', 'ageUnit', 'sex', 'height', 'heightUnit', 'weight', 'weightUnit', 'ef', 'glp1Escalation', 'glp1GiSymptoms',
     'surgeryId', 'surgeryOther', 'durationMin', 'laparoscopic', 'emergency', 'regionalPreferred', 'postopOpioids',
     'labHgb', 'hgbTarget', 'labK', 'labCr', 'labPlt', 'labInr', 'npoClear', 'npoLight', 'npoFatty', 'startTime', 'asaOverride'];
-  const AIRWAY = ['mallampati', 'ulbt', 'tmd', 'mouth', 'neckCirc', 'neckRom', 'cspine', 'beard', 'edentulous', 'priorNeckSurgery', 'radiation', 'mass'];
+  const AIRWAY = ['mallampati', 'ulbt', 'tmd', 'mouth', 'neckCirc', 'neckRom', 'cspine', 'beard', 'dentition', 'priorNeckSurgery', 'radiation', 'mass'];
   let data = null, src = {}, lastPlan = null;
 
   async function load() {
@@ -58,6 +58,14 @@
       );
     }
     return true;
+  }
+
+  // Cases saved before dentition became a select carry airway.edentulous as a boolean.
+  function migrateDentition(input) {
+    const a = input && input.airway;
+    if (!a) return input;
+    if (!a.dentition && (a.edentulous === true || a.edentulous === 'true')) a.dentition = 'edentulous';
+    return input;
   }
 
   function collect() {
@@ -113,7 +121,7 @@
       return '<span class="cp-src">[<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc((s.org + ' ' + (s.version.match(/\d{4}/)?.[0] || '')).trim()) + '</a>]</span>';
     }).join(' ');
   }
-  const li = (text, ids) => '<li>' + esc(text) + cite(ids) + '</li>';
+  const li = (text, ids, page) => '<li>' + esc(text) + (page ? citePage(ids, page) : cite(ids)) + '</li>';
   const sec = (n, title, body) => '<section class="cp-sec"><h3><span class="n">' + n + '</span>' + esc(title) + '</h3>' + body + '</section>';
   const kv = pairs => '<div class="cp-kv">' + pairs.filter(p => p[1] != null && p[1] !== '').map(([k, v]) => '<div><span>' + esc(k) + '</span><strong>' + esc(v) + '</strong></div>').join('') + '</div>';
 
@@ -144,12 +152,17 @@
       sec(4, 'Medications and doses', weights + (!p.ped && c.ibwNote ? '<p class="cp-small">' + esc(c.ibwNote) + '</p>' : '') + drugTable(p.drugs)),
       sec(5, 'Maintenance and ventilation', p.ventilation ? (
         (c.vent ? '' : '<p class="cp-small">Add height and sex for a calculated tidal volume.</p>')
+        + (p.ventilation.suggest ? '<p class="cp-suggest"><strong>Suggested mode: ' + esc(p.ventilation.suggest.mode) + '</strong><br>' + esc(p.ventilation.suggest.why) + ' <span class="cp-small">' + esc(p.ventilation.suggest.note) + '</span></p>' : '')
         + '<ul>' + p.ventilation.plan.map(x => li(x.text, x.sourceIds)).join('') + '</ul>'
         + (p.ventilation.adjust.length ? '<p class="cp-small"><strong>Adjust for this patient:</strong></p><ul>' + p.ventilation.adjust.map(x => li(x.text, x.sourceIds)).join('') + '</ul>' : '')
         + '<details class="cp-drawer"><summary>Ventilator modes: what each does and when it fits</summary><ul>'
         + p.ventilation.modes.map(m => '<li><strong>' + esc(m.name) + ':</strong> ' + esc(m.what) + '. <em>When:</em> ' + esc(m.when) + '.</li>').join('')
         + '</ul><p class="cp-small">No mode is set as the default here: pick from what your machine offers and what the case needs.' + cite(['ehrenwerth-modes', 'nagelhout-modes']) + '</p></details>'
       ) : '<p class="cp-empty">No ventilator settings for this technique.</p>'),
+      p.pneumo ? sec('G', 'Pneumoperitoneum', '<p class="cp-small">What insufflating the abdomen does to this patient, and what to do about it.</p>'
+        + '<p class="cp-small"><strong>Expect:</strong></p><ul>' + p.pneumo.expect.map(x => li(x.text, x.sourceIds, x.page)).join('') + '</ul>'
+        + '<p class="cp-small"><strong>Do:</strong></p><ul>' + p.pneumo.treat.map(x => li(x.text, x.sourceIds, x.page)).join('') + '</ul>'
+        + '<details class="cp-drawer"><summary>If subcutaneous emphysema appears</summary><ul>' + li(p.pneumo.emphysema.text, p.pneumo.emphysema.sourceIds, p.pneumo.emphysema.page) + '</ul></details>') : '',
       p.blocks ? sec('R', 'Regional options for this procedure', '<ul>' + p.blocks.options.map(o => '<li><strong>' + esc(o.name) + ':</strong> ' + esc(o.note) + '</li>').join('') + '</ul><p class="cp-small">' + cite(['core-texts']) + '</p><p class="cp-small"><strong>Before you block:</strong></p><ul>' + p.blocks.cautions.map(x => li(x.text, x.sourceIds)).join('') + '</ul>') : '',
       sec('A', 'Antibiotic prophylaxis', '<ul>' + p.antibiotics.map(x => li(x.text, x.sourceIds)).join('') + '</ul>'),
       sec('P', 'Positioning and nerve protection', '<p class="cp-small"><strong>Position:</strong> ' + esc(p.positioning.position) + '</p><ul>' + p.positioning.points.map(x => li(x.text, x.sourceIds)).join('') + '</ul>'),
@@ -292,7 +305,7 @@
     $('caseLoad').addEventListener('click', () => {
       const c = readCases().find(x => x.id === $('caseSelect').value);
       if (!c) return msg('Pick a saved case first.');
-      apply(c.input); $('caseLabel').value = c.label + ' (copy)';
+      apply(migrateDentition(c.input)); $('caseLabel').value = c.label + ' (copy)';
       msg('Loaded as a template. Change the patient data, then save as a new case.');
     });
     $('caseDelete').addEventListener('click', () => {

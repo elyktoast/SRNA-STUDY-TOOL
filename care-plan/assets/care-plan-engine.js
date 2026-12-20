@@ -79,7 +79,7 @@
       'Mask seal (beard)': !!a.beard,
       'Obesity or obstruction': obese || ctx.osa,
       'Age over 55': age != null && age > 55,
-      'No teeth': !!a.edentulous,
+      'No teeth': a.dentition === 'edentulous' || !!a.edentulous,
       'Snoring or stiff lungs': ctx.snoring || ctx.stiffLungs
     };
     const rods = {
@@ -458,7 +458,17 @@
     if (conds.has('pregnant') || conds.has('pregnant_t2')) adjust.push({ text: 'Pregnancy: functional residual capacity is lower and oxygen use higher, so desaturation is fast; the normal end-tidal CO2 is lower too, around 30 mmHg', sourceIds: ['core-texts'] });
     if (surgery && (surgery.tags || []).includes('oneLung')) adjust.push({ text: 'One-lung ventilation: drop to about 4 to 6 mL/kg predicted body weight on the dependent lung, keep PEEP on it, apply CPAP to the non-dependent lung if oxygenation falls, and accept permissive hypercapnia before raising the volume. Protective settings and driving pressure matter more here than anywhere', sourceIds: ['young-2019-lpv', 'core-texts'] });
     if (ped) adjust.push({ text: 'Child: use the smallest reliable tidal volume per kg with pressure-limited settings, watch for leak around an uncuffed tube, and expect a higher rate for age', sourceIds: ['core-texts'] });
-    return { modes, plan, adjust };
+    // Which mode to reach for in this case. The tool suggests rather than dictates: most of these
+    // cases are run successfully on more than one mode, and the machine you have decides a lot.
+    let suggest;
+    if (ped) suggest = { mode: 'PCV or PCV-VG', why: 'A small patient with a small tube: a pressure-limited mode protects against the pressure swings a volume mode would deliver through a narrow airway.' };
+    else if ((surgery?.tags || []).includes('oneLung')) suggest = { mode: 'PCV-VG, or PCV', why: 'One-lung ventilation on a stiff dependent lung: capping pressure while still holding the volume is exactly the problem these modes solve.' };
+    else if (surgery?.laparoscopic || (bmi != null && bmi >= 35)) suggest = { mode: 'PCV-VG', why: 'Compliance will change under you, at insufflation and at every tilt. A volume-guaranteed pressure mode chases that without you re-dialling the volume each time.' };
+    else if (conds.has('asthma') || conds.has('copd') || hasTag('stiffLungs')) suggest = { mode: 'PCV or PCV-VG, with a long expiratory time', why: 'Obstruction: the mode matters less than the I:E ratio and leaving time to breathe out. Watch for breath stacking on the flow trace.' };
+    else if (ctx.tech === 'mac' || (surgery?.tags || []).includes('superficial')) suggest = { mode: 'PSV or PSV Pro, spontaneous', why: 'A short superficial case with a spontaneously breathing patient: support the breaths rather than take them over.' };
+    else suggest = { mode: 'VCV or PCV-VG', why: 'A straightforward case with normal lungs: either is fine, and the unit convention should decide it.' };
+    suggest.note = 'A suggestion, not a rule. Check what your machine actually offers and what your preceptor runs.';
+    return { modes, plan, adjust, suggest };
   }
 
 
@@ -502,6 +512,29 @@
   }
 
   // Temperature, transfusion and PACU handover.
+
+  // What the abdomen does to the patient once it is insufflated, and what to do about it.
+  function pneumoperitoneum(ctx) {
+    if (!ctx.lap) return null;
+    const steep = ctx.steepTrend;
+    const expect = [
+      { text: 'Pressure goes up and stays up: mean arterial pressure, systemic vascular resistance and heart rate all rise and hold for the length of the insufflation, from compression of the abdominal vessels plus vasopressin and renin release. This happens at 12 mmHg as much as at 20, so a low-pressure technique does not spare you it', sourceIds: ['book-nagelhout'], page: 942 },
+      { text: 'Stroke volume falls, every time. The cause is reduced venous return rather than any failure of the heart itself, and whether cardiac output follows it down depends on volume status, the ventilation and the position', sourceIds: ['book-nagelhout'], page: 942 },
+      { text: 'Lungs get stiffer: the raised abdominal pressure pushes the diaphragm cephalad and drops FVC, FEV1 and FRC, which creates atelectasis and makes ventilation harder', sourceIds: ['book-nagelhout'], page: 943 },
+      { text: 'CO2 climbs. It is absorbed across the peritoneal serosa, so at a fixed minute ventilation the PaCO2 and end-tidal CO2 both rise. The acidosis that follows is respiratory, not metabolic', sourceIds: ['book-nagelhout'], page: 943 }
+    ];
+    const treat = [
+      { text: 'Raise minute ventilation to meet the CO2 rather than waiting it out: unless minute ventilation goes up, the CO2 keeps rising', sourceIds: ['book-nagelhout'], page: 943 },
+      { text: 'Re-check compliance, PEEP and driving pressure after insufflation and again after every position change, not just once at the start', sourceIds: ['young-2019-lpv'] },
+      { text: 'Watch for a sudden bradycardia as the abdomen is being blown up: the peritoneal stretch at that moment can set off a vagal response. Ask the surgeon to let the gas down, and have an antimuscarinic ready', sourceIds: ['book-nagelhout'], page: 942 },
+      { text: 'An older patient, or one with real cardiac disease, shows an exaggerated hemodynamic response to the same insufflation that a young healthy patient tolerates', sourceIds: ['book-nagelhout'], page: 942 }
+    ];
+    if (ctx.cardiac) treat.push({ text: 'Hypercarbia can set off dysrhythmias, and those are tolerated worst by exactly the patients who already have heart or lung disease', sourceIds: ['book-nagelhout'], page: 943 });
+    if (steep) treat.push({ text: 'Steep head-down adds its own problems on top: raised intraocular pressure with the risk of corneal abrasion and ischemic optic neuropathy, and laryngeal and facial edema that can show up as respiratory distress after extubation. Check for a cuff leak before you pull the tube on a long steep case', sourceIds: ['book-nagelhout'], page: 896 });
+    const emphysema = { text: 'If subcutaneous emphysema appears, stop nitrous oxide because it enlarges the pocket, go to 100% oxygen, look for a pneumothorax, raise minute ventilation for the hypercarbia, reassess compliance, and check the airway for compression before extubating. It is likelier past about 3.5 hours or with an end-tidal CO2 over 50', sourceIds: ['book-nagelhout'], page: 943 };
+    return { expect, treat, emphysema };
+  }
+
   function periopExtras(ctx) {
     const temp = [
       { text: 'Measure temperature whenever a clinically significant change is intended, expected or suspected, and use active warming to hold normothermia unless it is contraindicated', sourceIds: ['aana-standards'] },
@@ -537,6 +570,8 @@
     { cond: 'alpha_gal', drug: 'haloperidol', level: 'caution', text: 'Alpha-gal with haloperidol: the injection has been reported among perioperative drugs carrying alpha-gal, through animal-derived lactic acid. Verify the product or choose another antiemetic class.', src: ['ags-apsf'] },
     { cond: 'alpha_gal', drug: 'hydromorphone', level: 'caution', text: 'Alpha-gal with hydromorphone: the injection appears on reported alpha-gal lists because the source of its lactic acid is not always clear. Verify the product or pick another opioid.', src: ['ags-apsf'] },
     { cond: 'alpha_gal', drug: 'acetaminophen', level: 'caution', text: 'Alpha-gal with acetaminophen: tablets have been reported to contain alpha-gal through gelatin and magnesium stearate. The IV form avoids the tablet excipients, but check the specific product.', src: ['ags-apsf'] },
+    { med: 'ccb', drug: 'dantrolene', level: 'avoid', text: 'Calcium channel blocker with dantrolene: the combination can worsen hyperkalemia badly enough to cause cardiac arrest, and a calcium channel blocker also raises intracellular calcium in skeletal muscle, which aggravates malignant hyperthermia physiology. Do not reach for one to treat the tachycardia of an MH crisis.', src: ['book-stoelting'], page: 528 },
+    { med: 'anticonvulsant', drug: 'rocuronium', level: 'caution', text: 'Chronic anticonvulsants induce liver enzymes and produce resistance to nondepolarizing relaxants, so the usual dose may underdeliver and the block may wear off faster than you expect. Monitor quantitatively rather than dosing by the clock.', src: ['book-nagelhout'], page: 843 },
     { med: 'maoi', drug: 'ephedrine', level: 'avoid', text: 'MAOI with an indirect vasopressor: ephedrine releases stored catecholamines and can cause a hypertensive crisis. Use small doses of a direct agent such as phenylephrine instead.', src: ['psychotropics-2021'] },
     { med: 'maoi', drug: 'hydromorphone', level: 'caution', text: 'MAOI with an opioid: never give meperidine, and treat other serotonergic opioids with caution. Titrate slowly and watch for serotonin toxicity.', src: ['psychotropics-2021'] },
     { med: 'maoi', drug: 'ondansetron', level: 'caution', text: 'MAOI with a serotonergic antiemetic: ondansetron adds serotonergic load. Watch for serotonin toxicity, and avoid methylene blue entirely.', src: ['psychotropics-2021'] },
@@ -773,6 +808,20 @@
 
     const emergence = [];
     if (paralysis) emergence.push({ text: 'Confirm quantitative TOF ratio 0.9 or more before extubation; sugammadex preferred over neostigmine for rocuronium block', sourceIds: ['asa-nmb'] });
+    const dent = (input.airway || {}).dentition;
+    if (dent && dent !== 'intact') {
+      const DENT = {
+        edentulous: 'No teeth: nothing to damage at laryngoscopy, but the mask seal is harder, so leave dentures in for masking if they are well fitting and take them out before the tube goes in.',
+        partial: 'Partial plate, denture or bridge: take removable pieces out before laryngoscopy and account for them, and note fixed bridgework, which cannot be removed and can still be levered.',
+        chipped: 'Chipped, broken or capped teeth: document exactly which teeth and photograph if your unit does that, before induction. Caps, crowns and veneers chip easily under a laryngoscope blade.',
+        loose: 'Loose teeth: the real risk is avulsion and aspiration. Record which teeth are loose, tell the patient beforehand, consider a tooth guard, and if one comes out, find it before you move on and get a chest film if you cannot.',
+        poor: 'Overall poor dentition: this is the documented risk factor. Perianesthetic dental injury runs about 0.02% to 0.07% with general anesthesia and intubation, and it clusters in patients with preexisting poor dentition and with features that predict difficult laryngoscopy, which often travel together.'
+      };
+      if (DENT[dent]) airwayPlan.push({ text: DENT[dent], sourceIds: ['book-nagelhout'], page: 415 });
+      if (dent === 'loose' || dent === 'poor' || dent === 'chipped') {
+        airwayPlan.push({ text: 'Minimize the force on the upper incisors: a video laryngoscope levers less than a direct blade, and the teeth are a reason to reach for it early rather than after a difficult first look.', sourceIds: ['book-nagelhout'], page: 415 });
+      }
+    }
     emergence.push({ text: 'Extubation criteria: following commands, adequate tidal volume, regular breathing, stable vitals', sourceIds: ['core-texts'] });
     emergence.push(ctx.aspirationRisk || ctx.osa || airway.level !== 'low'
       ? { text: 'Extubate fully awake (aspiration risk, OSA or airway concern)', sourceIds: ['asa-osa', 'asa-fasting'] }
@@ -836,12 +885,14 @@
       if (age < 1) pedNotes.push({ text: 'Local anesthetic clearance is immature in infants: bupivacaine clearance reaches its maximum around 12 months, so repeated or infusion dosing of long-acting agents needs extra caution. Neonates and small infants can also drop their blood pressure after a caudal', sourceIds: ['caudal-bja-2019'] });
       if (age < 1) pedNotes.push({ text: 'Infant: higher oxygen use and smaller FRC mean very fast desaturation; keep the airway and temperature plan ready before induction', sourceIds: ['core-texts'] });
     }
-    const ventilation = usesGeneral ? ventPlan({ ibw: weights.ibw, bmi: b, surgery, conds, hasTag, vent, age, ped }) : null;
+    const ventilation = usesGeneral ? ventPlan({ ibw: weights.ibw, bmi: b, surgery, conds, hasTag, vent, age, ped, tech: tech.chosen.id }) : null;
     const antibiotics = antibioticPlan(m.weightKg, conds, surgery, surgery && surgery.durationMin);
     const interactions = interactionCheck(meds, conds, drugs);
     const blocks = adultBlocks(surgery && surgery.id, conds, meds, ped);
     const positioning = positionPlan(surgery, b);
     const extras = periopExtras({ ped, abl: r0(abl) });
+    const steepTrend = /trendelenburg/i.test(input.position || '') || ['robotic', 'turp'].some(x => (surgery?.tags || []).includes(x)) || ['robotic_prostatectomy', 'hysterectomy_lap'].includes(input.surgeryId);
+    const pneumo = pneumoperitoneum({ lap: tech.laparoscopic, steepTrend, cardiac: conds.has('cad') || conds.has('chf') || conds.has('severe_valve') || (age != null && age >= 65) });
     const crises = crisisCards({ TBW: m.weightKg, IBW: ped ? m.weightKg : weights.ibw }, { ped, age, mh: hasTag('mh'), regional: tech.chosen.id === 'regional', allergyRisk: conds.has('latex') || conds.has('alpha_gal') || hasTag('allergy'), reactiveAirway: hasTag('stiffLungs') || conds.has('asthma') || conds.has('copd'), laryngospasmRisk: tech.chosen.id === 'lma' || conds.has('uri') || conds.has('smoker') || conds.has('asthma') || (surgery?.tags || []).includes('sharedAirway'), embolismRisk: !!surgery?.laparoscopic || ['cement', 'cementPossible', 'beachChair', 'neuro', 'spine', 'obstetric'].some(x => (surgery?.tags || []).includes(x)) || hasTag('vte'), bradyRisk: !!surgery?.laparoscopic || ['eye', 'vascular'].some(x => (surgery?.tags || []).includes(x)) || meds.has('beta_blocker') || conds.has('pacemaker'), tachyRisk: conds.has('afib') || conds.has('hyperthyroid') });
     const medGuidance = data.medClasses.filter(mc => meds.has(mc.id)).map(mc => ({ label: mc.label, guidance: mc.guidance, sourceIds: mc.sourceIds }));
 
@@ -864,7 +915,7 @@
         vent, maint: r0(maint), npoHours: r1(npoHours), deficit: maint && npoHours != null ? r0(maint * npoHours) : null,
         ebv: r0(ebv), abl: r0(abl), hgbTarget, apfel: apfelScore, apfelRisk: C.apfelRisk(apfelScore), stopBang: sb, rcri: rcriScore
       },
-      npo, monitors, ventilation, antibiotics, positioning, extras, interactions, blocks, airwayPlan, emergence, pacu, complications, crises, physiology, physiologySources: data.physiology?.sourceIds || ['core-texts'], medGuidance, drugs, equipment,
+      npo, monitors, ventilation, pneumo, antibiotics, positioning, extras, interactions, blocks, airwayPlan, emergence, pacu, complications, crises, physiology, physiologySources: data.physiology?.sourceIds || ['core-texts'], medGuidance, drugs, equipment,
       usesGeneral, paralysis,
       ped, ageLabel, pedVitals, pedNotes, pedTube, pedBlocks, pedWeight, ebvKg
     };

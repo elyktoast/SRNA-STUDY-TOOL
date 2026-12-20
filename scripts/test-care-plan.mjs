@@ -846,3 +846,38 @@ console.log('Care plan surgeries and blocks test passed');
   }
   console.log('Care plan placeholder-scope test passed (no rule or mechanism rests on core-texts)');
 }
+
+// Dentition: a status other than intact must produce guidance, and edentulous must still score MOANS.
+{
+  const plan = d => E.buildPlan({ age: 62, sex: 'male', height: 175, weight: 85, conditions: [], meds: [], surgeryId: 'lap_chole', airway: { dentition: d } }, data);
+  const hasDental = p => p.airwayPlan.some(x => /loose|dentition|incisor|denture|cap/i.test(typeof x === 'string' ? x : x.text));
+  for (const d of ['edentulous', 'partial', 'chipped', 'loose', 'poor']) assert.ok(hasDental(plan(d)), d + ' should produce dentition guidance');
+  assert.ok(!hasDental(plan('intact')), 'intact dentition should not add guidance');
+  assert.ok(plan('edentulous').airway.moans > plan('intact').airway.moans, 'edentulous should raise MOANS for mask seal');
+  console.log('Care plan dentition test passed');
+}
+
+// Pneumoperitoneum shows for insufflated cases only, and never for an open one.
+{
+  const lap = E.buildPlan({ age: 48, sex: 'male', height: 175, weight: 85, conditions: [], meds: [], surgeryId: 'lap_chole' }, data);
+  assert.ok(lap.pneumo && lap.pneumo.expect.length >= 4 && lap.pneumo.treat.length >= 4, 'laparoscopic case needs the pneumoperitoneum section');
+  assert.ok(/minute ventilation/i.test(lap.pneumo.treat.map(x => x.text).join(' ')), 'must say to raise minute ventilation');
+  const open = E.buildPlan({ age: 48, sex: 'male', height: 175, weight: 85, conditions: [], meds: [], surgeryId: 'knee_arthroscopy' }, data);
+  assert.equal(open.pneumo, null, 'an open case must not get a pneumoperitoneum section');
+  const steep = E.buildPlan({ age: 70, sex: 'male', height: 175, weight: 85, conditions: [], meds: [], surgeryId: 'robotic_prostatectomy' }, data);
+  assert.ok(steep.pneumo.treat.length > lap.pneumo.treat.length, 'steep head-down should add its own cautions');
+  console.log('Care plan pneumoperitoneum test passed');
+}
+
+// A ventilator mode is suggested for every general case, and it varies with the case.
+{
+  const mode = (id, conds = [], age = 50) => {
+    const p = E.buildPlan({ age, sex: 'male', height: age < 12 ? 110 : 175, weight: age < 12 ? 20 : 85, conditions: conds, meds: [], surgeryId: id }, data);
+    return p.ventilation && p.ventilation.suggest ? p.ventilation.suggest.mode : null;
+  };
+  assert.ok(/PCV-VG/.test(mode('lap_chole')), 'laparoscopy should suggest a volume-guaranteed pressure mode');
+  assert.ok(/PCV/.test(mode('tonsillectomy_ped', [], 5)), 'a child should get a pressure-limited mode');
+  assert.ok(/expiratory/i.test(mode('ex_lap', ['copd'])), 'obstruction should mention expiratory time');
+  assert.ok(mode('knee_arthroscopy'), 'every general case should carry a suggestion');
+  console.log('Care plan vent-mode suggestion test passed');
+}

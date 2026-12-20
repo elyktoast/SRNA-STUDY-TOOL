@@ -72,10 +72,19 @@
       <label>Neck circumference (cm)<input id="neckCirc" type="number" min="0" inputmode="numeric"></label>
       <label>Neck range of motion<select id="neckRom"><option value="normal">Normal</option><option value="limited">Limited</option></select></label>
     </div>
+    <label class="cp-dent">Dentition
+      <select id="dentition">
+        <option value="intact">Intact, no concerns</option>
+        <option value="edentulous">Edentulous (no teeth)</option>
+        <option value="partial">Partial plate, denture or bridge</option>
+        <option value="chipped">Chipped, broken or capped teeth</option>
+        <option value="loose">Loose teeth</option>
+        <option value="poor">Overall poor dentition</option>
+      </select>
+    </label>
     <div class="cp-chips">
       <label class="cp-check"><input id="cspine" type="checkbox"> C-spine precautions</label>
       <label class="cp-check"><input id="beard" type="checkbox"> Beard</label>
-      <label class="cp-check"><input id="edentulous" type="checkbox"> No teeth</label>
       <label class="cp-check"><input id="priorNeckSurgery" type="checkbox"> Prior neck or airway surgery</label>
       <label class="cp-check"><input id="radiation" type="checkbox"> Neck radiation</label>
       <label class="cp-check"><input id="mass" type="checkbox"> Airway or neck mass</label>
