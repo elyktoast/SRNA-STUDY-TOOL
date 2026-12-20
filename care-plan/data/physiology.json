@@ -88,7 +88,9 @@
   },
   "asthma": {
    "patho": "Reactive, inflamed airways with reversible bronchoconstriction",
-   "so": "Deep before airway stimulation; consider SGA; avoid histamine releasers and nonselective beta blockers"
+   "so": "Get deep before you touch the airway, use bronchodilating agents and avoid histamine releasers. Propofol and ketamine both blunt bronchospasm at induction, but that protection is not there with etomidate, a barbiturate, an opioid or a benzodiazepine. Sevoflurane may be the strongest bronchodilator of the volatiles. An SGA instead of a tube can lower laryngospasm risk, and IV lidocaine 1 to 1.5 mg/kg a couple of minutes before laryngoscopy cuts airway reactivity",
+   "src": "book-miller",
+   "page": 7157
   },
   "copd": {
    "patho": "Fixed airflow limitation, air trapping and V/Q mismatch; some patients retain CO2",
@@ -103,8 +105,10 @@
    "page": 1273
   },
   "cpap": {
-   "patho": "Diagnosed OSA treated at home",
-   "so": "Bring CPAP; use it in PACU and on the floor"
+   "patho": "Diagnosed obstructive sleep apnea treated at home, and OSA itself carries a higher rate of difficult intubation",
+   "so": "Have the patient bring their machine and use it in recovery and on the floor. The ambulatory consensus turns on exactly this: known OSA with optimized comorbidities can go ahead as an outpatient if they can use CPAP after discharge and their pain can be controlled without relying on opioids",
+   "src": "book-nagelhout",
+   "page": 1137
   },
   "home_o2": {
    "patho": "Chronic hypoxemia from advanced lung or heart disease",
@@ -165,8 +169,10 @@
    "page": 972
   },
   "ckd": {
-   "patho": "Lower GFR with fluid, electrolyte and acid-base problems; anemia",
-   "so": "Reduce or avoid renally cleared drugs; avoid NSAIDs and nephrotoxins"
+   "patho": "Falling GFR with fluid, electrolyte and acid-base problems, plus anemia",
+   "so": "Reduce or avoid renally cleared drugs, and keep NSAIDs and other nephrotoxins away: NSAIDs, aminoglycosides and contrast all sit on the list of perioperative renal failure risk factors alongside preexisting renal insufficiency itself",
+   "src": "book-stoelting",
+   "page": 429
   },
   "esrd_dialysis": {
    "patho": "No kidney function; potassium and volume depend on dialysis timing",
@@ -175,8 +181,10 @@
    "page": 4258
   },
   "esrd_no_dialysis": {
-   "patho": "Kidney failure without scheduled dialysis",
-   "so": "Higher risk of hyperkalemia, volume overload and drug accumulation"
+   "patho": "Kidney failure without scheduled dialysis, so hyperkalemia, volume overload and drug accumulation all build. Expect anemia and platelet dysfunction, and note that renal failure itself raises the rate of delayed gastric emptying and reflux",
+   "so": "Check potassium before you start, since under 6 mEq/L is generally considered safe to proceed. Consider a modified rapid sequence for the reflux risk. Protect any AV fistula: pad it and keep the blood pressure cuff off that arm. A haematocrit in the low 20s is common and often tolerated, and transfusion has to be weighed against sensitising someone who may need a transplant",
+   "src": "book-jaffe",
+   "page": 2696
   },
   "hepatitis_active": {
    "patho": "Acute liver injury with poor synthetic function",
@@ -197,8 +205,10 @@
    "page": 298
   },
   "cva_recent": {
-   "patho": "Penumbra depends on perfusion pressure; autoregulation is lost",
-   "so": "Elective surgery is usually delayed; avoid hypotension"
+   "patho": "Autoregulation is often abolished in the area around an acute infarct, and vessel reactivity there is lost, so flow in the penumbra follows systemic pressure directly",
+   "so": "Elective surgery is usually delayed; avoid hypotension, since the penumbra has no autoregulatory reserve to protect it",
+   "src": "book-flood",
+   "page": 292
   },
   "seizures": {
    "patho": "Lowered seizure threshold",
@@ -307,8 +317,10 @@
    "page": 1242
   },
   "egg_soy": {
-   "patho": "Food allergy to egg or soy proteins",
-   "so": "Propofol label lists egg and soy allergy; most patients tolerate it, but check your facility's practice"
+   "patho": "Food allergy to egg or soy protein. Propofol is formulated in a soybean oil emulsion with egg byproducts, which is where the concern comes from",
+   "so": "The propofol label lists egg and soy allergy, but reactions to the current formulation are rare and published work found no evidence for a contraindication in adults allergic to egg, soy or peanut. Check your facility's practice rather than reflexively switching agents",
+   "src": "book-stoelting",
+   "page": 587
   },
   "glaucoma": {
    "patho": "Narrow angle can close with pupil dilation",
@@ -336,7 +348,9 @@
   },
   "sepsis": {
    "patho": "Vasodilation, capillary leak, myocardial depression and lactic acidosis",
-   "so": "Reduce induction doses, use vasopressors early; etomidate or ketamine are often chosen"
+   "so": "Cut induction doses hard and reach for vasopressors early. Ketamine is the safer default: etomidate's adrenal effect is contested, with Miller calling clinically significant adrenocortical suppression a contraindication in critically ill patients while a Cochrane review found no conclusive mortality signal from a single dose",
+   "src": "book-miller",
+   "page": 2558
   },
   "ex_premature": {
    "patho": "Immature respiratory control with an exaggerated response to hypoxia and to anesthetic drugs",

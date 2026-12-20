@@ -213,7 +213,13 @@
       const pr = add('Sedation', 'propofol', 'mac'); if (pr) pr.recommended = true;
       add('Sedation', 'dexmedetomidine', 'procedural_maint');
     } else if (general) {
-      const order1 = ctx.hemoRisk ? ['etomidate', 'ketamine', 'propofol', 'midazolam'] : ['propofol', 'etomidate', 'ketamine', 'midazolam'];
+      // In sepsis and critical illness the adrenal question makes etomidate contested, so it is
+      // offered but not preferred; for valve disease or a poor EF that concern does not apply.
+      const order1 = ctx.septicRisk
+        ? ['ketamine', 'etomidate', 'propofol', 'midazolam']
+        : ctx.hemoRisk
+          ? ['etomidate', 'ketamine', 'propofol', 'midazolam']
+          : ['propofol', 'etomidate', 'ketamine', 'midazolam'];
       const pick = order1.find(id => !avoid(id)) || order1[0];
       const mzInd = ctx.propofolReduced && !ctx.ageOver65 ? 'induction_debilitated' : (ctx.age != null && ctx.age >= 55 ? 'induction_older' : 'induction');
       for (const id of order1) {
@@ -675,6 +681,7 @@
 
     const efVal = C.num(input.ef);
     ctx.hemoRisk = conds.has('severe_valve') || conds.has('sepsis') || conds.has('ischemia_ongoing') || (conds.has('chf') && efVal != null && efVal < 30);
+    ctx.septicRisk = conds.has('sepsis');
     ctx.propofolReduced = (age != null && age >= 65) || asa.asa >= 3;
     ctx.ketorolacReduced = (age != null && age >= 65) || (m.weightKg != null && m.weightKg < 50) || conds.has('ckd') || conds.has('esrd_dialysis') || conds.has('esrd_no_dialysis');
     const f = facts(input, data, ctx);

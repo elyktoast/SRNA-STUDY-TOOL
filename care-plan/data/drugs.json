@@ -205,8 +205,8 @@
    ],
    "sideEffects": [
     {
-     "effect": "Adrenal suppression: cortisol stays low about 6 to 8 h after 0.3 mg/kg",
-     "treat": "Avoid repeat doses or infusions; consider stress-dose steroid if shock persists"
+     "effect": "Adrenal suppression: the label has cortisol low for about 6 to 8 h after 0.3 mg/kg, but Miller reports suppression of adrenal steroidogenesis lasting up to 72 h",
+     "treat": "Avoid repeat doses and infusions; consider stress-dose steroid if shock persists"
     },
     {
      "effect": "Myoclonus",
@@ -222,9 +222,10 @@
       ]
      },
      "level": "caution",
-     "text": "Etomidate suppresses cortisol for about 6 to 8 h after induction; weigh this in sepsis or adrenal insufficiency.",
+     "text": "Etomidate in sepsis or adrenal insufficiency is contested. Miller states that clinically significant adrenocortical suppression after induction is a contraindication in critically ill patients, and retrospective CORTICUS analyses link it to higher 28-day mortality; against that, a 2015 Cochrane review found no conclusive evidence that a single dose raises mortality and calls the clinical impact uncertain. Ketamine is offered first here; if you choose etomidate, avoid repeat doses and plan for steroid cover.",
      "src": [
-      "label-etomidate"
+      "label-etomidate",
+      "book-miller"
      ]
     }
    ],

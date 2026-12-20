@@ -619,3 +619,18 @@ console.log('Care plan surgeries and blocks test passed');
   assert(/immediate reaction/i.test(flags), 'alpha-gal flag should note the immediate reaction to injected product');
   console.log('Care plan alpha-gal test passed');
 }
+
+// Induction choice: sepsis should not prefer etomidate (adrenal question), but valve disease still should.
+{
+  const ind = p => p.drugs.filter(d => d.role === 'Induction');
+  const rec = p => (ind(p).find(d => d.recommended) || {}).drugId;
+  const sep = E.buildPlan({ age: 60, sex: 'male', height: 175, weight: 80, conditions: ['sepsis'], meds: [], surgeryId: 'ex_lap' }, data);
+  assert.equal(rec(sep), 'ketamine', 'sepsis should recommend ketamine, not etomidate');
+  assert.ok(ind(sep).some(d => d.drugId === 'etomidate'), 'etomidate should still be offered in sepsis');
+  const valve = E.buildPlan({ age: 72, sex: 'male', height: 175, weight: 80, conditions: ['severe_valve'], meds: [], surgeryId: 'ex_lap' }, data);
+  assert.equal(rec(valve), 'etomidate', 'valve disease should still recommend etomidate');
+  // The sepsis caution must state the contradiction rather than a bare "weigh this".
+  const eto = sep.drugs.find(d => d.drugId === 'etomidate');
+  assert.ok(/contraindication in critically ill/i.test(eto.flags.map(f => f.text).join(' ')), 'etomidate flag should carry the contraindication statement');
+  console.log('Care plan sepsis induction test passed');
+}
