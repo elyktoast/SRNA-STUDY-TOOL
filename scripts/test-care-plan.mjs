@@ -797,3 +797,49 @@ console.log('Care plan surgeries and blocks test passed');
   assert.notEqual(mx.technique.chosen.id, 'mac', 'a mastectomy should not default to MAC');
   console.log('Care plan carotid and mastectomy technique test passed');
 }
+
+// Beers Criteria: drugs the tool offers that are potentially inappropriate in older adults must
+// say so at 65 and over, and must not nag on a young patient.
+{
+  const BEERS = ['diphenhydramine', 'promethazine', 'haloperidol', 'midazolam', 'scopolamine', 'atropine'];
+  const older = E.buildPlan({ age: 78, sex: 'female', height: 160, weight: 65, conditions: ['ponv_hx'], meds: [], surgeryId: 'lap_chole' }, data);
+  const flagged = new Set(older.drugs.filter(d => (d.flags || []).some(f => /Beers/.test(f.text))).map(d => d.drugId));
+  for (const id of BEERS) {
+    if (!older.drugs.some(d => d.drugId === id)) continue; // only assert for drugs this plan offers
+    assert.ok(flagged.has(id), id + ' should carry a Beers warning for a patient over 65');
+  }
+  const young = E.buildPlan({ age: 35, sex: 'female', height: 160, weight: 65, conditions: ['ponv_hx'], meds: [], surgeryId: 'lap_chole' }, data);
+  assert.equal(young.drugs.filter(d => (d.flags || []).some(f => /Beers/.test(f.text))).length, 0, 'a young patient should get no Beers warnings');
+  console.log(`Care plan Beers Criteria test passed (${flagged.size} drugs flagged at 78, none at 35)`);
+}
+
+// Every mechanism-of-action line must now name a real source, and a page where one is claimed.
+{
+  const drugs = JSON.parse(fs.readFileSync('care-plan/data/drugs.json')).drugs;
+  const ids = new Set(JSON.parse(fs.readFileSync('care-plan/data/sources.json')).sources.map(s => s.id));
+  const bare = drugs.filter(d => !d.moaSrc || d.moaSrc === 'core-texts').map(d => d.id);
+  assert.equal(bare.length, 0, 'mechanism lines still unverified: ' + bare.join(', '));
+  for (const d of drugs) {
+    assert.ok(ids.has(d.moaSrc), d.id + ' unknown moaSrc ' + d.moaSrc);
+    if (d.moaPage != null) assert.ok(Number.isInteger(d.moaPage) && d.moaPage > 0, d.id + ' bad moaPage');
+  }
+  console.log(`Care plan mechanism-citation test passed (${drugs.length} drugs, all sourced)`);
+}
+
+// core-texts is the honest placeholder for standard teaching with no verified page. It is allowed,
+// but it must never be the ONLY source behind a safety-critical rule or a drug mechanism.
+{
+  const rules = JSON.parse(fs.readFileSync('care-plan/data/rules.json')).rules;
+  for (const r of rules) {
+    assert.ok(!(r.sourceIds || []).includes('core-texts'), 'rule ' + r.id + ' must not rest on the unverified placeholder');
+  }
+  const drugs = JSON.parse(fs.readFileSync('care-plan/data/drugs.json')).drugs;
+  for (const d of drugs) {
+    assert.notEqual(d.moaSrc, 'core-texts', d.id + ' mechanism must not rest on the placeholder');
+    for (const f of (d.flags || [])) {
+      const only = (f.src || []).length === 1 && f.src[0] === 'core-texts';
+      assert.ok(!only || f.level !== 'avoid', d.id + ' has an AVOID flag on the placeholder alone');
+    }
+  }
+  console.log('Care plan placeholder-scope test passed (no rule or mechanism rests on core-texts)');
+}

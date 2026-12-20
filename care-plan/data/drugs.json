@@ -6,8 +6,8 @@
    "name": "Propofol",
    "class": "IV sedative-hypnotic",
    "group": "induction",
-   "moa": "Potentiates GABA-A receptor chloride current",
-   "moaSrc": "core-texts",
+   "moa": "Acts at GABA receptors, directly opening the channel and hyperpolarizing the cell",
+   "moaSrc": "book-flood",
    "uses": [
     {
      "use": "induction",
@@ -172,15 +172,16 @@
      ],
      "pedBlocked": true
     }
-   ]
+   ],
+   "moaPage": 260
   },
   {
    "id": "etomidate",
    "name": "Etomidate",
    "class": "IV sedative-hypnotic (imidazole)",
    "group": "induction",
-   "moa": "Potentiates GABA-A receptor",
-   "moaSrc": "core-texts",
+   "moa": "Acts at GABA receptors, directly opening the channel and hyperpolarizing the cell, the same route as propofol",
+   "moaSrc": "book-flood",
    "uses": [
     {
      "use": "induction",
@@ -261,15 +262,16 @@
       "label-etomidate"
      ]
     }
-   ]
+   ],
+   "moaPage": 260
   },
   {
    "id": "ketamine",
    "name": "Ketamine",
    "class": "Dissociative anesthetic",
    "group": "induction",
-   "moa": "NMDA receptor antagonist",
-   "moaSrc": "core-texts",
+   "moa": "Noncompetitive NMDA receptor blockade at a binding site inside the ion channel",
+   "moaSrc": "book-flood",
    "uses": [
     {
      "use": "induction",
@@ -344,15 +346,16 @@
       "label-ketamine"
      ]
     }
-   ]
+   ],
+   "moaPage": 629
   },
   {
    "id": "midazolam",
    "name": "Midazolam",
    "class": "Benzodiazepine",
    "group": "premed",
-   "moa": "Enhances GABA-A receptor (benzodiazepine site)",
-   "moaSrc": "core-texts",
+   "moa": "Works through GABA receptors but differently from propofol: it raises the receptor sensitivity to the body’s own GABA rather than opening the channel itself",
+   "moaSrc": "book-flood",
    "uses": [
     {
      "use": "sedation",
@@ -472,6 +475,19 @@
       "label-midazolam",
       "asa-osa"
      ]
+    },
+    {
+     "when": {
+      "any": [
+       "fact:ageOver65"
+      ]
+     },
+     "level": "caution",
+     "text": "Age 65 and over: on the AGS Beers Criteria as potentially inappropriate, a benzodiazepine, listed for cognitive impairment and delirium. Avoid Beers-listed drugs where you reasonably can, and if you give it, use the smallest useful dose and watch for delirium.",
+     "src": [
+      "book-miller"
+     ],
+     "page": 9248
     }
    ],
    "sourceIds": [
@@ -570,15 +586,16 @@
       "label-midazolam-dose"
      ]
     }
-   ]
+   ],
+   "moaPage": 260
   },
   {
    "id": "fentanyl",
    "name": "Fentanyl",
    "class": "Opioid agonist",
    "group": "opioid",
-   "moa": "Mu-opioid receptor agonist",
-   "moaSrc": "core-texts",
+   "moa": "Mu-opioid receptor agonist; the mu receptor is the predominant signaling receptor for both the affective and antinociceptive actions of opioid agonists",
+   "moaSrc": "book-miller",
    "uses": [
     {
      "use": "induction",
@@ -693,15 +710,16 @@
       "label-fentanyl"
      ]
     }
-   ]
+   ],
+   "moaPage": 2701
   },
   {
    "id": "hydromorphone",
    "name": "Hydromorphone",
    "class": "Opioid agonist",
    "group": "opioid",
-   "moa": "Mu-opioid receptor agonist",
-   "moaSrc": "core-texts",
+   "moa": "Mu-opioid receptor agonist, five to ten times as potent as morphine",
+   "moaSrc": "book-miller",
    "uses": [
     {
      "use": "analgesia",
@@ -777,15 +795,16 @@
       "label-hydromorphone"
      ]
     }
-   ]
+   ],
+   "moaPage": 2701
   },
   {
    "id": "succinylcholine",
    "name": "Succinylcholine",
    "class": "Depolarizing neuromuscular blocker",
    "group": "nmb",
-   "moa": "Depolarizes the motor end-plate at the nicotinic ACh receptor, then blocks",
-   "moaSrc": "core-texts",
+   "moa": "Depolarizes the motor end-plate at the nicotinic acetylcholine receptor, then blocks further transmission while it remains bound",
+   "moaSrc": "book-barash",
    "uses": [
     {
      "use": "intubation",
@@ -929,7 +948,8 @@
       "label-quelicin"
      ]
     }
-   ]
+   ],
+   "moaPage": 1603
   },
   {
    "id": "rocuronium",
@@ -1242,8 +1262,8 @@
    "name": "Neostigmine",
    "class": "Cholinesterase inhibitor",
    "group": "reversal",
-   "moa": "Inhibits acetylcholinesterase, raising ACh at the junction",
-   "moaSrc": "core-texts",
+   "moa": "Inhibits acetylcholinesterase, the enzyme that breaks down acetylcholine at the neuromuscular junction, so acetylcholine accumulates and competes with the nondepolarizing blocker",
+   "moaSrc": "book-miller",
    "uses": [
     {
      "use": "reversal",
@@ -1326,15 +1346,16 @@
       "label-neostigmine"
      ]
     }
-   ]
+   ],
+   "moaPage": 3360
   },
   {
    "id": "glycopyrrolate",
    "name": "Glycopyrrolate",
    "class": "Anticholinergic (antimuscarinic)",
    "group": "reversal",
-   "moa": "Muscarinic receptor antagonist; quaternary, does not cross the blood-brain barrier",
-   "moaSrc": "core-texts",
+   "moa": "Muscarinic antagonist; quaternary, so it does not readily cross the blood-brain barrier, which is why it is often preferred over atropine or scopolamine",
+   "moaSrc": "book-flood",
    "uses": [
     {
      "use": "with_neostigmine",
@@ -1401,15 +1422,16 @@
       "label-glycopyrrolate"
      ]
     }
-   ]
+   ],
+   "moaPage": 632
   },
   {
    "id": "phenylephrine",
    "name": "Phenylephrine",
    "class": "Alpha-1 adrenergic agonist",
    "group": "pressor",
-   "moa": "Alpha-1 agonist: arterial vasoconstriction",
-   "moaSrc": "core-texts",
+   "moa": "Alpha-1 agonist producing arterial vasoconstriction",
+   "moaSrc": "book-miller",
    "uses": [
     {
      "use": "bolus",
@@ -1454,7 +1476,8 @@
    "sourceIds": [
     "label-phenylephrine",
     "nagelhout-vasoactive"
-   ]
+   ],
+   "moaPage": 6048
   },
   {
    "id": "ephedrine",
@@ -1626,8 +1649,8 @@
    "name": "Dexamethasone",
    "class": "Glucocorticoid",
    "group": "ponv",
-   "moa": "Glucocorticoid receptor agonist; antiemetic mechanism not fully defined",
-   "moaSrc": "core-texts",
+   "moa": "Glucocorticoid receptor agonist. The antiemetic mechanism is unclear: central inhibition of the nucleus tractus solitarii, reduced CNS serotonin through lower tryptophan, less gastrointestinal serotonin release, reduced 5-HT3 turnover and inhibition of prostaglandin synthesis have all been proposed",
+   "moaSrc": "book-nagelhout",
    "uses": [
     {
      "use": "ponv",
@@ -1697,7 +1720,8 @@
       "nhs-ponv-peds"
      ]
     }
-   ]
+   ],
+   "moaPage": 258
   },
   {
    "id": "ketorolac",
@@ -1833,8 +1857,8 @@
    "name": "Dexmedetomidine",
    "class": "Alpha-2 adrenergic agonist",
    "group": "premed",
-   "moa": "Selective alpha-2 adrenergic agonist in the locus coeruleus; sedation without much respiratory depression",
-   "moaSrc": "core-texts",
+   "moa": "Presynaptic alpha-2 adrenergic agonist giving cooperative sedation, anxiolysis and analgesia without respiratory depression; the sedation resembles natural sleep and differs from the GABA agonists",
+   "moaSrc": "book-nagelhout",
    "uses": [
     {
      "use": "procedural_load",
@@ -1993,15 +2017,16 @@
       "label-dexmedetomidine"
      ]
     }
-   ]
+   ],
+   "moaPage": 842
   },
   {
    "id": "acetaminophen",
    "name": "Acetaminophen IV",
    "class": "Non-opioid analgesic, antipyretic",
    "group": "analgesic",
-   "moa": "Central COX inhibition; exact mechanism not fully defined",
-   "moaSrc": "core-texts",
+   "moa": "Not fully known. Both peripheral and central antinociception, with a central effect through descending serotonergic pathways; the primary site is debated and may be prostaglandin synthesis inhibition. It inhibits COX-3 in animal models, though no such isoform has been identified in humans, and at spinal level it antagonizes NMDA, substance P and nitric oxide pathways",
+   "moaSrc": "book-flood",
    "uses": [
     {
      "use": "analgesia",
@@ -2117,15 +2142,16 @@
       "label-acetaminophen"
      ]
     }
-   ]
+   ],
+   "moaPage": 893
   },
   {
    "id": "ketamine_analgesia",
    "name": "Ketamine (analgesic dose)",
    "class": "NMDA antagonist, subanesthetic",
    "group": "analgesic",
-   "moa": "NMDA receptor antagonism reduces central sensitization and opioid tolerance",
-   "moaSrc": "core-texts",
+   "moa": "Noncompetitive NMDA receptor blockade reduces central sensitization and opioid tolerance",
+   "moaSrc": "book-flood",
    "uses": [
     {
      "use": "bolus",
@@ -2188,15 +2214,16 @@
       "asra-ketamine"
      ]
     }
-   ]
+   ],
+   "moaPage": 629
   },
   {
    "id": "lidocaine",
    "name": "Lidocaine (local)",
    "class": "Amide local anesthetic",
    "group": "local",
-   "moa": "Blocks voltage-gated sodium channels in the nerve membrane",
-   "moaSrc": "core-texts",
+   "moa": "Suppresses voltage-gated sodium channels in neurons responding to noxious stimuli, preventing nerve conduction and pain transmission",
+   "moaSrc": "book-flood",
    "uses": [
     {
      "use": "max_plain",
@@ -2285,15 +2312,16 @@
       "poqi-multimodal"
      ]
     }
-   ]
+   ],
+   "moaPage": 901
   },
   {
    "id": "bupivacaine",
    "name": "Bupivacaine",
    "class": "Amide local anesthetic, long acting",
    "group": "local",
-   "moa": "Blocks voltage-gated sodium channels; high cardiac toxicity if given intravascularly",
-   "moaSrc": "core-texts",
+   "moa": "Blocks voltage-gated sodium channels like other local anesthetics, but carries high cardiac toxicity if it reaches the circulation",
+   "moaSrc": "book-flood",
    "uses": [
     {
      "use": "max_plain",
@@ -2350,15 +2378,16 @@
       "label-bupivacaine"
      ]
     }
-   ]
+   ],
+   "moaPage": 901
   },
   {
    "id": "atropine",
    "name": "Atropine",
    "class": "Anticholinergic (antimuscarinic)",
    "group": "rescue",
-   "moa": "Muscarinic receptor antagonist; tertiary amine, so it crosses the blood-brain barrier",
-   "moaSrc": "core-texts",
+   "moa": "Muscarinic antagonist; a tertiary amine, so it crosses the blood-brain barrier easily, unlike glycopyrrolate",
+   "moaSrc": "book-flood",
    "uses": [
     {
      "use": "antivagal",
@@ -2426,11 +2455,12 @@
       ]
      },
      "level": "consider",
-     "text": "Older patients: atropine crosses the blood-brain barrier and glycopyrrolate does not, so consider glycopyrrolate for bradycardia when central effects are a worry.",
+     "text": "Older patients: atropine crosses the blood-brain barrier and glycopyrrolate does not, so consider glycopyrrolate for bradycardia when central effects are a worry. Age 65 and over: on the AGS Beers Criteria as potentially inappropriate, an anticholinergic, listed for central anticholinergic effects. Avoid Beers-listed drugs where you reasonably can, and if you give it, use the smallest useful dose and watch for delirium.",
      "src": [
-      "book-flood"
+      "book-flood",
+      "book-miller"
      ],
-     "page": 632
+     "page": 9248
     }
    ],
    "sourceIds": [
@@ -2468,15 +2498,16 @@
       "pals-2020"
      ]
     }
-   ]
+   ],
+   "moaPage": 632
   },
   {
    "id": "epinephrine",
    "name": "Epinephrine",
    "class": "Alpha and beta adrenergic agonist",
    "group": "rescue",
-   "moa": "Agonist at alpha-1, beta-1 and beta-2 adrenergic receptors",
-   "moaSrc": "core-texts",
+   "moa": "Agonist at alpha-1, beta-1 and beta-2 adrenergic receptors; the mixed beta-1 and beta-2 action is why it both bronchodilates and drives the heart",
+   "moaSrc": "book-barash",
    "uses": [
     {
      "use": "anaphylaxis",
@@ -2576,7 +2607,8 @@
       "label-epinephrine"
      ]
     }
-   ]
+   ],
+   "moaPage": 3156
   },
   {
    "id": "labetalol",
@@ -2677,8 +2709,8 @@
    "name": "Esmolol",
    "class": "Short-acting beta-1 selective blocker",
    "group": "cardiovascular",
-   "moa": "Cardioselective beta-1 blockade; rapidly hydrolyzed by red cell esterases",
-   "moaSrc": "core-texts",
+   "moa": "Cardioselective beta-1 blockade; an extra methylester group lets red blood cell esterase hydrolyze it, which is why the half-life is about 9 minutes",
+   "moaSrc": "book-barash",
    "uses": [
     {
      "use": "periop",
@@ -2764,7 +2796,8 @@
       "label-esmolol"
      ]
     }
-   ]
+   ],
+   "moaPage": 986
   },
   {
    "id": "metoprolol",
@@ -2772,7 +2805,7 @@
    "class": "Beta-1 selective blocker",
    "group": "cardiovascular",
    "moa": "Cardioselective beta-1 adrenergic blockade",
-   "moaSrc": "core-texts",
+   "moaSrc": "book-flood",
    "uses": [
     {
      "use": "iv",
@@ -2846,15 +2879,16 @@
    ],
    "sourceIds": [
     "label-metoprolol"
-   ]
+   ],
+   "moaPage": 1569
   },
   {
    "id": "hydralazine",
    "name": "Hydralazine",
    "class": "Direct arterial vasodilator",
    "group": "cardiovascular",
-   "moa": "Direct relaxation of arteriolar smooth muscle",
-   "moaSrc": "core-texts",
+   "moa": "Direct arteriolar dilator",
+   "moaSrc": "book-flood",
    "uses": [
     {
      "use": "iv",
@@ -2914,15 +2948,16 @@
       "label-hydralazine"
      ]
     }
-   ]
+   ],
+   "moaPage": 1569
   },
   {
    "id": "vasopressin",
    "name": "Vasopressin",
    "class": "V1 receptor agonist vasoconstrictor",
    "group": "pressor",
-   "moa": "V1 vascular smooth muscle receptor agonist; works independently of adrenergic receptors",
-   "moaSrc": "core-texts",
+   "moa": "Stimulates V1 receptors on vascular smooth muscle, a potent nonadrenergic vasoconstrictor that works independently of adrenergic receptors",
+   "moaSrc": "book-barash",
    "uses": [
     {
      "use": "infusion",
@@ -2960,15 +2995,16 @@
       "label-vasopressin"
      ]
     }
-   ]
+   ],
+   "moaPage": 4919
   },
   {
    "id": "albuterol",
    "name": "Albuterol",
    "class": "Beta-2 agonist bronchodilator",
    "group": "rescue",
-   "moa": "Beta-2 adrenergic agonist relaxing bronchial smooth muscle",
-   "moaSrc": "core-texts",
+   "moa": "Selective beta-2 agonist: raises cyclic AMP, and the cAMP to cGMP balance sets bronchial smooth muscle tone, so more cAMP relaxes the airway",
+   "moaSrc": "book-barash",
    "uses": [
     {
      "use": "bronchospasm",
@@ -3027,15 +3063,16 @@
       "label-albuterol"
      ]
     }
-   ]
+   ],
+   "moaPage": 3156
   },
   {
    "id": "magnesium",
    "name": "Magnesium sulfate",
    "class": "Electrolyte, NMDA antagonist, smooth muscle relaxant",
    "group": "analgesic",
-   "moa": "Calcium channel and NMDA receptor antagonism; relaxes smooth muscle and stabilizes membranes",
-   "moaSrc": "core-texts",
+   "moa": "Binds inside the NMDA receptor ion channel, producing noncompetitive blockade, and relaxes smooth muscle through calcium antagonism",
+   "moaSrc": "book-flood",
    "uses": [
     {
      "use": "preeclampsia",
@@ -3126,15 +3163,16 @@
       "label-magnesium"
      ]
     }
-   ]
+   ],
+   "moaPage": 629
   },
   {
    "id": "calcium_chloride",
    "name": "Calcium chloride 10%",
    "class": "Electrolyte",
    "group": "rescue",
-   "moa": "Restores extracellular calcium for cardiac and smooth muscle contraction",
-   "moaSrc": "core-texts",
+   "moa": "Restores extracellular calcium for cardiac and smooth muscle contraction; used for hypocalcemia, hyperkalemia, hypermagnesemia and calcium channel blocker overdose",
+   "moaSrc": "book-barash",
    "uses": [
     {
      "use": "hypocalcemia",
@@ -3183,15 +3221,16 @@
    "sourceIds": [
     "label-calcium-chloride",
     "nagelhout-vasoactive"
-   ]
+   ],
+   "moaPage": 4914
   },
   {
    "id": "naloxone",
    "name": "Naloxone",
    "class": "Opioid antagonist",
    "group": "rescue",
-   "moa": "Competitive antagonist at opioid receptors",
-   "moaSrc": "core-texts",
+   "moa": "Competitive antagonist at the mu, kappa and delta opioid receptors. Its duration is shorter than most opioid agonists, so respiratory depression can return",
+   "moaSrc": "book-nagelhout",
    "uses": [
     {
      "use": "postop",
@@ -3244,7 +3283,8 @@
       "label-naloxone"
      ]
     }
-   ]
+   ],
+   "moaPage": 186
   },
   {
    "id": "flumazenil",
@@ -3338,8 +3378,8 @@
    "name": "Dantrolene (Ryanodex)",
    "class": "Direct-acting skeletal muscle relaxant",
    "group": "rescue",
-   "moa": "Blocks calcium release from the ryanodine receptor of the sarcoplasmic reticulum",
-   "moaSrc": "core-texts",
+   "moa": "Binds the RYR1 receptor and blocks calcium release from the sarcoplasmic reticulum, and the subsequent entry of calcium from extracellular fluid",
+   "moaSrc": "book-stoelting",
    "uses": [
     {
      "use": "mh",
@@ -3406,15 +3446,16 @@
       "mhaus-crisis"
      ]
     }
-   ]
+   ],
+   "moaPage": 528
   },
   {
    "id": "droperidol",
    "name": "Droperidol",
    "class": "Butyrophenone, dopamine D2 antagonist",
    "group": "ponv",
-   "moa": "Dopamine D2 receptor antagonist in the chemoreceptor trigger zone",
-   "moaSrc": "core-texts",
+   "moa": "Dopamine D2 receptor blockade in the CNS",
+   "moaSrc": "book-nagelhout",
    "uses": [
     {
      "use": "ponv",
@@ -3497,15 +3538,16 @@
       "label-droperidol"
      ]
     }
-   ]
+   ],
+   "moaPage": 260
   },
   {
    "id": "metoclopramide",
    "name": "Metoclopramide",
    "class": "Dopamine D2 antagonist, prokinetic",
    "group": "ponv",
-   "moa": "Dopamine D2 antagonism plus increased gastric motility",
-   "moaSrc": "core-texts",
+   "moa": "Mild dopamine D2 receptor blockade plus prokinetic effect: raises lower esophageal sphincter tone and speeds gastric emptying",
+   "moaSrc": "book-nagelhout",
    "uses": [
     {
      "use": "ponv",
@@ -3602,15 +3644,16 @@
       "nhs-ponv-peds"
      ]
     }
-   ]
+   ],
+   "moaPage": 260
   },
   {
    "id": "scopolamine",
    "name": "Scopolamine patch",
    "class": "Anticholinergic antiemetic",
    "group": "ponv",
-   "moa": "Muscarinic antagonist at the vestibular nuclei and vomiting center",
-   "moaSrc": "core-texts",
+   "moa": "Muscarinic antagonist: blocks cholinergic transmission from the vestibular nuclei to higher CNS centers, and from the reticular formation to the vomiting center",
+   "moaSrc": "book-nagelhout",
    "uses": [
     {
      "use": "ponv",
@@ -3651,10 +3694,12 @@
       ]
      },
      "level": "caution",
-     "text": "Older patients: anticholinergic delirium risk.",
+     "text": "Older patients: anticholinergic delirium risk. Age 65 and over: on the AGS Beers Criteria as potentially inappropriate, an anticholinergic, listed for central anticholinergic effects. Avoid Beers-listed drugs where you reasonably can, and if you give it, use the smallest useful dose and watch for delirium.",
      "src": [
+      "book-miller",
       "core-texts"
-     ]
+     ],
+     "page": 9248
     },
     {
      "when": {
@@ -3682,7 +3727,8 @@
       "label-scopolamine"
      ]
     }
-   ]
+   ],
+   "moaPage": 260
   },
   {
    "id": "aprepitant",
@@ -3867,6 +3913,19 @@
      "src": [
       "ponv-5"
      ]
+    },
+    {
+     "when": {
+      "any": [
+       "fact:ageOver65"
+      ]
+     },
+     "level": "caution",
+     "text": "Age 65 and over: on the AGS Beers Criteria as potentially inappropriate, an antipsychotic, listed for cognitive impairment, delirium, neuroleptic malignant syndrome and tardive dyskinesia. Avoid Beers-listed drugs where you reasonably can, and if you give it, use the smallest useful dose and watch for delirium.",
+     "src": [
+      "book-miller"
+     ],
+     "page": 9248
     }
    ],
    "sourceIds": [
@@ -4212,7 +4271,21 @@
      "treat": "Avoid or reduce in the elderly"
     }
    ],
-   "flags": [],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "fact:ageOver65"
+      ]
+     },
+     "level": "caution",
+     "text": "Age 65 and over: on the AGS Beers Criteria as potentially inappropriate, a first-generation antihistamine, listed for central anticholinergic effects. Avoid Beers-listed drugs where you reasonably can, and if you give it, use the smallest useful dose and watch for delirium.",
+     "src": [
+      "book-miller"
+     ],
+     "page": 9248
+    }
+   ],
    "sourceIds": [
     "book-nagelhout",
     "ponv-5"
@@ -4257,7 +4330,21 @@
      "treat": "Diphenhydramine for dystonia; expect slower discharge"
     }
    ],
-   "flags": [],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "fact:ageOver65"
+      ]
+     },
+     "level": "caution",
+     "text": "Age 65 and over: on the AGS Beers Criteria as potentially inappropriate, a phenothiazine-type antiemetic, listed for central anticholinergic effects. Avoid Beers-listed drugs where you reasonably can, and if you give it, use the smallest useful dose and watch for delirium.",
+     "src": [
+      "book-miller"
+     ],
+     "page": 9248
+    }
+   ],
    "sourceIds": [
     "book-nagelhout",
     "ponv-5"

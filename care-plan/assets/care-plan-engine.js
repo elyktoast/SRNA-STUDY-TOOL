@@ -490,13 +490,14 @@
     const out = [{ text: 'Check and document nerve function in the limbs before and after: a focused preoperative assessment can identify patients at higher risk, and a simple postoperative check catches a neuropathy early', sourceIds: ['asa-neuropathy'] }];
     out.push({ text: 'Supine with the arm on an armboard: keep abduction to 90 degrees or less, and position the arm so pressure is off the ulnar groove at the elbow. Prone patients may tolerate more than 90 degrees comfortably', sourceIds: ['asa-neuropathy'] });
     out.push({ text: 'Pad the pressure points and keep the patient off hard surfaces and supports that press on a nerve', sourceIds: ['asa-neuropathy'] });
-    if (/lithotomy/i.test(pos)) out.push({ text: 'Lithotomy: protect the common peroneal nerve at the fibular head, limit hip flexion and abduction, and keep the time in stirrups as short as possible because of compartment syndrome risk', sourceIds: ['core-texts'] });
+    if (/lithotomy/i.test(pos)) out.push({ text: 'Lithotomy: protect the common peroneal nerve at the fibular head, limit hip flexion and abduction, and keep the time in stirrups as short as possible because of compartment syndrome risk', sourceIds: ['asa-neuropathy'] });
     if (/prone/i.test(pos) || tags.includes('prone')) out.push({ text: 'Prone: free the eyes and check them regularly, free the abdomen so venous pressure does not rise, keep the neck neutral, and pad the breasts, genitals, knees and feet', sourceIds: ['core-texts'] });
     if (/lateral/i.test(pos)) out.push({ text: 'Lateral: axillary roll under the chest below the axilla, not in it; pad the down ear, down eye and the down leg, with a pillow between the knees', sourceIds: ['core-texts'] });
     if (/beach chair/i.test(pos) || tags.includes('beachChair')) out.push({ text: 'Beach chair: support the head neutral, measure blood pressure at head level, and watch for cerebral hypoperfusion', sourceIds: ['core-texts'] });
     if (/trendelenburg/i.test(pos)) out.push({ text: 'Steep Trendelenburg: secure the patient against sliding without shoulder braces pressing on the brachial plexus; watch for facial, airway and conjunctival edema before extubating', sourceIds: ['core-texts'] });
     if (/neck extended/i.test(pos)) out.push({ text: 'Neck extended: support the head, and check that the extension is tolerable before induction in anyone with cervical disease', sourceIds: ['core-texts'] });
     if (bmi != null && bmi >= 40) out.push({ text: 'High BMI: more padding, more hands for the transfer, and check the table weight limit', sourceIds: ['core-texts'] });
+    out.push({ text: 'Worth knowing: there is no direct evidence that positioning or padding alone prevents perioperative neuropathy, so document the pre- and postoperative nerve check rather than relying on padding to have settled it', sourceIds: ['asa-neuropathy'] });
     return { position: pos || 'not set', points: out };
   }
 

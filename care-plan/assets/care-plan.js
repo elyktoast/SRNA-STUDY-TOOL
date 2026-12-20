@@ -207,7 +207,7 @@
       const x = data.drugs.find(y => y.id === d.drugId); if (!x) continue;
       cards.push('<details class="cp-card"><summary>' + esc(x.name) + ' <span class="cp-small">' + esc(x.class) + '</span></summary><ul>' +
         kineticsLine(d, x) +
-        '<li><strong>Mechanism:</strong> ' + esc(x.moa) + cite([x.moaSrc]) + '</li>' +
+        '<li><strong>Mechanism:</strong> ' + esc(x.moa) + citePage([x.moaSrc], x.moaPage) + '</li>' +
         x.uses.map(u => '<li><strong>' + esc(u.label) + ':</strong> ' + esc(u.perKg ? u.perKg[0] + (u.perKg[1] !== u.perKg[0] ? ' to ' + u.perKg[1] : '') + ' ' + u.unit + '/kg' : u.fixed ? u.fixed[0] + (u.fixed[1] !== u.fixed[0] ? ' to ' + u.fixed[1] : '') + ' ' + u.unit : u.rate || (u.ratio ? u.ratio + ' mg per mg neostigmine' : 'dose pending')) + (u.onset ? '; onset ' + esc(u.onset) : '') + (u.duration ? '; duration ' + esc(u.duration) : '') + (u.why ? '. Why: ' + esc(u.why) : '') + (u.note ? '. ' + esc(u.note) : '') + cite(u.src) + '</li>').join('') +
         (x.notes ? '<li>' + esc(x.notes) + '</li>' : '') +
         '<li><strong>Watch for:</strong><ul>' + x.sideEffects.map(se => '<li>' + esc(se.effect) + ': ' + esc(se.treat) + '</li>').join('') + '</ul>' + cite(x.sourceIds) + '</li></ul></details>');

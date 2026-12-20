@@ -1140,6 +1140,16 @@
    "url": "https://pubmed.ncbi.nlm.nih.gov/26580836/",
    "lastChecked": "2026-12-20",
    "reviewEveryMonths": 12
+  },
+  {
+   "id": "beers",
+   "tier": 1,
+   "org": "American Geriatrics Society",
+   "title": "AGS Beers Criteria for Potentially Inappropriate Medication Use in Older Adults",
+   "version": "As tabulated for perioperative use in Miller's Anesthesia, Table 61.6",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/37139824/",
+   "lastChecked": "2026-12-20",
+   "reviewEveryMonths": 12
   }
  ]
 }
