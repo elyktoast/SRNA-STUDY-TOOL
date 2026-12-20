@@ -542,18 +542,27 @@
 
 
   // Surgical antibiotic prophylaxis: ASHP/IDSA/SIS/SHEA.
-  function antibioticPlan(weightKg, conds, surgery, durationMin) {
+  function antibioticPlan(weightKg, conds, surgery, durationMin, severity) {
     const out = [];
     const allergy = conds.has('beta_lactam_allergy');
     const heavy = weightKg != null && weightKg >= 120;
+    const dose = weightKg == null ? '2 g (3 g at 120 kg or more)' : (heavy ? '3 g (120 kg or more)' : '2 g (under 120 kg)');
+    // A reported penicillin allergy is not by itself a reason to skip cefazolin. Cross-reactivity
+    // runs about 2%, and 0.7% for cefazolin, whose side chain differs; most reported reactions are
+    // rashes. What rules it out is a documented serious reaction, so the plan asks which it was.
     if (!allergy) {
-      out.push({ text: 'Cefazolin ' + (weightKg == null ? '2 g (3 g at 120 kg or more)' : (heavy ? '3 g (120 kg or more)' : '2 g (under 120 kg)')), sourceIds: ['ashp-prophylaxis'] });
+      out.push({ text: 'Cefazolin ' + dose, sourceIds: ['ashp-prophylaxis'] });
+    } else if (severity === 'severe') {
+      out.push({ text: 'Documented anaphylaxis or a severe T-cell mediated reaction (Stevens-Johnson, toxic epidermal necrolysis): this is the case where cefazolin is off the table. Clindamycin 900 mg or vancomycin by weight, chosen by procedure and your facility list', sourceIds: ['book-miller', 'ashp-prophylaxis'], page: 3993 });
+    } else if (severity === 'mild') {
+      out.push({ text: 'Reported penicillin allergy that was a rash, or nobody knows: cefazolin ' + dose + ' is still the right prophylaxis. Cross-reactivity is about 2% overall and 0.7% for cefazolin, which has a side chain of its own, and most reported reactions are rashes rather than anaphylaxis', sourceIds: ['book-miller'], page: 3993 });
+      out.push({ text: 'If a cephalosporin other than cefazolin is proposed, the risk tracks the R1 side chain: cefotaxime, ceftriaxone, cefpodoxime and cefepime are also low, while the aminocephalosporins, cephalexin, cefadroxil, cefprozil and cefaclor, carry the highest cross-reactivity', sourceIds: ['book-barash'], page: 3739 });
     } else {
-      out.push({ text: 'Beta-lactam allergy: clindamycin 900 mg or vancomycin by weight is the usual substitute; the right choice depends on the procedure and your facility list', sourceIds: ['ashp-prophylaxis'] });
+      out.push({ text: 'Beta-lactam allergy: find out what actually happened before you drop cefazolin. Without a documented anaphylaxis or severe T-cell mediated reaction, most patients with a reported penicillin allergy can safely have cefazolin for prophylaxis; with one, use clindamycin 900 mg or vancomycin by weight', sourceIds: ['book-miller', 'ashp-prophylaxis'], page: 3993 });
     }
     out.push({ text: 'Give within 60 minutes before incision. Vancomycin and fluoroquinolones need 120 minutes, so start those earlier', sourceIds: ['ashp-prophylaxis'] });
     if (surgery && (surgery.tags || []).includes('extremity')) out.push({ text: 'Tourniquet case: the dose must be in before the tourniquet goes up', sourceIds: ['ashp-prophylaxis'] });
-    const redose = allergy ? 'clindamycin every 6 hours' : 'cefazolin every 4 hours';
+    const redose = (allergy && severity !== 'mild') ? 'clindamycin every 6 hours' : 'cefazolin every 4 hours';
     const longCase = durationMin != null && durationMin >= 240;
     out.push({ text: 'Redose if the case runs past two half-lives of the drug or there is major blood loss: ' + redose + (longCase ? '. This case is scheduled past 4 hours, so plan a redose' : ''), sourceIds: ['ashp-prophylaxis'] });
     out.push({ text: 'Stop after a single dose, or within 24 hours; longer courses are not recommended for prophylaxis', sourceIds: ['ashp-prophylaxis'] });
@@ -1038,7 +1047,7 @@
     }
     const ventilation = usesGeneral ? ventPlan({ ibw: weights.ibw, bmi: b, surgery, conds, hasTag, vent, age, ped, tech: tech.chosen.id }) : null;
     const mac = usesGeneral ? macPlan({ age, ped, conds, meds, pregnant: conds.has('pregnant') || conds.has('pregnant_t2') }) : null;
-    const antibiotics = antibioticPlan(m.weightKg, conds, surgery, surgery && surgery.durationMin);
+    const antibiotics = antibioticPlan(m.weightKg, conds, surgery, surgery && surgery.durationMin, input.allergySeverity);
     const interactions = interactionCheck(meds, conds, drugs);
     const platelets = plateletCheck(C.num(input.labPlt), tech, surgery, conds);
     const blocks = adultBlocks(surgery && surgery.id, conds, meds, ped);

@@ -8,7 +8,7 @@
   const STORE = 'mbu_course_care_plan_cases_v1', OLD_STORE = 'srna.carePlan.cases.v1', MAX_CASES = 300;
   const FIELDS = ['age', 'ageUnit', 'sex', 'height', 'heightUnit', 'weight', 'weightUnit', 'ef', 'glp1Escalation', 'glp1GiSymptoms',
     'surgeryId', 'surgeryOther', 'durationMin', 'laparoscopic', 'emergency', 'regionalPreferred', 'postopOpioids',
-    'labHgb', 'hgbTarget', 'labK', 'labCr', 'labPlt', 'labInr', 'npoClear', 'npoLight', 'npoFatty', 'startTime', 'asaOverride'];
+    'labHgb', 'hgbTarget', 'labK', 'labCr', 'labPlt', 'labInr', 'npoClear', 'npoLight', 'npoFatty', 'startTime', 'asaOverride', 'allergySeverity'];
   const AIRWAY = ['mallampati', 'ulbt', 'tmd', 'mouth', 'neckCirc', 'neckRom', 'cspine', 'beard', 'dentition', 'priorNeckSurgery', 'radiation', 'mass'];
   let data = null, src = {}, lastPlan = null;
 
@@ -38,6 +38,7 @@
     segmentize('dentition', { short: { intact: 'Intact', edentulous: 'Edentulous', partial: 'Partial', chipped: 'Chipped', loose: 'Loose', poor: 'Poor' } });
     segmentize('laparoscopic');
     segmentize('asaOverride', { short: { '': 'Auto' } });
+    segmentize('allergySeverity', { short: { '': 'Not specified', mild: 'Rash or unknown', severe: 'Anaphylaxis, SJS or TEN' } });
     segmentize('ageUnit', { compact: true });
     segmentize('heightUnit', { compact: true });
     segmentize('weightUnit', { compact: true });
@@ -441,6 +442,7 @@
     if (!data) return;
     const input = collect();
     document.querySelector('.cp-glp1').hidden = !input.meds.includes('glp1');
+    document.querySelector('.cp-allergy').hidden = !input.conditions.includes('beta_lactam_allergy');
     $('surgeryOtherWrap').hidden = input.surgeryId !== 'other';
     // Show what the tool assumed for this procedure, and say it is an assumption. A typical
     // duration drives the NPO deficit and the antibiotic redose clock, so it should not be silent.

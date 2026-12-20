@@ -1138,3 +1138,27 @@ console.log('Care plan surgeries and blocks test passed');
   assert.ok(/perforation/.test(opt.why), 'TURP guidance should explain why an awake patient matters');
   console.log('Care plan platelet test passed');
 }
+
+// Penicillin allergy severity: a reported allergy is not by itself a reason to drop cefazolin.
+{
+  const run = (conds, severity) => E.buildPlan({ age: '55', ageUnit: 'years', sex: 'male',
+    height: '175', heightUnit: 'cm', weight: '85', weightUnit: 'kg', surgeryId: 'tka',
+    conditions: conds, meds: [], airway: {}, allergySeverity: severity }, data).antibiotics;
+  const txt = a => a.map(x => x.text).join(' | ');
+  assert.ok(/Cefazolin 2 g/.test(txt(run([], ''))), 'no allergy still gets cefazolin');
+  // Unspecified: the plan must ask rather than assume either way.
+  const un = txt(run(['beta_lactam_allergy'], ''));
+  assert.ok(/find out what actually happened/.test(un), 'unspecified severity should ask');
+  // Mild or unknown reaction: cefazolin stands, with the numbers.
+  const mild = run(['beta_lactam_allergy'], 'mild');
+  assert.ok(/cefazolin 2 g .* is still the right prophylaxis/i.test(txt(mild)), 'a rash should not lose cefazolin');
+  assert.ok(/0\.7%/.test(txt(mild)), 'the cefazolin-specific cross-reactivity figure should be given');
+  assert.ok(mild.some(x => x.page === 3993), 'the cefazolin line needs its page');
+  assert.ok(/cefazolin every 4 hours/.test(txt(mild)), 'redosing should follow the drug actually chosen');
+  // Documented severe reaction: this is the one that rules it out.
+  const sev = txt(run(['beta_lactam_allergy'], 'severe'));
+  assert.ok(/clindamycin 900 mg or vancomycin/i.test(sev), 'a severe reaction needs the substitute');
+  assert.ok(!/is still the right prophylaxis/.test(sev), 'a severe reaction must not keep cefazolin');
+  assert.ok(/clindamycin every 6 hours/.test(sev), 'redosing should follow clindamycin here');
+  console.log('Care plan penicillin-allergy severity test passed');
+}
