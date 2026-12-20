@@ -65,10 +65,11 @@
      ],
      "weightSrc": "barash-obesity",
      "note": "Sources differ: Barash lists the maintenance infusion on total body weight, because clearance and steady-state volume track body weight, while Stoelting's Table 19.7 lists maintenance under lean body weight.",
-     "onset": null,
-     "peak": "Allow about 2 minutes for peak effect between adjustments",
-     "duration": "Awakening can be within 10 to 15 minutes when titrated to the minimum effective rate",
-     "kineticSrc": "label-propofol"
+     "onset": "Effect-site equilibration is short, so the depth tracks a rate change quickly",
+     "peak": null,
+     "duration": "Context-sensitive half-time stays under 40 minutes for infusions up to 8 hours and barely lengthens across ordinary surgical durations; days of ICU sedation are a different matter",
+     "kineticSrc": "book-flood",
+     "kineticPage": 548
     },
     {
      "use": "mac",
@@ -82,10 +83,11 @@
      ],
      "weightSrc": "barash-obesity",
      "note": "Sources differ: Barash lists the maintenance infusion on total body weight, because clearance and steady-state volume track body weight, while Stoelting's Table 19.7 lists maintenance under lean body weight.",
-     "onset": null,
-     "peak": "Allow about 2 minutes for peak drug effect",
-     "duration": null,
-     "kineticSrc": "label-propofol"
+     "onset": "Effect-site equilibration is short, so it titrates readily",
+     "peak": null,
+     "duration": "Short context-sensitive half-time means prompt recovery without residual sedation; 25 to 100 mcg/kg/min gives minimal analgesia and variable amnesia, so pair it for painful work",
+     "kineticSrc": "book-flood",
+     "kineticPage": 551
     }
    ],
    "sideEffects": [
@@ -709,15 +711,16 @@
      ],
      "unit": "mg",
      "weight": "fixed",
-     "onset": null,
-     "duration": null,
+     "onset": "Faster than morphine; a bolus is working well before morphine would be",
+     "duration": "Analgesia lasts 4 to 5 hours",
      "why": "Longer-acting opioid for postoperative pain",
      "note": "Give slowly over at least 2 to 3 min; lower starting dose in older, debilitated, hepatic or renal patients",
      "src": [
       "label-hydromorphone"
      ],
-     "peak": null,
-     "kineticSrc": null
+     "peak": "About 20 minutes after an IV bolus, against about 94 minutes for an equivalent morphine bolus",
+     "kineticSrc": "book-miller",
+     "kineticPage": 2849
     }
    ],
    "sideEffects": [
@@ -1720,7 +1723,8 @@
       "label-ketorolac"
      ],
      "peak": "1 to 2 hours",
-     "kineticSrc": null
+     "kineticSrc": "book-nagelhout",
+     "kineticPage": 187
     }
    ],
    "sideEffects": [
@@ -1880,10 +1884,11 @@
       "barash-obesity"
      ],
      "note": "Barash's obesity table also lists dexmedetomidine on total body weight.",
-     "onset": null,
-     "peak": null,
-     "duration": null,
-     "kineticSrc": null
+     "onset": "Sedation builds over the infusion rather than arriving with a bolus",
+     "peak": "Early redistribution half-life about 7 minutes, so the level tracks the infusion closely",
+     "duration": "Terminal elimination half-life about 2 hours; sedation lingers after the infusion stops",
+     "kineticSrc": "book-barash",
+     "kineticPage": 4687
     }
    ],
    "sideEffects": [
@@ -2002,15 +2007,16 @@
      ],
      "unit": "mg",
      "weight": "fixed",
-     "onset": null,
-     "duration": "Every 6 hours",
+     "onset": "Oral and IV are both dosed on a schedule rather than titrated",
+     "duration": "Dosed every 6 hours in multimodal regimens; watch the 24-hour total across every route and product",
      "why": "Opioid-sparing baseline analgesia",
      "note": "1000 mg every 6 h or 650 mg every 4 h, max 4000 mg/day from all sources. Under 50 kg: 15 mg/kg every 6 h, max 75 mg/kg/day. Give as a 15-minute infusion.",
      "src": [
       "label-acetaminophen"
      ],
      "peak": null,
-     "kineticSrc": null
+     "kineticSrc": "book-jaffe",
+     "kineticPage": 1561
     }
    ],
    "sideEffects": [
@@ -2131,10 +2137,11 @@
      "src": [
       "asra-ketamine"
      ],
-     "onset": null,
+     "onset": "Prompt, as at induction doses; intense analgesia comes from subanesthetic doses of 0.2 to 0.5 mg/kg IV",
      "peak": null,
-     "duration": null,
-     "kineticSrc": null
+     "duration": "Norketamine is thought to prolong the analgesia from a bolus or an infusion; the effect is stronger for somatic than visceral pain",
+     "kineticSrc": "book-flood",
+     "kineticPage": 632
     }
    ],
    "sideEffects": [
@@ -2213,15 +2220,16 @@
      "label": "IV infusion for multimodal analgesia (off-label)",
      "rate": "Intraoperative 2 to 3 mg/min, then 0.5 to 1 mg/min after surgery in published protocols; weight-based regimens are also used",
      "weight": "fixed",
-     "onset": null,
+     "onset": "Run as an infusion through the case rather than given for a quick effect",
      "peak": null,
-     "duration": null,
-     "kineticSrc": null,
+     "duration": "Commonly 1 to 2 mg/kg/h as part of a multimodal regimen; keep it in the running total against any local anesthetic the surgeon injects",
+     "kineticSrc": "book-miller",
      "why": "Opioid-sparing, and it speeds return of bowel function",
      "note": "Off-label: the optimal regimen is still uncertain. Count the infusion toward the patient's total local anesthetic load, and do not run it alongside a large block without recalculating. Follow your facility's protocol.",
      "src": [
       "poqi-multimodal"
-     ]
+     ],
+     "kineticPage": 7284
     }
    ],
    "sideEffects": [
@@ -2919,10 +2927,11 @@
      "src": [
       "label-vasopressin"
      ],
-     "onset": null,
+     "onset": "Vasoconstriction through V1 receptors, independent of adrenergic receptors",
      "peak": null,
-     "duration": null,
-     "kineticSrc": null
+     "duration": "Half-life in an intact circulation 10 to 20 minutes, considerably longer than epinephrine during CPR",
+     "kineticSrc": "book-barash",
+     "kineticPage": 4919
     }
    ],
    "sideEffects": [
@@ -3036,10 +3045,11 @@
      "src": [
       "label-magnesium"
      ],
-     "onset": null,
+     "onset": "Loading dose of 4 to 6 g IV over 20 to 30 minutes",
      "peak": null,
-     "duration": null,
-     "kineticSrc": null
+     "duration": "Therapeutic level of 4 to 8 mEq/L is then held with a continuous infusion of 1 to 2 g/h; it crosses the placenta readily",
+     "kineticSrc": "book-barash",
+     "kineticPage": 3513
     },
     {
      "use": "bronchospasm",
@@ -3415,10 +3425,11 @@
       "label-droperidol",
       "ponv-5"
      ],
-     "onset": null,
+     "onset": "Give toward the end of surgery",
      "peak": null,
-     "duration": null,
-     "kineticSrc": null
+     "duration": "Low doses of 0.625 to 1.25 mg have been used for PONV for decades; extrapyramidal effects are the dose-related worry",
+     "kineticSrc": "book-nagelhout",
+     "kineticPage": 260
     }
    ],
    "sideEffects": [
@@ -3503,10 +3514,11 @@
      "src": [
       "label-metoclopramide"
      ],
-     "onset": null,
+     "onset": "Weak as an antiemetic; little effect below about 20 mg",
      "peak": null,
-     "duration": null,
-     "kineticSrc": null
+     "duration": "Short half-life of 30 to 45 minutes, which is why it often does nothing when given at the start of a case; give it late if you give it",
+     "kineticSrc": "book-nagelhout",
+     "kineticPage": 260
     }
    ],
    "sideEffects": [
@@ -3606,11 +3618,11 @@
      "src": [
       "label-scopolamine"
      ],
-     "onset": "Apply at least 4 hours before the antiemetic effect is needed; begins to work in 2 to 4 hours",
+     "onset": "Onset about 4 hours, so it goes on the evening before surgery; the label says apply at least 4 hours before the effect is needed",
      "peak": null,
-     "duration": "One system delivers about 1 mg over 3 days; antiemetic effect 48 hours or more. For surgery, apply the evening before and remove 24 hours after",
+     "duration": "At least 24 hours (Nagelhout p. 260); the system delivers about 1 mg over 3 days and a separate passage puts the antiemetic effect at 48 hours or more (p. 1385)",
      "kineticSrc": "book-nagelhout",
-     "kineticPage": 1385
+     "kineticPage": 260
     }
    ],
    "sideEffects": [
@@ -3936,15 +3948,16 @@
      ],
      "unit": "mg",
      "weight": "fixed",
-     "onset": null,
+     "onset": "Oral, so give it well before incision; one described approach is 900 mg 1 to 2 hours preoperatively",
      "peak": null,
      "duration": null,
-     "kineticSrc": null,
+     "kineticSrc": "book-barash",
      "why": "Opioid-sparing adjunct in ERAS pathways",
      "note": "ERAS protocols commonly give 600 mg PO (or pregabalin 150 mg) before surgery. Renally excreted. Sedation, dizziness and respiratory depression with opioids are the reasons to be careful, especially in older or frail patients; many centres have pulled back from routine use.",
      "src": [
       "poqi-multimodal"
-     ]
+     ],
+     "kineticPage": 3262
     }
    ],
    "sideEffects": [
@@ -4017,15 +4030,16 @@
      ],
      "unit": "mg",
      "weight": "fixed",
-     "onset": null,
+     "onset": "Oral and given preoperatively; 300 mg before transperitoneal nephrectomy cut opioid use and the area of mechanical hyperalgesia",
      "peak": null,
      "duration": null,
-     "kineticSrc": null,
+     "kineticSrc": "book-miller",
      "why": "Opioid-sparing adjunct; the alternative to gabapentin in ERAS pathways",
      "note": "150 mg PO before surgery in common protocols. Same sedation and renal cautions as gabapentin.",
      "src": [
       "poqi-multimodal"
-     ]
+     ],
+     "kineticPage": 2889
     }
    ],
    "sideEffects": [
@@ -4082,15 +4096,16 @@
      ],
      "unit": "mg",
      "weight": "fixed",
-     "onset": null,
+     "onset": "Oral, so give it preoperatively rather than expecting an intraoperative effect",
      "peak": null,
-     "duration": null,
-     "kineticSrc": null,
+     "duration": "Dosed 200 mg every 12 hours in multimodal regimens",
+     "kineticSrc": "book-jaffe",
      "why": "Opioid-sparing NSAID with less platelet inhibition; common in ERAS pathways",
      "note": "200 mg PO before surgery, up to 400 mg daily in these protocols.",
      "src": [
       "poqi-multimodal"
-     ]
+     ],
+     "kineticPage": 1561
     }
    ],
    "sideEffects": [
