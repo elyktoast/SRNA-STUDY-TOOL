@@ -1517,10 +1517,11 @@
      "src": [
       "label-ondansetron"
      ],
-     "onset": null,
+     "onset": "Prophylaxis works better given toward the end of surgery",
      "peak": null,
-     "duration": null,
-     "kineticSrc": null
+     "duration": "Give at the end of surgery for prophylaxis; a second dose within about 6 hours of the first adds little",
+     "kineticSrc": "book-nagelhout",
+     "kineticPage": 1491
     }
    ],
    "sideEffects": [
@@ -1711,14 +1712,14 @@
      ],
      "unit": "mg",
      "weight": "fixed",
-     "onset": "About 30 min; peak 1 to 2 h",
-     "duration": "4 to 6 h",
+     "onset": "About 30 minutes",
+     "duration": "4 to 6 hours",
      "why": "Opioid-sparing analgesia",
      "note": "15 mg if 65 or older, renally impaired, or under 50 kg. Daily max 120 mg (60 mg in those groups). Label contraindicates it as a prophylactic analgesic before major surgery, so give it near the end of the case.",
      "src": [
       "label-ketorolac"
      ],
-     "peak": null,
+     "peak": "1 to 2 hours",
      "kineticSrc": null
     }
    ],
@@ -2201,10 +2202,11 @@
      "src": [
       "label-lidocaine"
      ],
-     "onset": null,
+     "onset": "Lumbar epidural block within 5 to 15 minutes",
      "peak": null,
-     "duration": null,
-     "kineticSrc": null
+     "duration": "Surgical anesthesia about 1 to 2 hours; epinephrine 1:200,000 lengthens it noticeably",
+     "kineticSrc": "book-miller",
+     "kineticPage": 3582
     },
     {
      "use": "infusion",
@@ -2294,10 +2296,11 @@
      "src": [
       "label-bupivacaine"
      ],
-     "onset": null,
+     "onset": "Slower than lidocaine because of its high pKa",
      "peak": null,
-     "duration": null,
-     "kineticSrc": null
+     "duration": "Suits procedures up to about 2.5 to 3 hours; epidural surgical anesthesia 3 to 4 hours",
+     "kineticSrc": "book-miller",
+     "kineticPage": 6043
     }
    ],
    "sideEffects": [
@@ -2580,15 +2583,16 @@
      "weight": "TBW",
      "weightSrc": "label-labetalol",
      "singleMax": 20,
-     "onset": null,
+     "onset": "1 to 5 minutes after a bolus",
      "why": "Hypertension, for example on emergence",
      "note": "0.25 mg/kg up to 20 mg over 2 minutes, then 40 or 80 mg at 10-minute intervals, to a total of 300 mg.",
      "src": [
       "label-labetalol"
      ],
      "peak": "Maximal effect of each dose within 5 minutes",
-     "duration": null,
-     "kineticSrc": "label-labetalol"
+     "duration": "Clinical effect 1 to 4 hours; plasma half-life about 6 hours",
+     "kineticSrc": "book-flood",
+     "kineticPage": 1569
     }
    ],
    "sideEffects": [
@@ -2672,15 +2676,16 @@
      "unit": "mg",
      "weight": "TBW",
      "weightSrc": "label-esmolol",
-     "onset": null,
+     "onset": "1 to 2 minutes",
      "why": "Short-acting rate and pressure control, including in asthma where labetalol is contraindicated",
      "note": "Loading 500 mcg/kg over 1 min, then infusion 50 mcg/kg/min, titrated at 4-minute intervals to a maximum of 200 mcg/kg/min for SVT. Immediate-control option: 1 mg/kg over 30 seconds.",
      "src": [
       "label-esmolol"
      ],
-     "peak": null,
-     "duration": "Very short: distribution half-life about 2 minutes, elimination about 9 minutes, and beta blockade substantially recovers 10 to 20 minutes after the infusion stops",
-     "kineticSrc": "label-esmolol"
+     "peak": "Elimination half-time about 9 minutes",
+     "duration": "Heart rate back to pre-drug levels within 15 minutes of stopping; drug usually undetectable by then",
+     "kineticSrc": "book-flood",
+     "kineticPage": 1518
     }
    ],
    "sideEffects": [
@@ -2764,15 +2769,16 @@
      ],
      "unit": "mg",
      "weight": "fixed",
-     "duration": "Three 5 mg boluses at about 2-minute intervals",
+     "duration": "Clinical effect 1 to 4 hours; plasma half-life 3 to 7 hours",
      "why": "Longer-acting rate control than esmolol",
      "note": "Monitor blood pressure, heart rate and ECG during administration. The label's indication is early treatment in myocardial infarction.",
      "src": [
       "label-metoprolol"
      ],
-     "onset": null,
+     "onset": "1 to 5 minutes after a bolus",
      "peak": null,
-     "kineticSrc": null
+     "kineticSrc": "book-flood",
+     "kineticPage": 1569
     }
    ],
    "sideEffects": [
@@ -2845,15 +2851,16 @@
      ],
      "unit": "mg",
      "weight": "fixed",
-     "onset": "Blood pressure may fall within minutes; maximum decrease 10 to 80 minutes after the dose",
+     "onset": "5 to 20 minutes",
      "why": "Hypertension, including in pregnancy",
      "note": "Label: 20 to 40 mg, repeated as necessary. Check blood pressure often.",
      "src": [
       "label-hydralazine"
      ],
      "peak": null,
-     "duration": null,
-     "kineticSrc": null
+     "duration": "Clinical effect 1 to 8 hours; plasma half-life 2 to 8 hours",
+     "kineticSrc": "book-flood",
+     "kineticPage": 1569
     }
    ],
    "sideEffects": [
@@ -3240,15 +3247,16 @@
      ],
      "unit": "mg",
      "weight": "fixed",
-     "onset": "Usually evident 1 to 2 minutes after the injection; peak at 6 to 10 minutes",
+     "onset": "1 to 2 minutes",
      "why": "Reversal of benzodiazepine sedation",
      "note": "Label studies: initial 0.4 mg IV as two 0.2 mg doses, with further 0.2 mg doses to a maximum total of 1 mg. Resedation can occur, so keep watching.",
      "src": [
       "label-flumazenil"
      ],
-     "peak": null,
-     "duration": null,
-     "kineticSrc": null
+     "peak": "6 to 10 minutes",
+     "duration": "45 to 90 minutes, depending on the flumazenil dose and how much agonist there is to reverse; watch for resedation",
+     "kineticSrc": "book-nagelhout",
+     "kineticPage": 145
     }
    ],
    "sideEffects": [
@@ -3332,10 +3340,11 @@
      "src": [
       "label-ryanodex"
      ],
-     "onset": null,
+     "onset": "Give 2.5 mg/kg IV as fast as it can be reconstituted and pushed",
      "peak": null,
-     "duration": null,
-     "kineticSrc": null
+     "duration": "Repeat every 5 minutes until the crisis resolves or 10 mg/kg is reached, then 1 mg/kg every 6 hours for 48 hours; the 6-hour interval follows its 6-hour half-life",
+     "kineticSrc": "book-stoelting",
+     "kineticPage": 528
     }
    ],
    "sideEffects": [
@@ -3597,10 +3606,11 @@
      "src": [
       "label-scopolamine"
      ],
-     "onset": null,
+     "onset": "Apply at least 4 hours before the antiemetic effect is needed; begins to work in 2 to 4 hours",
      "peak": null,
-     "duration": null,
-     "kineticSrc": null
+     "duration": "One system delivers about 1 mg over 3 days; antiemetic effect 48 hours or more. For surgery, apply the evening before and remove 24 hours after",
+     "kineticSrc": "book-nagelhout",
+     "kineticPage": 1385
     }
    ],
    "sideEffects": [
@@ -3676,10 +3686,11 @@
      "src": [
       "label-aprepitant"
      ],
-     "onset": null,
+     "onset": "Oral before surgery, or the IV form at induction",
      "peak": null,
-     "duration": null,
-     "kineticSrc": null
+     "duration": "Half-life about 40 hours",
+     "kineticSrc": "book-nagelhout",
+     "kineticPage": 1491
     }
    ],
    "sideEffects": [
@@ -3870,15 +3881,16 @@
      ],
      "unit": "mg",
      "weight": "fixed",
-     "onset": null,
+     "onset": "Give at the start of surgery, not the end",
      "peak": null,
-     "duration": null,
-     "kineticSrc": null,
+     "duration": "Half-life about 40 hours, which is why it is dosed early and may cover the period after discharge",
+     "kineticSrc": "book-nagelhout",
      "why": "Long-acting 5-HT3 option; optimal timing not established",
      "note": "Long-acting agents such as palonosetron and aprepitant should not routinely be redosed in the PACU.",
      "src": [
       "ponv-5"
-     ]
+     ],
+     "kineticPage": 1491
     }
    ],
    "sideEffects": [

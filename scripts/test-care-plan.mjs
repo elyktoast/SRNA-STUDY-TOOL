@@ -582,3 +582,24 @@ console.log('Care plan surgeries and blocks test passed');
   assert.match(ui, /registerOffline\(\);/);
   console.log('Care plan offline test passed');
 }
+
+// Kinetics page citations: every kineticPage must pair with a real kineticSrc that exists.
+{
+  const drugs = JSON.parse(fs.readFileSync('care-plan/data/drugs.json')).drugs;
+  const ids = new Set(JSON.parse(fs.readFileSync('care-plan/data/sources.json')).sources.map(s => s.id));
+  let paged = 0, withOnset = 0, total = 0;
+  for (const d of drugs) for (const u of (d.uses || [])) {
+    total++;
+    if (u.onset) withOnset++;
+    if (u.kineticPage != null) {
+      paged++;
+      assert(u.kineticSrc, `${d.id}/${u.use}: kineticPage with no kineticSrc`);
+      assert(ids.has(u.kineticSrc), `${d.id}/${u.use}: unknown kineticSrc ${u.kineticSrc}`);
+      assert(Number.isInteger(u.kineticPage) && u.kineticPage > 0, `${d.id}/${u.use}: bad page`);
+    }
+    if (u.kineticSrc) assert(ids.has(u.kineticSrc), `${d.id}/${u.use}: unknown kineticSrc ${u.kineticSrc}`);
+  }
+  assert(paged >= 11, `expected at least 11 page-cited kinetics, got ${paged}`);
+  assert(withOnset >= 46, `expected at least 46 uses with onset, got ${withOnset}`);
+  console.log(`Care plan kinetics test passed (${withOnset}/${total} uses with onset, ${paged} page-cited)`);
+}

@@ -198,7 +198,7 @@
         }
         else if (cands.length) { use = { ...use, fixed: null, perKg: null, rate: null, pedBlocked: true }; pedNote = 'No pediatric dose on the label for this age.'; }
       }
-      const item = { role, drugId: id, name: d.name, use: use.label, weightSrc: (ctx.ped && !(d.pedUses || []).some(u => u.use === useId && u.weightSrc)) ? null : (use.weightSrc || null), dose: doseFor(use, w, ctx, extra), onset: use.onset || null, peak: use.peak || null, duration: use.duration || null, kineticSrc: use.kineticSrc || null, why: use.why || '', note: [pedNote, use.note, note].filter(Boolean).join(' '), flags: flagsOf(d), sourceIds: use.src || d.sourceIds };
+      const item = { role, drugId: id, name: d.name, use: use.label, weightSrc: (ctx.ped && !(d.pedUses || []).some(u => u.use === useId && u.weightSrc)) ? null : (use.weightSrc || null), dose: doseFor(use, w, ctx, extra), onset: use.onset || null, peak: use.peak || null, duration: use.duration || null, kineticSrc: use.kineticSrc || null, kineticPage: use.kineticPage || null, why: use.why || '', note: [pedNote, use.note, note].filter(Boolean).join(' '), flags: flagsOf(d), sourceIds: use.src || d.sourceIds };
       out.push(item); return item;
     };
     const general = ['ett', 'ett_rsi', 'lma', 'ett_fallback'].includes(tech.chosen.id);

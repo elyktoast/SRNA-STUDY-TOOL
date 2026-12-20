@@ -1050,6 +1050,15 @@
    "url": "https://asa2.silverchair.com/anesthesiology/article/114/4/741/10482/Practice-Advisory-for-the-Prevention-of",
    "lastChecked": "2026-12-19",
    "reviewEveryMonths": 24
+  },
+  {
+   "id": "book-flood",
+   "tier": 3,
+   "org": "Flood, Rathmell & Urman, Stoelting's Pharmacology and Physiology in Anesthetic Practice",
+   "title": "Pharmacology and Physiology in Anesthetic Practice",
+   "version": "Copy indexed in this site's source library; page numbers are that copy's pages",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
   }
  ]
 }

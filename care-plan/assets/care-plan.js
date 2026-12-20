@@ -134,13 +134,27 @@
     return roles.filter(r => !later.includes(r)).map(block).join('') +
       '<details class="cp-drawer"><summary>Top drawer and rescue drugs, dosed for this patient</summary>' + roles.filter(r => later.includes(r)).map(block).join('') + '</details>';
   }
+  // Kinetics live on the use, not the drug. Prefer the use the plan picked, then any use that has them.
+  function kineticsLine(item, drug) {
+    const k = (item && item.onset) ? item : (drug.uses || []).find(u => u.onset) || {};
+    const val = v => v ? esc(v) : '<span class="cp-pending">pending</span>';
+    const c = k.kineticSrc
+      ? (k.kineticPage && src[k.kineticSrc]
+          ? ' <span class="cp-src">[' + esc(src[k.kineticSrc].org) + ', p. ' + esc(String(k.kineticPage)) + ']</span>'
+          : cite([k.kineticSrc]))
+      : '';
+    const scope = (k.label && (drug.uses || []).length > 1) ? ' <span class="cp-small">(' + esc(k.label) + ')</span>' : '';
+    return '<li><strong>Onset:</strong> ' + val(k.onset) + ' &middot; <strong>Peak:</strong> ' + val(k.peak)
+      + ' &middot; <strong>Duration:</strong> ' + val(k.duration) + c + scope + '</li>';
+  }
+
   function drugCards(list) {
     const seen = new Set(), cards = [];
     for (const d of list || []) {
       if (seen.has(d.drugId)) continue; seen.add(d.drugId);
       const x = data.drugs.find(y => y.id === d.drugId); if (!x) continue;
       cards.push('<details class="cp-card"><summary>' + esc(x.name) + ' <span class="cp-small">' + esc(x.class) + '</span></summary><ul>' +
-        '<li><strong>Onset:</strong> ' + (x.onset ? esc(x.onset) : '<span class="cp-pending">pending</span>') + ' &middot; <strong>Peak:</strong> ' + (x.peak ? esc(x.peak) : '<span class="cp-pending">pending</span>') + ' &middot; <strong>Duration:</strong> ' + (x.duration ? esc(x.duration) : '<span class="cp-pending">pending</span>') + (x.kineticSrc ? cite([x.kineticSrc]) : '') + '</li>' +
+        kineticsLine(d, x) +
         '<li><strong>Mechanism:</strong> ' + esc(x.moa) + cite([x.moaSrc]) + '</li>' +
         x.uses.map(u => '<li><strong>' + esc(u.label) + ':</strong> ' + esc(u.perKg ? u.perKg[0] + (u.perKg[1] !== u.perKg[0] ? ' to ' + u.perKg[1] : '') + ' ' + u.unit + '/kg' : u.fixed ? u.fixed[0] + (u.fixed[1] !== u.fixed[0] ? ' to ' + u.fixed[1] : '') + ' ' + u.unit : u.rate || (u.ratio ? u.ratio + ' mg per mg neostigmine' : 'dose pending')) + (u.onset ? '; onset ' + esc(u.onset) : '') + (u.duration ? '; duration ' + esc(u.duration) : '') + (u.why ? '. Why: ' + esc(u.why) : '') + (u.note ? '. ' + esc(u.note) : '') + cite(u.src) + '</li>').join('') +
         (x.notes ? '<li>' + esc(x.notes) + '</li>' : '') +
