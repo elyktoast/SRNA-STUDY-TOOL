@@ -265,6 +265,41 @@
     window.addEventListener('online', show); window.addEventListener('offline', show); show();
   }
 
+
+  // Quiz mode: preceptor-style questions built from the plan on screen.
+  let quizOpen = false;
+  function toggleQuiz() {
+    const panel = $('quizPanel'), btn = $('quizMe');
+    quizOpen = !quizOpen;
+    panel.hidden = !quizOpen;
+    btn.textContent = quizOpen ? 'Hide questions' : 'Quiz me';
+    if (!quizOpen) return;
+    if (!lastPlan) { panel.innerHTML = '<p class="cp-empty">Build a plan first.</p>'; return; }
+    const qs = CarePlanEngine.quizFromPlan(lastPlan, {});
+    panel.innerHTML = '<h3>Questions a preceptor might ask</h3>' + qs.map((q, i) =>
+      '<details class="cp-q"><summary><strong>' + (i + 1) + '.</strong> ' + esc(q.ask) + '</summary>'
+      + '<p><strong>From your plan:</strong> ' + esc(q.answer) + '</p>'
+      + (q.why ? '<p class="cp-small">' + esc(q.why) + '</p>' : '') + '</details>').join('')
+      + '<p class="cp-small">These answers are read back from the plan you built, so they are only as good as the inputs. Say yours out loud before opening each one.</p>';
+  }
+
+  // Plan-first: hide the generated plan so you commit to your own answer before comparing.
+  let covered = false;
+  function toggleCover() {
+    const btn = $('coverPlan'), panel = $('myPlanPanel'), plan = $('plan');
+    covered = !covered;
+    btn.setAttribute('aria-pressed', String(covered));
+    btn.textContent = covered ? 'Show the plan' : 'Hide plan (write mine first)';
+    plan.classList.toggle('cp-covered', covered);
+    panel.hidden = !covered;
+    if (covered && !panel.dataset.built) {
+      panel.dataset.built = '1';
+      panel.innerHTML = '<h3>Your plan first</h3><p class="cp-small">Write what you would do, then show the plan and compare. Nothing here is saved or sent anywhere.</p>'
+        + ['Technique and why', 'Airway plan and backup', 'Induction drugs and doses', 'Main risks', 'PONV and analgesia plan']
+          .map(l => '<label class="cp-mine"><span>' + l + '</span><textarea rows="2" aria-label="' + l + '"></textarea></label>').join('');
+    }
+  }
+
   function printAs(cls) {
     if (cls === 'print-full') document.querySelectorAll('#plan details').forEach(d => { d.dataset.wasOpen = d.open ? '1' : ''; d.open = true; });
     document.body.classList.add(cls);
@@ -282,6 +317,8 @@
     registerOffline();
     $('printOne').addEventListener('click', () => printAs('print-one'));
     $('printFull').addEventListener('click', () => printAs('print-full'));
+    $('quizMe').addEventListener('click', toggleQuiz);
+    $('coverPlan').addEventListener('click', toggleCover);
     migrateOld(); wireCases(); refreshCases(); update(); syncStatus();
     window.addEventListener('mbu:supabase-status', () => { syncStatus(); refreshCases($('caseSelect').value); });
     window.addEventListener('storage', e => { if (e.key === STORE) refreshCases($('caseSelect').value); });

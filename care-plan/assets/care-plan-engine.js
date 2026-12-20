@@ -570,6 +570,48 @@
     return { options: rows.map(([name, note]) => ({ name, note })), cautions };
   }
 
+
+  // Preceptor-style questions generated from the plan that was actually built.
+  function quizFromPlan(p, input) {
+    const q = [], add = (ask, answer, why) => q.push({ ask, answer, why: why || '' });
+    const t = p.technique;
+    add('What is your anesthetic plan for this case, and why?',
+        t.chosen.label + '. ' + t.chosen.why,
+        'Backup: ' + t.backup.label + '. ' + t.backup.why);
+    add('What ASA class is this patient, and what drives it?',
+        p.asa.label,
+        p.asa.reasons.length ? p.asa.reasons.map(r => 'ASA ' + r.asa + ': ' + r.why).join('; ') : 'Nothing in the history raises it above ASA I.');
+    add('How difficult do you expect this airway to be, and what is your backup?',
+        'Predicted ' + p.airway.level + ' (LEMON ' + p.airway.lemon + ', MOANS ' + p.airway.moans + ', RODS ' + p.airway.rods + ', SMART ' + p.airway.smart + ')',
+        p.airwayPlan.map(x => typeof x === 'string' ? x : x.text).join(' '));
+    const ind = p.drugs.find(d => d.role === 'Induction' && d.recommended) || p.drugs.find(d => d.role === 'Induction');
+    if (ind) add('What are you inducing with, at what dose, and why that drug?',
+        ind.name + ' ' + ind.dose.text + (ind.dose.basis ? ' (' + ind.dose.basis + ')' : ''), ind.why);
+    if (p.ventilation) {
+      const dp = p.ventilation.plan.find(x => /driving pressure/.test(x.text));
+      add('How will you ventilate this patient?',
+          p.ventilation.plan.slice(0, 3).map(x => x.text).join(' '),
+          (dp ? dp.text + ' ' : '') + p.ventilation.adjust.map(x => x.text).join(' '));
+    }
+    if (p.flags.length) add('What are the main risks here, and what are you doing about each?',
+        p.flags.map(f => f.text).join(' '), 'These came from the history and the procedure.');
+    if (p.interactions.length) add('Does anything this patient takes interact with your plan?',
+        p.interactions.map(x => x.text).join(' '), 'Each pairs a home medication or condition with a drug in this plan.');
+    add('What is your PONV plan, and why that many agents?',
+        'Apfel ' + p.calc.apfel + ' of 4 (about ' + p.calc.apfelRisk + '%). ' + (p.drugs.filter(d => d.role === 'PONV' && d.recommended).map(d => d.name + ' ' + d.dose.text).join(', ') || 'none chosen'),
+        'The fifth consensus guideline sets two interventions as the minimum at any risk level, and rescue should use a different class.');
+    add('What antibiotic, what dose, and when?',
+        p.antibiotics[0].text, p.antibiotics.slice(1).map(x => x.text).join(' '));
+    add('How are you positioning, and which nerves are you protecting?',
+        p.positioning.position, p.positioning.points.map(x => x.text).join(' '));
+    const rel = (p.crises || []).filter(c => c.relevant);
+    if (rel.length) add('Which emergency is most likely in this case, and what are the first three steps?',
+        rel.map(c => c.name).join(', '), rel.map(c => c.name + ': ' + c.steps.slice(0, 3).join(' ')).join(' | '));
+    if (p.physiology.length) add('Explain the physiology behind one of this patient\'s problems.',
+        p.physiology[0].label, p.physiology[0].patho + '. So: ' + p.physiology[0].so + '.');
+    return q;
+  }
+
   function buildPlan(input, data, now = new Date()) {
     const m = C.toMetric(input);
     const sex = input.sex;
@@ -786,5 +828,5 @@
     };
   }
 
-  return { buildPlan, crisisCards, asaSuggest, airwayScore, technique, test, lmaSize, doseFor };
+  return { buildPlan, quizFromPlan, crisisCards, asaSuggest, airwayScore, technique, test, lmaSize, doseFor };
 });
