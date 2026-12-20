@@ -790,6 +790,26 @@
    "url": "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/pediatric-basic-and-advanced-life-support",
    "lastChecked": "2026-12-19",
    "reviewEveryMonths": 12
+  },
+  {
+   "id": "rch-ponv-peds",
+   "tier": 3,
+   "org": "Royal Children's Hospital Melbourne",
+   "title": "Postoperative nausea and vomiting: pediatric anesthesia guideline",
+   "version": "Institutional guideline; confirm against your own facility protocol",
+   "url": "https://www.rch.org.au/anaes/pain_management/Postoperative_Nausea_Vomiting_PONV",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "nhs-ponv-peds",
+   "tier": 3,
+   "org": "NHS Highland paediatric therapeutic guidelines",
+   "title": "Prevention and treatment of post-operative vomiting in children",
+   "version": "v2.1, reviewed Aug 2024",
+   "url": "https://rightdecisions.scot.nhs.uk/tam-treatments-and-medicines-nhs-highland/therapeutic-guidelines/paediatrics/prevention-and-treatment-of-post-operative-vomiting-in-children-guidelines",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
   }
  ]
 }

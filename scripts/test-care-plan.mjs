@@ -302,7 +302,7 @@ t('Peds: age in months works and infants get the fixed tube note', () => {
 t('Peds: adult fixed doses are withheld, per-kg doses still calculate', () => {
   const p = E.buildPlan({ age: 4, sex: 'male', height: 102, weight: 16, conditions: [], meds: [], surgeryId: 'tonsillectomy_ped' }, data);
   const mag = p.drugs.find(d => d.drugId === 'magnesium');
-  assert.match(mag.dose.text, /not for children/); // no pediatric dose written yet
+  assert.ok(mag.dose.pedPending); // no pediatric dose written yet
   const prop = p.drugs.find(d => d.drugId === 'propofol' && d.role === 'Induction');
   assert.match(prop.dose.text, /mg$/);
 });
@@ -397,3 +397,16 @@ t('Crisis cards switch to pediatric doses', () => {
   assert.ok(a.crises.find(x => x.id === 'anaphylaxis').steps.some(s => /50 mcg IV/.test(s)));
 });
 console.log('Care plan pediatric rescue and crisis tests passed');
+
+t('Peds: no drug shows an unsourced per-kg dose in a child', () => {
+  const p = pedPlan(4, 16, { conditions: ['asthma'] });
+  for (const d of p.drugs) {
+    if (d.dose.pending) continue;
+    if (/\/kg x /.test(d.dose.basis || '')) assert.ok(d.weightSrc, d.drugId + ' (' + d.use + ') has no pediatric weight source');
+  }
+  assert.ok(p.drugs.some(d => d.drugId === 'metoclopramide' && d.dose.pedPending));
+  assert.ok(p.drugs.some(d => d.drugId === 'scopolamine' && d.dose.pedPending));
+  assert.equal(p.drugs.find(d => d.drugId === 'dexamethasone').dose.text, '2.4 mg'); // 0.15 mg/kg
+  assert.equal(p.drugs.find(d => d.drugId === 'atropine').dose.text, '0.32 mg');     // 0.02 mg/kg
+});
+console.log('Care plan pediatric coverage test passed');
