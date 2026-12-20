@@ -439,10 +439,12 @@
     });
 
     const monitors = [
-      { text: 'Pulse oximetry, ECG, blood pressure at least every 5 min, temperature', sourceIds: ['asa-monitoring'] },
-      { text: usesGeneral ? 'Continual end-tidal CO2, oxygen analyzer, circuit disconnect alarm' : 'End-tidal CO2 for moderate or deep sedation', sourceIds: ['asa-monitoring'] }
+      { text: 'Continuous pulse oximetry and ECG; noninvasive blood pressure at intervals no greater than 5 min', sourceIds: ['asa-monitoring', 'aana-standards'] },
+      { text: usesGeneral ? 'Continual end-tidal CO2 (quantitative capnography recommended), oxygen analyzer with low-oxygen alarm, circuit disconnect alarm' : 'Expired CO2 for moderate or deep sedation', sourceIds: ['asa-monitoring', 'aana-standards'] },
+      { text: 'Temperature when a clinically significant change is intended, expected or suspected; active warming to keep normothermia', sourceIds: ['aana-standards'] },
+      { text: 'Turn monitor alarms on and audible', sourceIds: ['aana-standards'] }
     ];
-    if (paralysis) monitors.push({ text: 'Quantitative train-of-four at the adductor pollicis', sourceIds: ['asa-nmb'] });
+    if (paralysis) monitors.push({ text: 'Monitor neuromuscular response; quantitative train-of-four at the adductor pollicis is recommended when available', sourceIds: ['asa-nmb', 'aana-standards'] });
     const efNum = C.num(input.ef);
     if (conds.has('severe_valve') || (conds.has('chf') && efNum != null && efNum < 30) || conds.has('pulm_htn') || surgery?.ebl === 'large')
       monitors.push({ text: 'Consider arterial line: ' + [conds.has('severe_valve') && 'severe valve disease', conds.has('chf') && efNum < 30 && 'EF under 30%', conds.has('pulm_htn') && 'pulmonary hypertension', surgery?.ebl === 'large' && 'large expected blood loss'].filter(Boolean).join(', '), sourceIds: ['tool-cutoff'] });

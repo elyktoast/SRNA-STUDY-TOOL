@@ -250,3 +250,22 @@ t('Physiology: entries follow checked conditions, older age and obesity; every c
   for (const k of Object.keys(data.physiology.entries)) assert.ok(ids.has(k), k);
 });
 console.log('Care plan physiology tests passed');
+
+t('Monitors cite the AANA standards alongside the ASA standards', () => {
+  const p = E.buildPlan({ ...base, conditions: [], meds: [] }, data);
+  assert.ok(p.monitors.some(m => m.sourceIds.includes('aana-standards') && /no greater than 5 min/.test(m.text)));
+  assert.ok(p.monitors.some(m => /alarms on and audible/.test(m.text)));
+  assert.ok(data.sources.find(s => s.id === 'aana-standards').url.startsWith('https://'));
+});
+console.log('Care plan AANA standards test passed');
+
+t('Dosing weights: propofol, etomidate, midazolam cite Ingrande; succinylcholine cites Lemmens', () => {
+  const p = E.buildPlan({ ...base, conditions: [], meds: [] }, data);
+  for (const id of ['propofol', 'etomidate', 'midazolam']) {
+    const d = p.drugs.find(x => x.drugId === id && /nduction/.test(x.use));
+    assert.equal(d.weightSrc, 'ingrande-2010', id);
+  }
+  const rsi = E.buildPlan({ ...base, meds: [] }, data);
+  assert.equal(rsi.drugs.find(x => x.drugId === 'succinylcholine').weightSrc, 'lemmens-2006-sux');
+});
+console.log('Care plan dosing-weight citation test passed');

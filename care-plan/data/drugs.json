@@ -24,7 +24,7 @@
      "src": [
       "label-propofol"
      ],
-     "weightSrc": "core-texts"
+     "weightSrc": "ingrande-2010"
     },
     {
      "use": "induction_reduced",
@@ -39,7 +39,7 @@
      "src": [
       "label-propofol"
      ],
-     "weightSrc": "core-texts"
+     "weightSrc": "ingrande-2010"
     },
     {
      "use": "maintenance",
@@ -91,7 +91,8 @@
     }
    ],
    "sourceIds": [
-    "label-propofol"
+    "label-propofol",
+    "ingrande-2010"
    ]
   },
   {
@@ -118,7 +119,7 @@
      "src": [
       "label-etomidate"
      ],
-     "weightSrc": "core-texts"
+     "weightSrc": "ingrande-2010"
     }
    ],
    "sideEffects": [
@@ -147,7 +148,8 @@
     }
    ],
    "sourceIds": [
-    "label-etomidate"
+    "label-etomidate",
+    "ingrande-2010"
    ]
   },
   {
@@ -262,7 +264,7 @@
      ],
      "unit": "mg",
      "weight": "LBW",
-     "weightSrc": "core-texts",
+     "weightSrc": "ingrande-2010",
      "onset": "2 to 2.5 min without opioid premedication; about 1.5 min with it",
      "why": "Induction when propofol or etomidate are unsuitable; slow onset and long recovery",
      "note": "Give over 20 to 30 s; increments of about 25% if needed, up to 0.6 mg/kg total in resistant cases.",
@@ -279,7 +281,7 @@
      ],
      "unit": "mg",
      "weight": "LBW",
-     "weightSrc": "core-texts",
+     "weightSrc": "ingrande-2010",
      "why": "Same, label dose for age 55 or more",
      "src": [
       "label-midazolam-dose"
@@ -294,7 +296,7 @@
      ],
      "unit": "mg",
      "weight": "LBW",
-     "weightSrc": "core-texts",
+     "weightSrc": "ingrande-2010",
      "why": "Same, label dose for ASA III or more",
      "src": [
       "label-midazolam-dose"
@@ -325,7 +327,8 @@
     }
    ],
    "sourceIds": [
-    "label-midazolam-dose"
+    "label-midazolam-dose",
+    "ingrande-2010"
    ]
   },
   {
@@ -489,11 +492,11 @@
      "onset": "About 1 min",
      "duration": "Recovery within 4 to 6 min",
      "why": "Fastest onset and shortest duration for RSI",
-     "note": "Label gives 0.3 to 1.1 mg/kg; many RSI references use 1 to 1.5 mg/kg (textbook page to be cited). Dosing weight per core texts.",
+     "note": "Label gives 0.3 to 1.1 mg/kg; many RSI references use 1 to 1.5 mg/kg (textbook page to be cited). Dosing weight per core texts. Randomized trial in BMI over 40: 1 mg/kg actual weight gave the best intubating conditions; ideal weight left a third with poor conditions.",
      "src": [
       "label-quelicin"
      ],
-     "weightSrc": "core-texts"
+     "weightSrc": "lemmens-2006-sux"
     }
    ],
    "sideEffects": [
@@ -574,7 +577,8 @@
    ],
    "sourceIds": [
     "label-succinylcholine",
-    "label-quelicin"
+    "label-quelicin",
+    "lemmens-2006-sux"
    ]
   },
   {

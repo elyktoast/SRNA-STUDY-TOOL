@@ -660,6 +660,36 @@
    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10726619/",
    "lastChecked": "2026-12-19",
    "reviewEveryMonths": 60
+  },
+  {
+   "id": "aana-standards",
+   "tier": 1,
+   "org": "AANA",
+   "title": "Standards for Nurse Anesthesia Practice",
+   "version": "Revised by the AANA Board of Directors February 2019 and 2026",
+   "url": "https://www.aana.com/practice/professional-practice-manual/standards-for-nurse-anesthesia-practice/",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "ingrande-2010",
+   "tier": 4,
+   "org": "British Journal of Anaesthesia",
+   "title": "Ingrande J, Lemmens HJM. Dose adjustment of anaesthetics in the morbidly obese",
+   "version": "2010;105 Suppl 1:i16-23",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/21148651/",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 60
+  },
+  {
+   "id": "lemmens-2006-sux",
+   "tier": 4,
+   "org": "Anesthesia & Analgesia",
+   "title": "Lemmens HJM, Brodsky JB. The dose of succinylcholine in morbid obesity",
+   "version": "2006;102(2):438-42",
+   "url": "https://doi.org/10.1213/01.ane.0000194876.00551.0e",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 60
   }
  ]
 }
