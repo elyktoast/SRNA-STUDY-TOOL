@@ -181,3 +181,11 @@ t('New drugs: OSA under MAC recommends dexmedetomidine over midazolam', () => {
   }
 });
 console.log('Care plan new-drug tests passed');
+
+t('New drugs: dexmedetomidine IV push is 0.25 to 0.5 mcg/kg actual weight, cited', () => {
+  const p = E.buildPlan({ ...base, weight: 80, weightUnit: 'kg', conditions: [], meds: [] }, data);
+  const ivp = p.drugs.find(d => d.drugId === 'dexmedetomidine' && /IV push/.test(d.use));
+  assert.ok(ivp, 'IV push card');
+  assert.equal(ivp.dose.text, '20 to 40 mcg');
+});
+console.log('Care plan dexmedetomidine push test passed');

@@ -1248,6 +1248,25 @@
      ]
     },
     {
+     "use": "ivp",
+     "label": "IV push, off-label (slow, over 1 to 2 min)",
+     "perKg": [
+      0.25,
+      0.5
+     ],
+     "unit": "mcg",
+     "weight": "TBW",
+     "weightSrc": "label-dexmedetomidine",
+     "onset": "About 5 min",
+     "duration": null,
+     "why": "Quick anxiolysis or sedation top-up, emergence agitation, shivering",
+     "note": "Not in the label, which gives a 10-minute loading infusion. In volunteers, 1 to 2 mcg/kg over 2 min caused a short rise in blood pressure and a drop in heart rate. Keep to small doses, push slowly, and repeat only after you see the effect.",
+     "src": [
+      "bloor-1992",
+      "tool-cutoff"
+     ]
+    },
+    {
      "use": "procedural_maint",
      "label": "Procedural sedation maintenance",
      "rate": "Start 0.6 mcg/kg/hour, titrate 0.2 to 1 mcg/kg/hour (0.7 mcg/kg/hour for awake fiberoptic intubation)",
@@ -1297,7 +1316,8 @@
     }
    ],
    "sourceIds": [
-    "label-dexmedetomidine"
+    "label-dexmedetomidine",
+    "bloor-1992"
    ]
   },
   {

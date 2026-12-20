@@ -188,6 +188,7 @@
     // Premedication and anxiolysis
     const mz = add('Premedication', 'midazolam', midazUse); if (mz) mz.recommended = !ctx.osa && !ctx.stopBangHigh;
     const dex = add('Premedication', 'dexmedetomidine', 'procedural_load', 'Option when benzodiazepines are best avoided (OSA, older patients).'); if (dex) dex.recommended = tech.chosen.id === 'mac' && (ctx.osa || ctx.stopBangHigh);
+    add('Premedication', 'dexmedetomidine', 'ivp');
     add('Premedication', 'fentanyl', 'premed');
     if (tech.chosen.id === 'mac') {
       const pr = add('Sedation', 'propofol', 'mac'); if (pr) pr.recommended = true;
