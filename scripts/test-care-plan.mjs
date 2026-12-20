@@ -890,11 +890,15 @@ console.log('Care plan surgeries and blocks test passed');
   console.log('Care plan vent-mode suggestion test passed');
 }
 
-// Stepper: the four panels must cover every form section, and nothing may be gated behind a step.
+// Stepper: the five panels must cover every form section, and nothing may be gated behind a step.
 {
   const html = fs.readFileSync('care-plan/index.html', 'utf8');
   const stepBlocks = [...html.matchAll(/<section class="cp-step" data-step="(\d)"/g)].map(m => m[1]);
-  assert.deepEqual(stepBlocks, ['1', '2', '3', '4'], 'expected four ordered step panels');
+  assert.deepEqual(stepBlocks, ['1', '2', '3', '4', '5'], 'expected five ordered step panels');
+  assert.ok(/id="cpReview"/.test(html), 'the review step needs its container');
+  assert.ok(/id="cpProgressBar"/.test(html) && /id="cpSkip"/.test(html), 'progress bar and skip link missing');
+  assert.ok(/id="cpSearch"/.test(html) && /id="cpSearchList"/.test(html) && /id="cpTray"/.test(html), 'quick-add search and tray missing');
+  assert.ok(/role="combobox"/.test(html) && /role="listbox"/.test(html), 'the quick-add box needs combobox semantics');
   // Every input the engine reads must still exist somewhere on the page.
   for (const id of ['age', 'sex', 'height', 'weight', 'surgeryId', 'dentition', 'mallampati', 'labK', 'caseLabel']) {
     assert.ok(new RegExp('id="' + id + '"').test(html), id + ' input went missing in the step rewrite');
@@ -939,4 +943,135 @@ console.log('Care plan surgeries and blocks test passed');
   const ga = E.buildPlan({ age: 50, sex: 'male', height: 175, weight: 85, conditions: [], meds: [], surgeryId: 'lap_chole' }, data);
   assert.ok(!/Oxygen delivery, lightest first/i.test(ga.airwayPlan.map(x => x.text || x).join(' ')), 'GA should not get the MAC oxygen plan');
   console.log('Care plan MAC oxygen-delivery test passed');
+}
+
+// Search aliases: the quick-add box is only as good as these, so every item needs them and the
+// drug names students actually type must land on the right class.
+{
+  const ids = new Set(data.sources.map(s => s.id));
+  for (const c of data.conditions) assert.ok((c.aliases || []).length, c.id + ' has no search aliases');
+  for (const m of data.medClasses) assert.ok((m.aliases || []).length, m.id + ' has no search aliases');
+  // The matcher in care-plan.js, kept in step with it by this test.
+  const norm = x => String(x || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const index = [
+    ...data.conditions.map(c => ({ kind: 'cond', id: c.id, label: c.label, hay: [norm(c.label), ...(c.aliases || []).map(norm)] })),
+    ...data.medClasses.map(m => ({ kind: 'med', id: m.id, label: m.label, hay: [norm(m.label), ...(m.aliases || []).map(norm)] })),
+  ];
+  const top = q => {
+    const n = norm(q), out = [];
+    for (const it of index) {
+      let best = 0;
+      for (const h of it.hay) {
+        if (h === n) best = Math.max(best, 4);
+        else if (h.startsWith(n)) best = Math.max(best, 3);
+        else if (h.split(' ').some(w => w.startsWith(n))) best = Math.max(best, 2);
+        else if (h.includes(n)) best = Math.max(best, 1);
+      }
+      if (best) out.push({ it, best });
+    }
+    return out.sort((a, b) => b.best - a.best || a.it.label.length - b.it.label.length)[0]?.it;
+  };
+  for (const [q, kind, id] of [
+    ['lisinopril', 'med', 'acei_arb'], ['losartan', 'med', 'acei_arb'], ['eliquis', 'med', 'apixaban'],
+    ['plavix', 'med', 'p2y12'], ['ozempic', 'med', 'glp1'], ['lasix', 'med', 'diuretic'],
+    ['metformin', 'med', 'oral_hypoglycemic'], ['lithium', 'med', 'lithium'], ['coumadin', 'med', 'warfarin'],
+    ['copd', 'cond', 'copd'], ['emphysema', 'cond', 'copd'], ['a fib', 'cond', 'afib'],
+    ['sleep apnea', 'cond', 'osa'], ['heart attack', 'cond', 'mi_remote'], ['hbss', 'cond', 'sickle_cell'],
+    ['torsades', 'cond', 'long_qt'], ['pcn', 'cond', 'beta_lactam_allergy'],
+  ]) {
+    const hit = top(q);
+    assert.ok(hit, 'no match for ' + q);
+    assert.equal(hit.kind + ':' + hit.id, kind + ':' + id, '"' + q + '" should resolve to ' + id + ', got ' + hit.id);
+  }
+  // Two characters is the floor, so a one-letter keystroke must not flood the list.
+  assert.ok(index.filter(i => i.hay.some(h => h.startsWith('a'))).length > 3, 'sanity: many entries start with a');
+  console.log('Care plan alias search test passed (' + index.length + ' searchable entries)');
+}
+
+// MAC: the baseline table, the age adjustment, and the modifiers that apply to this patient.
+{
+  const ids = new Set(data.sources.map(s => s.id));
+  const mk = (over = {}) => ({ age: '40', ageUnit: 'years', sex: 'male', height: '175', heightUnit: 'cm',
+    weight: '80', weightUnit: 'kg', surgeryId: 'lap_chole', conditions: [], meds: [], airway: {}, ...over });
+  const at = o => E.buildPlan(mk(o), data).mac;
+  const m40 = at({});
+  assert.ok(m40, 'a general anesthetic should carry a MAC section');
+  assert.equal(m40.pct, 0, 'the reference age should need no adjustment');
+  const sevo = m40.agents.find(a => /Sevo/.test(a.name));
+  assert.equal(sevo.mac, 1.8, 'sevoflurane baseline MAC');
+  assert.equal(sevo.adj, 1.8, 'no shift at the reference age');
+  const m80 = at({ age: '80' });
+  assert.equal(m80.pct, -24, '6% per decade over four decades');
+  assert.ok(Math.abs(m80.agents.find(a => /Sevo/.test(a.name)).adj - 1.37) < 0.02, 'sevo at 80');
+  const m20 = at({ age: '20' });
+  assert.ok(m20.pct > 0, 'a 20-year-old sits above the 40-year-old value');
+  // Every line in the tables must cite a real source and a page.
+  for (const key of ['up', 'down', 'none']) {
+    assert.ok(m40[key].length, 'MAC ' + key + ' list is empty');
+    for (const x of m40[key]) {
+      assert.ok((x.sourceIds || []).every(id => ids.has(id)), 'bad source in MAC ' + key + ': ' + x.text);
+      assert.ok(x.page, 'MAC ' + key + ' line has no page: ' + x.text);
+    }
+  }
+  // Where the texts disagree the tool must say so rather than pick a side.
+  assert.ok(/Nagelhout/.test(m40.conflict.text) && /Flood/.test(m40.conflict.text), 'both texts named');
+  assert.ok(m40.conflict.pages['book-nagelhout'] && m40.conflict.pages['book-flood'], 'the conflict needs a page each');
+  const etoh = at({ conditions: ['alcohol_dependence'] });
+  assert.ok(etoh.mine.some(x => /Nagelhout/.test(x.text)), 'chronic alcohol should surface the disagreement');
+  // Patient-specific modifiers.
+  assert.ok(at({ sex: 'female', conditions: ['pregnant'] }).mine.some(x => /30%/.test(x.text)), 'pregnancy lowers MAC');
+  assert.ok(at({ conditions: ['stimulant_use'] }).mine.some(x => /raises MAC/.test(x.text)), 'stimulants raise MAC');
+  assert.ok(at({ meds: ['clonidine'] }).mine.some(x => /alpha-2/.test(x.text)), 'a home alpha-2 agonist lowers MAC');
+  assert.ok(at({ age: '70' }).mine.some(x => /MAC-awake/.test(x.text)), 'MAC-awake note for older patients');
+  // Things the texts call unchanged must not be listed as raising or lowering it.
+  const noneText = m40.none.map(x => x.text).join(' ');
+  assert.ok(/[Tt]hyroid/.test(noneText), 'thyroid dysfunction belongs under no change');
+  assert.ok(/[Ss]ex/.test(noneText), 'sex belongs under no change');
+  // The adult age line must not be extrapolated onto a child.
+  const kid = E.buildPlan({ age: '4', ageUnit: 'years', sex: 'male', height: '102', heightUnit: 'cm',
+    weight: '17', weightUnit: 'kg', surgeryId: 'tonsillectomy_ped', conditions: [], meds: [], airway: {} }, data).mac;
+  assert.equal(kid.pct, null, 'no adult age adjustment for a child');
+  assert.equal(kid.agents.find(a => /Sevo/.test(a.name)).adj, undefined, 'no adjusted column for a child');
+  assert.ok(kid.mine.some(x => /[Pp]ediatric/.test(x.text)), 'a child should be told why the adjustment is absent');
+  // MAC is a maintenance idea: a pure regional or MAC case has no volatile to dose.
+  assert.equal(E.buildPlan(mk({ surgeryId: 'cataract' }), data).mac, null, 'no volatile, no MAC section');
+  console.log('Care plan MAC test passed (age 40 to 80: ' + m40.pct + '% to ' + m80.pct + '%)');
+}
+
+// The conditions and medication classes added for the quick-add release must each do real work.
+{
+  const ids = new Set(data.sources.map(s => s.id));
+  const byId = Object.fromEntries(data.conditions.map(c => [c.id, c]));
+  const phys = j('physiology.json').entries;
+  for (const id of ['long_qt', 'heart_transplant', 'sickle_cell', 'ms', 'dementia', 'bipolar', 'stimulant_use']) {
+    assert.ok(byId[id], id + ' missing from conditions');
+    assert.ok((byId[id].sourceIds || []).every(s => ids.has(s)), id + ' has an unknown source');
+  }
+  for (const id of ['long_qt', 'heart_transplant', 'sickle_cell', 'ms', 'dementia']) {
+    assert.ok(phys[id] && phys[id].src && phys[id].page, id + ' needs a page-cited physiology entry');
+  }
+  const run = (conds, meds, surgeryId = 'lap_chole') => E.buildPlan({ age: '60', ageUnit: 'years', sex: 'female',
+    height: '165', heightUnit: 'cm', weight: '70', weightUnit: 'kg', surgeryId, conditions: conds, meds, airway: {} }, data);
+  const qt = run(['long_qt'], []).interactions;
+  assert.ok(qt.some(x => /droperidol/i.test(x.text) && x.level === 'avoid'), 'long QT should flag droperidol');
+  assert.ok(qt.some(x => /ondansetron/i.test(x.text)), 'long QT should flag ondansetron');
+  assert.ok(qt.every(x => x.page), 'every QT interaction needs a page');
+  const tx = run(['heart_transplant'], []).interactions;
+  assert.ok(tx.some(x => /atropine/i.test(x.text) && x.level === 'avoid'), 'the denervated heart will not answer atropine');
+  assert.ok(run([], ['lithium']).interactions.some(x => /prolong/i.test(x.text)), 'lithium prolongs the block');
+  // Potassium stacking only matters when succinylcholine is actually in the plan.
+  const rsi = run(['bowel_obstruction'], ['acei_arb'], 'ex_lap').interactions;
+  assert.ok(rsi.some(x => /renin-angiotensin/i.test(x.text)), 'RAAS drugs plus succinylcholine should flag potassium');
+  assert.ok(!run([], ['acei_arb']).interactions.some(x => /renin-angiotensin/i.test(x.text)),
+    'no potassium flag without succinylcholine in the plan');
+  // Every new medication class carries sourced guidance with a page.
+  const byMed = Object.fromEntries(data.medClasses.map(m => [m.id, m]));
+  for (const id of ['lithium', 'statin', 'nitrate', 'digoxin', 'tca', 'thyroid_med', 'nsaid', 'theophylline',
+    'acid_suppression', 'immunosuppressant', 'methadone', 'amiodarone', 'leukotriene']) {
+    const m = byMed[id];
+    assert.ok(m, id + ' missing from medication classes');
+    assert.ok(m.page, id + ' guidance has no page');
+    assert.ok(m.sourceIds.every(s => ids.has(s)), id + ' has an unknown source');
+  }
+  console.log('Care plan new-content test passed (' + data.conditions.length + ' conditions, ' + data.medClasses.length + ' medication classes)');
 }

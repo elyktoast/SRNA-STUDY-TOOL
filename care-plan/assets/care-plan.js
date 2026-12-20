@@ -20,13 +20,180 @@
   }
 
   function buildForm() {
+    // One collapsed drawer per system. With 70-odd conditions a flat list is a wall, and the
+    // quick-add box above is the fast path anyway: this is the fallback for browsing.
     $('condGroups').innerHTML = data.systems.map(sys => {
       const items = data.conditions.filter(c => c.system === sys.id);
-      return '<div class="cp-group"><h3>' + esc(sys.label) + '</h3><div class="cp-chips">' +
-        items.map(c => '<label class="cp-check"><input type="checkbox" data-cond="' + esc(c.id) + '"> ' + esc(c.label) + '</label>').join('') + '</div></div>';
+      if (!items.length) return '';
+      return '<details class="cp-group"><summary>' + esc(sys.label) + ' <span class="cp-count" data-sys="' + esc(sys.id) + '"></span></summary><div class="cp-chips">' +
+        items.map(c => '<label class="cp-check"><input type="checkbox" data-cond="' + esc(c.id) + '" data-in-sys="' + esc(sys.id) + '"> ' + esc(c.label) + '</label>').join('') + '</div></details>';
     }).join('');
     $('medList').innerHTML = data.medClasses.map(mc => '<label class="cp-check"><input type="checkbox" data-med="' + esc(mc.id) + '"> ' + esc(mc.label) + '</label>').join('');
-    $('surgeryId').innerHTML = '<option value="">Select</option>' + data.surgeries.map(s => '<option value="' + esc(s.id) + '">' + esc(s.label) + '</option>').join('');
+    $('surgeryId').innerHTML = '<option value="">Select a procedure</option>' + data.surgeries.map(s => '<option value="' + esc(s.id) + '">' + esc(s.label) + '</option>').join('');
+    buildIndex();
+    segmentize('sex');
+    segmentize('mallampati', { short: { '': 'N/A', '1': 'I', '2': 'II', '3': 'III', '4': 'IV' } });
+    segmentize('ulbt', { short: { '': 'N/A', '1': 'I', '2': 'II', '3': 'III' } });
+    segmentize('neckRom');
+    segmentize('dentition', { short: { intact: 'Intact', edentulous: 'Edentulous', partial: 'Partial', chipped: 'Chipped', loose: 'Loose', poor: 'Poor' } });
+    segmentize('laparoscopic');
+    segmentize('asaOverride', { short: { '': 'Auto' } });
+    segmentize('ageUnit', { compact: true });
+    segmentize('heightUnit', { compact: true });
+    segmentize('weightUnit', { compact: true });
+  }
+
+  // Counts beside each system drawer, so a collapsed drawer still shows it holds something.
+  function paintCounts() {
+    document.querySelectorAll('.cp-count[data-sys]').forEach(el => {
+      const n = document.querySelectorAll('[data-in-sys="' + CSS.escape(el.dataset.sys) + '"]:checked').length;
+      el.textContent = n ? String(n) : '';
+      el.classList.toggle('on', !!n);
+    });
+  }
+
+  // Normalizing for search: lowercase, strip punctuation, so "a-fib" and "a fib" both match.
+  const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  let searchIndex = [];
+
+  function buildIndex() {
+    const sysLabel = Object.fromEntries(data.systems.map(s => [s.id, s.label]));
+    searchIndex = [
+      ...data.conditions.map(c => ({
+        kind: 'cond', id: c.id, label: c.label, group: sysLabel[c.system] || 'Other',
+        hay: [norm(c.label), ...(c.aliases || []).map(norm)],
+      })),
+      ...data.medClasses.map(mc => ({
+        kind: 'med', id: mc.id, label: mc.label, group: 'Home medication',
+        hay: [norm(mc.label), ...(mc.aliases || []).map(norm)],
+      })),
+    ];
+  }
+
+  // Ranked so an exact or prefix hit beats a buried substring: typing "ms" should offer multiple
+  // sclerosis before anything that merely contains those letters.
+  function searchItems(q) {
+    const n = norm(q);
+    if (n.length < 2) return [];
+    const out = [];
+    for (const it of searchIndex) {
+      let best = 0;
+      for (const h of it.hay) {
+        if (h === n) { best = Math.max(best, 4); continue; }
+        if (h.startsWith(n)) { best = Math.max(best, 3); continue; }
+        if (h.split(' ').some(w => w.startsWith(n))) { best = Math.max(best, 2); continue; }
+        if (h.includes(n)) best = Math.max(best, 1);
+      }
+      if (best) out.push({ it, score: best });
+    }
+    return out.sort((a, b) => b.score - a.score || a.it.label.length - b.it.label.length)
+      .slice(0, 8).map(x => x.it);
+  }
+
+  const boxFor = it => document.querySelector('[data-' + it.kind + '="' + CSS.escape(it.id) + '"]');
+  function setPicked(kind, id, on) {
+    const el = document.querySelector('[data-' + kind + '="' + CSS.escape(id) + '"]');
+    if (!el) return;
+    el.checked = on;
+    update();
+  }
+
+  function renderTray() {
+    const tray = $('cpTray'); if (!tray) return;
+    const picked = [];
+    document.querySelectorAll('[data-cond]').forEach(el => el.checked && picked.push({ kind: 'cond', id: el.dataset.cond }));
+    document.querySelectorAll('[data-med]').forEach(el => el.checked && picked.push({ kind: 'med', id: el.dataset.med }));
+    if (!picked.length) { tray.innerHTML = '<p class="cp-small cp-tray-empty">Nothing added yet. A plan still builds without any history.</p>'; return; }
+    const byId = Object.fromEntries(searchIndex.map(x => [x.kind + ':' + x.id, x]));
+    tray.innerHTML = '<p class="cp-small"><strong>' + picked.length + ' added</strong></p><div class="cp-traychips">' + picked.map(p => {
+      const it = byId[p.kind + ':' + p.id];
+      return '<button type="button" class="cp-traychip ' + p.kind + '" data-drop-kind="' + esc(p.kind) + '" data-drop-id="' + esc(p.id) + '">'
+        + esc(it ? it.label : p.id) + '<span aria-hidden="true">&times;</span><span class="cp-sr">Remove</span></button>';
+    }).join('') + '</div>';
+  }
+
+  function initSearch() {
+    const box = $('cpSearch'), list = $('cpSearchList');
+    if (!box || !list) return;
+    let items = [], active = -1;
+
+    const close = () => { list.hidden = true; box.setAttribute('aria-expanded', 'false'); active = -1; };
+    function draw() {
+      if (!items.length) {
+        list.innerHTML = '<li class="cp-noresult">No match. Try the system list below.</li>';
+        list.hidden = false; box.setAttribute('aria-expanded', 'true'); return;
+      }
+      list.innerHTML = items.map((it, i) => {
+        const on = !!(boxFor(it) || {}).checked;
+        return '<li role="option" id="cpOpt' + i + '" aria-selected="' + (i === active) + '" class="' + (i === active ? 'on ' : '') + (on ? 'picked' : '') + '" data-i="' + i + '">'
+          + '<span class="cp-optlabel">' + esc(it.label) + '</span>'
+          + '<span class="cp-optgroup">' + esc(it.group) + '</span>'
+          + (on ? '<span class="cp-opttick" aria-label="already added">&#10003;</span>' : '') + '</li>';
+      }).join('');
+      list.hidden = false; box.setAttribute('aria-expanded', 'true');
+    }
+    function choose(i) {
+      const it = items[i]; if (!it) return;
+      const el = boxFor(it);
+      setPicked(it.kind, it.id, !(el && el.checked));
+      box.value = ''; items = []; close(); box.focus();
+    }
+    box.addEventListener('input', () => { items = searchItems(box.value); active = items.length ? 0 : -1; box.value.trim().length < 2 ? close() : draw(); });
+    box.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { box.value = ''; close(); return; }
+      if (!items.length) return;
+      if (e.key === 'ArrowDown') { e.preventDefault(); active = (active + 1) % items.length; draw(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); active = (active - 1 + items.length) % items.length; draw(); }
+      else if (e.key === 'Enter') { e.preventDefault(); choose(active); }
+    });
+    list.addEventListener('mousedown', e => { const li = e.target.closest('[data-i]'); if (li) { e.preventDefault(); choose(Number(li.dataset.i)); } });
+    box.addEventListener('blur', () => setTimeout(close, 150));
+    $('cpTray')?.addEventListener('click', e => {
+      const chip = e.target.closest('[data-drop-id]');
+      if (chip) setPicked(chip.dataset.dropKind, chip.dataset.dropId, false);
+    });
+  }
+
+  // Segmented control: the <select> stays the source of truth, so collect(), apply() and saved
+  // cases keep working untouched. The buttons carry the semantics; the select is hidden from AT.
+  function segmentize(id, opts = {}) {
+    const sel = $(id); if (!sel || sel.dataset.seg) return;
+    sel.dataset.seg = '1';
+    const group = document.createElement('div');
+    group.className = 'cp-seg' + (opts.compact ? ' compact' : '');
+    group.setAttribute('role', 'radiogroup');
+    const label = sel.closest('label');
+    const name = sel.getAttribute('aria-label') || (label ? label.childNodes[0]?.textContent?.trim() : '') || id;
+    group.setAttribute('aria-label', name);
+    const paint = () => {
+      group.innerHTML = [...sel.options].map(o => {
+        const blank = o.value === '' && /^(select|select a procedure)$/i.test(o.textContent.trim());
+        const text = opts.short?.[o.value] ?? (blank ? 'N/A' : o.textContent);
+        return '<button type="button" role="radio" aria-checked="' + (o.value === sel.value) + '" class="'
+          + (o.value === sel.value ? 'on' : '') + (blank || o.value === '' ? ' none' : '') + '" data-v="' + esc(o.value)
+          + '" tabindex="' + (o.value === sel.value ? '0' : '-1') + '">' + esc(text) + '</button>';
+      }).join('');
+    };
+    group.addEventListener('click', e => {
+      const b = e.target.closest('[data-v]'); if (!b) return;
+      sel.value = b.dataset.v; paint();
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    group.addEventListener('keydown', e => {
+      if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+      e.preventDefault();
+      const vals = [...sel.options].map(o => o.value);
+      const i = vals.indexOf(sel.value);
+      sel.value = vals[(i + (e.key === 'ArrowRight' ? 1 : -1) + vals.length) % vals.length];
+      paint(); group.querySelector('.on')?.focus();
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    sel.classList.add('cp-sr');
+    sel.setAttribute('tabindex', '-1');
+    sel.setAttribute('aria-hidden', 'true');
+    sel.after(group);
+    sel.addEventListener('change', paint); // keeps the buttons right when a saved case is loaded
+    paint();
   }
 
   const val = el => el.type === 'checkbox' ? el.checked : el.value;
@@ -159,6 +326,22 @@
         + p.ventilation.modes.map(m => '<li><strong>' + esc(m.name) + ':</strong> ' + esc(m.what) + '. <em>When:</em> ' + esc(m.when) + '.</li>').join('')
         + '</ul><p class="cp-small">No mode is set as the default here: pick from what your machine offers and what the case needs.' + cite(['ehrenwerth-modes', 'nagelhout-modes']) + '</p></details>'
       ) : '<p class="cp-empty">No ventilator settings for this technique.</p>'),
+      p.mac ? sec('M', 'MAC: baseline, this patient, and what moves it',
+        '<div class="cp-mactable"><table><thead><tr><th>Agent</th><th>MAC, 30 to 55 yr</th>'
+        + (p.mac.pct != null ? '<th>Age-adjusted</th>' : '') + '</tr></thead><tbody>'
+        + p.mac.agents.map(a => '<tr><td>' + esc(a.name) + '</td><td>' + a.mac + '%</td>'
+          + (p.mac.pct != null ? '<td><strong>' + (a.adj != null ? a.adj + '%' : '\u2014') + '</strong></td>' : '') + '</tr>').join('')
+        + '</tbody></table></div>'
+        + '<p class="cp-small">Baseline values are for a 30 to 55 year old at 37 \u00b0C and one atmosphere' + citePage(['book-flood'], 421)
+        + (p.mac.pct != null ? '. The age-adjusted column applies the linear 6% per decade from age 40, which runs a little steep: Barash gives a 22% fall from 40 to 80, not 24%' + citePage(['book-barash'], 1409) : '')
+        + '. These are starting dials, not targets: titrate to the patient.</p>'
+        + (p.mac.mine.length ? '<p class="cp-small"><strong>For this patient:</strong></p><ul>' + p.mac.mine.map(x => '<li>' + esc(x.text) + (x.pages ? citeWithPages(x.sourceIds, x.pages) : citePage(x.sourceIds, x.page)) + '</li>').join('') + '</ul>' : '')
+        + '<details class="cp-drawer"><summary>Everything that raises, lowers or does not change MAC</summary>'
+        + '<p class="cp-small"><strong>Raises MAC:</strong></p><ul>' + p.mac.up.map(x => li(x.text, x.sourceIds, x.page)).join('') + '</ul>'
+        + '<p class="cp-small"><strong>Lowers MAC:</strong></p><ul>' + p.mac.down.map(x => li(x.text, x.sourceIds, x.page)).join('') + '</ul>'
+        + '<p class="cp-small"><strong>No change:</strong></p><ul>' + p.mac.none.map(x => li(x.text, x.sourceIds, x.page)).join('') + '</ul>'
+        + '<p class="cp-flag consider"><b>TEXTS DISAGREE</b>' + esc(p.mac.conflict.text) + citeWithPages(p.mac.conflict.sourceIds, p.mac.conflict.pages) + '</p>'
+        + '</details>') : '',
       p.pneumo ? sec('G', 'Pneumoperitoneum', '<p class="cp-small">What insufflating the abdomen does to this patient, and what to do about it.</p>'
         + '<p class="cp-small"><strong>Expect:</strong></p><ul>' + p.pneumo.expect.map(x => li(x.text, x.sourceIds, x.page)).join('') + '</ul>'
         + '<p class="cp-small"><strong>Do:</strong></p><ul>' + p.pneumo.treat.map(x => li(x.text, x.sourceIds, x.page)).join('') + '</ul>'
@@ -258,6 +441,7 @@
       $('plan').innerHTML = render(lastPlan, input);
       if (!one) { one = document.createElement('div'); one.className = 'cp-onepager'; $('plan').after(one); }
       one.innerHTML = onePager(lastPlan);
+      renderTray(); paintCounts(); refreshStep();
     } catch (e) {
       $('plan').innerHTML = '<p class="cp-flag avoid"><b>ERROR</b>' + esc(e.message) + '</p>';
     }
@@ -383,40 +567,111 @@
 
   // Four-step form. The plan still rebuilds on every input, so stepping is only about what is on
   // screen: nothing is gated behind a step, and "Show all" returns the original single page.
+  // What the plan is being built from, for the review step. Rows link back to their own step.
+  function renderReview(input) {
+    const el = $('cpReview'); if (!el) return;
+    const names = Object.fromEntries(searchIndex.map(x => [x.kind + ':' + x.id, x.label]));
+    const sel = id => { const e = $(id); return e && e.value ? (e.tagName === 'SELECT' ? e.options[e.selectedIndex]?.text : e.value) : ''; };
+    const dash = '<span class="cp-blank">not entered</span>';
+    const row = (step, k, v) => '<button type="button" class="cp-revrow" data-go="' + step + '"><span>' + esc(k) + '</span><strong>' + (v || dash) + '</strong></button>';
+    const c = lastPlan ? lastPlan.calc : {};
+    const condList = (input.conditions || []).map(id => names['cond:' + id] || id);
+    const medList = (input.meds || []).map(id => names['med:' + id] || id);
+    const airway = ['mallampati', 'ulbt', 'tmd', 'mouth', 'neckCirc'].filter(k => $(k) && $(k).value).length;
+    const labs = ['labHgb', 'labK', 'labCr', 'labPlt', 'labInr'].filter(k => $(k) && $(k).value).length;
+    el.innerHTML = [
+      row(1, 'Age', input.age ? esc(input.age + ' ' + (input.ageUnit === 'months' ? 'months' : 'years')) : ''),
+      row(1, 'Sex', esc(sel('sex'))),
+      row(1, 'Height and weight', c.heightCm && c.weightKg ? esc(c.heightCm + ' cm, ' + c.weightKg + ' kg') : ''),
+      row(1, 'BMI', c.bmi ? esc(c.bmi + ' (' + c.bmiClass + ')') : ''),
+      row(2, 'Conditions', condList.length ? esc(condList.join(', ')) : ''),
+      row(2, 'Home medications', medList.length ? esc(medList.join(', ')) : ''),
+      row(3, 'Procedure', esc(input.surgeryId === 'other' ? input.surgeryOther : sel('surgeryId'))),
+      row(3, 'Emergency', input.emergency ? 'Yes' : ''),
+      row(4, 'Airway exam', airway ? esc(airway + ' of 5 fields entered') : ''),
+      row(4, 'Dentition', esc(sel('dentition'))),
+      row(4, 'Labs', labs ? esc(labs + ' entered') : ''),
+      row(4, 'ASA', lastPlan ? esc(lastPlan.asa.label + (lastPlan.asa.overridden ? ' (your override)' : ' (suggested)')) : ''),
+    ].join('');
+  }
+
+  // A one-line read-out of the step you are on, so you can see the effect without scrolling
+  // to the plan. Follie puts the airway score inside the airway step; same idea, one element.
+  function stepStatus(step) {
+    const el = $('cpStepStat'); if (!el || !lastPlan) return;
+    const c = lastPlan.calc;
+    let t = '';
+    if (step === 1) t = c.bmi ? 'BMI ' + c.bmi + ', ' + c.bmiClass + (c.ibw ? ' \u00b7 IBW ' + c.ibw + ' kg' : '') : 'Add height and weight for BMI and dosing weights.';
+    else if (step === 2) {
+      const n = document.querySelectorAll('[data-cond]:checked').length, mm = document.querySelectorAll('[data-med]:checked').length;
+      t = n + (n === 1 ? ' condition' : ' conditions') + ', ' + mm + (mm === 1 ? ' medication' : ' medications')
+        + (lastPlan.interactions.length ? ' \u00b7 ' + lastPlan.interactions.length + ' interaction flag' + (lastPlan.interactions.length === 1 ? '' : 's') : '');
+    } else if (step === 3) t = lastPlan.surgery ? 'Suggested technique: ' + lastPlan.technique.chosen.label : 'Pick a procedure for a technique and monitors.';
+    else if (step === 4) t = 'Predicted airway difficulty: ' + lastPlan.airway.level.toUpperCase() + ' \u00b7 ' + lastPlan.asa.label;
+    else if (step === 5) t = lastPlan.flags.length ? lastPlan.flags.length + ' red flag' + (lastPlan.flags.length === 1 ? '' : 's') + ' so far' : 'No red flags from these inputs.';
+    el.textContent = t;
+    el.hidden = !t;
+  }
+
+  // Five-step form. The plan still rebuilds on every input, so stepping is only about what is on
+  // screen: nothing is gated behind a step, and "Show all" returns the original single page.
+  let goToStep = () => {};
+  let currentStep = 1;
   function initSteps() {
     const steps = [...document.querySelectorAll('.cp-step')];
     if (!steps.length) return;
     const dots = [...document.querySelectorAll('.cp-step-dot')];
-    const back = $('cpBack'), next = $('cpNext'), all = $('cpAll');
+    const back = $('cpBack'), next = $('cpNext'), all = $('cpAll'), skip = $('cpSkip'), bar = $('cpProgressBar');
     const LAST = steps.length;
-    let current = 1, showAll = false;
+    let showAll = false;
+
+    const stat = document.createElement('p');
+    stat.className = 'cp-stepstat'; stat.id = 'cpStepStat'; stat.hidden = true;
+    stat.setAttribute('aria-live', 'polite');
+    $('cpStepWrap')?.append(stat);
 
     function render() {
-      steps.forEach(sec => { sec.hidden = !showAll && sec.dataset.step !== String(current); });
+      steps.forEach(sec => { sec.hidden = !showAll && sec.dataset.step !== String(currentStep); });
       dots.forEach(d => {
         const n = Number(d.dataset.step);
-        d.classList.toggle('is-current', !showAll && n === current);
-        d.classList.toggle('is-done', !showAll && n < current);
+        d.classList.toggle('is-current', !showAll && n === currentStep);
+        d.classList.toggle('is-done', !showAll && n < currentStep);
+        d.setAttribute('aria-current', !showAll && n === currentStep ? 'step' : 'false');
       });
-      document.querySelector('.cp-steps').hidden = showAll;
-      back.hidden = showAll || current === 1;
-      next.hidden = showAll || current === LAST;
+      if (bar) bar.style.width = showAll ? '100%' : Math.round((currentStep / LAST) * 100) + '%';
+      $('cpSteps').hidden = showAll;
+      $('cpStepWrap')?.classList.toggle('flat', showAll);
+      back.hidden = showAll || currentStep === 1;
+      next.hidden = showAll || currentStep === LAST;
+      next.textContent = currentStep === LAST - 1 ? 'Review \u2192' : 'Next \u2192';
+      if (skip) skip.hidden = showAll || currentStep >= 3;
       all.textContent = showAll ? 'Back to steps' : 'Show all on one page';
+      if (currentStep === LAST && !showAll) renderReview(collect());
+      stepStatus(showAll ? 0 : currentStep);
+      stat.hidden = showAll || !stat.textContent;
       try { localStorage.setItem('mbu_care_plan_showall', showAll ? '1' : '0'); } catch { /* storage off */ }
     }
     function go(n) {
-      current = Math.min(LAST, Math.max(1, n));
+      currentStep = Math.min(LAST, Math.max(1, n));
       render();
-      document.querySelector('.cp-steps')?.scrollIntoView({ block: 'nearest' });
+      $('cpStepWrap')?.scrollIntoView({ block: 'nearest' });
     }
-    next.addEventListener('click', () => go(current + 1));
-    back.addEventListener('click', () => go(current - 1));
+    goToStep = go;
+    next.addEventListener('click', () => go(currentStep + 1));
+    back.addEventListener('click', () => go(currentStep - 1));
+    skip?.addEventListener('click', () => go(3));
     all.addEventListener('click', () => { showAll = !showAll; render(); });
     dots.forEach(d => d.addEventListener('click', () => { showAll = false; go(Number(d.dataset.step)); }));
+    $('cpReview')?.addEventListener('click', e => {
+      const r = e.target.closest('[data-go]');
+      if (r) go(Number(r.dataset.go));
+    });
     // Respect a saved preference for the flat layout.
     try { showAll = localStorage.getItem('mbu_care_plan_showall') === '1'; } catch { /* storage off */ }
     render();
+    refreshStep = render;
   }
+  let refreshStep = () => {};
 
   function printAs(cls) {
     if (cls === 'print-full') document.querySelectorAll('#plan details').forEach(d => { d.dataset.wasOpen = d.open ? '1' : ''; d.open = true; });
@@ -435,6 +690,7 @@
     registerOffline();
     $('printOne').addEventListener('click', () => printAs('print-one'));
     $('printFull').addEventListener('click', () => printAs('print-full'));
+    initSearch();
     initSteps();
     $('quizMe').addEventListener('click', toggleQuiz);
     $('coverPlan').addEventListener('click', toggleCover);

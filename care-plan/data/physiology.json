@@ -372,6 +372,36 @@
    "so": "Symptoms usually run about 10 to 15 minutes and settle on their own; recognize it rather than treating it as pain by reflex, and keep the child safe while it passes",
    "src": "book-nagelhout",
    "page": 120
+  },
+  "long_qt": {
+   "patho": "A prolonged QT interval leaves the ventricle vulnerable to an R-on-T beat and polymorphic VT (torsades)",
+   "so": "Avoid stacking QT-prolonging drugs: the ones you reach for most are ondansetron, droperidol, haloperidol, methadone and amiodarone. Treat torsades with magnesium 1 to 2 g IV over 5 minutes, repeated if needed",
+   "src": "book-miller",
+   "page": 11503
+  },
+  "heart_transplant": {
+   "patho": "The transplanted heart is denervated, so it cannot raise its rate reflexively and raises cardiac output by raising stroke volume instead",
+   "so": "It is preload dependent and will not answer a sudden drop in volume with a faster rate, so keep it full. Direct agonists work normally (epinephrine, isoproterenol, dobutamine); ephedrine is blunted and atropine will not change the rate at all",
+   "src": "book-stoelting",
+   "page": 229
+  },
+  "sickle_cell": {
+   "patho": "Hypoxia, acidosis, dehydration, hypothermia and stasis all push HbS toward polymerizing and sickling the cell",
+   "so": "Keep them warm, full, well oxygenated and not acidotic, and shorten the fast by booking early. Avoid a tourniquet where you can. Type and screen even for a low-risk case, since repeated transfusion makes alloimmunization likely",
+   "src": "book-miller",
+   "page": 4329
+  },
+  "ms": {
+   "patho": "Demyelinating plaques in the brain and cord, with symptoms that fluctuate and worsen with raised temperature",
+   "so": "Relapse can follow a perfectly managed anesthetic, so document the baseline deficit before you start and avoid hyperthermia",
+   "src": "book-barash",
+   "page": 1824
+  },
+  "dementia": {
+   "patho": "Reduced cognitive reserve, so a small insult produces a large and lasting deficit",
+   "so": "Strongest single risk factor for postoperative delirium: keep sedatives light, protect sleep and orientation, get family in early, and skip the drugs on the Beers list where you can",
+   "src": "book-miller",
+   "page": 11719
   }
  }
 }

@@ -432,6 +432,73 @@
 
 
   // Ventilation plan: consensus targets plus the adjustments this patient needs.
+  // Minimum alveolar concentration: the baseline numbers, what moves them, and this patient's own
+  // modifiers. The age adjustment is the linear approximation the texts describe, not a precise
+  // model, and the texts disagree on the reference age, so both are shown rather than one picked.
+  function macPlan(ctx) {
+    const { age, ped, conds, meds, pregnant } = ctx;
+    // Flood, Table 4.5: MAC in 30-55 year olds at 37 C, one atmosphere.
+    const AGENTS = [
+      { name: 'Sevoflurane', mac: 1.8 }, { name: 'Isoflurane', mac: 1.17 },
+      { name: 'Desflurane', mac: 6.6 }, { name: 'Nitrous oxide', mac: 104 },
+    ];
+    let pct = null, agents = AGENTS;
+    // The 6%-per-decade line is an adult model anchored at 40. Children are not small adults here:
+    // MAC peaks in infancy and falls through childhood, so extrapolating the adult line backwards
+    // would invent a number. Show the baseline table and say so, as the tool does for IBW.
+    if (age != null && age >= 1 && !ped) {
+      // ~6% per decade. Barash gives 22% from age 40 to 80, so this linear form runs slightly steep.
+      pct = Math.round(-6 * ((age - 40) / 10)) || 0; // || 0 so the reference age reads 0, not -0
+      const f = 1 + pct / 100;
+      agents = AGENTS.map(a => ({ ...a, adj: Math.round(a.mac * f * 100) / 100 }));
+    }
+    const up = [
+      { text: 'Hyperthermia', sourceIds: ['book-flood'], page: 423 },
+      { text: 'Red hair: about 19% higher than dark-haired women in the study behind this', sourceIds: ['book-barash'], page: 1409 },
+      { text: 'Acute cocaine, methamphetamine or amphetamine, which raise CNS catecholamines', sourceIds: ['book-flood'], page: 423 },
+      { text: 'Hypernatremia', sourceIds: ['book-flood'], page: 423 },
+      { text: 'Cyclosporine', sourceIds: ['book-flood'], page: 423 },
+    ];
+    const down = [
+      { text: 'Increasing age, about 6% per decade', sourceIds: ['book-flood'], page: 422 },
+      { text: 'Pregnancy, by nearly 30%, returning to normal 12 to 72 hours postpartum', sourceIds: ['book-flood'], page: 422 },
+      { text: 'Hypothermia', sourceIds: ['book-flood'], page: 423 },
+      { text: 'Premedication, alpha-2 agonists such as dexmedetomidine and clonidine, and neuraxial opioids', sourceIds: ['book-flood'], page: 423 },
+      { text: 'Acute alcohol ingestion', sourceIds: ['book-flood'], page: 423 },
+      { text: 'Lidocaine', sourceIds: ['book-flood'], page: 423 },
+      { text: 'Hyponatremia', sourceIds: ['book-flood'], page: 423 },
+      { text: 'PaO2 under 38 mm Hg, mean arterial pressure under 40 mm Hg, cardiopulmonary bypass', sourceIds: ['book-flood'], page: 423 },
+    ];
+    const none = [
+      { text: 'Sex, and duration of anesthesia', sourceIds: ['book-flood'], page: 423 },
+      { text: 'Thyroid gland dysfunction', sourceIds: ['book-flood'], page: 424 },
+      { text: 'Hyperkalemia or hypokalemia, and PaCO2 between 15 and 95 mm Hg', sourceIds: ['book-flood'], page: 424 },
+      { text: 'Metabolic alkalosis, and hypertension', sourceIds: ['book-nagelhout'], page: 116 },
+    ];
+    // A real disagreement between the texts, on something students are tested on. Show both.
+    const conflict = {
+      text: 'Chronic alcohol use: Nagelhout lists it as raising MAC, while Flood\u2019s table lists it under no change. Know which your program tests.',
+      pages: { 'book-nagelhout': 116, 'book-flood': 423 },
+      sourceIds: ['book-nagelhout', 'book-flood'],
+    };
+    const mine = [];
+    if (pct != null && pct !== 0 && !ped) {
+      mine.push({
+        text: (pct < 0 ? 'Age ' + age + ': roughly ' + Math.abs(pct) + '% below the 40-year-old value'
+          : 'Age ' + age + ': roughly ' + pct + '% above the 40-year-old value')
+          + '. Texts differ on where the clock starts, Miller from age 30 and Barash and Stoelting from 40, so treat this as a starting dial and not a target',
+        sourceIds: ['book-barash', 'book-miller'], pages: { 'book-barash': 1409, 'book-miller': 9251 },
+      });
+    }
+    if (pregnant) mine.push({ text: 'Pregnant: expect MAC down by nearly 30%, and remember awareness after cesarean is commoner than in most other surgery', sourceIds: ['book-flood'], page: 422 });
+    if (conds.has('stimulant_use')) mine.push({ text: 'Stimulant use: acute cocaine, methamphetamine or amphetamine raises MAC', sourceIds: ['book-flood'], page: 423 });
+    if (conds.has('alcohol_dependence')) mine.push({ text: conflict.text, sourceIds: conflict.sourceIds, pages: conflict.pages });
+    if (meds.has('clonidine')) mine.push({ text: 'Home alpha-2 agonist: MAC is already lowered before you start', sourceIds: ['book-flood'], page: 423 });
+    if (age != null && age >= 65) mine.push({ text: 'MAC-awake falls with age alongside MAC, so an older patient needs less to stay unaware as well as still', sourceIds: ['book-miller'], page: 9251 });
+    if (ped) mine.push({ text: 'Pediatric patient: the age adjustment above is an adult model anchored at 40 years, so it is not applied here. MAC is highest in infancy and falls through childhood: use a pediatric reference for the age-specific value', sourceIds: ['book-barash'], page: 1409 });
+    return { agents, pct, up, down, none, conflict, mine, ped };
+  }
+
   function ventPlan(ctx) {
     const { ibw, bmi, surgery, conds, hasTag, vent, age, ped } = ctx;
     const modes = [
@@ -567,6 +634,22 @@
 
   // Cross-check: home medication or condition against a drug that is actually in this plan.
   const INTERACTIONS = [
+    // Prolonged QT: the drugs most often stacked onto it are the ones on this tray. Miller names
+    // them and gives the torsades treatment, so each pairing cites the same page.
+    { cond: 'long_qt', drug: 'ondansetron', level: 'caution', text: 'Prolonged QT with ondansetron: 5-HT3 antagonists are the QT-prolonging drugs most often given in PACU. Weigh a different antiemetic class, and have magnesium 1 to 2 g IV ready for torsades.', src: ['book-miller'], page: 11503 },
+    { cond: 'long_qt', drug: 'droperidol', level: 'avoid', text: 'Prolonged QT with droperidol: named among the commonest QT-prolonging drugs given perioperatively. Pick another antiemetic class; if it is used anyway, monitor the ECG and keep magnesium to hand.', src: ['book-miller'], page: 11503 },
+    { cond: 'long_qt', drug: 'haloperidol', level: 'avoid', text: 'Prolonged QT with haloperidol: named among the commonest QT-prolonging drugs given perioperatively. Pick another antiemetic class.', src: ['book-miller'], page: 11503 },
+    { cond: 'long_qt', drug: 'albuterol', level: 'caution', text: 'Prolonged QT with albuterol: listed among the QT-prolonging drugs commonly given perioperatively. Still treat real bronchospasm, but do not give it reflexively.', src: ['book-miller'], page: 11503 },
+    { med: 'amiodarone', drug: 'ondansetron', level: 'caution', text: 'Amiodarone with ondansetron: both prolong the QT, and amiodarone clears over weeks, so the home dose is still working. Consider a different antiemetic class.', src: ['book-miller'], page: 11503 },
+    { med: 'methadone', drug: 'ondansetron', level: 'caution', text: 'Methadone with ondansetron: both prolong the QT. Consider a different antiemetic class, and keep the methadone going to avoid withdrawal.', src: ['book-miller'], page: 11503 },
+    // The denervated heart answers direct agonists only.
+    { cond: 'heart_transplant', drug: 'atropine', level: 'avoid', text: 'Transplanted heart with atropine: the heart is denervated, so atropine will not change the rate at all. For bradycardia reach for a direct beta agonist, isoproterenol or epinephrine.', src: ['book-stoelting'], page: 229 },
+    { cond: 'heart_transplant', drug: 'ephedrine', level: 'caution', text: 'Transplanted heart with ephedrine: an indirect agonist has a blunted effect on a denervated heart. Direct agents, epinephrine, isoproterenol and dobutamine, behave normally.', src: ['book-stoelting'], page: 120 },
+    // Lithium prolongs both kinds of block.
+    { med: 'lithium', drug: 'rocuronium', level: 'caution', text: 'Lithium with a nondepolarizer: lithium may prolong the block. Use a twitch monitor and confirm full reversal rather than dosing by the clock.', src: ['book-stoelting', 'book-jaffe'], page: 635 },
+    { med: 'lithium', drug: 'succinylcholine', level: 'caution', text: 'Lithium with succinylcholine: the duration of a depolarizing block may also be prolonged in the presence of lithium.', src: ['book-stoelting'], page: 635 },
+    // Potassium stacking: the home drugs that hold potassium in, then the drug that pushes it out.
+    { med: ['acei_arb', 'diuretic'], drug: 'succinylcholine', level: 'caution', text: 'Drugs that inhibit the renin-angiotensin-aldosterone system, and potassium-sparing diuretics, raise total body potassium, while succinylcholine shifts potassium out of cells on top of that. Check a recent potassium before you give it.', src: ['book-stoelting'], page: 414 },
     { cond: 'alpha_gal', drug: 'haloperidol', level: 'caution', text: 'Alpha-gal with haloperidol: the injection has been reported among perioperative drugs carrying alpha-gal, through animal-derived lactic acid. Verify the product or choose another antiemetic class.', src: ['ags-apsf'] },
     { cond: 'alpha_gal', drug: 'hydromorphone', level: 'caution', text: 'Alpha-gal with hydromorphone: the injection appears on reported alpha-gal lists because the source of its lactic acid is not always clear. Verify the product or pick another opioid.', src: ['ags-apsf'] },
     { cond: 'alpha_gal', drug: 'acetaminophen', level: 'caution', text: 'Alpha-gal with acetaminophen: tablets have been reported to contain alpha-gal through gelatin and magnesium stearate. The IV form avoids the tablet excipients, but check the specific product.', src: ['ags-apsf'] },
@@ -902,6 +985,7 @@
       if (age < 1) pedNotes.push({ text: 'Infant: higher oxygen use and smaller FRC mean very fast desaturation; keep the airway and temperature plan ready before induction', sourceIds: ['core-texts'] });
     }
     const ventilation = usesGeneral ? ventPlan({ ibw: weights.ibw, bmi: b, surgery, conds, hasTag, vent, age, ped, tech: tech.chosen.id }) : null;
+    const mac = usesGeneral ? macPlan({ age, ped, conds, meds, pregnant: conds.has('pregnant') || conds.has('pregnant_t2') }) : null;
     const antibiotics = antibioticPlan(m.weightKg, conds, surgery, surgery && surgery.durationMin);
     const interactions = interactionCheck(meds, conds, drugs);
     const blocks = adultBlocks(surgery && surgery.id, conds, meds, ped);
@@ -931,11 +1015,11 @@
         vent, maint: r0(maint), npoHours: r1(npoHours), deficit: maint && npoHours != null ? r0(maint * npoHours) : null,
         ebv: r0(ebv), abl: r0(abl), hgbTarget, apfel: apfelScore, apfelRisk: C.apfelRisk(apfelScore), stopBang: sb, rcri: rcriScore
       },
-      npo, monitors, ventilation, pneumo, antibiotics, positioning, extras, interactions, blocks, airwayPlan, emergence, pacu, complications, crises, physiology, physiologySources: data.physiology?.sourceIds || ['core-texts'], medGuidance, drugs, equipment,
+      npo, monitors, ventilation, mac, pneumo, antibiotics, positioning, extras, interactions, blocks, airwayPlan, emergence, pacu, complications, crises, physiology, physiologySources: data.physiology?.sourceIds || ['core-texts'], medGuidance, drugs, equipment,
       usesGeneral, paralysis,
       ped, ageLabel, pedVitals, pedNotes, pedTube, pedBlocks, pedWeight, ebvKg
     };
   }
 
-  return { buildPlan, quizFromPlan, crisisCards, asaSuggest, airwayScore, technique, test, lmaSize, doseFor };
+  return { buildPlan, quizFromPlan, crisisCards, asaSuggest, airwayScore, technique, test, lmaSize, doseFor, macPlan };
 });

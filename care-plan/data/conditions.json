@@ -34,6 +34,14 @@
    "label": "Allergies"
   },
   {
+   "id": "heme",
+   "label": "Blood"
+  },
+  {
+   "id": "psych",
+   "label": "Psychiatric"
+  },
+  {
    "id": "other",
    "label": "Other"
   }
@@ -50,6 +58,11 @@
    ],
    "sourceIds": [
     "asa-ps"
+   ],
+   "aliases": [
+    "hypertension",
+    "high blood pressure",
+    "htn"
    ]
   },
   {
@@ -63,6 +76,11 @@
    ],
    "sourceIds": [
     "asa-ps"
+   ],
+   "aliases": [
+    "hypertension uncontrolled",
+    "high blood pressure",
+    "htn"
    ]
   },
   {
@@ -76,6 +94,13 @@
    ],
    "sourceIds": [
     "asa-ps"
+   ],
+   "aliases": [
+    "coronary artery disease",
+    "ischemic heart disease",
+    "angina",
+    "stent",
+    "cabg"
    ]
   },
   {
@@ -89,6 +114,11 @@
    ],
    "sourceIds": [
     "asa-ps"
+   ],
+   "aliases": [
+    "myocardial infarction",
+    "heart attack",
+    "old mi"
    ]
   },
   {
@@ -102,6 +132,13 @@
    ],
    "sourceIds": [
     "asa-ps"
+   ],
+   "aliases": [
+    "myocardial infarction",
+    "heart attack",
+    "recent stent",
+    "pci",
+    "dapt"
    ]
   },
   {
@@ -115,6 +152,11 @@
    ],
    "sourceIds": [
     "asa-ps"
+   ],
+   "aliases": [
+    "unstable angina",
+    "active ischemia",
+    "chest pain"
    ]
   },
   {
@@ -129,6 +171,14 @@
    "needs": "ef",
    "sourceIds": [
     "asa-ps"
+   ],
+   "aliases": [
+    "congestive heart failure",
+    "chf",
+    "hfref",
+    "hfpef",
+    "cardiomyopathy",
+    "low ef"
    ]
   },
   {
@@ -137,7 +187,14 @@
    "label": "Atrial fibrillation",
    "asaMin": null,
    "tags": [],
-   "sourceIds": []
+   "sourceIds": [],
+   "aliases": [
+    "atrial fibrillation",
+    "afib",
+    "a fib",
+    "af",
+    "atrial flutter"
+   ]
   },
   {
    "id": "severe_valve",
@@ -150,6 +207,14 @@
    ],
    "sourceIds": [
     "asa-ps"
+   ],
+   "aliases": [
+    "aortic stenosis",
+    "as",
+    "mitral stenosis",
+    "mitral regurgitation",
+    "valvular",
+    "valve"
    ]
   },
   {
@@ -163,6 +228,11 @@
    ],
    "sourceIds": [
     "asa-ps"
+   ],
+   "aliases": [
+    "ppm",
+    "cied",
+    "pacer"
    ]
   },
   {
@@ -173,7 +243,12 @@
    "tags": [
     "device"
    ],
-   "sourceIds": []
+   "sourceIds": [],
+   "aliases": [
+    "icd",
+    "defibrillator",
+    "cied"
+   ]
   },
   {
    "id": "pulm_htn",
@@ -181,7 +256,13 @@
    "label": "Pulmonary hypertension",
    "asaMin": null,
    "tags": [],
-   "sourceIds": []
+   "sourceIds": [],
+   "aliases": [
+    "pulmonary hypertension",
+    "pulm htn",
+    "pah",
+    "rv failure"
+   ]
   },
   {
    "id": "asthma",
@@ -194,6 +275,11 @@
    ],
    "sourceIds": [
     "asa-ps"
+   ],
+   "aliases": [
+    "reactive airway",
+    "bronchospasm",
+    "wheezing"
    ]
   },
   {
@@ -207,6 +293,11 @@
    ],
    "sourceIds": [
     "asa-ps"
+   ],
+   "aliases": [
+    "emphysema",
+    "chronic bronchitis",
+    "chronic obstructive"
    ]
   },
   {
@@ -219,6 +310,11 @@
    ],
    "sourceIds": [
     "asa-osa"
+   ],
+   "aliases": [
+    "obstructive sleep apnea",
+    "sleep apnea",
+    "osa"
    ]
   },
   {
@@ -231,6 +327,11 @@
    ],
    "sourceIds": [
     "asa-osa"
+   ],
+   "aliases": [
+    "bipap",
+    "apap",
+    "pap therapy"
    ]
   },
   {
@@ -241,7 +342,10 @@
    "tags": [
     "snoring"
    ],
-   "sourceIds": []
+   "sourceIds": [],
+   "aliases": [
+    "snores"
+   ]
   },
   {
    "id": "daytime_tired",
@@ -251,7 +355,12 @@
    "tags": [
     "tired"
    ],
-   "sourceIds": []
+   "sourceIds": [],
+   "aliases": [
+    "daytime sleepiness",
+    "tired",
+    "fatigue"
+   ]
   },
   {
    "id": "observed_apnea",
@@ -261,7 +370,12 @@
    "tags": [
     "observed"
    ],
-   "sourceIds": []
+   "sourceIds": [],
+   "aliases": [
+    "apnea",
+    "gasping",
+    "choking in sleep"
+   ]
   },
   {
    "id": "home_o2",
@@ -271,7 +385,12 @@
    "tags": [
     "stiffLungs"
    ],
-   "sourceIds": []
+   "sourceIds": [],
+   "aliases": [
+    "home oxygen",
+    "oxygen dependent",
+    "nasal cannula at home"
+   ]
   },
   {
    "id": "smoker",
@@ -284,6 +403,13 @@
    ],
    "sourceIds": [
     "asa-ps"
+   ],
+   "aliases": [
+    "smoking",
+    "tobacco",
+    "cigarettes",
+    "vaping",
+    "nicotine"
    ]
   },
   {
@@ -292,7 +418,14 @@
    "label": "Recent URI",
    "asaMin": null,
    "tags": [],
-   "sourceIds": []
+   "sourceIds": [],
+   "aliases": [
+    "upper respiratory infection",
+    "cold",
+    "runny nose",
+    "recent cold",
+    "covid"
+   ]
   },
   {
    "id": "dm_controlled",
@@ -305,6 +438,13 @@
    ],
    "sourceIds": [
     "asa-ps"
+   ],
+   "aliases": [
+    "diabetes",
+    "dm",
+    "dm2",
+    "type 2 diabetes",
+    "niddm"
    ]
   },
   {
@@ -318,6 +458,13 @@
    ],
    "sourceIds": [
     "asa-ps"
+   ],
+   "aliases": [
+    "diabetes uncontrolled",
+    "dm",
+    "dm2",
+    "high a1c",
+    "brittle diabetes"
    ]
   },
   {
@@ -328,7 +475,13 @@
    "tags": [
     "insulinDm"
    ],
-   "sourceIds": []
+   "sourceIds": [],
+   "aliases": [
+    "insulin dependent",
+    "type 1 diabetes",
+    "dm1",
+    "iddm"
+   ]
   },
   {
    "id": "hyperthyroid",
@@ -336,7 +489,12 @@
    "label": "Hyperthyroid",
    "asaMin": null,
    "tags": [],
-   "sourceIds": []
+   "sourceIds": [],
+   "aliases": [
+    "graves",
+    "thyrotoxicosis",
+    "overactive thyroid"
+   ]
   },
   {
    "id": "hypothyroid",
@@ -344,7 +502,12 @@
    "label": "Hypothyroid",
    "asaMin": null,
    "tags": [],
-   "sourceIds": []
+   "sourceIds": [],
+   "aliases": [
+    "hashimoto",
+    "underactive thyroid",
+    "low thyroid"
+   ]
   },
   {
    "id": "chronic_steroids",
@@ -352,7 +515,14 @@
    "label": "Chronic steroids or adrenal insufficiency",
    "asaMin": null,
    "tags": [],
-   "sourceIds": []
+   "sourceIds": [],
+   "aliases": [
+    "prednisone",
+    "adrenal insufficiency",
+    "addison",
+    "steroid dependent",
+    "stress dose"
+   ]
   },
   {
    "id": "pheo",
@@ -360,7 +530,12 @@
    "label": "Pheochromocytoma",
    "asaMin": null,
    "tags": [],
-   "sourceIds": []
+   "sourceIds": [],
+   "aliases": [
+    "pheochromocytoma",
+    "paraganglioma",
+    "catecholamine tumor"
+   ]
   },
   {
    "id": "ckd",
@@ -368,7 +543,13 @@
    "label": "CKD, not on dialysis",
    "asaMin": null,
    "tags": [],
-   "sourceIds": []
+   "sourceIds": [],
+   "aliases": [
+    "chronic kidney disease",
+    "renal insufficiency",
+    "kidney disease",
+    "low gfr"
+   ]
   },
   {
    "id": "esrd_dialysis",
@@ -381,6 +562,13 @@
    ],
    "sourceIds": [
     "asa-ps"
+   ],
+   "aliases": [
+    "end stage renal disease",
+    "hemodialysis",
+    "hd",
+    "peritoneal dialysis",
+    "dialysis"
    ]
   },
   {
@@ -394,6 +582,11 @@
    ],
    "sourceIds": [
     "asa-ps"
+   ],
+   "aliases": [
+    "end stage renal disease",
+    "missed dialysis",
+    "dialysis"
    ]
   },
   {
@@ -405,6 +598,12 @@
    "tags": [],
    "sourceIds": [
     "asa-ps"
+   ],
+   "aliases": [
+    "hepatitis",
+    "hep b",
+    "hep c",
+    "liver inflammation"
    ]
   },
   {
@@ -413,7 +612,15 @@
    "label": "Cirrhosis",
    "asaMin": null,
    "tags": [],
-   "sourceIds": []
+   "sourceIds": [],
+   "aliases": [
+    "liver failure",
+    "liver disease",
+    "child pugh",
+    "meld",
+    "portal hypertension",
+    "esld"
+   ]
   },
   {
    "id": "cva_remote",
@@ -426,6 +633,12 @@
    ],
    "sourceIds": [
     "asa-ps"
+   ],
+   "aliases": [
+    "stroke",
+    "tia",
+    "cerebrovascular accident",
+    "old stroke"
    ]
   },
   {
@@ -439,6 +652,12 @@
    ],
    "sourceIds": [
     "asa-ps"
+   ],
+   "aliases": [
+    "stroke",
+    "tia",
+    "recent stroke",
+    "cerebrovascular accident"
    ]
   },
   {
@@ -449,7 +668,12 @@
    "tags": [],
    "sourceIds": [],
    "asaMinPed": 2,
-   "asaReasonPed": "Epilepsy is an ASA II pediatric example; poorly controlled epilepsy is an ASA III example, so raise it yourself if control is poor"
+   "asaReasonPed": "Epilepsy is an ASA II pediatric example; poorly controlled epilepsy is an ASA III example, so raise it yourself if control is poor",
+   "aliases": [
+    "epilepsy",
+    "seizure",
+    "convulsions"
+   ]
   },
   {
    "id": "myasthenia",
@@ -457,7 +681,12 @@
    "label": "Myasthenia gravis",
    "asaMin": null,
    "tags": [],
-   "sourceIds": []
+   "sourceIds": [],
+   "aliases": [
+    "mg",
+    "myasthenia gravis",
+    "neuromuscular junction"
+   ]
   },
   {
    "id": "lambert_eaton",
@@ -465,7 +694,12 @@
    "label": "Lambert-Eaton syndrome",
    "asaMin": null,
    "tags": [],
-   "sourceIds": []
+   "sourceIds": [],
+   "aliases": [
+    "lems",
+    "eaton lambert",
+    "myasthenic syndrome"
+   ]
   },
   {
    "id": "parkinsons",
@@ -473,7 +707,13 @@
    "label": "Parkinson's disease",
    "asaMin": null,
    "tags": [],
-   "sourceIds": []
+   "sourceIds": [],
+   "aliases": [
+    "parkinson",
+    "pd",
+    "levodopa",
+    "deep brain stimulator"
+   ]
   },
   {
    "id": "sci",
@@ -481,7 +721,14 @@
    "label": "Spinal cord injury",
    "asaMin": null,
    "tags": [],
-   "sourceIds": []
+   "sourceIds": [],
+   "aliases": [
+    "spinal cord injury",
+    "paraplegia",
+    "quadriplegia",
+    "tetraplegia",
+    "autonomic dysreflexia"
+   ]
   },
   {
    "id": "muscular_dystrophy",
@@ -491,7 +738,13 @@
    "tags": [],
    "sourceIds": [],
    "asaMinPed": 3,
-   "asaReasonPed": "Muscular dystrophy is an ASA III pediatric example"
+   "asaReasonPed": "Muscular dystrophy is an ASA III pediatric example",
+   "aliases": [
+    "duchenne",
+    "becker",
+    "md",
+    "myopathy"
+   ]
   },
   {
    "id": "raised_icp",
@@ -499,7 +752,14 @@
    "label": "Raised ICP",
    "asaMin": null,
    "tags": [],
-   "sourceIds": []
+   "sourceIds": [],
+   "aliases": [
+    "increased intracranial pressure",
+    "icp",
+    "brain mass",
+    "tumor",
+    "hydrocephalus"
+   ]
   },
   {
    "id": "gerd",
@@ -511,6 +771,12 @@
    ],
    "sourceIds": [
     "asa-fasting"
+   ],
+   "aliases": [
+    "reflux",
+    "heartburn",
+    "gerd",
+    "acid reflux"
    ]
   },
   {
@@ -523,6 +789,10 @@
    ],
    "sourceIds": [
     "asa-fasting"
+   ],
+   "aliases": [
+    "hernia",
+    "hiatal"
    ]
   },
   {
@@ -535,6 +805,10 @@
    ],
    "sourceIds": [
     "asa-fasting"
+   ],
+   "aliases": [
+    "delayed gastric emptying",
+    "full stomach"
    ]
   },
   {
@@ -547,6 +821,12 @@
    ],
    "sourceIds": [
     "asa-fasting"
+   ],
+   "aliases": [
+    "sbo",
+    "ileus",
+    "obstruction",
+    "full stomach"
    ]
   },
   {
@@ -559,6 +839,14 @@
    ],
    "sourceIds": [
     "asa-fasting"
+   ],
+   "aliases": [
+    "gastric bypass",
+    "sleeve gastrectomy",
+    "roux en y",
+    "bariatric",
+    "lap band",
+    "nissen"
    ]
   },
   {
@@ -569,7 +857,11 @@
    "tags": [
     "mh"
    ],
-   "sourceIds": []
+   "sourceIds": [],
+   "aliases": [
+    "malignant hyperthermia",
+    "mh"
+   ]
   },
   {
    "id": "mh_family",
@@ -579,7 +871,12 @@
    "tags": [
     "mh"
    ],
-   "sourceIds": []
+   "sourceIds": [],
+   "aliases": [
+    "malignant hyperthermia",
+    "mh",
+    "family history"
+   ]
   },
   {
    "id": "pseudocholinesterase",
@@ -587,7 +884,13 @@
    "label": "Pseudocholinesterase deficiency",
    "asaMin": null,
    "tags": [],
-   "sourceIds": []
+   "sourceIds": [],
+   "aliases": [
+    "plasma cholinesterase",
+    "butyrylcholinesterase",
+    "dibucaine",
+    "prolonged sux"
+   ]
   },
   {
    "id": "ponv_hx",
@@ -599,6 +902,12 @@
    ],
    "sourceIds": [
     "ponv-5"
+   ],
+   "aliases": [
+    "postoperative nausea",
+    "ponv",
+    "nausea vomiting",
+    "sick after anesthesia"
    ]
   },
   {
@@ -611,6 +920,11 @@
    ],
    "sourceIds": [
     "ponv-5"
+   ],
+   "aliases": [
+    "car sickness",
+    "sea sickness",
+    "motion"
    ]
   },
   {
@@ -623,6 +937,12 @@
    ],
    "sourceIds": [
     "asa-difficult-airway"
+   ],
+   "aliases": [
+    "difficult intubation",
+    "difficult airway",
+    "failed intubation",
+    "awake fiberoptic"
    ]
   },
   {
@@ -631,7 +951,11 @@
    "label": "Latex allergy",
    "asaMin": null,
    "tags": [],
-   "sourceIds": []
+   "sourceIds": [],
+   "aliases": [
+    "latex",
+    "rubber allergy"
+   ]
   },
   {
    "id": "alpha_gal",
@@ -639,7 +963,13 @@
    "label": "Alpha-gal syndrome",
    "asaMin": null,
    "tags": [],
-   "sourceIds": []
+   "sourceIds": [],
+   "aliases": [
+    "alpha gal",
+    "red meat allergy",
+    "tick bite",
+    "mammalian meat"
+   ]
   },
   {
    "id": "egg_soy",
@@ -647,7 +977,13 @@
    "label": "Egg or soy allergy",
    "asaMin": null,
    "tags": [],
-   "sourceIds": []
+   "sourceIds": [],
+   "aliases": [
+    "egg allergy",
+    "soy allergy",
+    "propofol allergy",
+    "lecithin"
+   ]
   },
   {
    "id": "glaucoma",
@@ -657,7 +993,12 @@
    "tags": [
     "glaucoma"
    ],
-   "sourceIds": []
+   "sourceIds": [],
+   "aliases": [
+    "glaucoma",
+    "narrow angle",
+    "eye pressure"
+   ]
   },
   {
    "id": "pregnant",
@@ -670,6 +1011,12 @@
    ],
    "sourceIds": [
     "asa-ps"
+   ],
+   "aliases": [
+    "pregnancy",
+    "gravid",
+    "parturient",
+    "obstetric"
    ]
   },
   {
@@ -684,6 +1031,12 @@
    ],
    "sourceIds": [
     "asa-ps"
+   ],
+   "aliases": [
+    "pregnancy",
+    "second trimester",
+    "third trimester",
+    "parturient"
    ]
   },
   {
@@ -695,6 +1048,13 @@
    "tags": [],
    "sourceIds": [
     "asa-ps"
+   ],
+   "aliases": [
+    "alcoholism",
+    "etoh",
+    "alcohol use disorder",
+    "withdrawal",
+    "drinking"
    ]
   },
   {
@@ -706,6 +1066,12 @@
    "tags": [],
    "sourceIds": [
     "asa-ps"
+   ],
+   "aliases": [
+    "septic",
+    "septic shock",
+    "infection",
+    "sirs"
    ]
   },
   {
@@ -720,6 +1086,12 @@
    ],
    "sourceIds": [
     "asa-ps"
+   ],
+   "aliases": [
+    "premature",
+    "preemie",
+    "prematurity",
+    "post conceptual age"
    ]
   },
   {
@@ -733,6 +1105,133 @@
    ],
    "sourceIds": [
     "ashp-prophylaxis"
+   ],
+   "aliases": [
+    "penicillin",
+    "pcn",
+    "cephalosporin",
+    "amoxicillin",
+    "ancef allergy",
+    "beta lactam"
+   ]
+  },
+  {
+   "id": "long_qt",
+   "system": "cardiac",
+   "label": "Prolonged QT",
+   "asaMin": null,
+   "tags": [],
+   "sourceIds": [
+    "book-miller"
+   ],
+   "aliases": [
+    "long qt",
+    "qtc",
+    "torsades",
+    "lqts",
+    "qt prolongation"
+   ]
+  },
+  {
+   "id": "heart_transplant",
+   "system": "cardiac",
+   "label": "Heart transplant",
+   "asaMin": "IV",
+   "asaReason": "ASA IV example: the ASA list names a transplant recipient as a severe systemic disease that is a constant threat to life.",
+   "tags": [
+    "cvd"
+   ],
+   "sourceIds": [
+    "book-stoelting"
+   ],
+   "aliases": [
+    "transplanted heart",
+    "cardiac transplant",
+    "denervated heart",
+    "orthotopic"
+   ]
+  },
+  {
+   "id": "sickle_cell",
+   "system": "heme",
+   "label": "Sickle cell disease",
+   "asaMin": null,
+   "tags": [],
+   "sourceIds": [
+    "book-miller"
+   ],
+   "aliases": [
+    "sickle cell",
+    "hbss",
+    "sca",
+    "vaso occlusive",
+    "sickling"
+   ]
+  },
+  {
+   "id": "ms",
+   "system": "neuro",
+   "label": "Multiple sclerosis",
+   "asaMin": null,
+   "tags": [],
+   "sourceIds": [
+    "book-barash"
+   ],
+   "aliases": [
+    "multiple sclerosis",
+    "ms",
+    "demyelinating"
+   ]
+  },
+  {
+   "id": "dementia",
+   "system": "neuro",
+   "label": "Dementia or cognitive impairment",
+   "asaMin": null,
+   "tags": [],
+   "sourceIds": [
+    "book-miller"
+   ],
+   "aliases": [
+    "dementia",
+    "alzheimer",
+    "cognitive impairment",
+    "memory loss",
+    "confusion"
+   ]
+  },
+  {
+   "id": "bipolar",
+   "system": "psych",
+   "label": "Bipolar disorder",
+   "asaMin": null,
+   "tags": [],
+   "sourceIds": [
+    "book-stoelting"
+   ],
+   "aliases": [
+    "bipolar",
+    "manic depression",
+    "mood disorder"
+   ]
+  },
+  {
+   "id": "stimulant_use",
+   "system": "psych",
+   "label": "Cocaine, methamphetamine or amphetamine use",
+   "asaMin": null,
+   "tags": [],
+   "sourceIds": [
+    "book-flood"
+   ],
+   "aliases": [
+    "cocaine",
+    "methamphetamine",
+    "meth",
+    "amphetamine",
+    "stimulant",
+    "adderall",
+    "speed"
    ]
   }
  ]

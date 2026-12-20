@@ -41,7 +41,17 @@
 <div class="cp-grid">
 <form id="cpForm" class="cp-form" autocomplete="off" onsubmit="return false">
 
-  <nav class="cp-steps" id="cpSteps"><button type="button" class="cp-step-dot" data-step="1"><span>1</span>Patient</button><button type="button" class="cp-step-dot" data-step="2"><span>2</span>History & meds</button><button type="button" class="cp-step-dot" data-step="3"><span>3</span>Surgery</button><button type="button" class="cp-step-dot" data-step="4"><span>4</span>Airway & labs</button></nav>
+  <div class="cp-stepwrap" id="cpStepWrap">
+    <nav class="cp-steps" id="cpSteps" aria-label="Form steps">
+      <button type="button" class="cp-step-dot" data-step="1"><span>1</span>Patient</button>
+      <button type="button" class="cp-step-dot" data-step="2"><span>2</span>History &amp; meds</button>
+      <button type="button" class="cp-step-dot" data-step="3"><span>3</span>Surgery</button>
+      <button type="button" class="cp-step-dot" data-step="4"><span>4</span>Airway &amp; labs</button>
+      <button type="button" class="cp-step-dot" data-step="5"><span>5</span>Review</button>
+    </nav>
+    <div class="cp-progress" role="presentation"><div id="cpProgressBar"></div></div>
+    <p class="cp-stephint"><span>Every field is optional. The more you add, the sharper the plan.</span><button type="button" id="cpSkip" class="cp-link">Skip to surgery &rarr;</button></p>
+  </div>
 <section class="cp-step" data-step="1"><details open><summary>Patient</summary>
     <div class="cp-fields">
       <label>Age<span class="cp-unit"><input id="age" type="number" min="0" max="120" step="0.5" inputmode="numeric" title="Ages over 89 are recorded as 90"><select id="ageUnit" aria-label="Age unit"><option value="years">years</option><option value="months">months</option></select></span></label>
@@ -50,15 +60,25 @@
       <label>Weight<span class="cp-unit"><input id="weight" type="number" min="0" step="0.1" inputmode="decimal"><select id="weightUnit" aria-label="Weight unit"><option value="kg">kg</option><option value="lb">lb</option></select></span></label>
     </div>
   </details></section>
-<section class="cp-step" data-step="2" hidden><details open><summary>Medical history</summary>
+<section class="cp-step" data-step="2" hidden><details open><summary>History and medications</summary>
+    <div class="cp-quickadd">
+      <label class="cp-search" for="cpSearch">Quick add</label>
+      <div class="cp-search-box">
+        <input id="cpSearch" type="search" role="combobox" aria-expanded="false" aria-controls="cpSearchList" aria-autocomplete="list" autocomplete="off" placeholder="Condition or drug name: COPD, lisinopril, Eliquis&hellip;">
+        <ul id="cpSearchList" class="cp-results" role="listbox" aria-label="Matches" hidden></ul>
+      </div>
+      <p class="cp-small">Type what the chart says. Drug names map onto their class, so lisinopril ticks ACE inhibitor or ARB.</p>
+    </div>
+    <div class="cp-tray" id="cpTray" aria-live="polite"></div>
+    <details class="cp-browse"><summary>Browse everything by system</summary>
     <div id="condGroups"></div>
-    <div class="cp-fields"><label>EF (%) if heart failure<input id="ef" type="number" min="5" max="80" inputmode="numeric"></label></div>
-  </details><details><summary>Home medications</summary>
-    <div id="medList" class="cp-chips"></div>
+    <div class="cp-group"><h3>Home medications</h3><div id="medList" class="cp-chips"></div></div>
+    </details>
     <div class="cp-fields cp-glp1" hidden>
       <label class="cp-check"><input id="glp1Escalation" type="checkbox"> GLP-1: in dose-escalation phase</label>
       <label class="cp-check"><input id="glp1GiSymptoms" type="checkbox"> GLP-1: nausea, vomiting, bloating or abdominal pain today</label>
     </div>
+    <div class="cp-fields"><label>EF (%) if heart failure<input id="ef" type="number" min="5" max="80" inputmode="numeric"></label></div>
   </details></section>
 <section class="cp-step" data-step="3" hidden><details open><summary>Surgery</summary>
     <div class="cp-fields">
@@ -82,8 +102,8 @@
   </details></section>
 <section class="cp-step" data-step="4" hidden><details open><summary>Airway exam</summary>
     <div class="cp-fields">
-      <label>Mallampati<select id="mallampati"><option value="">Select</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
-      <label>Upper lip bite class<select id="ulbt"><option value="">Select</option><option>1</option><option>2</option><option>3</option></select></label>
+      <label class="cp-wide">Mallampati<select id="mallampati"><option value="">Select</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+      <label class="cp-wide">Upper lip bite class<select id="ulbt"><option value="">Select</option><option>1</option><option>2</option><option>3</option></select></label>
       <label>Thyromental distance (cm)<input id="tmd" type="number" min="0" step="0.5" inputmode="decimal"></label>
       <label>Mouth opening (cm)<input id="mouth" type="number" min="0" step="0.5" inputmode="decimal"></label>
       <label>Neck circumference (cm)<input id="neckCirc" type="number" min="0" inputmode="numeric"></label>
@@ -117,6 +137,10 @@
     </div>
   </details><details><summary>ASA class override</summary>
     <div class="cp-fields"><label>Your ASA class<select id="asaOverride"><option value="">Use suggestion</option><option>I</option><option>II</option><option>III</option><option>IV</option><option>V</option></select></label></div>
+  </details></section>
+<section class="cp-step" data-step="5" hidden><details open><summary>Review</summary>
+    <p class="cp-small">What the plan is being built from. Anything blank was left blank: tap a row to go back and fill it in.</p>
+    <div id="cpReview"></div>
   </details></section>
 <div class="cp-step-nav"><button type="button" id="cpBack" class="cp-ghost" hidden>&larr; Back</button><button type="button" id="cpNext">Next &rarr;</button><button type="button" id="cpAll" class="cp-ghost">Show all on one page</button></div>
 
