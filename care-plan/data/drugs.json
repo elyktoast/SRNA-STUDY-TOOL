@@ -1918,7 +1918,10 @@
       "tool-cutoff"
      ],
      "peak": null,
-     "kineticSrc": null
+     "kineticSrc": null,
+     "peakNotStated": "no time to peak in the sources behind this off-label push. The fact that governs it instead: bradycardia runs as high as 40% and typically follows the loading dose, and omitting the load lowers that incidence. So push slowly and be ready for the rate to fall",
+     "peakNotStatedSrc": "book-barash",
+     "peakNotStatedPage": 1496
     },
     {
      "use": "procedural_maint",
@@ -2192,7 +2195,9 @@
      "peak": null,
      "duration": "Norketamine is thought to prolong the analgesia from a bolus or an infusion; the effect is stronger for somatic than visceral pain",
      "kineticSrc": "book-flood",
-     "kineticPage": 632
+     "kineticPage": 632,
+     "peakNotStated": "the acute-pain guidelines cover dosing, monitoring and who may give it, but state no time to peak for a subanesthetic bolus. What governs the dose instead is where the effect changes: 0.1 to 0.3 mg/kg gives mainly analgesia, while dissociation and psychomimetic effects come in at 1 mg/kg and above, so the ceiling is there to keep you on the analgesic side of that line",
+     "peakNotStatedSrc": "cmaj-ketamine-2021"
     }
    ],
    "sideEffects": [
@@ -3116,7 +3121,8 @@
      "peak": null,
      "duration": "Therapeutic level of 4 to 8 mEq/L is then held with a continuous infusion of 1 to 2 g/h; it crosses the placenta readily",
      "kineticSrc": "book-barash",
-     "kineticPage": 3513
+     "kineticPage": 3513,
+     "peakNA": "not applicable, a loading infusion over 10 to 15 minutes followed by a maintenance infusion, titrated to plasma level and clinical signs rather than to a peak. Watch for the toxicity endpoints: fading deep tendon reflexes first, then QRS widening, narcosis, respiratory depression from paralysed ventilatory muscles, heart block. Treat with calcium gluconate 10 to 15 mg/kg IV"
     },
     {
      "use": "bronchospasm",
@@ -3137,7 +3143,8 @@
      "onset": "1.2 to 2 g IV over about 20 minutes, as an add-on after inhaled bronchodilators and steroids",
      "peak": null,
      "duration": "Second-line and off-label for severe asthma; watch for hypotension from smooth muscle relaxation",
-     "kineticSrc": "mag-asthma"
+     "kineticSrc": "mag-asthma",
+     "peakNA": "not applicable, an infusion given over 20 minutes rather than a bolus with a peak. The same toxicity endpoints apply, deep tendon reflexes first"
     }
    ],
    "sideEffects": [

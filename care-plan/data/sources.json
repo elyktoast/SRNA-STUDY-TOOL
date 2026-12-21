@@ -1193,6 +1193,14 @@
    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0dcc7017-31c2-4979-ad33-2dc7f7a53d43",
    "lastChecked": "2026-12-20",
    "reviewEveryMonths": 12
+  },
+  {
+   "id": "cmaj-ketamine-2021",
+   "tier": 4,
+   "org": "CMAJ 2021",
+   "title": "Ketamine for the treatment of acute pain (CMAJ 2021;193:E1663)",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8565968",
+   "lastChecked": "2026-12-20"
   }
  ]
 }
