@@ -1206,8 +1206,8 @@ console.log('Care plan surgeries and blocks test passed');
   const ids = new Set(data.sources.map(s => s.id));
   const uses = j('drugs.json').drugs.flatMap(d => (d.uses || []).map(u => ({ id: d.id, ...u })));
   const outstanding = uses.filter(u => !u.peak && !u.peakNA && !u.peakNotStated);
-  assert.ok(outstanding.length <= 15, 'drug uses with no peak and no reason rose to '
-    + outstanding.length + '; the ceiling is 15. Fill it, or say why there is none.');
+  assert.ok(outstanding.length <= 12, 'drug uses with no peak and no reason rose to '
+    + outstanding.length + '; the ceiling is 12. Fill it, or say why there is none.');
   assert.equal(uses.filter(u => !u.onset).length, 0, 'every use needs an onset');
   // The three explaining states are mutually exclusive, so a card can never contradict itself.
   for (const u of uses) {
@@ -1249,4 +1249,29 @@ console.log('Care plan surgeries and blocks test passed');
     assert.ok(out && out.length > 2, s.id + ': renders empty');
   }
   console.log('Care plan source-shape test passed (' + data.sources.length + ' sources render)');
+}
+
+// Plumbing: marking the data is useless if the engine does not carry the field onto the plan item.
+// This was a real miss: peakNA and peakNotStated were set on 22 uses, the renderer handled them,
+// and every card still printed "pending" because the item never carried them.
+{
+  const plan = E.buildPlan({ age: '58', ageUnit: 'years', sex: 'male', height: '178', heightUnit: 'cm',
+    weight: '88', weightUnit: 'kg', surgeryId: 'lap_chole', conditions: [], meds: [], airway: {} }, data);
+  const byId = Object.fromEntries(j('drugs.json').drugs.map(d => [d.id, d]));
+  let checked = 0;
+  for (const item of plan.drugs) {
+    const d = byId[item.drugId];
+    const use = (d.uses || []).find(u => u.label === item.use);
+    if (!use) continue;
+    for (const field of ['peak', 'peakNA', 'peakNotStated', 'peakNotStatedSrc', 'onset', 'duration']) {
+      if (use[field]) {
+        assert.ok(item[field], item.drugId + ': use has ' + field + ' but the plan item dropped it');
+        checked++;
+      }
+    }
+  }
+  assert.ok(checked > 20, 'expected to check a good number of fields, only saw ' + checked);
+  // And at least one card in a routine plan should carry an explanation rather than "pending".
+  assert.ok(plan.drugs.some(x => x.peakNA || x.peakNotStated), 'no explained peak reached a plan item');
+  console.log('Care plan kinetics plumbing test passed (' + checked + ' fields carried through)');
 }

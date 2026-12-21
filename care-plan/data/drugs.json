@@ -295,7 +295,7 @@
      ],
      "weightSrc": "core-texts",
      "note": "Neither Barash's nor Stoelting's obesity dosing-weight table lists this drug, so the weight choice here is the tool's.",
-     "peak": null,
+     "peak": "The label frames it as full effect rather than a separate peak: 2 mg/kg IV gives surgical anesthesia within 30 seconds and it lasts 5 to 10 minutes. By the intramuscular route, 10 mg/kg takes 3 to 4 minutes and lasts 12 to 25, so IM is a different drug in terms of timing",
      "kineticSrc": "label-ketamine"
     }
    ],
@@ -1404,7 +1404,9 @@
      "onset": "2 minutes",
      "peak": null,
      "duration": "2 to 4 hours",
-     "kineticSrc": "nagelhout-reversal"
+     "kineticSrc": "nagelhout-reversal",
+     "peakNotStated": "the label gives onset within one minute IV but no time to peak. What it does give is two different durations worth keeping apart: vagal blocking persists 2 to 3 hours, the antisialagogue effect up to 7, both longer than atropine",
+     "peakNotStatedSrc": "label-glycopyrrolate"
     }
    ],
    "sideEffects": [
@@ -3269,7 +3271,9 @@
      ],
      "onset": "1 to 2 minutes (IV)",
      "peak": null,
-     "kineticSrc": "miller-naloxone"
+     "kineticSrc": "miller-naloxone",
+     "peakNotStated": "the label gives onset within 2 minutes IV but no separate peak. The number that matters instead is the mismatch: naloxone's half-life runs about 30 to 81 minutes and can be shorter than the opioid you are reversing, so the respiratory depression can come back as it wears off. Keep them watched and expect to repeat. Intramuscular lasts longer than intravenous",
+     "peakNotStatedSrc": "label-naloxone"
     }
    ],
    "sideEffects": [
