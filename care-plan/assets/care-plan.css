@@ -218,3 +218,7 @@ input,select{font:inherit;font-size:16px;padding:7px 9px;border:1px solid var(--
 }
 @media print{.cp-steps,.cp-step-nav,.cp-stepwrap,.cp-quickadd,.cp-tray,.cp-results{display:none!important}
   .cp-step[hidden]{display:block!important}}
+
+/* Indication note on a dose row: why this particular dose, when the use label
+   alone does not say. */
+.cp-usenote { font-style: italic; opacity: .85; margin-top: 2px; }

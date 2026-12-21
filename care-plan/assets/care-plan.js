@@ -388,14 +388,21 @@
       const worst = d.flags[0]?.level;
       return '<div class="cp-drug' + (d.recommended ? ' rec' : '') + (worst === 'avoid' ? ' avoid' : '') + '"><div class="cp-drug-top"><strong>' + esc(d.name) + '</strong>' + (d.recommended ? ' <span class="cp-tag">plan</span>' : '') + (worst === 'avoid' ? ' <span class="cp-tag red">avoid</span>' : '') + '<span class="cp-dose">' + esc(d.dose.text) + '</span></div>' +
         '<div class="cp-small">' + esc(d.use) + (d.dose.basis ? ' · ' + esc(d.dose.basis) : '') + (d.weightSrc && !(d.sourceIds || []).includes(d.weightSrc) ? cite([d.weightSrc]).replace('source pending', 'weight choice: source pending') : '') + cite(d.sourceIds) + '</div>' +
+        // The engine attaches a note to a dose whose indication the label alone does not
+        // convey, such as sugammadex 16 mg/kg being the can't-intubate-can't-ventilate
+        // rescue. It was being dropped here, which left the dose looking routine.
+        (d.note && d.note !== 'Alternative.' ? '<div class="cp-small cp-usenote">' + esc(d.note) + '</div>' : '') +
         d.flags.map(fl => '<div class="cp-dflag ' + fl.level + '">' + esc(fl.text) + cite(fl.sourceIds) + '</div>').join('') + '</div>';
     }).join('') + '</div>';
     return roles.filter(r => !later.includes(r)).map(block).join('') +
       '<details class="cp-drawer"><summary>Top drawer and rescue drugs, dosed for this patient</summary>' + roles.filter(r => later.includes(r)).map(block).join('') + '</details>';
   }
   // Kinetics live on the use, not the drug. Prefer the use the plan picked, then any use that has them.
-  function kineticsLine(item, drug) {
-    const k = (item && item.onset) ? item : (drug.uses || []).find(u => u.onset) || {};
+  // Renders one kinetics line from `k` exactly as given, with no fallback to another
+  // use: a caller that wants fallback resolves it first. Taking the fallback here is
+  // what hid the per-use peak explanations behind whichever use happened to have an onset.
+  function kineticsLine(k, drug) {
+    k = k || {};
     const val = v => v ? esc(v) : '<span class="cp-pending">pending</span>';
     const c = k.kineticSrc
       ? (k.kineticPage && src[k.kineticSrc]
@@ -416,13 +423,31 @@
       + ' &middot; <strong>Duration:</strong> ' + val(k.duration) + c + scope + '</li>';
   }
 
+  const hasKinetics = u => !!(u && (u.onset || u.peak || u.peakNA || u.peakNotStated || u.duration));
+
+  // One card per drug (drugCards dedupes by drugId), so a drug whose uses have
+  // genuinely different kinetics needs a line per use. Otherwise the second use's
+  // numbers, or its sourced reason for having no peak, never reach the screen.
+  function kineticsLines(item, drug) {
+    const uses = (drug.uses || []).filter(hasKinetics);
+    if (uses.length <= 1) return kineticsLine(hasKinetics(item) ? item : uses[0], drug);
+    const seen = new Set(), out = [];
+    for (const u of uses) {
+      const key = [u.onset, u.peak, u.peakNA, u.peakNotStated, u.duration, u.kineticSrc, u.kineticPage].join('|');
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push(kineticsLine(u, drug));
+    }
+    return out.join('');
+  }
+
   function drugCards(list) {
     const seen = new Set(), cards = [];
     for (const d of list || []) {
       if (seen.has(d.drugId)) continue; seen.add(d.drugId);
       const x = data.drugs.find(y => y.id === d.drugId); if (!x) continue;
       cards.push('<details class="cp-card"><summary>' + esc(x.name) + ' <span class="cp-small">' + esc(x.class) + '</span></summary><ul>' +
-        kineticsLine(d, x) +
+        kineticsLines(d, x) +
         '<li><strong>Mechanism:</strong> ' + esc(x.moa) + citePage([x.moaSrc], x.moaPage) + '</li>' +
         x.uses.map(u => '<li><strong>' + esc(u.label) + ':</strong> ' + esc(u.perKg ? u.perKg[0] + (u.perKg[1] !== u.perKg[0] ? ' to ' + u.perKg[1] : '') + ' ' + u.unit + '/kg' : u.fixed ? u.fixed[0] + (u.fixed[1] !== u.fixed[0] ? ' to ' + u.fixed[1] : '') + ' ' + u.unit : u.rate || (u.ratio ? u.ratio + ' mg per mg neostigmine' : 'dose pending')) + (u.onset ? '; onset ' + esc(u.onset) : '') + (u.duration ? '; duration ' + esc(u.duration) : '') + (u.why ? '. Why: ' + esc(u.why) : '') + (u.note ? '. ' + esc(u.note) : '') + cite(u.src) + '</li>').join('') +
         (x.notes ? '<li>' + esc(x.notes) + '</li>' : '') +
