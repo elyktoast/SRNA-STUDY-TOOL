@@ -301,10 +301,10 @@
    "page": 524
   },
   "pseudocholinesterase": {
-   "patho": "Abnormal plasma cholinesterase cannot break down succinylcholine or mivacurium",
-   "so": "Prolonged paralysis after succinylcholine; use rocuronium with sugammadex",
-   "src": "book-barash",
-   "page": 1612
+   "patho": "Atypical butyrylcholinesterase cannot hydrolyze succinylcholine or mivacurium. How long the block runs depends on which variant: heterozygous atypical, about 1 in 480, lengthens it 50 to 100%; homozygous atypical, about 1 in 3200, stretches it to 4 to 8 hours",
+   "so": "Use rocuronium with sugammadex instead. The dibucaine number grades the quality of the enzyme, not how much of it there is: 70 to 80 typical, 50 to 60 heterozygous, 20 to 30 homozygous. If succinylcholine has already gone in, there is no reversal: keep them sedated and ventilated until the twitches return",
+   "src": "book-flood",
+   "page": 1050
   },
   "difficult_airway_hx": {
    "patho": "Known anatomy that made ventilation or intubation hard",
@@ -331,10 +331,10 @@
    "page": 587
   },
   "glaucoma": {
-   "patho": "Narrow angle can close with pupil dilation",
-   "so": "Avoid scopolamine and other anticholinergic dilators; keep eye drops going",
+   "patho": "Aqueous outflow is exquisitely sensitive to venous pressure, so anything that raises ocular venous pressure raises intraocular pressure",
+   "so": "Keep the home eye drops going through the morning of surgery. Avoid overhydration, anything constricting the neck, prolonged Trendelenburg or prone, and hypercapnia, which congests the choroid. Coughing and bucking on the tube matter more than the drugs: systemic anticholinergics at usual doses are safe here, scopolamine excepted",
    "src": "book-barash",
-   "page": 4142
+   "page": 4143
   },
   "pregnant": {
    "patho": "Higher blood volume and cardiac output, lower FRC, more O2 use, relaxed LES, aortocaval compression later on",

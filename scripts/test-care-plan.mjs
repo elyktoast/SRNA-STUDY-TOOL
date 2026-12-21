@@ -1081,8 +1081,8 @@ console.log('Care plan surgeries and blocks test passed');
 {
   const engine = fs.readFileSync('care-plan/assets/care-plan-engine.js', 'utf8');
   const placeholders = (engine.match(/'core-texts'/g) || []).length;
-  assert.ok(placeholders <= 21, 'unverified core-texts citations rose to ' + placeholders
-    + '; the ceiling is 21. Cite a page instead of adding another placeholder.');
+  assert.ok(placeholders <= 11, 'unverified core-texts citations rose to ' + placeholders
+    + '; the ceiling is 11. Cite a page instead of adding another placeholder.');
 
   // The lines a student acts on must carry a page, not a placeholder.
   const run = (over = {}) => E.buildPlan({ age: '62', ageUnit: 'years', sex: 'male', height: '178',
@@ -1108,7 +1108,7 @@ console.log('Care plan surgeries and blocks test passed');
   const olv = p.ventilation.adjust.find(x => /One-lung/.test(x.text));
   assert.ok(/4 to 5 mL\/kg of ideal body weight/.test(olv.text), 'one-lung volume must match the source');
   assert.ok(!/predicted body weight/.test(olv.text), 'one-lung line should not say predicted body weight');
-  console.log('Care plan citation-quality test passed (' + placeholders + ' placeholders left, ceiling 21)');
+  console.log('Care plan citation-quality test passed (' + placeholders + ' placeholders left, ceiling 11)');
 }
 
 // Platelet count: the box was collected but never read, so a student could type 40 and the plan
@@ -1161,4 +1161,41 @@ console.log('Care plan surgeries and blocks test passed');
   assert.ok(!/is still the right prophylaxis/.test(sev), 'a severe reaction must not keep cefazolin');
   assert.ok(/clindamycin every 6 hours/.test(sev), 'redosing should follow clindamycin here');
   console.log('Care plan penicillin-allergy severity test passed');
+}
+
+// Claims that cut against common teaching, pinned so a future edit cannot quietly revert them.
+{
+  const ids = new Set(data.sources.map(s => s.id));
+  const run = (conds, meds, over = {}) => E.buildPlan({ age: '62', ageUnit: 'years', sex: 'male',
+    height: '175', heightUnit: 'cm', weight: '82', weightUnit: 'kg', surgeryId: 'cataract',
+    conditions: conds, meds, airway: {}, ...over }, data);
+  // Barash: systemic anticholinergics at clinical doses are safe in glaucoma, and atropine has no
+  // effect on IOP in either type. Scopolamine is the specific exception. The usual teaching
+  // overshoots to "avoid anticholinergics", which would wrongly withhold glycopyrrolate.
+  const g = run(['glaucoma'], []).interactions.find(x => /scopolamine|glaucoma/i.test(x.text));
+  assert.ok(g, 'glaucoma should still flag scopolamine');
+  assert.ok(/[Aa]tropine and glycopyrrolate at clinical doses are fine/.test(g.text),
+    'the glaucoma line must not overshoot into avoiding all anticholinergics');
+  assert.equal(g.page, 4143, 'glaucoma line needs its page');
+  const gp = j('physiology.json').entries.glaucoma;
+  assert.ok(/eye drops/.test(gp.so), 'keep the home eye drops guidance');
+  assert.ok(!/anticholinergic dilators/.test(gp.so), 'physiology must not repeat the overshoot either');
+  // Butyrylcholinesterase: the variants differ by an order of magnitude in duration.
+  // The engine swaps to rocuronium here, so succinylcholine never enters the plan and the
+  // interaction never fires. The physiology entry is what the student actually sees, so the
+  // detail has to live there.
+  const pcPlan = run(['pseudocholinesterase'], [], { surgeryId: 'ex_lap' });
+  assert.ok(pcPlan.physiology.some(x => /pseudocholinesterase/.test(x.id)), 'physiology should surface');
+  const pc = j('physiology.json').entries.pseudocholinesterase;
+  assert.ok(/4 to 8 hours/.test(pc.patho), 'the homozygous duration should be stated');
+  assert.ok(/quality of the enzyme/.test(pc.so), 'dibucaine measures quality, not quantity');
+  assert.equal(pc.page, 1050, 'dibucaine line needs its page');
+  assert.ok(/sedated and ventilated/.test(pc.so), 'say what to do if it has already been given');
+  // Beach chair: the arm cuff over-reads the pressure at the brain by a quantified amount.
+  const bc = run([], [], { surgeryId: 'shoulder_scope' }).positioning.points.find(x => /[Bb]each chair/.test(x.text));
+  if (bc) {
+    assert.ok(/7\.5 mmHg/.test(bc.text) && /20 cm/.test(bc.text), 'beach chair needs the hydrostatic numbers');
+    assert.equal(bc.page, 9160, 'beach chair needs its page');
+  }
+  console.log('Care plan counter-teaching test passed');
 }
