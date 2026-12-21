@@ -1081,8 +1081,12 @@ console.log('Care plan surgeries and blocks test passed');
 {
   const engine = fs.readFileSync('care-plan/assets/care-plan-engine.js', 'utf8');
   const placeholders = (engine.match(/'core-texts'/g) || []).length;
-  assert.ok(placeholders <= 11, 'unverified core-texts citations rose to ' + placeholders
-    + '; the ceiling is 11. Cite a page instead of adding another placeholder.');
+  assert.ok(placeholders <= 5, 'unverified core-texts citations rose to ' + placeholders
+    + '; the ceiling is 5. Cite a page instead of adding another placeholder.');
+  // Four of the five are the brady and tachy cards, which are dual-cited to AHA 2025 and
+  // PALS 2020 alongside the placeholder, so the advice itself is sourced and the
+  // placeholder only marks an unverified supporting page. Driving the count to zero by
+  // deleting those would make the metric look better and the citation no truer.
 
   // The lines a student acts on must carry a page, not a placeholder.
   const run = (over = {}) => E.buildPlan({ age: '62', ageUnit: 'years', sex: 'male', height: '178',
@@ -1362,4 +1366,65 @@ console.log('Care plan surgeries and blocks test passed');
     }
   }
   console.log('Care plan technique-alternative test passed (' + checked + ' alternatives all explained and sourced)');
+}
+
+// pediatric-ventilation test. The adult starting rate and the adult CO2 target were
+// both being handed to children, including neonates, which is the one error in this
+// tool so far that could actually hurt a patient. These assertions keep it fixed.
+{
+  const vent = (age, unit, w, h) => {
+    const p = E.buildPlan({ age, ageUnit: unit, sex: 'male', height: h, weight: w,
+      surgeryId: 'ex_lap', conditions: [], meds: [], airway: {} }, data);
+    return ((p.ventilation || {}).plan || []).map(x => x.text).join(' \n ');
+  };
+  const neonate = vent('0.5', 'months', '3.5', '50');
+  const infant  = vent('2', 'months', '4.5', '55');
+  const child   = vent('8', 'years', '26', '128');
+  const adult   = vent('58', 'years', '88', '178');
+
+  for (const [label, t] of [['neonate', neonate], ['infant', infant], ['child', child]]) {
+    assert(/do not use the adult 10 to 14/.test(t),
+      label + ' is given a rate without warning off the adult default');
+    assert(/minute ventilation is substantially greater/.test(t),
+      label + ' omits why a child needs a higher rate');
+  }
+  // A neonate must be told its own CO2 range, not the adult one as a target.
+  assert(/30 to 35/.test(neonate), 'neonate not given the newborn CO2 range');
+  assert(!/target 35 to 45/.test(neonate), 'neonate still given the adult CO2 range as a target');
+  // Adults keep the adult guidance, and it says which part is a tool default.
+  assert(/Rate 10 to 14 to start/.test(adult), 'adult lost the starting rate');
+  assert(/this tool's default/.test(adult), 'adult rate no longer flagged as a tool default');
+  assert(!/do not use the adult/.test(adult), 'adult got the pediatric warning');
+  console.log('Care plan pediatric-ventilation test passed (neonate, infant, child and adult each get their own rate and CO2 guidance)');
+}
+
+// lma-sizing test. Sizes and maximum cuff volumes are transcribed from Nagelhout
+// Table 24.7 (p. 544), so they are pinned against that table rather than trusted.
+{
+  // weight kg -> adult size, and the first-generation maximum cuff volume in mL
+  for (const [kg, size, mL] of [[40, '3', 20], [62, '4', 30], [85, '5', 40]]) {
+    assert.equal(E.lmaSize(kg), size, kg + ' kg should be LMA size ' + size);
+    const plan = E.buildPlan({ age: '44', sex: 'female', height: '168', weight: String(kg),
+      surgeryId: 'knee_arthroscopy', conditions: [], meds: [], airway: {} }, data);
+    const line = (plan.airwayPlan || []).find(x => /LMA size/.test(x.text));
+    if (line) {
+      assert(line.text.includes('LMA size ' + size), kg + ' kg: wrong size on the airway line');
+      assert(line.text.includes('is ' + mL + ' mL of air'), kg + ' kg: cuff maximum should be ' + mL + ' mL');
+      assert(line.sourceIds.includes('book-nagelhout') && line.page === 544,
+        'LMA line must cite Nagelhout p. 544');
+    }
+  }
+  // Pediatric bands, same table.
+  for (const [kg, size] of [[4, '1'], [8, '1.5'], [15, '2'], [25, '2.5'], [40, '3']])
+    assert.equal(C.pedLmaSize(kg), size, kg + ' kg should be pediatric LMA size ' + size);
+  // Size 6 is past the table, and must say so rather than inventing a volume.
+  const big = E.buildPlan({ age: '72', sex: 'male', height: '175', weight: '130',
+    surgeryId: 'knee_arthroscopy', conditions: [], meds: [], airway: {} }, data);
+  const bigLine = (big.airwayPlan || []).find(x => /LMA size/.test(x.text));
+  if (bigLine) {
+    assert(/beyond the range of the sizing table/.test(bigLine.text),
+      'size 6 must admit it is past the table');
+    assert(!/mL of air/.test(bigLine.text), 'size 6 must not quote a cuff volume the table does not give');
+  }
+  console.log('Care plan lma-sizing test passed (sizes and cuff maxima match Nagelhout Table 24.7)');
 }

@@ -44,6 +44,18 @@ const walk = (o, path, out) => {
   out.push({ path, value: s });
 };
 
+// A dead server and a real orphan both used to exit 1, which made this useless as a
+// gate: a connection error read as "everything renders fine, no wait, it failed".
+try {
+  const ping = await fetch('http://127.0.0.1:8765/care-plan/index.html', { method: 'HEAD' });
+  if (!ping.ok) throw new Error('HTTP ' + ping.status);
+} catch (e) {
+  console.error('CANNOT REACH the local server at 127.0.0.1:8765 (' + e.message + ').');
+  console.error('Start it from the repo root:  python3 -m http.server 8765');
+  console.error('This is a harness failure, NOT a passing or failing render check.');
+  process.exit(2);
+}
+
 const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox'] });
 const pg = await b.newPage();
 await pg.setViewport({ width: 1280, height: 1200 });

@@ -169,6 +169,17 @@
     return '6';
   }
 
+  // Maximum cuff inflation volumes from the same table as the sizes (Nagelhout
+  // Table 24.7, p. 544), first-generation column. Second-generation devices such as
+  // the Supreme take more, so the note says to check the device in your hand.
+  const LMA_CUFF_MAX = { '1': 4, '1.5': 7, '2': 10, '2.5': 14, '3': 20, '4': 30, '5': 40 };
+  function lmaCuffNote(size) {
+    const mL = LMA_CUFF_MAX[size];
+    if (!mL) return ' Size 6 sits beyond the range of the sizing table, so check the maximum cuff volume on the device itself.';
+    return ' Inflate to a seal, not to a volume: the maximum for this size is ' + mL
+      + ' mL of air on the Classic, Unique, ProSeal, Flexible and Fastrach. Second-generation devices such as the Supreme take more, so check the device in your hand.';
+  }
+
 
   const WNAME = { TBW: 'actual weight', LBW: 'lean weight', IBW: 'ideal weight' };
   function fmt(x) { return x >= 100 ? String(Math.round(x)) : x >= 10 ? String(C.round(x, 0)) : x >= 1 ? String(C.round(x, 2)) : String(C.round(x, 3)); }
@@ -516,7 +527,21 @@
     ];
     const plan = [], adjust = [];
     if (vent) plan.push({ text: 'Tidal volume ' + vent.tvLow + ' to ' + vent.tvHigh + ' mL (6 to 8 mL/kg predicted body weight). Low tidal volume without adequate PEEP can worsen atelectrauma', sourceIds: ['young-2019-lpv'] });
-    plan.push({ text: 'Rate 10 to 14, adjusted to an end-tidal CO2 of 35 to 45 mmHg', sourceIds: ['core-texts'] });
+    // The adult rate must not be carried down to a child. Tidal volume per kg is similar
+    // between children and adults, but minute ventilation is substantially greater because
+    // the metabolic rate is higher, so the rate is correspondingly higher. And a newborn's
+    // normal PaCO2 sits below the adult range, so the adult CO2 target is wrong for one.
+    if (ped) {
+      plan.push({ text: 'Rate: do not use the adult 10 to 14 here. Tidal volume per kilogram is similar in children and adults at about 5 to 7 mL/kg, but minute ventilation is substantially greater because the metabolic rate is higher, so the rate has to be higher to match it. Start from the age-band respiratory rate shown in the pediatric vitals above, remembering those are awake spontaneous rates, then titrate to the CO2 target and the chest you can see',
+        sourceIds: ['book-nagelhout', 'pals-2020'], pages: { 'book-nagelhout': 1437 } });
+      plan.push({ text: (age != null && age < 0.0767)
+          ? 'End-tidal CO2 target: a newborn\'s normal arterial CO2 runs lower than an adult\'s, about 30 to 35 mmHg against 35 to 45, so do not aim at the adult range in a neonate'
+          : 'End-tidal CO2 target 35 to 45 mmHg, the normal arterial range. Bear in mind a newborn\'s normal runs lower, about 30 to 35, so the adult range is not a target to carry down to a neonate',
+        sourceIds: ['book-nagelhout'], page: 1408 });
+    } else {
+      plan.push({ text: 'Rate 10 to 14 to start, then adjusted to an end-tidal CO2 of 35 to 45 mmHg, which is the normal arterial range. The starting rate is this tool\'s default; the CO2 target is what you actually titrate to',
+        sourceIds: ['book-nagelhout'], page: 742 });
+    }
     plan.push({ text: 'PEEP 5 cmH2O to start, then individualize. Zero PEEP is not recommended; set PEEP so driving pressure does not rise while tidal volume stays low', sourceIds: ['young-2019-lpv'] });
     plan.push({ text: 'FiO2 about 0.4 after intubation, then the lowest FiO2 that keeps SpO2 at 94% or above. At emergence 0.4 or less may be used', sourceIds: ['young-2019-lpv'] });
     plan.push({ text: 'Watch driving pressure (plateau minus PEEP), plateau pressure and dynamic compliance on every controlled-ventilation case, and keep driving pressure as low as you can', sourceIds: ['young-2019-lpv'] });
@@ -528,7 +553,7 @@
     if (surgery && (surgery.tags || []).includes('prone')) adjust.push({ text: 'Prone: recheck tidal volume, pressures and tube position once turned. The abdomen must be free to move, or lung compliance, ventilation and oxygenation all suffer', sourceIds: ['book-barash'], page: 3871 });
     if (conds.has('pregnant') || conds.has('pregnant_t2')) adjust.push({ text: 'Pregnancy: functional residual capacity falls about 20% at term while oxygen consumption rises about 20%, so apnea desaturates fast. Closing capacity is unchanged, so the narrowed gap favors small-airway closure and atelectasis supine', sourceIds: ['book-stoelting', 'book-flood'], pages: { 'book-stoelting': 708, 'book-flood': 2735 } });
     if (surgery && (surgery.tags || []).includes('oneLung')) adjust.push({ text: 'One-lung ventilation: drop to 4 to 5 mL/kg of ideal body weight on the dependent lung, hold peak airway pressure under 30 cmH2O, and titrate FiO2 to keep SpO2 above 88%, accepting that weaning off 100% may not be possible. PEEP to the dependent lung, CPAP to the non-dependent lung if oxygenation falls', sourceIds: ['book-barash'], page: 4455 });
-    if (ped) adjust.push({ text: 'Child: use the smallest reliable tidal volume per kg with pressure-limited settings, watch for leak around an uncuffed tube, and expect a higher rate for age', sourceIds: ['core-texts'] });
+    if (ped) adjust.push({ text: 'Child: tidal volume per kilogram is much the same as an adult\'s, about 5 to 7 mL/kg, so use the smallest reliable volume per kg with pressure-limited settings and watch for leak around an uncuffed tube. What differs is minute ventilation, which is substantially greater because the metabolic rate is higher, and the ratio of tidal volume to functional residual capacity is about 5:1 against roughly 1.5:1 in an adult, which is why a child desaturates so quickly once ventilation stops', sourceIds: ['book-nagelhout'], page: 1437 });
     // Which mode to reach for in this case. The tool suggests rather than dictates: most of these
     // cases are run successfully on more than one mode, and the machine you have decides a lot.
     let suggest;
@@ -586,7 +611,8 @@
     if (/beach chair/i.test(pos) || tags.includes('beachChair')) out.push({ text: 'Beach chair: a cuff on the arm reads higher than the pressure at the brain. Every 10 cm of height costs about 7.5 mmHg, and the arm sits roughly 20 cm below the circle of Willis sitting up, so the brain is seeing about 15 mmHg less than the number on the screen. Correct for it or measure at head level, keep the head neutral, and think twice before deliberate hypotension here', sourceIds: ['book-miller'], page: 9160 });
     if (/trendelenburg/i.test(pos)) out.push({ text: 'Steep Trendelenburg: brachial plexus injury is particularly associated with shoulder braces here. Placed medially they compress the proximal roots; placed laterally they stretch the plexus by pushing the shoulders against the thorax. Head midline, arms at the sides, elbows mildly flexed, forearms supinated, no pressure on the shoulders or axilla. Watch for facial, airway and conjunctival edema before extubating', sourceIds: ['book-miller'], page: 4446 });
     if (/neck extended/i.test(pos)) out.push({ text: 'Neck extended: support the head, and in anyone with cervical disease check awake that the position is tolerable before you induce. If the cervical spine is uncleared, manual in-line stabilization, not traction, is the standard throughout intubation; the front of the collar comes off for mouth opening, accepting a slightly slower intubation and a worse view in exchange', sourceIds: ['book-miller'], page: 9303 });
-    if (bmi != null && bmi >= 40) out.push({ text: 'High BMI: more padding, more hands for the transfer, and check the table weight limit', sourceIds: ['core-texts'] });
+    if (bmi != null && bmi >= 40) out.push({ text: 'High BMI: more padding and more hands for the transfer. Check the table weight limit before the patient is on it, since a specially designed table, or two standard tables, may be needed',
+      sourceIds: ['book-barash'], page: 3870 });
     out.push({ text: 'Worth knowing: there is no direct evidence that positioning or padding alone prevents perioperative neuropathy, so document the pre- and postoperative nerve check rather than relying on padding to have settled it', sourceIds: ['asa-neuropathy'] });
     return { position: pos || 'not set', points: out };
   }
@@ -948,7 +974,11 @@
       airwayPlan.push(airway.level === 'low' ? 'Mac 3 or Miller 2; video laryngoscope available' : 'Video laryngoscope first; bougie in the room');
     }
     if (tech.chosen.id === 'lma' || tech.backup?.id === 'lma')
-      airwayPlan.push({ text: 'LMA size ' + ((ped ? C.pedLmaSize(m.weightKg) : lmaSize(m.weightKg)) || '?') + ' by weight', sourceIds: ['core-texts'] });
+      {
+        const sz = (ped ? C.pedLmaSize(m.weightKg) : lmaSize(m.weightKg)) || '?';
+        airwayPlan.push({ text: 'LMA size ' + sz + ' by weight.' + lmaCuffNote(sz),
+          sourceIds: ['book-nagelhout'], page: 544 });
+      }
     if (airway.level === 'high') airwayPlan.push('Difficult airway cart in room; awake fiberoptic considered');
     if (ctx.bmi40 || ctx.osa) airwayPlan.push('Ramp to ear-to-sternal-notch line; preoxygenate to EtO2 about 90%; nasal cannula for apneic oxygenation');
 
@@ -999,10 +1029,12 @@
     const complications = [];
     const addC = (what, treat, src, page) => complications.push({ what, treat, sourceIds: src, page });
     if (ctx.aspirationRisk) addC('Aspiration', 'Head down, which keeps pharyngeal contents out of the trachea, then suction, secure the airway and 100% oxygen; bronchoscopy if particulate. Afterwards they may need 24 to 48 hours of monitoring for symptoms to declare themselves. Gastric fluid pH is worth measuring; tracheal aspirate pH is not, because airway secretions dilute it', ['book-stoelting'], 49);
-    if (ctx.bmi40 || ctx.osa) addC('Fast desaturation at induction', 'Ramp, preoxygenate, apneic oxygenation, early airway adjunct', ['core-texts']);
+    if (ctx.bmi40 || ctx.osa) addC('Fast desaturation at induction',
+      'Ramp the patient: a 20-degree head-up, Fowler\'s or reverse Trendelenburg position lengthens the safe apnea period. Preoxygenate properly, since this is exactly the group where FRC is already small and preoxygenation buys the most. Then apneic oxygenation and an early airway adjunct.',
+      ['book-ehrenwerth', 'book-miller'], 322);
     if (airway.level !== 'low') addC('Difficult intubation or ventilation', 'Call for help early, limit attempts, SGA rescue, front-of-neck access per algorithm', ['asa-difficult-airway']);
     if (hasTag('stiffLungs')) addC('Bronchospasm', 'First rule out the mimics, since treatment depends on the cause: tube in a bronchus, secretions, kinked tube, light anesthesia. Then deepen with volatile or IV propofol and give a rapid-acting beta-2 agonist such as albuterol down the tube, remembering that most of a metered dose is lost in the tube, so it takes far more puffs than it would by mouth. Epinephrine if severe', ['book-stoelting'], 35);
-    if ((age != null && age >= 65) || conds.has('severe_valve') || (efNum != null && efNum < 40)) addC('Hypotension after induction', 'Titrate induction dose, fluids as indicated, phenylephrine or ephedrine', ['core-texts']);
+    if ((age != null && age >= 65) || conds.has('severe_valve') || (efNum != null && efNum < 40)) addC('Hypotension after induction', 'Titrate the induction dose down and have a vasopressor drawn before you push. Know the number you are defending: myocardial and kidney injury start to show below a mean arterial pressure of about 65, or a fall of about 20% from the preoperative pressure, and how long it lasts matters as much as how low it goes. An older cohort put the threshold lower, under 55, so treat 65 as the margin rather than the cliff.', ['salmasi-2017', 'apsf-hypotension']);
     if (apfelScore >= 3) addC('PONV', 'Rescue with an antiemetic from a different class than prophylaxis', ['ponv-5']);
     if (paralysis) addC('Residual neuromuscular blockade', 'Quantitative TOF before extubation; reverse fully', ['asa-nmb']);
     if (surgery && (surgery.tags || []).includes('oneLung')) addC('Hypoxemia on one-lung ventilation', 'Check tube position with the scope first, then FiO2 1.0, CPAP to the non-dependent lung, PEEP to the dependent lung, and ask the surgeon to allow brief two-lung ventilation if it does not resolve. Hypoxia is common in this phase and weaning off 100% may simply not be possible; SpO2 above 88% is the target being titrated to', ['book-barash'], 4455);

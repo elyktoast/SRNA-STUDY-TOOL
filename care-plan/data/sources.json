@@ -1217,6 +1217,22 @@
    "title": "Johnson RL, Kopp SL, Burkle CM, et al. Neuraxial vs general anaesthesia for total hip and total knee arthroplasty: a systematic review of comparative-effectiveness research. Br J Anaesth 2016;116(2):163-176",
    "url": "https://doi.org/10.1093/bja/aev455",
    "lastChecked": "2026-12-20"
+  },
+  {
+   "id": "salmasi-2017",
+   "tier": 4,
+   "org": "Salmasi, Anesthesiology 2017",
+   "title": "Salmasi V, Maheshwari K, Yang D, et al. Relationship between intraoperative hypotension, defined by either reduction from baseline or absolute thresholds, and acute kidney and myocardial injury after noncardiac surgery. Anesthesiology 2017;126(1):47-65",
+   "url": "https://doi.org/10.1097/ALN.0000000000001432",
+   "lastChecked": "2026-12-20"
+  },
+  {
+   "id": "apsf-hypotension",
+   "tier": 1,
+   "org": "APSF 2021",
+   "title": "Sessler DI. Perioperative Hypotension. APSF Newsletter, October 2021",
+   "url": "https://www.apsf.org/article/perioperative-hypotension/",
+   "lastChecked": "2026-12-20"
   }
  ]
 }
