@@ -394,7 +394,9 @@ t('Peds doses: second batch follows the labels and their floors', () => {
   assert.equal(dose(p, 'neostigmine'), '0.48 to 1.12 mg');                  // 0.03 to 0.07 mg/kg
   assert.equal(dose(p, 'epinephrine', 'Rescue'), '0.16 mg');                // 0.01 mg/kg IM, cap 0.3
   assert.equal(dose(teen, 'epinephrine', 'Rescue'), '0.3 to 0.5 mg');       // 30 kg or more: adult
-  assert.match(dose(p, 'epinephrine', 'Hypotension'), /no labeled pediatric dose/);
+  // Was blocked as an adult-only infusion; a pediatric range is now given, so this
+  // asserts the range rather than the block.
+  assert.match(dose(p, 'epinephrine', 'Hypotension'), /0\.05 to 1 mcg\/kg\/min/);
 });
 t('Crisis cards switch to pediatric doses', () => {
   const p = pedPlan(4, 16), c = id => p.crises.find(x => x.id === id);

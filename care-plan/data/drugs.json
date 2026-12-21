@@ -2391,9 +2391,10 @@
      "use": "infusion",
      "label": "Lidocaine infusion in children",
      "pedBlocked": true,
-     "note": "Infusion regimens here are adult; use a pediatric reference.",
+     "note": "Infusion regimens here are adult; use a pediatric reference. Pediatric references do give 1 mg/kg as an IV bolus for arrhythmia or to blunt the intubation response, but that is a different indication from a multimodal analgesia infusion and is not a substitute for one.",
      "src": [
-      "poqi-multimodal"
+      "peds-dose-chart",
+      "peds-anesth-doses"
      ]
     }
    ],
@@ -2658,6 +2659,17 @@
    ],
    "pedUses": [
     {
+     "use": "infusion",
+     "label": "Infusion, child",
+     "rate": "0.05 to 1 mcg/kg/min, titrated",
+     "weight": "TBW",
+     "note": "Pediatric range. For arrest the bolus is 10 mcg/kg (0.1 mL/kg of 1:10,000) IV or IO; by tracheal tube it is tenfold that, 100 mcg/kg.",
+     "src": [
+      "peds-dose-chart",
+      "peds-anesth-doses"
+     ]
+    },
+    {
      "use": "anaphylaxis",
      "maxWeightKg": 30,
      "label": "Anaphylaxis, child under 30 kg (IM)",
@@ -2679,15 +2691,6 @@
      "minWeightKg": 30,
      "useAdult": true,
      "label": "Anaphylaxis, child 30 kg or more",
-     "src": [
-      "label-epinephrine"
-     ]
-    },
-    {
-     "use": "infusion",
-     "label": "Infusion in children",
-     "pedBlocked": true,
-     "note": "The label's 0.05 to 2 mcg/kg/min infusion is for adults; safety and effectiveness in children with septic shock are not established. Use your facility's pediatric infusion guidance.",
      "src": [
       "label-epinephrine"
      ]
@@ -2780,11 +2783,19 @@
    "pedUses": [
     {
      "use": "bolus",
-     "label": "Labetalol in children",
-     "pedBlocked": true,
-     "note": "No pediatric dose is established on the label; use a pediatric reference.",
+     "label": "Bolus, child",
+     "perKg": [
+      0.2,
+      1
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "peds-dose-chart",
+     "singleMax": 20,
+     "note": "Maximum 20 mg per dose. Infusion 0.25 to 1 mg/kg/hr if a bolus is not holding.",
      "src": [
-      "label-labetalol"
+      "peds-dose-chart",
+      "peds-anesth-doses"
      ]
     }
    ]
@@ -2874,11 +2885,18 @@
    "pedUses": [
     {
      "use": "periop",
-     "label": "Esmolol in children",
-     "pedBlocked": true,
-     "note": "No pediatric dose is established on the label; use a pediatric reference.",
+     "label": "Bolus, child",
+     "perKg": [
+      0.1,
+      0.5
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "peds-dose-chart",
+     "note": "Infusion 100 to 500 mcg/kg/min, not above 1000. Short half-life makes this the easier beta-blocker to take back in a child, which is why pediatric references list it and not metoprolol.",
      "src": [
-      "label-esmolol"
+      "peds-dose-chart",
+      "peds-anesth-doses"
      ]
     }
    ],
