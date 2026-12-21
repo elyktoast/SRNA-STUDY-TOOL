@@ -1206,8 +1206,8 @@ console.log('Care plan surgeries and blocks test passed');
   const ids = new Set(data.sources.map(s => s.id));
   const uses = j('drugs.json').drugs.flatMap(d => (d.uses || []).map(u => ({ id: d.id, ...u })));
   const outstanding = uses.filter(u => !u.peak && !u.peakNA && !u.peakNotStated);
-  assert.ok(outstanding.length <= 6, 'drug uses with no peak and no reason rose to '
-    + outstanding.length + '; the ceiling is 6. Fill it, or say why there is none.');
+  assert.ok(outstanding.length <= 4, 'drug uses with no peak and no reason rose to '
+    + outstanding.length + '; the ceiling is 4. Fill it, or say why there is none.');
   assert.equal(uses.filter(u => !u.onset).length, 0, 'every use needs an onset');
   // The three explaining states are mutually exclusive, so a card can never contradict itself.
   for (const u of uses) {
@@ -1274,4 +1274,25 @@ console.log('Care plan surgeries and blocks test passed');
   // And at least one card in a routine plan should carry an explanation rather than "pending".
   assert.ok(plan.drugs.some(x => x.peakNA || x.peakNotStated), 'no explained peak reached a plan item');
   console.log('Care plan kinetics plumbing test passed (' + checked + ' fields carried through)');
+}
+
+// Every source id a drug points at must exist in the registry. Pointing a kineticSrc at an id that
+// was never added renders nothing and silently drops the citation off a dose the student acts on.
+{
+  const ids = new Set(data.sources.map(s => s.id));
+  let checked = 0;
+  for (const d of j('drugs.json').drugs) {
+    for (const key of ['sourceIds']) for (const id of [].concat(d[key] || [])) {
+      assert.ok(ids.has(id), d.id + ': unknown source ' + id); checked++;
+    }
+    for (const u of (d.uses || [])) {
+      for (const key of ['src']) for (const id of [].concat(u[key] || [])) {
+        assert.ok(ids.has(id), d.id + '/' + (u.label || '') + ': unknown source ' + id); checked++;
+      }
+      for (const key of ['kineticSrc', 'peakNotStatedSrc', 'peakAlsoSrc']) {
+        if (u[key]) { assert.ok(ids.has(u[key]), d.id + '/' + (u.label || '') + ': unknown ' + key + ' ' + u[key]); checked++; }
+      }
+    }
+  }
+  console.log('Care plan drug-source test passed (' + checked + ' source references resolve)');
 }

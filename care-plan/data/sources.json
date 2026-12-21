@@ -1184,6 +1184,15 @@
    "title": "A comparison of the pharmacokinetics and pharmacodynamics of pregabalin and gabapentin",
    "url": "https://pubmed.ncbi.nlm.nih.gov/20818832/",
    "lastChecked": "2026-12-20"
+  },
+  {
+   "id": "label-celecoxib",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "CELEBREX (celecoxib) capsules: prescribing information, Clinical Pharmacology, Absorption",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0dcc7017-31c2-4979-ad33-2dc7f7a53d43",
+   "lastChecked": "2026-12-20",
+   "reviewEveryMonths": 12
   }
  ]
 }

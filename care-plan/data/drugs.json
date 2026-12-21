@@ -3046,8 +3046,8 @@
      "src": [
       "label-albuterol"
      ],
-     "peak": null,
-     "kineticSrc": null
+     "peak": "Mean time to peak effect 50 to 55 minutes, against a 6-minute onset measured as a 15% rise in FEV1. In a bronchospasm crisis that gap is the point: you get something early but the full effect is the best part of an hour away, so it is not the only thing you do. Mean duration 3 hours, up to 6 in some",
+     "kineticSrc": "label-albuterol"
     }
    ],
    "sideEffects": [
@@ -4201,9 +4201,9 @@
      "unit": "mg",
      "weight": "fixed",
      "onset": "Oral, so give it preoperatively rather than expecting an intraoperative effect",
-     "peak": null,
+     "peak": "Peak plasma levels about 3 hours after an oral dose, 2.8 hours as the mean Tmax in the single-dose table. Food pushes it back another 1 to 2 hours, which matters less in a fasted patient, but the 3 hours still does: given on call to the room it will not have peaked by incision",
      "duration": "Dosed 200 mg every 12 hours in multimodal regimens",
-     "kineticSrc": "book-jaffe",
+     "kineticSrc": "label-celecoxib",
      "why": "Opioid-sparing NSAID with less platelet inhibition; common in ERAS pathways",
      "note": "200 mg PO before surgery, up to 400 mg daily in these protocols.",
      "src": [
