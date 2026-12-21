@@ -307,7 +307,11 @@
     const ready = c.weightKg && c.heightCm && input.sex;
     const pedBanner = p.ped ? '<p class="cp-flag caution"><b>PEDIATRIC PATIENT (' + esc(p.ageLabel || '') + ')</b>Airway sizing, blood volume and vital sign ranges below are pediatric. Drug cards marked <em>adult fixed dose</em> have no pediatric dose in this tool yet: look those up. Per-kg doses still need checking against a pediatric reference.</p>' : '';
     const flags = p.flags.length ? p.flags.map(f => '<div class="cp-flag ' + f.level + '"><b>' + f.level.toUpperCase() + '</b>' + esc(f.text) + citeWithPages(f.sourceIds, f.pages) + '</div>').join('') : '<p class="cp-empty">No red flags from the inputs so far.</p>';
-    const altList = t.alternatives.length ? '<li>Other options: ' + t.alternatives.map(a => esc(a.label)).join('; ') + '</li>' : '';
+    // Alternatives used to render as bare labels, which threw away the sourced reasoning
+    // behind them. Each one now shows its why and its citation.
+    const altList = t.alternatives.length ? t.alternatives.map(a => '<li><strong>' + esc(a.label) + '</strong>'
+      + (a.why ? '<br><span class="cp-small">' + esc(a.why) + '</span>' : '')
+      + (a.pages ? citeWithPages(a.sourceIds, a.pages) : citePage(a.sourceIds, a.page)) + '</li>').join('') : '';
     const weights = p.ped
       ? kv([['Weight', c.weightKg && c.weightKg + ' kg']]) + '<p class="cp-small">Pediatric: every dose here uses actual weight. IBW, LBW and adjusted body weight are adult formulas and are not shown.</p>'
       : kv([['TBW', c.weightKg && c.weightKg + ' kg'], ['IBW', c.ibw && c.ibw + ' kg'], ['LBW', c.lbw && c.lbw + ' kg'], ['Adjusted BW', c.adjBw && c.adjBw + ' kg']]);

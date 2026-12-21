@@ -115,7 +115,7 @@
     const lap = input.laparoscopic === 'yes' ? true : input.laparoscopic === 'no' ? false : !!surgery?.laparoscopic;
     const prone = tags.has('prone') || /prone/i.test(input.position || '');
     const options = [];
-    const add = (id, label, why, src, page) => options.push({ id, label, why, sourceIds: src, page });
+    const add = (id, label, why, src, page, pages) => options.push({ id, label, why, sourceIds: src, page, pages });
 
     // Neuraxial is the default for a cesarean, not a preference to be opted into; general
     // anesthesia is the fallback for an emergency or a failed or contraindicated block.
@@ -147,6 +147,8 @@
     // pick it for you. Added last so it can never become the headline plan.
     if (!input.regionalPreferred && tags.has('turp') && !ctx.aspirationRisk)
       add('regional_option', 'Spinal is the technique of choice here', 'For a traditional monopolar TURP, spinal is considered the technique of choice: it relaxes the pelvic floor and perineum for the surgeon, and it keeps the patient awake, which is how absorption and bladder or capsular perforation get caught early. Spinal beats epidural here, being technically easier in an elderly patient and avoiding the patchy sacral block that can leave the prostate and bladder neck sensate. Keep the level low enough that a high block does not mask perforation pain. General is needed if the block is technically impossible, coagulation forbids it, or the patient refuses.', ['book-miller'], 8413);
+    else if (!input.regionalPreferred && tags.has('primaryArthroplasty') && !ctx.aspirationRisk)
+      add('regional_option', 'Neuraxial is the recommended technique here', 'For primary hip and knee arthroplasty the international consensus recommends neuraxial over general where there is no contraindication. Across 94 studies neuraxial carried lower odds of, or no difference in, virtually every complication category they looked at, the one exception being urinary retention, which is more common with neuraxial. An earlier review of 29 studies and 10 488 patients found it equally effective without added morbidity and shortened length of stay by about 0.4 days. Note the honest size of that evidence: the recommendation is graded strong, but the underlying evidence is moderate to low, and most of it is observational rather than randomized. So this is a reason to default to neuraxial and to plan it deliberately, not a reason to override a patient who refuses it or a coagulation picture that forbids it. Tick "regional preferred" to plan it as the primary technique, and check antithrombotic timing before you site it.', ['icaros-2019', 'johnson-2016', 'asra-anticoag'], null, { 'icaros-2019': 269, 'johnson-2016': 163 });
     else if (!input.regionalPreferred && tags.has('extremity') && !ctx.aspirationRisk)
       add('regional_option', 'Regional or neuraxial is equally standard here', 'Both general and neuraxial are routine for this procedure. Tick "regional preferred" to plan it as the primary technique, and check antithrombotic timing first.', ['asra-anticoag']);
 

@@ -1201,6 +1201,22 @@
    "title": "Ketamine for the treatment of acute pain (CMAJ 2021;193:E1663)",
    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8565968",
    "lastChecked": "2026-12-20"
+  },
+  {
+   "id": "icaros-2019",
+   "tier": 1,
+   "org": "ICAROS consensus (BJA 2019)",
+   "title": "Memtsoudis SG, Cozowicz C, Bekeris J, et al. Anaesthetic care of patients undergoing primary hip and knee arthroplasty: consensus recommendations from the International Consensus on Anaesthesia-Related Outcomes after Surgery group (ICAROS). Br J Anaesth 2019;123(3):269-287",
+   "url": "https://doi.org/10.1016/j.bja.2019.05.042",
+   "lastChecked": "2026-12-20"
+  },
+  {
+   "id": "johnson-2016",
+   "tier": 4,
+   "org": "Johnson, BJA 2016",
+   "title": "Johnson RL, Kopp SL, Burkle CM, et al. Neuraxial vs general anaesthesia for total hip and total knee arthroplasty: a systematic review of comparative-effectiveness research. Br J Anaesth 2016;116(2):163-176",
+   "url": "https://doi.org/10.1093/bja/aev455",
+   "lastChecked": "2026-12-20"
   }
  ]
 }

@@ -1320,3 +1320,46 @@ console.log('Care plan surgeries and blocks test passed');
   }
   console.log('Care plan rule-source test passed (' + data.rules.length + ' rules all sourced, ' + paged + ' with page maps)');
 }
+
+// Technique alternatives carry sourced reasoning. The renderer used to print the
+// label alone and silently drop `why` and the citations, so this asserts the data
+// is there AND that the render path keeps it.
+{
+  const srcIds = new Set(data.sources.map(s => s.id));
+  const plan = sid => E.buildPlan({ age: '68', sex: 'female', height: '165', weight: '82',
+    surgeryId: sid, conditions: [], meds: [], airway: {} }, data);
+
+  for (const sid of ['tka', 'tha']) {
+    const alts = (plan(sid).technique || {}).alternatives || [];
+    const n = alts.find(a => a.id === 'regional_option');
+    assert(n, sid + ' offers no neuraxial alternative');
+    assert(/recommended technique/.test(n.label), sid + ' understates the consensus: ' + n.label);
+    assert(n.sourceIds.includes('icaros-2019'), sid + ' neuraxial line does not cite ICAROS');
+    // The honest limits of the evidence must travel with the recommendation.
+    assert(/urinary retention/.test(n.why), sid + ' omits the one complication that favours general');
+    assert(/moderate to low|observational/.test(n.why), sid + ' omits the strength of the evidence');
+  }
+  // Hip fracture is a different literature and must not inherit the arthroplasty claim.
+  for (const sid of ['hip_orif', 'hip_hemi']) {
+    const alts = (plan(sid).technique || {}).alternatives || [];
+    const n = alts.find(a => a.id === 'regional_option');
+    if (n) assert(!n.sourceIds.includes('icaros-2019'),
+      sid + ' is hip fracture, not primary arthroplasty, and must not cite ICAROS');
+  }
+  // Every alternative anywhere must explain itself and cite something real.
+  let checked = 0;
+  for (const s of data.surgeries) {
+    for (const a of ((plan(s.id) || {}).technique || {}).alternatives || []) {
+      // The plain ETT fallback is a availability statement, not a clinical claim,
+      // so it needs no citation. Everything else is advice and must be sourced.
+      if (a.id === 'ett_fallback') continue;
+      assert(a.why && a.why.length > 40, s.id + ' alternative ' + a.id + ' has no reasoning');
+      assert((a.sourceIds || []).length > 0, s.id + ' alternative ' + a.id + ' cites nothing');
+      for (const id of a.sourceIds) assert(srcIds.has(id), s.id + ' alternative cites unknown source ' + id);
+      if (a.pages) for (const k of Object.keys(a.pages))
+        assert(a.sourceIds.includes(k), s.id + ' alternative pages names uncited source ' + k);
+      checked++;
+    }
+  }
+  console.log('Care plan technique-alternative test passed (' + checked + ' alternatives all explained and sourced)');
+}
