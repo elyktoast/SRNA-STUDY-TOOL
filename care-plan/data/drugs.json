@@ -693,13 +693,20 @@
     },
     {
      "use": "induction",
-     "ageMax": 2,
      "label": "Under 2 years",
-     "note": "Safety and efficacy of fentanyl injection under 2 years are not established.",
-     "src": [
-      "label-fentanyl"
+     "ageMax": 2,
+     "perKg": [
+      0.5,
+      2
      ],
-     "pedBlocked": true
+     "unit": "mcg",
+     "weight": "TBW",
+     "weightSrc": "peds-dose-chart",
+     "note": "0.5 to 2 mcg/kg, infusion 0.5 to 2 mcg/kg/hr. The label does not establish this in children, so pediatric practice references are what this figure rests on: off-label, but standard. Titrate down in a neonate and watch for apnea and chest wall rigidity; a preterm or ex-preterm infant needs postoperative apnea monitoring.",
+     "src": [
+      "peds-dose-chart"
+     ],
+     "offLabelPed": true
     },
     {
      "use": "premed",
@@ -797,12 +804,19 @@
    "pedUses": [
     {
      "use": "analgesia",
-     "label": "Hydromorphone in children",
-     "pedBlocked": true,
-     "note": "The label's adult doses do not apply to children; use a pediatric opioid reference and your facility's policy.",
+     "label": "Child",
+     "perKg": [
+      10,
+      20
+     ],
+     "unit": "mcg",
+     "weight": "TBW",
+     "weightSrc": "peds-dose-chart",
+     "note": "10 to 20 mcg/kg every 2 to 4 hours as needed; 4 to 8 mcg/kg is the usual PACU increment. The label does not establish this in children, so pediatric practice references are what this figure rests on: off-label, but standard.",
      "src": [
-      "label-hydromorphone"
-     ]
+      "peds-dose-chart"
+     ],
+     "offLabelPed": true
     }
    ],
    "moaPage": 2701
@@ -1269,11 +1283,18 @@
     {
      "use": "immediate",
      "label": "Immediate reversal, child",
-     "note": "Immediate reversal has not been studied in children.",
-     "src": [
-      "label-sugammadex"
+     "perKg": [
+      16,
+      16
      ],
-     "pedBlocked": true
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "peds-dose-chart",
+     "note": "16 mg/kg for immediate rescue reversal, the same per-kilogram dose as an adult. Immediate reversal has not been studied in children and is not an approved pediatric indication, but pediatric references carry the figure, and a cannot-intubate-cannot-ventilate situation after rocuronium is when it is needed.",
+     "src": [
+      "peds-dose-chart"
+     ],
+     "offLabelPed": true
     }
    ]
   },
@@ -2815,11 +2836,12 @@
      "weight": "TBW",
      "weightSrc": "peds-dose-chart",
      "singleMax": 20,
-     "note": "Maximum 20 mg per dose. Infusion 0.25 to 1 mg/kg/hr if a bolus is not holding.",
+     "note": "Maximum 20 mg per dose. Infusion 0.25 to 1 mg/kg/hr if a bolus is not holding. The label does not establish this in children, so pediatric practice references are what this figure rests on: off-label, but standard.",
      "src": [
       "peds-dose-chart",
       "peds-anesth-doses"
-     ]
+     ],
+     "offLabelPed": true
     }
    ]
   },
@@ -2916,11 +2938,12 @@
      "unit": "mg",
      "weight": "TBW",
      "weightSrc": "peds-dose-chart",
-     "note": "Infusion 100 to 500 mcg/kg/min, not above 1000. Short half-life makes this the easier beta-blocker to take back in a child, which is why pediatric references list it and not metoprolol.",
+     "note": "Infusion 100 to 500 mcg/kg/min, not above 1000. Short half-life makes this the easier beta-blocker to take back in a child, which is why pediatric references list it and not metoprolol. The label does not establish this in children, so pediatric practice references are what this figure rests on: off-label, but standard.",
      "src": [
       "peds-dose-chart",
       "peds-anesth-doses"
-     ]
+     ],
+     "offLabelPed": true
     }
    ],
    "moaPage": 986
@@ -3079,12 +3102,20 @@
    "pedUses": [
     {
      "use": "iv",
-     "label": "Hydralazine in children",
-     "pedBlocked": true,
-     "note": "No pediatric dose is established on the label; use a pediatric reference.",
+     "label": "Child",
+     "perKg": [
+      0.1,
+      0.2
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "peds-dose-chart",
+     "singleMax": 20,
+     "note": "0.1 to 0.2 mg/kg every 4 to 6 hours, maximum 20 mg per dose. The label does not establish this in children, so pediatric practice references are what this figure rests on: off-label, but standard.",
      "src": [
-      "label-hydralazine"
-     ]
+      "peds-dose-chart"
+     ],
+     "offLabelPed": true
     }
    ],
    "moaPage": 1569
@@ -3127,12 +3158,14 @@
    "pedUses": [
     {
      "use": "infusion",
-     "label": "Vasopressin in children",
-     "pedBlocked": true,
-     "note": "The label's dosing is for adults; use a pediatric reference.",
+     "label": "Infusion, child",
+     "rate": "0.3 to 2 milliunits/kg/min, titrated",
+     "weight": "TBW",
+     "note": "Pediatric infusion range for shock. No pediatric bolus dose is given in these references, so do not scale the adult bolus. The label does not establish this in children, so pediatric practice references are what this figure rests on: off-label, but standard.",
      "src": [
-      "label-vasopressin"
-     ]
+      "peds-dose-chart"
+     ],
+     "offLabelPed": true
     }
    ],
    "moaPage": 4919
@@ -3290,18 +3323,25 @@
      "use": "preeclampsia",
      "label": "Magnesium sulfate in children",
      "pedBlocked": true,
-     "note": "The label dose is an adult obstetric dose; use a pediatric reference for magnesium in children.",
+     "note": "Not applicable to a child. This is the adult obstetric regimen for severe preeclampsia or eclampsia. For an pregnant adolescent, use the obstetric protocol and dose as an adult, not from this tool's pediatric path. For magnesium as a bronchospasm rescue in a child, see the pediatric bronchospasm entry.",
      "src": [
       "label-magnesium"
      ]
     },
     {
      "use": "bronchospasm",
-     "label": "Magnesium sulfate in children",
-     "pedBlocked": true,
-     "note": "The label dose is an adult obstetric dose; use a pediatric reference for magnesium in children.",
+     "label": "Severe bronchospasm, child",
+     "perKg": [
+      25,
+      50
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "peds-dose-chart",
+     "singleMax": 2000,
+     "note": "25 to 50 mg/kg IV over 10 to 20 minutes, to a maximum of 2 g. Watch the same toxicity endpoints as in an adult, deep tendon reflexes fading first. The label does not establish this in children, so pediatric practice references are what this figure rests on: off-label, but standard.",
      "src": [
-      "label-magnesium"
+      "peds-dose-chart"
      ]
     }
    ],

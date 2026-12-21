@@ -342,6 +342,7 @@ t('Peds doses: 4-year-old 16 kg matches the labels', () => {
   assert.equal(dose(p, 'fentanyl', 'Opioid'), '32 to 48 mcg');          // 2 to 3 mcg/kg
   assert.equal(dose(p, 'glycopyrrolate', 'Rescue'), '64 mcg');          // 4 mcg/kg
 });
+const fullNote = (p, id) => (p.drugs.filter(d => d.drugId === id).map(d => d.note || '').join(' '));
 t('Peds doses: label age floors are enforced', () => {
   const inf = pedPlan(0.5, 7);
   assert.match(dose(inf, 'propofol', 'Induction'), /no labeled pediatric dose/); // not recommended under 3
@@ -351,7 +352,15 @@ t('Peds doses: label age floors are enforced', () => {
   // 15 mg/kg, so 7 kg is 105 mg. Blocking it withheld a dose given constantly in peds.
   assert.equal(dose(inf, 'acetaminophen'), '105 mg');                            // 15 mg/kg, infant band
   assert.equal(dose(pedPlan(0.04, 3.5), 'acetaminophen'), '44 mg');              // 12.5 mg/kg, neonate band
-  assert.match(dose(inf, 'fentanyl', 'Opioid'), /no labeled pediatric dose/);     // not established under 2
+  // Fentanyl under 2 differs from the acetaminophen case above. There the label itself
+  // carried the dose and the block was simply wrong. Here the label genuinely does not
+  // establish under-2 dosing, and the figure comes from a pediatric practice reference
+  // instead, marked off-label on the card. That is a deliberate widening of what this
+  // tool will dose, not a correction, and it is the same basis as labetalol, esmolol,
+  // hydralazine and vasopressin. Dosing is 0.5 to 2 mcg/kg, so 7 kg is 3.5 to 14 mcg.
+  assert.equal(dose(inf, 'fentanyl', 'Opioid'), '3.5 to 14 mcg');
+  assert.match(fullNote(inf, 'fentanyl'), /label does not establish this in children/,
+    'an off-label pediatric dose must say so on the card');
   assert.equal(dose(inf, 'midazolam', 'Premedication'), '0.35 to 0.7 mg');        // 0.05 to 0.1 mg/kg
   assert.match(pedPlan(4, 16).drugs.find(d => d.drugId === 'ketorolac').dose.text, /no labeled pediatric dose/);
 });
@@ -1584,4 +1593,30 @@ console.log('Care plan surgeries and blocks test passed');
   } else {
     console.log('Care plan source-staleness test passed (no source past its review interval)');
   }
+}
+
+// off-label-marking test. This tool used to dose children only where a label did and
+// block everything else. It now also carries figures from pediatric practice references
+// where the label is silent, because refusing a dose for fentanyl in a neonate or
+// sugammadex in a CICV is not safer, it just sends the student elsewhere.
+//
+// The line drawn is label-disclaims, not reference-sourced. A PALS or MHAUS pediatric
+// dose (atropine, calcium chloride, epinephrine, dantrolene) comes from a guideline
+// rather than a label and is entirely standard; marking those "off-label" would cry
+// wolf and devalue the marker where it matters. So the drugs whose own label disclaims
+// pediatric use carry offLabelPed, and those are the ones that must say so on the card.
+{
+  const flagged = [], unmarked = [];
+  for (const d of data.drugs) for (const u of d.pedUses || []) {
+    if (!u.offLabelPed) continue;
+    flagged.push(d.id + '/' + (u.label || u.use));
+    assert(!u.pedBlocked, d.id + ' is flagged off-label but also blocked, which is contradictory');
+    assert(u.perKg || u.rate || u.fixed, d.id + ' is flagged off-label but carries no dose');
+    if (!/off-label|does not establish|not an approved pediatric indication|not studied in children/i.test(u.note || ''))
+      unmarked.push(d.id + '/' + (u.label || u.use));
+  }
+  assert.deepEqual(unmarked, [],
+    'doses whose label disclaims pediatric use, with nothing on the card saying so: ' + unmarked.join(', '));
+  assert(flagged.length >= 7, 'expected the known off-label pediatric doses to be flagged, found ' + flagged.length);
+  console.log('Care plan off-label-marking test passed (' + flagged.length + ' label-disclaimed pediatric doses, all declared)');
 }
