@@ -1296,3 +1296,27 @@ console.log('Care plan surgeries and blocks test passed');
   }
   console.log('Care plan drug-source test passed (' + checked + ' source references resolve)');
 }
+
+// Every rule must cite at least one real source, and any page map must name
+// only sources that rule actually cites. Unsourced advice is the thing this
+// tool exists not to give.
+{
+  const srcIds = new Set(data.sources.map(s => s.id));
+  let paged = 0;
+  for (const r of data.rules) {
+    const ids = r.sourceIds || [];
+    assert(ids.length > 0, 'rule ' + r.id + ' cites no source');
+    for (const id of ids) assert(srcIds.has(id), 'rule ' + r.id + ' cites unknown source ' + id);
+    if (r.pages) {
+      for (const k of Object.keys(r.pages)) {
+        assert(ids.includes(k), 'rule ' + r.id + ' pages names ' + k + ' which it does not cite');
+        assert(Number.isFinite(Number(r.pages[k])), 'rule ' + r.id + ' page for ' + k + ' is not a number');
+      }
+      paged++;
+    }
+    // A singular `page` is dead data here: the flag renderer reads `pages`
+    // only, so a page written this way never reaches the screen.
+    assert(!('page' in r), 'rule ' + r.id + ' uses singular page, which the renderer ignores; use a pages map');
+  }
+  console.log('Care plan rule-source test passed (' + data.rules.length + ' rules all sourced, ' + paged + ' with page maps)');
+}
