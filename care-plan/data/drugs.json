@@ -2169,6 +2169,39 @@
    "pedUses": [
     {
      "use": "analgesia",
+     "label": "IV, neonate to 28 days",
+     "ageMax": 0.0767,
+     "perKg": [
+      12.5,
+      12.5
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "label-acetaminophen",
+     "note": "12.5 mg/kg every 6 hours, maximum 50 mg/kg/day, for neonates including premature neonates born at 32 weeks gestational age or later. Note what the label is doing: its analgesia indication starts at 2 years, and these figures sit in the separate dosing section for neonates and infants. So using them for pain in a baby is off-label by indication while still being the label's own weight-based dose.",
+     "src": [
+      "label-acetaminophen"
+     ]
+    },
+    {
+     "use": "analgesia",
+     "label": "IV, 29 days to 2 years",
+     "ageMin": 0.0767,
+     "ageMax": 2,
+     "perKg": [
+      15,
+      15
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "label-acetaminophen",
+     "note": "15 mg/kg every 6 hours, maximum 60 mg/kg/day. The daily ceiling is lower than the 75 mg/kg/day allowed from 2 years up, so do not carry the older-child maximum down to an infant.",
+     "src": [
+      "label-acetaminophen"
+     ]
+    },
+    {
+     "use": "analgesia",
      "ageMin": 2,
      "label": "IV, child 2 to 12 years",
      "perKg": [
@@ -2183,16 +2216,6 @@
       "label-acetaminophen"
      ],
      "ageMax": 13
-    },
-    {
-     "use": "analgesia",
-     "ageMax": 2,
-     "label": "IV under 2 years",
-     "note": "Not studied under 2 years. The label's pharmacokinetics section mentions simulated reductions of about a third for infants and a half for neonates, which are not labeled dosing.",
-     "src": [
-      "label-acetaminophen"
-     ],
-     "pedBlocked": true
     },
     {
      "use": "analgesia",

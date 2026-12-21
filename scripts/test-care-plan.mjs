@@ -345,7 +345,12 @@ t('Peds doses: 4-year-old 16 kg matches the labels', () => {
 t('Peds doses: label age floors are enforced', () => {
   const inf = pedPlan(0.5, 7);
   assert.match(dose(inf, 'propofol', 'Induction'), /no labeled pediatric dose/); // not recommended under 3
-  assert.match(dose(inf, 'acetaminophen'), /no labeled pediatric dose/);          // not studied under 2
+  // This used to assert acetaminophen was blocked under 2, which pinned a mistake: the
+  // label's ANALGESIA INDICATION starts at 2 years, but the label also carries explicit
+  // neonate and infant dosing in its own section. Infant 29 days to 2 years is
+  // 15 mg/kg, so 7 kg is 105 mg. Blocking it withheld a dose given constantly in peds.
+  assert.equal(dose(inf, 'acetaminophen'), '105 mg');                            // 15 mg/kg, infant band
+  assert.equal(dose(pedPlan(0.04, 3.5), 'acetaminophen'), '44 mg');              // 12.5 mg/kg, neonate band
   assert.match(dose(inf, 'fentanyl', 'Opioid'), /no labeled pediatric dose/);     // not established under 2
   assert.equal(dose(inf, 'midazolam', 'Premedication'), '0.35 to 0.7 mg');        // 0.05 to 0.1 mg/kg
   assert.match(pedPlan(4, 16).drugs.find(d => d.drugId === 'ketorolac').dose.text, /no labeled pediatric dose/);
