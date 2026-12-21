@@ -1206,8 +1206,8 @@ console.log('Care plan surgeries and blocks test passed');
   const ids = new Set(data.sources.map(s => s.id));
   const uses = j('drugs.json').drugs.flatMap(d => (d.uses || []).map(u => ({ id: d.id, ...u })));
   const outstanding = uses.filter(u => !u.peak && !u.peakNA && !u.peakNotStated);
-  assert.ok(outstanding.length <= 12, 'drug uses with no peak and no reason rose to '
-    + outstanding.length + '; the ceiling is 12. Fill it, or say why there is none.');
+  assert.ok(outstanding.length <= 6, 'drug uses with no peak and no reason rose to '
+    + outstanding.length + '; the ceiling is 6. Fill it, or say why there is none.');
   assert.equal(uses.filter(u => !u.onset).length, 0, 'every use needs an onset');
   // The three explaining states are mutually exclusive, so a card can never contradict itself.
   for (const u of uses) {

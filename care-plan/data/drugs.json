@@ -2064,7 +2064,9 @@
      ],
      "peak": null,
      "kineticSrc": "book-jaffe",
-     "kineticPage": 1561
+     "kineticPage": 1561,
+     "peakNotStated": "checked the label and section 12.2 gives no onset, no time to peak and no duration for analgesia, only that acetaminophen has analgesic and antipyretic activity. The nearest figure it offers is from a trial in section 14.2, a significant antipyretic effect through 6 hours against placebo. Widely quoted peaks of about an hour come from secondary sources, not the label",
+     "peakNotStatedSrc": "label-acetaminophen"
     }
    ],
    "sideEffects": [
@@ -2425,8 +2427,8 @@
       "label-atropine"
      ],
      "onset": "1 to 2 minutes",
-     "peak": null,
-     "kineticSrc": "nagelhout-reversal"
+     "peak": "The label puts maximum heart rate and minimum saliva flow 7 to 8 minutes after the dose, which is later than most people expect. Worth knowing before you reach for a second dose. The label also notes small doses can slow the rate first, a transient stimulation phase, before the tachycardia you were after appears",
+     "kineticSrc": "label-atropine"
     },
     {
      "use": "arrest",
@@ -2442,8 +2444,8 @@
       "label-atropine"
      ],
      "onset": "1 to 2 minutes",
-     "peak": null,
-     "kineticSrc": "nagelhout-reversal"
+     "peak": "Maximum heart rate comes 7 to 8 minutes after the dose per the label, so in an arrest or peri-arrest you are following the ACLS repeat interval rather than waiting on peak effect",
+     "kineticSrc": "label-atropine"
     }
    ],
    "sideEffects": [
@@ -2844,8 +2846,8 @@
       "label-metoprolol"
      ],
      "onset": "1 to 5 minutes after a bolus",
-     "peak": null,
-     "kineticSrc": "book-flood",
+     "peak": "Maximum beta-blockade at about 20 minutes, measured after a 10-minute infusion. That is a long way behind the 2-minute bolus intervals the MI protocol uses, so doses stack by design: watch the rate and pressure rather than waiting to see each one work. Oral and IV reach equivalent maximal blockade at about a 2.5 to 1 dose ratio",
+     "kineticSrc": "label-metoprolol",
      "kineticPage": 1569
     }
    ],
@@ -4051,9 +4053,9 @@
      "unit": "mg",
      "weight": "fixed",
      "onset": "Oral, so give it well before incision; one described approach is 900 mg 1 to 2 hours preoperatively",
-     "peak": null,
+     "peak": "Maximum plasma concentration 3 to 4 hours after an oral dose, and absorption is saturable and nonlinear, so levels do not rise in proportion to the dose. Given in pre-op holding half an hour before incision, it has not peaked by the time you need it",
      "duration": null,
-     "kineticSrc": "book-barash",
+     "kineticSrc": "bockbrader-2010",
      "why": "Opioid-sparing adjunct in ERAS pathways",
      "note": "ERAS protocols commonly give 600 mg PO (or pregabalin 150 mg) before surgery. Renally excreted. Sedation, dizziness and respiratory depression with opioids are the reasons to be careful, especially in older or frail patients; many centers have pulled back from routine use.",
      "src": [
@@ -4133,9 +4135,9 @@
      "unit": "mg",
      "weight": "fixed",
      "onset": "Oral and given preoperatively; 300 mg before transperitoneal nephrectomy cut opioid use and the area of mechanical hyperalgesia",
-     "peak": null,
+     "peak": "Maximum plasma concentration within about 1 hour, and absorption is linear, so levels do rise in proportion to the dose. That makes the timing far more predictable than gabapentin for a preoperative dose",
      "duration": null,
-     "kineticSrc": "book-miller",
+     "kineticSrc": "bockbrader-2010",
      "why": "Opioid-sparing adjunct; the alternative to gabapentin in ERAS pathways",
      "note": "150 mg PO before surgery in common protocols. Same sedation and renal cautions as gabapentin.",
      "src": [

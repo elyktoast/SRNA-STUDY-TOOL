@@ -1176,6 +1176,14 @@
    "url": "https://www.medicines.org.uk/emc/product/6409/smpc",
    "lastChecked": "2026-12-20",
    "reviewEveryMonths": 12
+  },
+  {
+   "id": "bockbrader-2010",
+   "tier": 4,
+   "org": "Bockbrader et al., Clinical Pharmacokinetics 2010",
+   "title": "A comparison of the pharmacokinetics and pharmacodynamics of pregabalin and gabapentin",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/20818832/",
+   "lastChecked": "2026-12-20"
   }
  ]
 }
