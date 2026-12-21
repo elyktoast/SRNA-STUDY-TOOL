@@ -29,7 +29,8 @@
      "weightSrc": "barash-obesity",
      "note": "Sources differ on the weight: Barash's obesity table lists propofol induction on lean body weight, while Stoelting's Table 19.7 lists the loading dose under total body weight.",
      "peak": "Blood-brain equilibration half-time about 1 to 3 minutes",
-     "kineticSrc": "label-propofol"
+     "kineticSrc": "label-propofol",
+     "noteAdultOnly": true
     },
     {
      "use": "induction_reduced",
@@ -51,7 +52,8 @@
      "onset": "Anesthesia usually within 40 seconds of the start of injection",
      "peak": "Blood-brain equilibration half-time about 1 to 3 minutes",
      "duration": "Rapid awakening after stopping; after long infusions tissue stores slow it",
-     "kineticSrc": "label-propofol"
+     "kineticSrc": "label-propofol",
+     "noteAdultOnly": true
     },
     {
      "use": "maintenance",
@@ -70,7 +72,8 @@
      "duration": "Context-sensitive half-time stays under 40 minutes for infusions up to 8 hours and barely lengthens across ordinary surgical durations; days of ICU sedation are a different matter",
      "kineticSrc": "book-flood",
      "kineticPage": 548,
-     "peakNA": "infusion titrated to effect"
+     "peakNA": "infusion titrated to effect",
+     "noteAdultOnly": true
     },
     {
      "use": "mac",
@@ -89,7 +92,8 @@
      "duration": "Short context-sensitive half-time means prompt recovery without residual sedation; 25 to 100 mcg/kg/min gives minimal analgesia and variable amnesia, so pair it for painful work",
      "kineticSrc": "book-flood",
      "kineticPage": 551,
-     "peakNA": "infusion titrated to effect"
+     "peakNA": "infusion titrated to effect",
+     "noteAdultOnly": true
     }
    ],
    "sideEffects": [
@@ -296,7 +300,8 @@
      "weightSrc": "core-texts",
      "note": "Neither Barash's nor Stoelting's obesity dosing-weight table lists this drug, so the weight choice here is the tool's.",
      "peak": "The label frames it as full effect rather than a separate peak: 2 mg/kg IV gives surgical anesthesia within 30 seconds and it lasts 5 to 10 minutes. By the intramuscular route, 10 mg/kg takes 3 to 4 minutes and lasts 12 to 25, so IM is a different drug in terms of timing",
-     "kineticSrc": "label-ketamine"
+     "kineticSrc": "label-ketamine",
+     "noteAdultOnly": true
     }
    ],
    "sideEffects": [
@@ -474,7 +479,7 @@
       ]
      },
      "level": "caution",
-     "text": "Reduce or skip: OSA, high STOP-BANG, or age over 60 raises the risk of respiratory depression.",
+     "text": "Reduce or skip: OSA at any age raises the risk of respiratory depression, and in an adult so do a high STOP-BANG and age over 60.",
      "src": [
       "label-midazolam",
       "asa-osa"
@@ -987,7 +992,8 @@
      "peak": "105 seconds, give or take 36, to 95% of peak effect. Measured at 1 x ED95 at the adductor pollicis; a clinical intubating dose is 2 to 3 times that and peaks sooner, and the muscles that decide intubating conditions, the laryngeal adductors, diaphragm and masseter, are faster than the thumb you are monitoring",
      "kineticSrc": "book-miller",
      "kineticPage": 3266,
-     "peakAlsoSrc": "kopman-2000"
+     "peakAlsoSrc": "kopman-2000",
+     "noteAdultOnly": true
     },
     {
      "use": "rsi",
@@ -1011,7 +1017,8 @@
      "peak": "Faster than the 105 seconds measured at 1 x ED95, because 1.2 mg/kg is roughly four times that dose and onset shortens as the dose rises. Treat the ED95 figure as the slow end, and the laryngeal adductors and diaphragm are quicker still than the adductor pollicis",
      "kineticSrc": "book-miller",
      "kineticPage": 3266,
-     "peakAlsoSrc": "kopman-2000"
+     "peakAlsoSrc": "kopman-2000",
+     "noteAdultOnly": true
     },
     {
      "use": "maintenance",
@@ -1034,7 +1041,8 @@
      "peak": "105 seconds, give or take 36, to 95% of peak effect. Measured at 1 x ED95 at the adductor pollicis; a clinical intubating dose is 2 to 3 times that and peaks sooner, and the muscles that decide intubating conditions, the laryngeal adductors, diaphragm and masseter, are faster than the thumb you are monitoring",
      "kineticSrc": "book-miller",
      "kineticPage": 3266,
-     "peakAlsoSrc": "kopman-2000"
+     "peakAlsoSrc": "kopman-2000",
+     "noteAdultOnly": true
     }
    ],
    "notes": "Label: dose obese patients by actual body weight. Some texts dose by IBW; the label is used here.",
@@ -1406,7 +1414,8 @@
      "duration": "2 to 4 hours",
      "kineticSrc": "nagelhout-reversal",
      "peakNotStated": "the label gives onset within one minute IV but no time to peak. What it does give is two different durations worth keeping apart: vagal blocking persists 2 to 3 hours, the antisialagogue effect up to 7, both longer than atropine",
-     "peakNotStatedSrc": "label-glycopyrrolate"
+     "peakNotStatedSrc": "label-glycopyrrolate",
+     "noteAdultOnly": true
     }
    ],
    "sideEffects": [
@@ -1938,7 +1947,8 @@
      "peak": "Early redistribution half-life about 7 minutes, so the level tracks the infusion closely",
      "duration": "Terminal elimination half-life about 2 hours; sedation lingers after the infusion stops",
      "kineticSrc": "book-barash",
-     "kineticPage": 4687
+     "kineticPage": 4687,
+     "noteAdultOnly": true
     }
    ],
    "sideEffects": [

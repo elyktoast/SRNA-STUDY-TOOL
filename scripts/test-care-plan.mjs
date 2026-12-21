@@ -1471,3 +1471,47 @@ console.log('Care plan surgeries and blocks test passed');
   assert(!two.calc.povocFactors.includes('age 3 or over'), 'a 2-year-old must not score the age factor');
   console.log('Care plan pediatric-adult-leakage test passed (antibiotic dosing per kg and capped; adult scores withheld; POVOC used instead)');
 }
+
+// ped-text-and-notes test. Three mechanisms keep adult wording off a child's plan:
+// a rule may carry pedText, a drug use may mark its note adult-only, and the PACU
+// PONV line picks the score that applies. Each existed because something leaked.
+{
+  const ped = (over = {}) => E.buildPlan({ age: '4', ageUnit: 'years', sex: 'female', height: '102',
+    weight: '17', surgeryId: 'tonsillectomy_ped', conditions: [], meds: [], airway: {}, ...over }, data);
+  const adult = (over = {}) => E.buildPlan({ age: '58', sex: 'female', height: '168', weight: '130',
+    surgeryId: 'lap_chole', conditions: [], meds: [], airway: {}, ...over }, data);
+
+  // The PACU PONV line is computed separately from calc, and suppressing Apfel there
+  // was missed the first time: every pediatric plan still printed an Apfel score.
+  const pacuOf = p => (p.pacu || []).map(x => x.text).find(t => /PONV/.test(t)) || '';
+  assert(/POVOC/.test(pacuOf(ped())), 'pediatric PACU line does not use POVOC');
+  assert(!/Apfel \d of 4/.test(pacuOf(ped())), 'pediatric PACU line still reports an Apfel score');
+  assert(/Apfel/.test(pacuOf(adult())), 'adult PACU line lost Apfel');
+
+  // pedText: the OSA rule names an adult screen, the BMI rule names adult weight
+  // formulas. Neither may reach a child in its adult wording.
+  const osaFlags = ped({ conditions: ['osa'] }).flags.map(f => f.text).join(' ');
+  assert(!/high STOP-BANG:/.test(osaFlags), 'child got the adult OSA rule wording');
+  assert(/opioid-sparing/.test(osaFlags), 'child lost the OSA advice itself');
+  const adultOsa = adult({ conditions: ['osa'] }).flags.map(f => f.text).join(' ');
+  assert(/STOP-BANG/.test(adultOsa), 'adult OSA rule lost its screen reference');
+
+  // A note that is only about adult obesity dosing-weight tables is noise on a child.
+  const noteText = p => p.drugs.map(d => d.note || '').join(' ');
+  assert(!/obesity table/i.test(noteText(ped())), 'child still shown an adult obesity weight note');
+  assert(/obesity table/i.test(noteText(adult())), 'adult lost the weight-source note');
+  // But a note carrying real clinical content must survive: neostigmine keeps a
+  // pediatric note with its dose range and ceiling.
+  assert(/0.03 to 0.07 mg\/kg/.test(noteText(ped())), 'child lost the neostigmine dose note');
+
+  // Every use marked adult-only must be purely about weight selection, so that this
+  // gate can never be used to hide clinical content from a pediatric plan.
+  let marked = 0;
+  for (const d of data.drugs) for (const u of d.uses || []) if (u.noteAdultOnly) {
+    marked++;
+    assert(/weight/i.test(u.note || ''), d.id + ' marks a note adult-only that is not about weight');
+    assert(!/mg\/kg|maximum|max |whichever/i.test(u.note || ''),
+      d.id + ' marks a note adult-only that carries dosing content: ' + (u.note || '').slice(0, 60));
+  }
+  console.log('Care plan ped-text-and-notes test passed (' + marked + ' adult-only notes, all weight-selection; pedText and POVOC wired)');
+}

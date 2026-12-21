@@ -243,7 +243,9 @@
         }
         else if (cands.length) { use = { ...use, fixed: null, perKg: null, rate: null, pedBlocked: true }; pedNote = 'No pediatric dose on the label for this age.'; }
       }
-      const item = { role, drugId: id, name: d.name, use: use.label, weightSrc: (ctx.ped && !(d.pedUses || []).some(u => u.use === useId && u.weightSrc)) ? null : (use.weightSrc || null), dose: doseFor(use, w, ctx, extra), onset: use.onset || null, peak: use.peak || null, peakNA: use.peakNA || null, peakNotStated: use.peakNotStated || null, peakNotStatedSrc: use.peakNotStatedSrc || null, peakNotStatedPage: use.peakNotStatedPage || null, duration: use.duration || null, kineticSrc: use.kineticSrc || null, kineticPage: use.kineticPage || null, why: use.why || '', note: [pedNote, use.note, note].filter(Boolean).join(' '), flags: flagsOf(d), sourceIds: use.src || d.sourceIds };
+      const item = { role, drugId: id, name: d.name, use: use.label, weightSrc: (ctx.ped && !(d.pedUses || []).some(u => u.use === useId && u.weightSrc)) ? null : (use.weightSrc || null), dose: doseFor(use, w, ctx, extra), onset: use.onset || null, peak: use.peak || null, peakNA: use.peakNA || null, peakNotStated: use.peakNotStated || null, peakNotStatedSrc: use.peakNotStatedSrc || null, peakNotStatedPage: use.peakNotStatedPage || null, duration: use.duration || null, kineticSrc: use.kineticSrc || null, kineticPage: use.kineticPage || null, why: use.why || '', // A note that only discusses adult obesity dosing-weight tables is noise on a child's
+        // plan, where every dose is on actual weight and the plan already says so.
+        note: [pedNote, (ctx.ped && use.noteAdultOnly) ? null : use.note, note].filter(Boolean).join(' '), flags: flagsOf(d), sourceIds: use.src || d.sourceIds };
       out.push(item); return item;
     };
     const general = ['ett', 'ett_rsi', 'lma', 'ett_fallback'].includes(tech.chosen.id);
@@ -939,7 +941,12 @@
     const f = facts(input, data, ctx);
     const srcById = Object.fromEntries(data.sources.map(s => [s.id, s]));
     const flags = data.rules.filter(rule => test(rule.when, f)).map(rule => ({
-      id: rule.id, level: rule.then.level, text: rule.then.text, sourceIds: rule.sourceIds, pages: rule.pages || null,
+      // A rule may carry pedText for a child, where the adult wording names criteria that
+      // cannot apply to one (an adult OSA screen, an age cutoff) or advice that does not
+      // (dosing by lean body weight, which this tool does not compute for a child).
+      id: rule.id, level: rule.then.level,
+      text: (ped && rule.then.pedText) ? rule.then.pedText : rule.then.text,
+      sourceIds: rule.sourceIds, pages: rule.pages || null,
       pending: !rule.sourceIds.length || rule.sourceIds.every(id => srcById[id]?.tier >= 3 && !srcById[id]?.lastChecked)
     }));
     const order = { avoid: 0, caution: 1, consider: 2 };
@@ -965,7 +972,6 @@
         : { text: 'Transfusion threshold: 7 g/dL applies to hemodynamically stable children as it does to adults, so the allowable blood loss above is on the same footing. The evidence base in children is weaker than in adults, and special populations, cyanotic heart disease and severe hypoxemia among them, warrant a higher threshold.', sourceIds: ['aabb-pbm-peds'] };
     const abl = C.allowableBloodLoss(ebv, C.num(input.labHgb), hgbTarget);
 
-    const apfelScore = C.apfel({ female: sex === 'female', nonsmoker: !conds.has('smoker'), ponvOrMotion: hasTag('ponv'), postopOpioids: !!input.postopOpioids });
     // Children get POVOC instead. Apfel, STOP-BANG and RCRI are all adult-validated
     // instruments, and reporting them for a child is worse than reporting nothing: a
     // 4-year-old who has OSA was being handed a "low risk" STOP-BANG.
@@ -975,6 +981,7 @@
       strabismus: hasTag('strabismus'),
       povHistory: conds.has('ponv_hx')
     }) : null;
+    const apfelScore = C.apfel({ female: sex === 'female', nonsmoker: !conds.has('smoker'), ponvOrMotion: hasTag('ponv'), postopOpioids: !!input.postopOpioids });
     const rcriScore = C.rcri({
       highRiskSurgery: !!surgery?.rcriHighRisk, ihd: hasTag('ihd'), chf: conds.has('chf'), cvd: hasTag('cvd'),
       insulinDm: conds.has('insulin') || meds.has('insulin_med'), creatinineOver2: C.num(input.labCr) != null && C.num(input.labCr) > 2
@@ -1048,7 +1055,9 @@
       : { text: 'Awake extubation by default; deep extubation only with preceptor plan', sourceIds: ['tool-cutoff'] });
 
     const pacu = [
-      { text: 'PONV: Apfel ' + apfelScore + ' of 4 (about ' + C.apfelRisk(apfelScore) + '% risk). Give at least two prophylactic interventions for any risk level; add more as risk rises', sourceIds: ['ponv-5'] },
+      ped
+        ? { text: 'PONV: POVOC ' + povocScore + ' of 4 (about ' + C.povocRisk(povocScore) + '% risk of vomiting). Give at least two prophylactic interventions at any risk level; add more as risk rises. Scored with POVOC rather than Apfel, which is an adult instrument', sourceIds: ['ponv-5', 'eberhart-povoc'] }
+        : { text: 'PONV: Apfel ' + apfelScore + ' of 4 (about ' + C.apfelRisk(apfelScore) + '% risk). Give at least two prophylactic interventions for any risk level; add more as risk rises', sourceIds: ['ponv-5'] },
       { text: 'Pain: multimodal, opioid-sparing plan', sourceIds: ['ponv-5'] }
     ];
     if (ctx.osa || sb.risk === 'high') pacu.push({ text: 'OSA: home CPAP in PACU, head-up, continuous pulse oximetry', sourceIds: ['asa-osa'] });
@@ -1064,7 +1073,8 @@
     if (airway.level !== 'low') addC('Difficult intubation or ventilation', 'Call for help early, limit attempts, SGA rescue, front-of-neck access per algorithm', ['asa-difficult-airway']);
     if (hasTag('stiffLungs')) addC('Bronchospasm', 'First rule out the mimics, since treatment depends on the cause: tube in a bronchus, secretions, kinked tube, light anesthesia. Then deepen with volatile or IV propofol and give a rapid-acting beta-2 agonist such as albuterol down the tube, remembering that most of a metered dose is lost in the tube, so it takes far more puffs than it would by mouth. Epinephrine if severe', ['book-stoelting'], 35);
     if ((age != null && age >= 65) || conds.has('severe_valve') || (efNum != null && efNum < 40)) addC('Hypotension after induction', 'Titrate the induction dose down and have a vasopressor drawn before you push. Know the number you are defending: myocardial and kidney injury start to show below a mean arterial pressure of about 65, or a fall of about 20% from the preoperative pressure, and how long it lasts matters as much as how low it goes. An older cohort put the threshold lower, under 55, so treat 65 as the margin rather than the cliff.', ['salmasi-2017', 'apsf-hypotension']);
-    if (apfelScore >= 3) addC('PONV', 'Rescue with an antiemetic from a different class than prophylaxis', ['ponv-5']);
+    // Trigger off whichever score actually applies to this patient.
+    if (ped ? povocScore >= 3 : apfelScore >= 3) addC('PONV', 'Rescue with an antiemetic from a different class than prophylaxis', ['ponv-5']);
     if (paralysis) addC('Residual neuromuscular blockade', 'Quantitative TOF before extubation; reverse fully', ['asa-nmb']);
     if (surgery && (surgery.tags || []).includes('oneLung')) addC('Hypoxemia on one-lung ventilation', 'Check tube position with the scope first, then FiO2 1.0, CPAP to the non-dependent lung, PEEP to the dependent lung, and ask the surgeon to allow brief two-lung ventilation if it does not resolve. Hypoxia is common in this phase and weaning off 100% may simply not be possible; SpO2 above 88% is the target being titrated to', ['book-barash'], 4455);
     if (surgery && (surgery.tags || []).includes('turp')) addC('TURP syndrome', 'Absorbed irrigation fluid causes dilutional hyponatremia: confusion or restlessness under regional, bradycardia, hypertension then hypotension, visual changes. It usually takes more than 2 L of absorbed irrigant, and runs as high as 1.4% of TURPs. Stop the surgery, send a sodium, treat with fluid restriction and a loop diuretic, and hypertonic saline only for severe symptomatic hyponatremia, corrected slowly', ['book-barash'], 4314);
@@ -1127,7 +1137,7 @@
     const topIssues = [];
     if (ctx.aspirationRisk) topIssues.push('aspiration risk');
     if (airway.level !== 'low') topIssues.push(airway.level + ' airway risk');
-    if (ctx.osa || sb.risk === 'high') topIssues.push(ctx.osa ? 'OSA' : 'high STOP-BANG');
+    if (ctx.osa || (!ped && sb.risk === 'high')) topIssues.push(ctx.osa ? 'OSA' : 'high STOP-BANG');
     if (ctx.bmi40) topIssues.push('BMI ' + r1(b));
     topIssues.push(...asa.reasons.filter(x => x.asa >= 3).map(x => x.why));
     if (!topIssues.length && asa.reasons[0]) topIssues.push(asa.reasons[0].why);
