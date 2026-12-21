@@ -133,6 +133,16 @@
    "pedUses": [
     {
      "use": "induction",
+     "label": "Adult dosing resumes",
+     "ageMin": 17,
+     "useAdult": true,
+     "note": "The label's pediatric induction band is 3 to 16 years, so adult induction dosing applies from 17.",
+     "src": [
+      "label-propofol"
+     ]
+    },
+    {
+     "use": "induction",
      "ageMin": 3,
      "ageMax": 17,
      "label": "Induction, child 3 to 16, ASA I-II",
@@ -515,6 +525,28 @@
    "pedUses": [
     {
      "use": "sedation",
+     "ageMin": 12,
+     "label": "Sedation, 12 to 16 years",
+     "unit": "mg",
+     "note": "Dosed as an adult; total usually does not exceed 10 mg.",
+     "src": [
+      "label-midazolam-dose"
+     ],
+     "useAdult": true
+    },
+    {
+     "use": "induction",
+     "label": "Adult dosing resumes",
+     "ageMin": 12,
+     "useAdult": true,
+     "note": "The label gives no pediatric induction dose at any age; an adolescent is induced as an adult.",
+     "src": [
+      "label-midazolam-dose"
+     ],
+     "minWeightKg": 40
+    },
+    {
+     "use": "sedation",
      "ageMin": 0.5,
      "ageMax": 6,
      "label": "Sedation, 6 months to 5 years",
@@ -549,17 +581,6 @@
     },
     {
      "use": "sedation",
-     "ageMin": 12,
-     "label": "Sedation, 12 to 16 years",
-     "unit": "mg",
-     "note": "Dosed as an adult; total usually does not exceed 10 mg.",
-     "src": [
-      "label-midazolam-dose"
-     ],
-     "useAdult": true
-    },
-    {
-     "use": "sedation",
      "ageMax": 0.5,
      "label": "Sedation under 6 months",
      "note": "Dosing under 6 months is unclear on the label; titrate in small increments with careful monitoring. No loading dose in neonates.",
@@ -575,7 +596,8 @@
      "note": "The label's induction doses are adult doses; it gives no pediatric induction dose.",
      "src": [
       "label-midazolam"
-     ]
+     ],
+     "ageMax": 12
     },
     {
      "use": "induction_older",
@@ -684,6 +706,26 @@
    ],
    "pedUses": [
     {
+     "use": "premed",
+     "label": "Adult dosing resumes",
+     "ageMin": 12,
+     "minWeightKg": 40,
+     "useAdult": true,
+     "note": "The adult fixed premedication dose works out at roughly 1 to 2.5 mcg/kg in an adolescent of this size, which is the usual range, so adult dosing applies.",
+     "src": [
+      "label-fentanyl"
+     ]
+    },
+    {
+     "use": "induction",
+     "ageMin": 12,
+     "useAdult": true,
+     "label": "12 and older",
+     "src": [
+      "label-fentanyl"
+     ]
+    },
+    {
      "use": "induction",
      "ageMin": 2,
      "ageMax": 12,
@@ -724,16 +766,8 @@
      "src": [
       "label-fentanyl"
      ],
-     "pedBlocked": true
-    },
-    {
-     "use": "induction",
-     "ageMin": 12,
-     "useAdult": true,
-     "label": "12 and older",
-     "src": [
-      "label-fentanyl"
-     ]
+     "pedBlocked": true,
+     "ageMax": 12
     }
    ],
    "moaPage": 2701
@@ -1719,6 +1753,15 @@
    "pedUses": [
     {
      "use": "ponv",
+     "ageMin": 13,
+     "useAdult": true,
+     "label": "PONV prevention, 13 and older",
+     "src": [
+      "label-ondansetron"
+     ]
+    },
+    {
+     "use": "ponv",
      "ageMin": 0.0833,
      "ageMax": 13,
      "label": "PONV prevention, 1 month to 12 years",
@@ -1748,15 +1791,6 @@
      ],
      "unit": "mg",
      "weight": "fixed",
-     "src": [
-      "label-ondansetron"
-     ]
-    },
-    {
-     "use": "ponv",
-     "ageMin": 13,
-     "useAdult": true,
-     "label": "PONV prevention, 13 and older",
      "src": [
       "label-ondansetron"
      ]
@@ -1962,12 +1996,23 @@
    "pedUses": [
     {
      "use": "single",
+     "label": "Adult dosing resumes",
+     "ageMin": 17,
+     "useAdult": true,
+     "note": "The label defines its pediatric exclusion as under 17, so adult dosing applies at 17 and over.",
+     "src": [
+      "label-ketorolac"
+     ]
+    },
+    {
+     "use": "single",
      "label": "Ketorolac in children",
      "note": "The label says ketorolac is not indicated in pediatric patients and that safety and effectiveness under 17 are not established. A 0.5 mg/kg dose is widely used off-label; follow your facility policy.",
      "src": [
       "label-ketorolac"
      ],
-     "pedBlocked": true
+     "pedBlocked": true,
+     "ageMax": 17
     }
    ]
   },
@@ -2215,6 +2260,16 @@
    "pedUses": [
     {
      "use": "analgesia",
+     "ageMin": 13,
+     "minWeightKg": 50,
+     "useAdult": true,
+     "label": "13 and older, 50 kg or more",
+     "src": [
+      "label-acetaminophen"
+     ]
+    },
+    {
+     "use": "analgesia",
      "label": "IV, neonate to 28 days",
      "ageMax": 0.0767,
      "perKg": [
@@ -2263,16 +2318,6 @@
      ],
      "ageMax": 13,
      "singleMax": 750
-    },
-    {
-     "use": "analgesia",
-     "ageMin": 13,
-     "minWeightKg": 50,
-     "useAdult": true,
-     "label": "13 and older, 50 kg or more",
-     "src": [
-      "label-acetaminophen"
-     ]
     },
     {
      "use": "analgesia",
@@ -2359,12 +2404,24 @@
    "pedUses": [
     {
      "use": "bolus",
+     "label": "Adult dosing resumes",
+     "ageMin": 12,
+     "useAdult": true,
+     "note": "No separate pediatric figure is published for this drug, which is why younger ages are blocked. An adolescent of adult size is dosed as an adult in practice, so adult dosing resumes here.",
+     "src": [
+      "asra-ketamine"
+     ],
+     "minWeightKg": 40
+    },
+    {
+     "use": "bolus",
      "label": "Ketamine (analgesic dose) in children",
      "pedBlocked": true,
      "note": "Subanesthetic ketamine dosing in children is not covered by the consensus thresholds used here; use a pediatric reference.",
      "src": [
       "asra-ketamine"
-     ]
+     ],
+     "ageMax": 12
     }
    ],
    "moaPage": 629
@@ -2432,6 +2489,17 @@
    ],
    "pedUses": [
     {
+     "use": "infusion",
+     "label": "Adult dosing resumes",
+     "ageMin": 12,
+     "useAdult": true,
+     "note": "No separate pediatric figure is published for this drug, which is why younger ages are blocked. An adolescent of adult size is dosed as an adult in practice, so adult dosing resumes here.",
+     "src": [
+      "label-lidocaine"
+     ],
+     "minWeightKg": 40
+    },
+    {
      "use": "max_plain",
      "ageMin": 3,
      "label": "Maximum without epinephrine, child over 3",
@@ -2466,7 +2534,8 @@
      "src": [
       "peds-dose-chart",
       "peds-anesth-doses"
-     ]
+     ],
+     "ageMax": 12
     }
    ],
    "moaPage": 901
@@ -2528,12 +2597,24 @@
    "pedUses": [
     {
      "use": "max_plain",
+     "label": "Adult dosing resumes",
+     "ageMin": 12,
+     "useAdult": true,
+     "note": "The label's maximum-dose table is written for the average adult and fits an adolescent of adult size.",
+     "src": [
+      "label-bupivacaine"
+     ],
+     "minWeightKg": 40
+    },
+    {
+     "use": "max_plain",
      "label": "Bupivacaine maximum in children",
      "pedBlocked": true,
      "note": "The label's dosing table is for the average adult and gives no pediatric mg/kg cap. Use a pediatric reference or your facility limit before dosing a child.",
      "src": [
       "label-bupivacaine"
-     ]
+     ],
+     "ageMax": 12
     }
    ],
    "moaPage": 901
@@ -2736,6 +2817,15 @@
    ],
    "pedUses": [
     {
+     "use": "anaphylaxis",
+     "minWeightKg": 30,
+     "useAdult": true,
+     "label": "Anaphylaxis, child 30 kg or more",
+     "src": [
+      "label-epinephrine"
+     ]
+    },
+    {
      "use": "infusion",
      "label": "Infusion, child",
      "rate": "0.01 to 1 mcg/kg/min, titrated",
@@ -2759,15 +2849,6 @@
      "weightSrc": "label-epinephrine",
      "singleMax": 0.3,
      "note": "IM or subcutaneous only, into the anterolateral thigh, repeat every 5 to 10 min as needed. Maximum 0.3 mg per injection.",
-     "src": [
-      "label-epinephrine"
-     ]
-    },
-    {
-     "use": "anaphylaxis",
-     "minWeightKg": 30,
-     "useAdult": true,
-     "label": "Anaphylaxis, child 30 kg or more",
      "src": [
       "label-epinephrine"
      ]
@@ -3066,13 +3147,26 @@
    "pedUses": [
     {
      "use": "iv",
+     "label": "Adult dosing resumes",
+     "ageMin": 12,
+     "useAdult": true,
+     "note": "No separate pediatric figure is published for this drug, which is why younger ages are blocked. An adolescent of adult size is dosed as an adult in practice, so adult dosing resumes here.",
+     "src": [
+      "peds-dose-chart",
+      "peds-anesth-doses"
+     ],
+     "minWeightKg": 40
+    },
+    {
+     "use": "iv",
      "label": "IV bolus, child",
      "pedBlocked": true,
      "note": "No pediatric IV dose. Metoprolol is not listed in the standard pediatric anesthesia dose references at all, so there is no figure here to scale. What those references do list for acute beta-blockade in a child is esmolol 0.1 to 0.5 mg/kg as a bolus, with an infusion of 100 to 500 mcg/kg/min, or labetalol 0.2 to 1 mg/kg up to 20 mg per dose. Esmolol is also the easier drug to take back in a child, which is why it is usually the one reached for.",
      "src": [
       "peds-dose-chart",
       "peds-anesth-doses"
-     ]
+     ],
+     "ageMax": 12
     }
    ]
   },
@@ -3261,12 +3355,24 @@
    "pedUses": [
     {
      "use": "bronchospasm",
+     "label": "Adult dosing resumes",
+     "ageMin": 12,
+     "useAdult": true,
+     "note": "No separate pediatric figure is published for this drug, which is why younger ages are blocked. An adolescent of adult size is dosed as an adult in practice, so adult dosing resumes here.",
+     "src": [
+      "label-albuterol"
+     ],
+     "minWeightKg": 40
+    },
+    {
+     "use": "bronchospasm",
      "label": "Albuterol in children",
      "pedBlocked": true,
      "note": "Inhaler and nebulizer dosing in children depends on the device and the circuit; follow your facility's method.",
      "src": [
       "label-albuterol"
-     ]
+     ],
+     "ageMax": 12
     }
    ],
    "moaPage": 3156
@@ -3354,12 +3460,24 @@
    "pedUses": [
     {
      "use": "preeclampsia",
+     "label": "Adult dosing resumes",
+     "ageMin": 12,
+     "useAdult": true,
+     "note": "A pregnant adolescent is managed on the obstetric protocol at adult doses.",
+     "src": [
+      "label-magnesium"
+     ],
+     "minWeightKg": 40
+    },
+    {
+     "use": "preeclampsia",
      "label": "Magnesium sulfate in children",
      "pedBlocked": true,
      "note": "Not applicable to a child. This is the adult obstetric regimen for severe preeclampsia or eclampsia. For an pregnant adolescent, use the obstetric protocol and dose as an adult, not from this tool's pediatric path. For magnesium as a bronchospasm rescue in a child, see the pediatric bronchospasm entry.",
      "src": [
       "label-magnesium"
-     ]
+     ],
+     "ageMax": 12
     },
     {
      "use": "bronchospasm",
@@ -3965,12 +4083,24 @@
    "pedUses": [
     {
      "use": "ponv",
+     "label": "Adult dosing resumes",
+     "ageMin": 12,
+     "useAdult": true,
+     "note": "The patch is a single adult-strength formulation, which suits an adolescent of adult size.",
+     "src": [
+      "label-scopolamine"
+     ],
+     "minWeightKg": 40
+    },
+    {
+     "use": "ponv",
      "label": "Scopolamine patch in children",
      "pedBlocked": true,
      "note": "The transdermal patch is an adult formulation; it is not dosed for children here.",
      "src": [
       "label-scopolamine"
-     ]
+     ],
+     "ageMax": 12
     }
    ],
    "moaPage": 260
@@ -4018,12 +4148,24 @@
    "pedUses": [
     {
      "use": "ponv",
+     "label": "Adult dosing resumes",
+     "ageMin": 12,
+     "useAdult": true,
+     "note": "No separate pediatric figure is published for this drug, which is why younger ages are blocked. An adolescent of adult size is dosed as an adult in practice, so adult dosing resumes here.",
+     "src": [
+      "label-aprepitant"
+     ],
+     "minWeightKg": 40
+    },
+    {
+     "use": "ponv",
      "label": "Aprepitant in children",
      "pedBlocked": true,
      "note": "The oral and IV doses here are adult doses; use a pediatric reference.",
      "src": [
       "label-aprepitant"
-     ]
+     ],
+     "ageMax": 12
     }
    ]
   },
@@ -4091,12 +4233,35 @@
    "pedUses": [
     {
      "use": "ponv",
+     "label": "Adult dosing resumes",
+     "ageMin": 12,
+     "useAdult": true,
+     "note": "No separate pediatric figure is published for this drug, which is why younger ages are blocked. An adolescent of adult size is dosed as an adult in practice, so adult dosing resumes here.",
+     "src": [
+      "label-amisulpride"
+     ],
+     "minWeightKg": 40
+    },
+    {
+     "use": "rescue",
+     "label": "Adult dosing resumes",
+     "ageMin": 12,
+     "useAdult": true,
+     "note": "No separate pediatric figure is published for this drug, which is why younger ages are blocked. An adolescent of adult size is dosed as an adult in practice, so adult dosing resumes here.",
+     "src": [
+      "label-amisulpride"
+     ],
+     "minWeightKg": 40
+    },
+    {
+     "use": "ponv",
      "label": "Amisulpride in children",
      "pedBlocked": true,
      "note": "The label's doses are adult doses; no pediatric dose is established.",
      "src": [
       "label-amisulpride"
-     ]
+     ],
+     "ageMax": 12
     },
     {
      "use": "rescue",
@@ -4105,7 +4270,8 @@
      "note": "The label's doses are adult doses; no pediatric dose is established.",
      "src": [
       "label-amisulpride"
-     ]
+     ],
+     "ageMax": 12
     }
    ]
   },
@@ -4182,12 +4348,24 @@
    "pedUses": [
     {
      "use": "ponv",
+     "label": "Adult dosing resumes",
+     "ageMin": 12,
+     "useAdult": true,
+     "note": "No separate pediatric figure is published for this drug, which is why younger ages are blocked. An adolescent of adult size is dosed as an adult in practice, so adult dosing resumes here.",
+     "src": [
+      "ponv-5"
+     ],
+     "minWeightKg": 40
+    },
+    {
+     "use": "ponv",
      "label": "Haloperidol in children",
      "pedBlocked": true,
      "note": "Adult dosing only here; use a pediatric reference.",
      "src": [
       "ponv-5"
-     ]
+     ],
+     "ageMax": 12
     }
    ],
    "notes": "The injection's own label does not approve the intravenous route, so PONV dosing by IV is off-label; the label says to monitor the ECG if it is given IV. Treat it as a droperidol alternative with the same QT caution, not a free swap."
@@ -4239,12 +4417,24 @@
    "pedUses": [
     {
      "use": "ponv",
+     "label": "Adult dosing resumes",
+     "ageMin": 12,
+     "useAdult": true,
+     "note": "No separate pediatric figure is published for this drug, which is why younger ages are blocked. An adolescent of adult size is dosed as an adult in practice, so adult dosing resumes here.",
+     "src": [
+      "ponv-5"
+     ],
+     "minWeightKg": 40
+    },
+    {
+     "use": "ponv",
      "label": "Palonosetron in children",
      "pedBlocked": true,
      "note": "Adult dosing only here; use a pediatric reference.",
      "src": [
       "ponv-5"
-     ]
+     ],
+     "ageMax": 12
     }
    ]
   },
@@ -4321,12 +4511,24 @@
    "pedUses": [
     {
      "use": "preop",
+     "label": "Adult dosing resumes",
+     "ageMin": 12,
+     "useAdult": true,
+     "note": "No separate pediatric figure is published for this drug, which is why younger ages are blocked. An adolescent of adult size is dosed as an adult in practice, so adult dosing resumes here.",
+     "src": [
+      "poqi-multimodal"
+     ],
+     "minWeightKg": 40
+    },
+    {
+     "use": "preop",
      "label": "Gabapentin in children",
      "pedBlocked": true,
      "note": "Adult ERAS dosing; use a pediatric reference.",
      "src": [
       "poqi-multimodal"
-     ]
+     ],
+     "ageMax": 12
     }
    ]
   },
@@ -4387,12 +4589,24 @@
    "pedUses": [
     {
      "use": "preop",
+     "label": "Adult dosing resumes",
+     "ageMin": 12,
+     "useAdult": true,
+     "note": "No separate pediatric figure is published for this drug, which is why younger ages are blocked. An adolescent of adult size is dosed as an adult in practice, so adult dosing resumes here.",
+     "src": [
+      "poqi-multimodal"
+     ],
+     "minWeightKg": 40
+    },
+    {
+     "use": "preop",
      "label": "Pregabalin in children",
      "pedBlocked": true,
      "note": "Adult ERAS dosing; use a pediatric reference.",
      "src": [
       "poqi-multimodal"
-     ]
+     ],
+     "ageMax": 12
     }
    ]
   },
@@ -4471,12 +4685,24 @@
    "pedUses": [
     {
      "use": "preop",
+     "label": "Adult dosing resumes",
+     "ageMin": 12,
+     "useAdult": true,
+     "note": "No separate pediatric figure is published for this drug, which is why younger ages are blocked. An adolescent of adult size is dosed as an adult in practice, so adult dosing resumes here.",
+     "src": [
+      "poqi-multimodal"
+     ],
+     "minWeightKg": 40
+    },
+    {
+     "use": "preop",
      "label": "Celecoxib in children",
      "pedBlocked": true,
      "note": "Adult ERAS dosing; use a pediatric reference.",
      "src": [
       "poqi-multimodal"
-     ]
+     ],
+     "ageMax": 12
     }
    ]
   },

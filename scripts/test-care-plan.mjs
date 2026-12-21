@@ -1679,3 +1679,64 @@ console.log('Care plan surgeries and blocks test passed');
     'cards shown to a neonate under adult-only headings: ' + adultHeaded.join(', '));
   console.log('Care plan adult-fallthrough test passed (every adult dose has a pediatric entry; no adult-headed card on a neonate)');
 }
+
+// adolescent-handover test. isPed is age < 18, but many drugs carried an open-ended
+// "X in children" block, so a 17-year-old of adult size got nothing at all for 22 of 54
+// cards, propofol induction among them. The failure direction was safe but the tool was
+// unusable for that patient. Adult dosing now resumes via useAdult entries, and the
+// bands were bounded because an unbounded block shadowed them in find().
+{
+  const at = (age, kg) => E.buildPlan({ age: String(age), ageUnit: 'years', sex: 'male',
+    height: '175', weight: String(kg), surgeryId: 'ex_lap', conditions: [], meds: [], airway: {} }, data);
+  const blanks = p => p.drugs.filter(d => /no labeled pediatric dose/.test(d.dose.text || ''))
+    .map(d => d.drugId);
+
+  const teen = blanks(at(17, 70));
+  // Only the deliberate restrictions may remain at 17.
+  assert.deepEqual([...teen].sort(), ['dexmedetomidine', 'metoclopramide', 'promethazine'],
+    'unexpected blanks for a 17-year-old: ' + teen.join(', '));
+  // And those three are blocked for stated reasons, not for want of a figure.
+  for (const id of teen) {
+    const note = at(17, 70).drugs.filter(d => d.drugId === id).map(d => d.note || '').join(' ');
+    assert(note.length > 40, id + ' is blocked at 17 with no explanation');
+  }
+  // Ketorolac hands over at 17, not 12, because its label defines pediatric as under 17.
+  assert(blanks(at(12, 40)).includes('ketorolac'), 'ketorolac should still be blocked at 12');
+  assert(!teen.includes('ketorolac'), 'ketorolac should be dosed at 17');
+  // Propofol induction must actually produce a dose for an adolescent.
+  const prop = at(17, 70).drugs.find(d => d.drugId === 'propofol' && /Induction/i.test(d.use || ''));
+  assert.match(prop.dose.text, /\d+ to \d+ mg/, 'propofol induction still blank at 17');
+  // Younger children must be unaffected: their blocks are real.
+  assert(blanks(at(4, 17)).length >= 20, 'a 4-year-old lost pediatric blocks it should keep');
+  // A 4-year-old sits inside propofol's 3-to-16 band and must be dosed; a 2-year-old is
+  // under the label's floor and must not be. (My first version of this asserted the
+  // opposite and was simply wrong about which side of the band a 4-year-old is on.)
+  assert(!blanks(at(4, 17)).includes('propofol'), 'a 4-year-old should get the 3-to-16 propofol dose');
+  assert(blanks(at(2, 12)).includes('propofol'), 'a 2-year-old must stay under the under-3 block');
+  console.log('Care plan adolescent-handover test passed (17-year-old down to 3 deliberate blanks from 22; younger blocks intact)');
+}
+
+// codeine-tramadol test. Neither drug is in this formulary, so nothing here can mis-dose
+// them, and that is exactly why the contraindication was missing. The discharge script is
+// written by someone else, and tonsillectomy is the operation the warning came from.
+{
+  const plan = (age, sid) => E.buildPlan({ age: String(age), ageUnit: 'years', sex: 'male',
+    height: '110', weight: '20', surgeryId: sid, conditions: [], meds: [], airway: {} }, data);
+  const card = p => (p.complications || []).find(x => /[Cc]odeine/.test(x.what || ''));
+
+  const ta = card(plan(4, 'tonsillectomy_ped'));
+  assert(ta, 'no codeine/tramadol warning on a pediatric tonsillectomy');
+  assert(/under 18/.test(ta.treat), 'the T&A warning must carry the under-18 contraindication');
+  assert(/obstructive sleep apnoea|obstructive sleep apnea/.test(ta.treat),
+    'the T&A warning should name the higher-risk group the FDA singles out');
+  assert((ta.sourceIds || []).includes('fda-codeine-tramadol'), 'warning is not sourced');
+
+  // Any pediatric plan gets the under-12 contraindication, in a shorter form.
+  const other = card(plan(4, 'ex_lap'));
+  assert(other, 'no codeine/tramadol warning on a non-airway pediatric plan');
+  assert(/under 12/.test(other.treat), 'the general warning must carry the under-12 contraindication');
+
+  // An adult does not need it.
+  assert(!card(plan(38, 'tonsillectomy_adult')), 'adult tonsillectomy should not carry a pediatric warning');
+  console.log('Care plan codeine-tramadol test passed (contraindication on every pediatric plan, in the T&A form where it applies)');
+}

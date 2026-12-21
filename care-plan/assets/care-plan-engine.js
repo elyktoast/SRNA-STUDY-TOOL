@@ -1067,6 +1067,17 @@
     const complications = [];
     const addC = (what, treat, src, page) => complications.push({ what, treat, sourceIds: src, page });
     if (ctx.aspirationRisk) addC('Aspiration', 'Head down, which keeps pharyngeal contents out of the trachea, then suction, secure the airway and 100% oxygen; bronchoscopy if particulate. Afterwards they may need 24 to 48 hours of monitoring for symptoms to declare themselves. Gastric fluid pH is worth measuring; tracheal aspirate pH is not, because airway secretions dilute it', ['book-stoelting'], 49);
+    // Codeine and tramadol are not in this formulary, so nothing here can mis-dose them.
+    // The contraindication still belongs on the plan, because the discharge prescription is
+    // written by someone else and a tonsillectomy is the exact operation the warning came
+    // from: children died of respiratory depression after it, most of them CYP2D6
+    // ultra-rapid metabolisers.
+    if (ped) addC('Codeine and tramadol are contraindicated here',
+      ((surgery && (surgery.tags || []).includes('sharedAirway')) && (surgery && (surgery.tags || []).includes('airwayArea')))
+        ? 'Neither drug may be used after tonsillectomy or adenoidectomy in anyone under 18, and neither may be used at all under 12. This is the operation the warning came from. Say so when the discharge analgesia is discussed: scheduled acetaminophen and an NSAID, with a short course of a different opioid only if it is genuinely needed, and extra caution in a child who is obese or has obstructive sleep apnoea, who the FDA singles out as higher risk.'
+        : 'Neither drug may be used at all under 12 years, and neither after tonsillectomy or adenoidectomy under 18. Worth stating on any pediatric plan, because the discharge prescription is often written by someone who has not seen this one.',
+      ['fda-codeine-tramadol']);
+
     if (ctx.bmi40 || ctx.osa) addC('Fast desaturation at induction',
       'Ramp the patient: a 20-degree head-up, Fowler\'s or reverse Trendelenburg position lengthens the safe apnea period. Preoxygenate properly, since this is exactly the group where FRC is already small and preoxygenation buys the most. Then apneic oxygenation and an early airway adjunct.',
       ['book-ehrenwerth', 'book-miller'], 322);
