@@ -1159,6 +1159,23 @@
    "version": "Copy indexed in this site's source library; page numbers are that copy's pages",
    "lastChecked": "2026-12-20",
    "reviewEveryMonths": 12
+  },
+  {
+   "id": "kopman-2000",
+   "tier": 4,
+   "org": "Kopman et al., Anesthesiology 2000 (via Miller Fig. 24.8)",
+   "title": "Dose-response and onset/offset characteristics of rapacuronium; and molar potency as a predictor of onset speed",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/11020757/",
+   "lastChecked": "2026-12-20"
+  },
+  {
+   "id": "emc-sugammadex",
+   "tier": 2,
+   "org": "Bridion summary of product characteristics (EMA/emc)",
+   "title": "Bridion 100 mg/mL solution for injection: summary of product characteristics, sections 4.2 and 5.1",
+   "url": "https://www.medicines.org.uk/emc/product/6409/smpc",
+   "lastChecked": "2026-12-20",
+   "reviewEveryMonths": 12
   }
  ]
 }

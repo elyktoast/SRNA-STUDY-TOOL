@@ -1206,8 +1206,8 @@ console.log('Care plan surgeries and blocks test passed');
   const ids = new Set(data.sources.map(s => s.id));
   const uses = j('drugs.json').drugs.flatMap(d => (d.uses || []).map(u => ({ id: d.id, ...u })));
   const outstanding = uses.filter(u => !u.peak && !u.peakNA && !u.peakNotStated);
-  assert.ok(outstanding.length <= 34, 'drug uses with no peak and no reason rose to '
-    + outstanding.length + '; the ceiling is 34. Fill it, or say why there is none.');
+  assert.ok(outstanding.length <= 15, 'drug uses with no peak and no reason rose to '
+    + outstanding.length + '; the ceiling is 15. Fill it, or say why there is none.');
   assert.equal(uses.filter(u => !u.onset).length, 0, 'every use needs an onset');
   // The three explaining states are mutually exclusive, so a card can never contradict itself.
   for (const u of uses) {
@@ -1221,9 +1221,32 @@ console.log('Care plan surgeries and blocks test passed');
   }
   // Not-applicable is only for things that genuinely have no peak: infusions, ratios, dose ceilings.
   for (const u of uses.filter(x => x.peakNA)) {
-    assert.ok(/infusion|ratio|ceiling|titrated/.test(u.peakNA),
+    assert.ok(/infusion|ratio|ceiling|titrated|timing/.test(u.peakNA),
       u.id + ': not-applicable needs a reason of the right kind, got "' + u.peakNA + '"');
   }
   console.log('Care plan kinetics test passed (' + uses.filter(u => u.peak).length + ' with a peak, '
     + uses.filter(u => u.peakNA || u.peakNotStated).length + ' explained, ' + outstanding.length + ' outstanding)');
+}
+
+// Every source must survive rendering. A citation helper that assumes an optional field is
+// present will throw, and update() catches it, so the whole plan silently becomes an error banner
+// instead of a visible crash. Check the shape here where it is loud.
+{
+  for (const s of data.sources) {
+    assert.ok(s.id && s.org && s.tier !== undefined, 'source missing id, org or tier: ' + JSON.stringify(s).slice(0, 80));
+    assert.ok(typeof s.org === 'string', s.id + ': org must be a string');
+    if (s.version !== undefined) assert.ok(typeof s.version === 'string', s.id + ': version must be a string when present');
+    if (s.url) assert.ok(/^https?:\/\//.test(s.url), s.id + ': url must be absolute when set');
+  }
+  // Mirror of cite() in care-plan.js: it must not throw for any source in the registry.
+  const render = s => {
+    if (s.pagePending) return '[core texts, page not verified]';
+    if (!s.url) return '[' + s.org + ']';
+    return '[' + (s.org + ' ' + ((s.version || '').match(/\d{4}/)?.[0] || '')).trim() + ']';
+  };
+  for (const s of data.sources) {
+    const out = render(s);
+    assert.ok(out && out.length > 2, s.id + ': renders empty');
+  }
+  console.log('Care plan source-shape test passed (' + data.sources.length + ' sources render)');
 }

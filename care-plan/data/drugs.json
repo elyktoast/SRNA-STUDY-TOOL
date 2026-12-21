@@ -830,8 +830,10 @@
       "stoelting-obesity"
      ],
      "weightSrc": "lemmens-2006-sux",
-     "peak": null,
-     "kineticSrc": "nagelhout-nmb"
+     "peak": "75 seconds, give or take 11, to 95% of peak effect. Measured at 1 x ED95 at the adductor pollicis; a clinical intubating dose is 2 to 3 times that and peaks sooner, and the muscles that decide intubating conditions, the laryngeal adductors, diaphragm and masseter, are faster than the thumb you are monitoring",
+     "kineticSrc": "book-miller",
+     "kineticPage": 3266,
+     "peakAlsoSrc": "kopman-2000"
     }
    ],
    "sideEffects": [
@@ -982,8 +984,10 @@
      ],
      "weightSrc": "label-rocuronium",
      "note": "Sources differ: the FDA label uses actual body weight, while Barash and Stoelting both put rocuronium on lean body weight to avoid delayed recovery in obesity.",
-     "peak": null,
-     "kineticSrc": "nagelhout-nmb"
+     "peak": "105 seconds, give or take 36, to 95% of peak effect. Measured at 1 x ED95 at the adductor pollicis; a clinical intubating dose is 2 to 3 times that and peaks sooner, and the muscles that decide intubating conditions, the laryngeal adductors, diaphragm and masseter, are faster than the thumb you are monitoring",
+     "kineticSrc": "book-miller",
+     "kineticPage": 3266,
+     "peakAlsoSrc": "kopman-2000"
     },
     {
      "use": "rsi",
@@ -1004,8 +1008,10 @@
      ],
      "weightSrc": "label-rocuronium",
      "note": "Sources differ: the FDA label uses actual body weight, while Barash and Stoelting both put rocuronium on lean body weight to avoid delayed recovery in obesity.",
-     "peak": null,
-     "kineticSrc": "nagelhout-nmb"
+     "peak": "Faster than the 105 seconds measured at 1 x ED95, because 1.2 mg/kg is roughly four times that dose and onset shortens as the dose rises. Treat the ED95 figure as the slow end, and the laryngeal adductors and diaphragm are quicker still than the adductor pollicis",
+     "kineticSrc": "book-miller",
+     "kineticPage": 3266,
+     "peakAlsoSrc": "kopman-2000"
     },
     {
      "use": "maintenance",
@@ -1025,8 +1031,10 @@
      "weightSrc": "label-rocuronium",
      "note": "Sources differ: the FDA label uses actual body weight, while Barash and Stoelting both put rocuronium on lean body weight to avoid delayed recovery in obesity.",
      "onset": "1 to 1.5 minutes",
-     "peak": null,
-     "kineticSrc": "nagelhout-nmb"
+     "peak": "105 seconds, give or take 36, to 95% of peak effect. Measured at 1 x ED95 at the adductor pollicis; a clinical intubating dose is 2 to 3 times that and peaks sooner, and the muscles that decide intubating conditions, the laryngeal adductors, diaphragm and masseter, are faster than the thumb you are monitoring",
+     "kineticSrc": "book-miller",
+     "kineticPage": 3266,
+     "peakAlsoSrc": "kopman-2000"
     }
    ],
    "notes": "Label: dose obese patients by actual body weight. Some texts dose by IBW; the label is used here.",
@@ -1135,9 +1143,9 @@
      ],
      "weightSrc": "label-sugammadex",
      "onset": "1 to 2 minutes",
-     "peak": null,
+     "peak": "Median time to a train-of-four ratio of 0.9 is around 2 minutes, 1.4 minutes in the rocuronium trial table. It stretches with age on the same dose: 2.2 minutes at 18 to 64, 2.6 at 65 to 74, 3.6 at 75 and over",
      "duration": "2 to 16 hours",
-     "kineticSrc": "nagelhout-reversal"
+     "kineticSrc": "emc-sugammadex"
     },
     {
      "use": "ptc",
@@ -1154,9 +1162,9 @@
      ],
      "weightSrc": "label-sugammadex",
      "onset": "1 to 2 minutes",
-     "peak": null,
+     "peak": "Median time to a train-of-four ratio of 0.9 is around 3 minutes, 2.7 minutes in the rocuronium trial table",
      "duration": "2 to 16 hours",
-     "kineticSrc": "nagelhout-reversal"
+     "kineticSrc": "emc-sugammadex"
     },
     {
      "use": "immediate",
@@ -1173,9 +1181,9 @@
      ],
      "weightSrc": "label-sugammadex",
      "onset": "1 to 2 minutes",
-     "peak": null,
+     "peak": "Median time to a train-of-four ratio of 0.9 is about 1.5 minutes when 16 mg/kg follows a 1.2 mg/kg rocuronium bolus by 3 minutes",
      "duration": "2 to 16 hours",
-     "kineticSrc": "nagelhout-reversal"
+     "kineticSrc": "emc-sugammadex"
     }
    ],
    "notes": "Label: dose by actual body weight.",
@@ -1286,9 +1294,9 @@
       "label-neostigmine"
      ],
      "weightSrc": "core-texts",
-     "peak": null,
+     "peak": "The label puts a 0.03 to 0.07 mg/kg dose at a train-of-four ratio of 0.9 within 10 to 20 minutes. Worth holding next to sugammadex, which gets there in about 2 minutes: if you are waiting on neostigmine, you are waiting a good deal longer than most people assume, and the deeper the block the less reliably it gets there at all",
      "duration": "45 to 90 minutes",
-     "kineticSrc": "nagelhout-reversal"
+     "kineticSrc": "label-neostigmine"
     }
    ],
    "sideEffects": [
@@ -1555,7 +1563,8 @@
      "peak": null,
      "duration": "Give at the end of surgery for prophylaxis; a second dose within about 6 hours of the first adds little",
      "kineticSrc": "book-nagelhout",
-     "kineticPage": 1491
+     "kineticPage": 1491,
+     "peakNA": "not applicable, dosed by timing relative to surgery rather than titrated to a peak; the timing is on the onset line"
     }
    ],
    "sideEffects": [
@@ -1675,7 +1684,8 @@
      "peak": null,
      "duration": "About 72 hours, so it covers the period after discharge and complements ondansetron's much shorter duration",
      "kineticSrc": "book-nagelhout",
-     "kineticPage": 258
+     "kineticPage": 258,
+     "peakNA": "not applicable, dosed by timing relative to surgery rather than titrated to a peak; its roughly one-hour onset is why it goes in before induction, see the onset line"
     }
    ],
    "sideEffects": [
@@ -2914,9 +2924,9 @@
      "src": [
       "label-hydralazine"
      ],
-     "peak": null,
+     "peak": "The label puts the average maximal fall in blood pressure 10 to 80 minutes after the dose, and says no other pharmacokinetic data on the injection exist. That window is the point: the effect can still be deepening an hour later, so re-dosing at 5 or 10 minutes stacks doses you have not seen work yet",
      "duration": "Clinical effect 1 to 8 hours; plasma half-life 2 to 8 hours",
-     "kineticSrc": "book-flood",
+     "kineticSrc": "label-hydralazine",
      "kineticPage": 1569
     }
    ],
@@ -3489,7 +3499,8 @@
      "peak": null,
      "duration": "Low doses of 0.625 to 1.25 mg have been used for PONV for decades; extrapyramidal effects are the dose-related worry",
      "kineticSrc": "book-nagelhout",
-     "kineticPage": 260
+     "kineticPage": 260,
+     "peakNA": "not applicable, dosed by timing relative to surgery rather than titrated to a peak; the timing is on the onset line"
     }
    ],
    "sideEffects": [
@@ -3580,7 +3591,8 @@
      "peak": null,
      "duration": "Short half-life of 30 to 45 minutes, which is why it often does nothing when given at the start of a case; give it late if you give it",
      "kineticSrc": "book-nagelhout",
-     "kineticPage": 260
+     "kineticPage": 260,
+     "peakNA": "not applicable, dosed by timing relative to surgery rather than titrated to a peak; the timing is on the onset line"
     }
    ],
    "sideEffects": [
@@ -3686,7 +3698,8 @@
      "peak": null,
      "duration": "At least 24 hours (Nagelhout p. 260); the system delivers about 1 mg over 3 days and a separate passage puts the antiemetic effect at 48 hours or more (p. 1385)",
      "kineticSrc": "book-nagelhout",
-     "kineticPage": 260
+     "kineticPage": 260,
+     "peakNA": "not applicable, dosed by timing relative to surgery rather than titrated to a peak; the timing is on the onset line"
     }
    ],
    "sideEffects": [
@@ -3769,7 +3782,8 @@
      "peak": null,
      "duration": "Half-life about 40 hours",
      "kineticSrc": "book-nagelhout",
-     "kineticPage": 1491
+     "kineticPage": 1491,
+     "peakNA": "not applicable, dosed by timing relative to surgery rather than titrated to a peak; the timing is on the onset line"
     }
    ],
    "sideEffects": [
@@ -3901,7 +3915,8 @@
      "note": "IV or IM; optimal timing not established. Same QT caution as droperidol.",
      "src": [
       "ponv-5"
-     ]
+     ],
+     "peakNA": "not applicable, dosed by timing relative to surgery rather than titrated to a peak; the timing is on the onset line"
     }
    ],
    "sideEffects": [
@@ -3984,7 +3999,8 @@
      "src": [
       "ponv-5"
      ],
-     "kineticPage": 1491
+     "kineticPage": 1491,
+     "peakNA": "not applicable, dosed by timing relative to surgery rather than titrated to a peak; the timing is on the onset line"
     }
    ],
    "sideEffects": [
@@ -4271,7 +4287,8 @@
      "note": "Sedation is the main cost, which matters for a same-day discharge.",
      "src": [
       "book-nagelhout"
-     ]
+     ],
+     "peakNA": "not applicable, dosed by timing relative to surgery rather than titrated to a peak; the timing is on the onset line"
     }
    ],
    "sideEffects": [
@@ -4330,7 +4347,8 @@
      "note": "Route is the safety issue here, not the dose.",
      "src": [
       "book-nagelhout"
-     ]
+     ],
+     "peakNA": "not applicable, dosed by timing relative to surgery rather than titrated to a peak; the timing is on the onset line"
     }
    ],
    "sideEffects": [

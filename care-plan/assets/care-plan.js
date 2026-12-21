@@ -286,7 +286,7 @@
       // rather than implying there is no source at all.
       if (s.pagePending) return '<span class="cp-pending" title="' + esc(s.title) + '">[core texts, page not verified]</span>';
       if (!s.url) return '<span class="cp-src">[' + esc(s.org) + ']</span>';
-      return '<span class="cp-src">[<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc((s.org + ' ' + (s.version.match(/\d{4}/)?.[0] || '')).trim()) + '</a>]</span>';
+      return '<span class="cp-src">[<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc((s.org + ' ' + ((s.version || '').match(/\d{4}/)?.[0] || '')).trim()) + '</a>]</span>';
     }).join(' ');
   }
   const li = (text, ids, page) => '<li>' + esc(text) + (page ? citePage(ids, page) : cite(ids)) + '</li>';
