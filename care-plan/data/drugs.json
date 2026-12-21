@@ -1501,7 +1501,35 @@
     "label-phenylephrine",
     "nagelhout-vasoactive"
    ],
-   "moaPage": 6048
+   "moaPage": 6048,
+   "pedUses": [
+    {
+     "use": "bolus",
+     "label": "Bolus, child",
+     "perKg": [
+      1,
+      2
+     ],
+     "unit": "mcg",
+     "weight": "TBW",
+     "weightSrc": "peds-dose-chart",
+     "note": "Per kilogram in a child, not the adult fixed 40 to 100 mcg. Two independent pediatric references give the same 1 to 2 mcg/kg.",
+     "src": [
+      "peds-dose-chart",
+      "peds-anesth-doses"
+     ]
+    },
+    {
+     "use": "infusion",
+     "label": "Infusion, child",
+     "rate": "0.1 to 0.5 mcg/kg/min, titrated",
+     "weight": "TBW",
+     "src": [
+      "peds-dose-chart",
+      "peds-anesth-doses"
+     ]
+    }
+   ]
   },
   {
    "id": "ephedrine",
@@ -1546,6 +1574,25 @@
    "sourceIds": [
     "label-ephedrine",
     "nagelhout-vasoactive"
+   ],
+   "pedUses": [
+    {
+     "use": "bolus",
+     "label": "Bolus, child",
+     "perKg": [
+      0.1,
+      0.3
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "peds-dose-chart",
+     "note": "Under 6 months, expect the usual dose to fail. A multicentre dose-escalation trial in neonates and infants under 6 months with hypotension after sevoflurane induction found the effective dose was about 1.2 mg/kg, roughly tenfold the usual starting dose, and even then succeeded in about two thirds of cases. Treat 0.1 to 0.3 mg/kg as a starting point in that age group rather than an adequate dose, have a plan for when it does not work, and consider epinephrine instead.",
+     "src": [
+      "peds-dose-chart",
+      "peds-anesth-doses",
+      "szostek-ephedrine"
+     ]
+    }
    ]
   },
   {
@@ -2918,7 +2965,19 @@
    "sourceIds": [
     "label-metoprolol"
    ],
-   "moaPage": 1569
+   "moaPage": 1569,
+   "pedUses": [
+    {
+     "use": "iv",
+     "label": "IV bolus, child",
+     "pedBlocked": true,
+     "note": "No pediatric IV dose. Metoprolol is not listed in the standard pediatric anesthesia dose references at all, so there is no figure here to scale. What those references do list for acute beta-blockade in a child is esmolol 0.1 to 0.5 mg/kg as a bolus, with an infusion of 100 to 500 mcg/kg/min, or labetalol 0.2 to 1 mg/kg up to 20 mg per dose. Esmolol is also the easier drug to take back in a child, which is why it is usually the one reached for.",
+     "src": [
+      "peds-dose-chart",
+      "peds-anesth-doses"
+     ]
+    }
+   ]
   },
   {
    "id": "hydralazine",
@@ -3263,7 +3322,27 @@
     "label-calcium-chloride",
     "nagelhout-vasoactive"
    ],
-   "moaPage": 4914
+   "moaPage": 4914,
+   "pedUses": [
+    {
+     "use": "hypocalcemia",
+     "label": "Child",
+     "perKg": [
+      10,
+      20
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "peds-dose-chart",
+     "note": "10% solution, so 10 to 20 mg/kg is 0.1 to 0.2 mL/kg. Maximum 1 g. The PALS arrest dose is the top of that range, 20 mg/kg or 0.2 mL/kg, given slowly. Give it centrally if you have a line: it is a sclerosant.",
+     "src": [
+      "peds-dose-chart",
+      "peds-anesth-doses",
+      "book-barash"
+     ],
+     "singleMax": 1000
+    }
+   ]
   },
   {
    "id": "naloxone",
@@ -4342,6 +4421,26 @@
    "sourceIds": [
     "book-nagelhout",
     "ponv-5"
+   ],
+   "pedUses": [
+    {
+     "use": "ponv",
+     "label": "Child",
+     "perKg": [
+      0.5,
+      1
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "peds-dose-chart",
+     "note": "Maximum 50 mg. Jaffe uses 1 mg/kg IV as premedication in children, at the top of this range.",
+     "src": [
+      "peds-dose-chart",
+      "peds-anesth-doses",
+      "book-jaffe"
+     ],
+     "singleMax": 50
+    }
    ]
   },
   {
@@ -4402,6 +4501,30 @@
    "sourceIds": [
     "book-nagelhout",
     "ponv-5"
+   ],
+   "pedUses": [
+    {
+     "use": "ponv",
+     "label": "Under 2 years",
+     "ageMax": 2,
+     "pedBlocked": true,
+     "note": "Contraindicated. The boxed warning is explicit: promethazine injection must not be used under 2 years of age because of the potential for fatal respiratory depression, and postmarketing deaths have been reported. A wide range of weight-based doses caused respiratory depression, so there is no safe mg/kg to give here. Use ondansetron 0.1 mg/kg instead, to a 4 mg maximum.",
+     "src": [
+      "label-promethazine",
+      "peds-dose-chart",
+      "peds-anesth-doses"
+     ]
+    },
+    {
+     "use": "ponv",
+     "label": "2 years and older",
+     "ageMin": 2,
+     "pedBlocked": true,
+     "note": "Still avoid. Above 2 years the label permits it only with caution and at the lowest effective dose, for the same reason: fatal respiratory depression. The boxed warning also covers severe tissue injury including gangrene. With ondansetron and dexamethasone available there is no good reason to pick this drug for a child, so this tool does not give a dose.",
+     "src": [
+      "label-promethazine"
+     ]
+    }
    ]
   }
  ]

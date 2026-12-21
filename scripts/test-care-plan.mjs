@@ -1515,3 +1515,66 @@ console.log('Care plan surgeries and blocks test passed');
   }
   console.log('Care plan ped-text-and-notes test passed (' + marked + ' adult-only notes, all weight-selection; pedText and POVOC wired)');
 }
+
+// dead-field test. Four times now I have written a data field the code never reads:
+// `page` on a rule where the renderer wanted `pages`, a sixth argument to add() that
+// it did not accept, and `maxMg` on a dose where the engine wanted `singleMax`. Each
+// looked right in the data and did nothing on screen, and `maxMg` meant an 80 kg
+// adolescent was shown 80 mg of diphenhydramine against a 50 mg ceiling. A field that
+// no source file mentions is dead, so the suite now refuses it.
+{
+  // The suite counts as a reader: maintenance metadata such as a source's review
+  // interval is acted on by a check rather than drawn on screen, and that is not dead.
+  const src = ['care-plan/assets/care-plan-engine.js', 'care-plan/assets/care-plan.js',
+    'care-plan/assets/care-plan-calc.js', 'scripts/test-care-plan.mjs']
+    .map(f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8')).join('\n');
+
+  const keysOf = (objs) => {
+    const out = new Set();
+    for (const o of objs) if (o && typeof o === 'object') Object.keys(o).forEach(k => out.add(k));
+    return out;
+  };
+  const uses = [];
+  for (const d of data.drugs) {
+    uses.push(d, ...(d.uses || []), ...(d.pedUses || []));
+    for (const u of [...(d.uses || []), ...(d.pedUses || [])]) uses.push(...(u.flags || []));
+  }
+  const groups = [
+    ['drug/use', keysOf(uses)],
+    ['rule', keysOf(data.rules.concat(data.rules.map(r => r.then).filter(Boolean)))],
+    ['surgery', keysOf(data.surgeries)],
+    ['condition', keysOf(data.conditions)],
+    ['source', keysOf(data.sources)],
+  ];
+  const dead = [];
+  for (const [what, keys] of groups)
+    for (const k of keys)
+      if (!src.includes(k)) dead.push(what + ' field "' + k + '"');
+  assert.deepEqual(dead, [], 'data fields that no source file reads, so they do nothing on screen: ' + dead.join(', '));
+  const total = groups.reduce((n, g) => n + g[1].size, 0);
+  console.log('Care plan dead-field test passed (' + total + ' data field names, all read by the code)');
+}
+
+// source-staleness test. 118 sources carry reviewEveryMonths next to lastChecked and
+// nothing acted on either, so a guideline could be superseded and the tool would go on
+// citing it. This turns that metadata into a check.
+{
+  const today = new Date();
+  const overdue = [], undated = [];
+  for (const s of data.sources) {
+    if (s.reviewEveryMonths == null) continue;
+    if (!s.lastChecked) { undated.push(s.id); continue; }
+    const due = new Date(s.lastChecked);
+    due.setMonth(due.getMonth() + s.reviewEveryMonths);
+    if (due < today) overdue.push(s.id + ' (checked ' + s.lastChecked + ', every ' + s.reviewEveryMonths + ' months)');
+  }
+  assert.deepEqual(undated, [], 'sources with a review interval but no lastChecked: ' + undated.join(', '));
+  // Overdue is a warning, not a failure: a stale citation is a maintenance task, not a
+  // broken build, and failing the suite on a calendar date would block unrelated work.
+  if (overdue.length) {
+    console.log('Care plan source-staleness: ' + overdue.length + ' source(s) due for review');
+    for (const o of overdue) console.log('   - ' + o);
+  } else {
+    console.log('Care plan source-staleness test passed (no source past its review interval)');
+  }
+}

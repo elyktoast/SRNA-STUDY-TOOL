@@ -1249,6 +1249,38 @@
    "title": "AABB. Patient Blood Management in Pediatrics",
    "url": "https://www.aabb.org/docs/default-source/default-document-library/resources/patient-blood-management-in-pediatrics.pdf",
    "lastChecked": "2026-12-20"
+  },
+  {
+   "id": "label-promethazine",
+   "tier": 2,
+   "org": "FDA label (promethazine injection)",
+   "title": "Promethazine hydrochloride injection, prescribing information, boxed warning: respiratory depression in pediatrics and severe tissue injury",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d7675718-0a57-41ff-a771-79afc12150aa",
+   "lastChecked": "2026-12-21"
+  },
+  {
+   "id": "peds-dose-chart",
+   "tier": 3,
+   "org": "Queen's Anesthesiology pediatric drug chart",
+   "title": "Pediatric Drug Dose Chart, Department of Anesthesiology and Perioperative Medicine, Queen's University (2021)",
+   "url": "https://anesthesiology.queensu.ca/sites/anesthesiology/files/inline-files/Pediatric%20Drug%20Dose%20Chart%20(2021_04_30).pdf",
+   "lastChecked": "2026-12-21"
+  },
+  {
+   "id": "peds-anesth-doses",
+   "tier": 3,
+   "org": "Drug Dosages for Pediatric Anesthesia",
+   "title": "Drug Dosages for Pediatric Anesthesia (AccessAnesthesiology, Chapter 167)",
+   "url": "https://accessanesthesiology.mhmedical.com/content.aspx?bookid=572&sectionid=42543758",
+   "lastChecked": "2026-12-21"
+  },
+  {
+   "id": "szostek-ephedrine",
+   "tier": 4,
+   "org": "Szostek, Br J Anaesth",
+   "title": "Szostek AS, Saunier C, Elsensohn MH, et al. Effective dose of ephedrine for treatment of hypotension after induction of general anaesthesia in neonates and infants less than 6 months of age: a multicentre randomised, controlled, open label, dose escalation trial",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/36707364/",
+   "lastChecked": "2026-12-21"
   }
  ]
 }

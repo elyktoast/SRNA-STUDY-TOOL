@@ -413,11 +413,14 @@
   function kineticsLine(k, drug) {
     k = k || {};
     const val = v => v ? esc(v) : '<span class="cp-pending">pending</span>';
-    const c = k.kineticSrc
+    const c = (k.kineticSrc
       ? (k.kineticPage && src[k.kineticSrc]
           ? ' <span class="cp-src">[' + esc(src[k.kineticSrc].org) + ', p. ' + esc(String(k.kineticPage)) + ']</span>'
           : cite([k.kineticSrc]))
-      : '';
+      : '')
+      // A second reference behind the same figure, where one exists. These were set on the
+      // relaxant peaks and never rendered, so the Kopman measurement they rest on was invisible.
+      + (k.peakAlsoSrc && src[k.peakAlsoSrc] ? cite([k.peakAlsoSrc]) : '');
     const scope = (k.label && (drug.uses || []).length > 1) ? ' <span class="cp-small">(' + esc(k.label) + ')</span>' : '';
     // "pending" means a number exists and has not been filled in. Where a peak is not a meaningful
     // number at all, an infusion titrated to effect or a maximum-dose ceiling, say that instead.
