@@ -399,7 +399,16 @@
           : cite([k.kineticSrc]))
       : '';
     const scope = (k.label && (drug.uses || []).length > 1) ? ' <span class="cp-small">(' + esc(k.label) + ')</span>' : '';
-    return '<li><strong>Onset:</strong> ' + val(k.onset) + ' &middot; <strong>Peak:</strong> ' + val(k.peak)
+    // "pending" means a number exists and has not been filled in. Where a peak is not a meaningful
+    // number at all, an infusion titrated to effect or a maximum-dose ceiling, say that instead.
+    const peak = k.peak ? esc(k.peak)
+      : k.peakNA ? '<span class="cp-na">not applicable, ' + esc(k.peakNA) + '</span>'
+      : k.peakNotStated ? '<span class="cp-na">' + esc(k.peakNotStated)
+          + (k.peakNotStatedSrc && src[k.peakNotStatedSrc]
+              ? ' [' + esc(src[k.peakNotStatedSrc].org) + (k.peakNotStatedPage ? ', p. ' + esc(String(k.peakNotStatedPage)) : '') + ']'
+              : '') + '</span>'
+      : '<span class="cp-pending">pending</span>';
+    return '<li><strong>Onset:</strong> ' + val(k.onset) + ' &middot; <strong>Peak:</strong> ' + peak
       + ' &middot; <strong>Duration:</strong> ' + val(k.duration) + c + scope + '</li>';
   }
 

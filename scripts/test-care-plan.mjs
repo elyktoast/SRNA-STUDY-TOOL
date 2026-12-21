@@ -1199,3 +1199,31 @@ console.log('Care plan surgeries and blocks test passed');
   }
   console.log('Care plan counter-teaching test passed');
 }
+
+// Drug kinetics completeness. "pending" must mean a lookup is outstanding, not that a number does
+// not exist. Three other states say what is actually true, and the outstanding count only falls.
+{
+  const ids = new Set(data.sources.map(s => s.id));
+  const uses = j('drugs.json').drugs.flatMap(d => (d.uses || []).map(u => ({ id: d.id, ...u })));
+  const outstanding = uses.filter(u => !u.peak && !u.peakNA && !u.peakNotStated);
+  assert.ok(outstanding.length <= 34, 'drug uses with no peak and no reason rose to '
+    + outstanding.length + '; the ceiling is 34. Fill it, or say why there is none.');
+  assert.equal(uses.filter(u => !u.onset).length, 0, 'every use needs an onset');
+  // The three explaining states are mutually exclusive, so a card can never contradict itself.
+  for (const u of uses) {
+    const set = ['peak', 'peakNA', 'peakNotStated'].filter(k => u[k]);
+    assert.ok(set.length <= 1, u.id + ' has conflicting peak fields: ' + set.join(', '));
+  }
+  // Where the source was checked and gives none, say which source.
+  for (const u of uses.filter(x => x.peakNotStated)) {
+    assert.ok(u.peakNotStatedSrc, u.id + ' says the source states no peak but does not name it');
+    assert.ok(ids.has(u.peakNotStatedSrc), u.id + ' names an unknown source for the missing peak');
+  }
+  // Not-applicable is only for things that genuinely have no peak: infusions, ratios, dose ceilings.
+  for (const u of uses.filter(x => x.peakNA)) {
+    assert.ok(/infusion|ratio|ceiling|titrated/.test(u.peakNA),
+      u.id + ': not-applicable needs a reason of the right kind, got "' + u.peakNA + '"');
+  }
+  console.log('Care plan kinetics test passed (' + uses.filter(u => u.peak).length + ' with a peak, '
+    + uses.filter(u => u.peakNA || u.peakNotStated).length + ' explained, ' + outstanding.length + ' outstanding)');
+}

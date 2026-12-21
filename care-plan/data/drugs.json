@@ -69,7 +69,8 @@
      "peak": null,
      "duration": "Context-sensitive half-time stays under 40 minutes for infusions up to 8 hours and barely lengthens across ordinary surgical durations; days of ICU sedation are a different matter",
      "kineticSrc": "book-flood",
-     "kineticPage": 548
+     "kineticPage": 548,
+     "peakNA": "infusion titrated to effect"
     },
     {
      "use": "mac",
@@ -87,7 +88,8 @@
      "peak": null,
      "duration": "Short context-sensitive half-time means prompt recovery without residual sedation; 25 to 100 mcg/kg/min gives minimal analgesia and variable amnesia, so pair it for painful work",
      "kineticSrc": "book-flood",
-     "kineticPage": 551
+     "kineticPage": 551,
+     "peakNA": "infusion titrated to effect"
     }
    ],
    "sideEffects": [
@@ -201,7 +203,9 @@
      ],
      "weightSrc": "ingrande-2010",
      "peak": null,
-     "kineticSrc": "label-etomidate"
+     "kineticSrc": "label-etomidate",
+     "peakNotStated": "the FDA label gives onset and duration but no time to peak",
+     "peakNotStatedSrc": "label-etomidate"
     }
    ],
    "sideEffects": [
@@ -1370,7 +1374,8 @@
      "onset": "2 minutes",
      "peak": null,
      "duration": "2 to 4 hours",
-     "kineticSrc": "nagelhout-reversal"
+     "kineticSrc": "nagelhout-reversal",
+     "peakNA": "dosed as a ratio to neostigmine, so it peaks with it"
     },
     {
      "use": "intraop",
@@ -1879,7 +1884,8 @@
       "barash-obesity"
      ],
      "peak": null,
-     "kineticSrc": null
+     "kineticSrc": null,
+     "peakNA": "loading infusion over 10 minutes, then titrated"
     },
     {
      "use": "ivp",
@@ -2245,7 +2251,8 @@
      "peak": null,
      "duration": "Surgical anesthesia about 1 to 2 hours; epinephrine 1:200,000 lengthens it noticeably",
      "kineticSrc": "book-miller",
-     "kineticPage": 3582
+     "kineticPage": 3582,
+     "peakNA": "a maximum dose ceiling, not a bolus"
     },
     {
      "use": "infusion",
@@ -2261,7 +2268,8 @@
      "src": [
       "poqi-multimodal"
      ],
-     "kineticPage": 7284
+     "kineticPage": 7284,
+     "peakNA": "infusion titrated to effect"
     }
    ],
    "sideEffects": [
@@ -2341,7 +2349,8 @@
      "peak": null,
      "duration": "Suits procedures up to about 2.5 to 3 hours; epidural surgical anesthesia 3 to 4 hours",
      "kineticSrc": "book-miller",
-     "kineticPage": 6043
+     "kineticPage": 6043,
+     "peakNA": "a maximum dose ceiling, not a bolus"
     }
    ],
    "sideEffects": [
@@ -2972,7 +2981,8 @@
      "peak": null,
      "duration": "Half-life in an intact circulation 10 to 20 minutes, considerably longer than epinephrine during CPR",
      "kineticSrc": "book-barash",
-     "kineticPage": 4919
+     "kineticPage": 4919,
+     "peakNA": "infusion titrated to blood pressure"
     }
    ],
    "sideEffects": [
@@ -3400,7 +3410,10 @@
      "peak": null,
      "duration": "Repeat every 5 minutes until the crisis resolves or 10 mg/kg is reached, then 1 mg/kg every 6 hours for 48 hours; the 6-hour interval follows its 6-hour half-life",
      "kineticSrc": "book-stoelting",
-     "kineticPage": 528
+     "kineticPage": 528,
+     "peakNotStated": "given as 2.5 mg/kg repeated every 5 minutes until the crisis resolves or 10 mg/kg is reached, so the repeat interval is what you work to",
+     "peakNotStatedSrc": "book-stoelting",
+     "peakNotStatedPage": 528
     }
    ],
    "sideEffects": [
