@@ -1233,6 +1233,22 @@
    "title": "Sessler DI. Perioperative Hypotension. APSF Newsletter, October 2021",
    "url": "https://www.apsf.org/article/perioperative-hypotension/",
    "lastChecked": "2026-12-20"
+  },
+  {
+   "id": "eberhart-povoc",
+   "tier": 4,
+   "org": "Eberhart, Anesth Analg 2004",
+   "title": "Eberhart LHJ, Geldner G, Kranke P, et al. The development and validation of a risk score to predict the probability of postoperative vomiting in pediatric patients. Anesth Analg 2004;99(6):1630-1637 (POVOC score)",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/15562045/",
+   "lastChecked": "2026-12-20"
+  },
+  {
+   "id": "aabb-pbm-peds",
+   "tier": 1,
+   "org": "AABB",
+   "title": "AABB. Patient Blood Management in Pediatrics",
+   "url": "https://www.aabb.org/docs/default-source/default-document-library/resources/patient-blood-management-in-pediatrics.pdf",
+   "lastChecked": "2026-12-20"
   }
  ]
 }

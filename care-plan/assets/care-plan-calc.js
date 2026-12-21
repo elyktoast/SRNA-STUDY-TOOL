@@ -144,6 +144,15 @@
   }
   const apfelRisk = s => [10, 20, 40, 60, 80][s] ?? null; // approximate % PONV risk
 
+  // POVOC (Eberhart), 0-4: postoperative vomiting in children. Adult scores do not
+  // transfer, because several Apfel items are not assessable or not applicable in a
+  // child, smoking status most obviously. Each factor scores 1 point.
+  function povoc({ ageOver3, surgeryOver30, strabismus, povHistory }) {
+    return [ageOver3, surgeryOver30, strabismus, povHistory].filter(Boolean).length;
+  }
+  // Published risk of vomiting at 0 to 4 factors.
+  const povocRisk = s => [9, 10, 30, 55, 70][s] ?? null;
+
   // STOP-BANG (0-8)
   function stopBang(x) {
     const items = [x.snoring, x.tired, x.observed, x.pressure, x.bmiOver35, x.ageOver50, x.neckOver40, x.male];
@@ -183,6 +192,6 @@
 
   return {
     round, num, toMetric, bmi, bmiClass, ibw, lbw, adjBw, maintenanceRate, ebvPerKg,
-    allowableBloodLoss, isPed, pedWeightEstimate, pedEtt, pedLmaSize, pedVitals, pedEbvPerKg, apfel, apfelRisk, stopBang, rcri, hoursSince, npoStatus, ventSettings
+    allowableBloodLoss, isPed, pedWeightEstimate, pedEtt, pedLmaSize, pedVitals, pedEbvPerKg, apfel, apfelRisk, povoc, povocRisk, stopBang, rcri, hoursSince, npoStatus, ventSettings
   };
 });

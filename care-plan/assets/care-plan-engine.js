@@ -526,7 +526,7 @@
       { id: 'cpap', name: 'CPAP', what: 'Continuous pressure with no mandatory breaths', when: 'Spontaneous ventilation, preoxygenation and induction in obesity' }
     ];
     const plan = [], adjust = [];
-    if (vent) plan.push({ text: 'Tidal volume ' + vent.tvLow + ' to ' + vent.tvHigh + ' mL (6 to 8 mL/kg predicted body weight). Low tidal volume without adequate PEEP can worsen atelectrauma', sourceIds: ['young-2019-lpv'] });
+    if (vent) plan.push({ text: 'Tidal volume ' + vent.tvLow + ' to ' + vent.tvHigh + ' mL (6 to 8 mL/kg ' + (ped ? 'actual body weight, since the predicted-weight formulas are adult ones and are not used here' : 'predicted body weight') + '). Low tidal volume without adequate PEEP can worsen atelectrauma', sourceIds: ['young-2019-lpv'] });
     // The adult rate must not be carried down to a child. Tidal volume per kg is similar
     // between children and adults, but minute ventilation is substantially greater because
     // the metabolic rate is higher, so the rate is correspondingly higher. And a newborn's
@@ -569,23 +569,36 @@
 
 
   // Surgical antibiotic prophylaxis: ASHP/IDSA/SIS/SHEA.
-  function antibioticPlan(weightKg, conds, surgery, durationMin, severity) {
+  function antibioticPlan(weightKg, conds, surgery, durationMin, severity, ped) {
     const out = [];
     const allergy = conds.has('beta_lactam_allergy');
     const heavy = weightKg != null && weightKg >= 120;
-    const dose = weightKg == null ? '2 g (3 g at 120 kg or more)' : (heavy ? '3 g (120 kg or more)' : '2 g (under 120 kg)');
+    // Prophylaxis is dosed per kilogram in children, not by the adult weight bands. The
+    // guideline table gives cefazolin 30 mg/kg, capped at the adult dose, and the cap is
+    // what stops a large adolescent being given more than an adult would get.
+    const mgPerKg = (perKg, capMg) => {
+      if (weightKg == null) return perKg + ' mg/kg';
+      const raw = Math.round(perKg * weightKg);
+      const capped = capMg != null && raw > capMg;
+      return (capped ? capMg : raw) + ' mg (' + perKg + ' mg/kg x ' + r1(weightKg) + ' kg'
+        + (capped ? ', capped at the adult dose of ' + capMg + ' mg' : '') + ')';
+    };
+    const dose = ped
+      ? mgPerKg(30, heavy ? 3000 : 2000)
+      : (weightKg == null ? '2 g (3 g at 120 kg or more)' : (heavy ? '3 g (120 kg or more)' : '2 g (under 120 kg)'));
+    const clinda = ped ? mgPerKg(10, 900) : '900 mg';
     // A reported penicillin allergy is not by itself a reason to skip cefazolin. Cross-reactivity
     // runs about 2%, and 0.7% for cefazolin, whose side chain differs; most reported reactions are
     // rashes. What rules it out is a documented serious reaction, so the plan asks which it was.
     if (!allergy) {
       out.push({ text: 'Cefazolin ' + dose, sourceIds: ['ashp-prophylaxis'] });
     } else if (severity === 'severe') {
-      out.push({ text: 'Documented anaphylaxis or a severe T-cell mediated reaction (Stevens-Johnson, toxic epidermal necrolysis): this is the case where cefazolin is off the table. Clindamycin 900 mg or vancomycin by weight, chosen by procedure and your facility list', sourceIds: ['book-miller', 'ashp-prophylaxis'], page: 3993 });
+      out.push({ text: 'Documented anaphylaxis or a severe T-cell mediated reaction (Stevens-Johnson, toxic epidermal necrolysis): this is the case where cefazolin is off the table. Clindamycin ' + clinda + ' or vancomycin 15 mg/kg, which is per kilogram in adults and children alike, chosen by procedure and your facility list', sourceIds: ['book-miller', 'ashp-prophylaxis'], page: 3993 });
     } else if (severity === 'mild') {
       out.push({ text: 'Reported penicillin allergy that was a rash, or nobody knows: cefazolin ' + dose + ' is still the right prophylaxis. Cross-reactivity is about 2% overall and 0.7% for cefazolin, which has a side chain of its own, and most reported reactions are rashes rather than anaphylaxis', sourceIds: ['book-miller'], page: 3993 });
       out.push({ text: 'If a cephalosporin other than cefazolin is proposed, the risk tracks the R1 side chain: cefotaxime, ceftriaxone, cefpodoxime and cefepime are also low, while the aminocephalosporins, cephalexin, cefadroxil, cefprozil and cefaclor, carry the highest cross-reactivity', sourceIds: ['book-barash'], page: 3739 });
     } else {
-      out.push({ text: 'Beta-lactam allergy: find out what actually happened before you drop cefazolin. Without a documented anaphylaxis or severe T-cell mediated reaction, most patients with a reported penicillin allergy can safely have cefazolin for prophylaxis; with one, use clindamycin 900 mg or vancomycin by weight', sourceIds: ['book-miller', 'ashp-prophylaxis'], page: 3993 });
+      out.push({ text: 'Beta-lactam allergy: find out what actually happened before you drop cefazolin. Without a documented anaphylaxis or severe T-cell mediated reaction, most patients with a reported penicillin allergy can safely have cefazolin for prophylaxis; with one, use clindamycin ' + clinda + ' or vancomycin 15 mg/kg', sourceIds: ['book-miller', 'ashp-prophylaxis'], page: 3993 });
     }
     out.push({ text: 'Give within 60 minutes before incision. Vancomycin and fluoroquinolones need 120 minutes, so start those earlier', sourceIds: ['ashp-prophylaxis'] });
     if (surgery && (surgery.tags || []).includes('extremity')) out.push({ text: 'Tourniquet case: the dose must be in before the tourniquet goes up', sourceIds: ['ashp-prophylaxis'] });
@@ -943,9 +956,25 @@
     const ebvKg = (ped ? C.pedEbvPerKg(age) : null) ?? C.ebvPerKg(sex);
     const ebv = m.weightKg ? m.weightKg * ebvKg : null;
     const hgbTarget = C.num(input.hgbTarget) ?? 7;
+    // 7 g/dL holds for stable children beyond about four weeks of age as well as adults,
+    // so the adult default is right for most of this tool's pediatric cases. A neonate is
+    // the exception and does not get a single number here.
+    const hgbNote = !ped ? null
+      : (age != null && age < 0.0767)
+        ? { text: 'Transfusion threshold: the 7 g/dL default on this plan is an adult and older-child figure and should not be used for a newborn. Neonatal thresholds are higher and vary with gestational age, postnatal week and respiratory support, partly because of the mix of fetal and adult hemoglobin and a limited ability to mount a stress response. Get the threshold from your unit\'s neonatal protocol rather than from this number.', sourceIds: ['aabb-pbm-peds'] }
+        : { text: 'Transfusion threshold: 7 g/dL applies to hemodynamically stable children as it does to adults, so the allowable blood loss above is on the same footing. The evidence base in children is weaker than in adults, and special populations, cyanotic heart disease and severe hypoxemia among them, warrant a higher threshold.', sourceIds: ['aabb-pbm-peds'] };
     const abl = C.allowableBloodLoss(ebv, C.num(input.labHgb), hgbTarget);
 
     const apfelScore = C.apfel({ female: sex === 'female', nonsmoker: !conds.has('smoker'), ponvOrMotion: hasTag('ponv'), postopOpioids: !!input.postopOpioids });
+    // Children get POVOC instead. Apfel, STOP-BANG and RCRI are all adult-validated
+    // instruments, and reporting them for a child is worse than reporting nothing: a
+    // 4-year-old who has OSA was being handed a "low risk" STOP-BANG.
+    const povocScore = ped ? C.povoc({
+      ageOver3: age != null && age >= 3,
+      surgeryOver30: !!(surgery && surgery.durationMin != null && surgery.durationMin >= 30),
+      strabismus: hasTag('strabismus'),
+      povHistory: conds.has('ponv_hx')
+    }) : null;
     const rcriScore = C.rcri({
       highRiskSurgery: !!surgery?.rcriHighRisk, ihd: hasTag('ihd'), chf: conds.has('chf'), cvd: hasTag('cvd'),
       insulinDm: conds.has('insulin') || meds.has('insulin_med'), creatinineOver2: C.num(input.labCr) != null && C.num(input.labCr) > 2
@@ -1084,7 +1113,7 @@
     }
     const ventilation = usesGeneral ? ventPlan({ ibw: weights.ibw, bmi: b, surgery, conds, hasTag, vent, age, ped, tech: tech.chosen.id }) : null;
     const mac = usesGeneral ? macPlan({ age, ped, conds, meds, pregnant: conds.has('pregnant') || conds.has('pregnant_t2') }) : null;
-    const antibiotics = antibioticPlan(m.weightKg, conds, surgery, surgery && surgery.durationMin, input.allergySeverity);
+    const antibiotics = antibioticPlan(m.weightKg, conds, surgery, surgery && surgery.durationMin, input.allergySeverity, ped);
     const interactions = interactionCheck(meds, conds, drugs);
     const platelets = plateletCheck(C.num(input.labPlt), tech, surgery, conds);
     const blocks = adultBlocks(surgery && surgery.id, conds, meds, ped);
@@ -1112,7 +1141,19 @@
         heightCm: r1(m.heightCm), weightKg: r1(m.weightKg), bmi: r1(b), bmiClass: C.bmiClass(b),
         ibw: r1(weights.ibw), ibwNote: weights.ibwNote, lbw: r1(weights.lbw), adjBw: r1(weights.adjBw),
         vent, maint: r0(maint), npoHours: r1(npoHours), deficit: maint && npoHours != null ? r0(maint * npoHours) : null,
-        ebv: r0(ebv), abl: r0(abl), hgbTarget, apfel: apfelScore, apfelRisk: C.apfelRisk(apfelScore), stopBang: sb, rcri: rcriScore
+        ebv: r0(ebv), abl: r0(abl), hgbTarget,
+        // Adult scores are withheld for children rather than shown with a caveat, because
+        // a number on a one-pager gets read and the caveat does not.
+        apfel: ped ? null : apfelScore, apfelRisk: ped ? null : C.apfelRisk(apfelScore),
+        stopBang: ped ? null : sb, rcri: ped ? null : rcriScore,
+        povoc: povocScore, povocRisk: povocScore == null ? null : C.povocRisk(povocScore),
+        hgbNote,
+        povocFactors: !ped ? null : [
+          (age != null && age >= 3) ? 'age 3 or over' : null,
+          (surgery && surgery.durationMin != null && surgery.durationMin >= 30) ? 'surgery over 30 minutes' : null,
+          hasTag('strabismus') ? 'strabismus surgery' : null,
+          conds.has('ponv_hx') ? 'history of postoperative vomiting' : null
+        ].filter(Boolean)
       },
       npo, monitors, ventilation, mac, pneumo, platelets, antibiotics, positioning, extras, interactions, blocks, airwayPlan, emergence, pacu, complications, crises, physiology, physiologySources: data.physiology?.sourceIds || ['core-texts'], medGuidance, drugs, equipment,
       usesGeneral, paralysis,

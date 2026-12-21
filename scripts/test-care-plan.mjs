@@ -1428,3 +1428,46 @@ console.log('Care plan surgeries and blocks test passed');
   }
   console.log('Care plan lma-sizing test passed (sizes and cuff maxima match Nagelhout Table 24.7)');
 }
+
+// pediatric-adult-leakage test. Adult content was reaching children in several
+// places. Each assertion here marks one that did.
+{
+  const mk = (over) => E.buildPlan({ age: '4', ageUnit: 'years', sex: 'female', height: '102',
+    weight: '17', surgeryId: 'tonsillectomy_ped', conditions: [], meds: [], airway: {}, ...over }, data);
+  const adult = E.buildPlan({ age: '58', sex: 'female', height: '168', weight: '88',
+    surgeryId: 'lap_chole', conditions: [], meds: [], airway: {} }, data);
+
+  // Antibiotic prophylaxis is per kilogram in children, not the adult 2 g band.
+  const abx = p => (p.antibiotics || []).map(x => x.text).join(' | ');
+  const child = mk({});
+  assert(/Cefazolin 510 mg \(30 mg\/kg x 17 kg\)/.test(abx(child)),
+    'a 17 kg child must get 30 mg/kg, not an adult band: ' + abx(child).slice(0, 90));
+  assert(!/Cefazolin 2 g/.test(abx(child)), 'child still offered the adult 2 g dose');
+  assert(/Cefazolin 2 g \(under 120 kg\)/.test(abx(adult)), 'adult band changed');
+  // The pediatric dose is capped at the adult dose, so a big adolescent gets no more.
+  const teen = E.buildPlan({ age: '14', sex: 'male', height: '175', weight: '125',
+    surgeryId: 'ex_lap', conditions: [], meds: [], airway: {} }, data);
+  assert(/capped at the adult dose of 3000 mg/.test(abx(teen)),
+    '125 kg adolescent should be capped, got: ' + abx(teen).slice(0, 90));
+
+  // Adult-validated scores must not be reported for a child. A 4-year-old with OSA
+  // was being handed a "low risk" STOP-BANG, which is worse than no number at all.
+  const osaChild = mk({ conditions: ['osa'] });
+  for (const k of ['apfel', 'apfelRisk', 'stopBang', 'rcri'])
+    assert.equal(osaChild.calc[k], null, 'child still reports adult score ' + k);
+  assert.notEqual(osaChild.calc.povoc, null, 'child has no POVOC score');
+  // Adults keep theirs and get no POVOC.
+  assert(adult.calc.stopBang && typeof adult.calc.stopBang.score === 'number', 'adult lost STOP-BANG');
+  assert.equal(adult.calc.povoc, null, 'adult should not be scored with a pediatric instrument');
+
+  // POVOC arithmetic against the published factors and risks.
+  // 4 years old (age >= 3) + tonsillectomy at 45 min (> 30) = 2 factors = about 30%.
+  assert.equal(child.calc.povoc, 2, 'POVOC factor count wrong for a 4-year-old tonsillectomy');
+  assert.equal(child.calc.povocRisk, 30, 'POVOC risk should be about 30% at 2 factors');
+  // Under 3 drops the age factor; a POV history adds one back.
+  const two = E.buildPlan({ age: '2', ageUnit: 'years', sex: 'female', height: '86', weight: '12',
+    surgeryId: 'tonsillectomy_ped', conditions: ['ponv_hx'], meds: [], airway: {} }, data);
+  assert.equal(two.calc.povoc, 2, 'POVOC should count surgery duration and POV history for a 2-year-old');
+  assert(!two.calc.povocFactors.includes('age 3 or over'), 'a 2-year-old must not score the age factor');
+  console.log('Care plan pediatric-adult-leakage test passed (antibiotic dosing per kg and capped; adult scores withheld; POVOC used instead)');
+}
