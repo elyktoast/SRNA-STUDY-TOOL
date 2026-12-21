@@ -402,7 +402,14 @@ t('Peds doses: second batch follows the labels and their floors', () => {
   const p = pedPlan(4, 16), teen = pedPlan(12, 40);
   assert.match(dose(p, 'etomidate'), /no labeled pediatric dose/);          // not recommended under 10
   assert.equal(dose(teen, 'etomidate'), '8 to 24 mg; typical 12 mg');       // 0.2 to 0.6 mg/kg over 10
-  assert.equal(dose(p, 'naloxone'), '0.16 mg');                             // 0.01 mg/kg
+  // Was 0.01 mg/kg, which is the label's dose for known or suspected OVERDOSE, on a card
+  // titled for postoperative depression. At 16 kg that is 160 mcg given at once; the
+  // titrated approach starts at 2 mcg/kg and works up to the same 10 mcg/kg total.
+  // Full reversal in a postoperative patient costs analgesia and can bring on
+  // hypertension and negative-pressure pulmonary oedema, so the start dose matters.
+  assert.equal(dose(p, 'naloxone'), '32 mcg');                              // 2 mcg/kg, titrated
+  assert.match(fullNote(p, 'naloxone'), /0\.01 mg\/kg, which is the label's dose for\s*\n?\s*known or suspected opioid OVERDOSE|known or suspected opioid OVERDOSE/,
+    'the postoperative card must say that the full 10 mcg\/kg is the overdose dose');
   assert.equal(dose(p, 'flumazenil'), '0.16 mg');                           // 0.01 mg/kg, cap 0.2
   assert.equal(dose(pedPlan(0.5, 7), 'flumazenil'), 'no labeled pediatric dose for this age');
   assert.equal(dose(p, 'neostigmine'), '0.48 to 1.12 mg');                  // 0.03 to 0.07 mg/kg
@@ -410,7 +417,9 @@ t('Peds doses: second batch follows the labels and their floors', () => {
   assert.equal(dose(teen, 'epinephrine', 'Rescue'), '0.3 to 0.5 mg');       // 30 kg or more: adult
   // Was blocked as an adult-only infusion; a pediatric range is now given, so this
   // asserts the range rather than the block.
-  assert.match(dose(p, 'epinephrine', 'Hypotension'), /0\.05 to 1 mcg\/kg\/min/);
+  // Floor corrected from 0.05 to 0.01: 0.05 was the adult label's, not the cited
+  // pediatric chart's, so the figure did not match its own citation.
+  assert.match(dose(p, 'epinephrine', 'Hypotension'), /0\.01 to 1 mcg\/kg\/min/);
 });
 t('Crisis cards switch to pediatric doses', () => {
   const p = pedPlan(4, 16), c = id => p.crises.find(x => x.id === id);
@@ -1619,4 +1628,54 @@ console.log('Care plan surgeries and blocks test passed');
     'doses whose label disclaims pediatric use, with nothing on the card saying so: ' + unmarked.join(', '));
   assert(flagged.length >= 7, 'expected the known off-label pediatric doses to be flagged, found ' + flagged.length);
   console.log('Care plan off-label-marking test passed (' + flagged.length + ' label-disclaimed pediatric doses, all declared)');
+}
+
+// cap-inheritance test. The engine drops maxTotal and singleMax from an adult use when
+// the matching pedUse sets neither, so an adult ceiling is silently erased for children.
+// That showed up as a plain-lidocaine card reading up to 484 mg for a large adolescent,
+// which is a LAST dose. Rather than change engine semantics, every pediatric card that
+// shadows a capped adult use must carry its own ceiling, and this fails if one does not.
+{
+  const erased = [];
+  for (const d of data.drugs) for (const au of d.uses || []) {
+    const adultCap = au.maxTotal ?? au.singleMax;
+    if (adultCap == null) continue;
+    for (const pu of d.pedUses || []) {
+      if (pu.use !== au.use || pu.pedBlocked || !pu.perKg) continue;
+      if ((pu.maxTotal ?? pu.singleMax) == null)
+        erased.push(d.id + '/' + au.use + ' (adult cap ' + adultCap + ')');
+    }
+  }
+  assert.deepEqual(erased, [],
+    'pediatric cards that shadow a capped adult use without a ceiling of their own, so the cap is erased: '
+    + erased.join(', '));
+  console.log('Care plan cap-inheritance test passed (no adult dose ceiling is erased on a pediatric card)');
+}
+
+// adult-fallthrough test. add() only applies a pediatric block when a pedUse exists for
+// that exact use id, so an adult use with no pediatric counterpart passes its adult
+// figure straight through to a child. A two-week-old was shown propofol under a card
+// headed "Induction, 65 or older, debilitated or ASA III-IV", which both reads as
+// nonsense and defeats this tool's own label-sourced under-3 block.
+{
+  const through = [];
+  for (const d of data.drugs) {
+    const covered = new Set((d.pedUses || []).map(u => u.use));
+    for (const au of d.uses || []) {
+      if (!(au.perKg || au.fixed || au.rate)) continue;
+      if (!covered.has(au.use)) through.push(d.id + '/' + au.use);
+    }
+  }
+  assert.deepEqual(through, [],
+    'adult doses with no pediatric entry for that use, so a child gets the adult figure: ' + through.join(', '));
+
+  // And the symptom, checked on a rendered plan rather than the data: no card shown to a
+  // child may be headed with adult-only wording.
+  const neo = E.buildPlan({ age: '0.5', ageUnit: 'months', sex: 'male', height: '50', weight: '3.5',
+    surgeryId: 'ex_lap', conditions: [], meds: [], airway: {} }, data);
+  const adultHeaded = neo.drugs.filter(x => /65 or older|debilitated|^Adults? /i.test(x.use || ''))
+    .map(x => x.name + ' / ' + x.use);
+  assert.deepEqual(adultHeaded, [],
+    'cards shown to a neonate under adult-only headings: ' + adultHeaded.join(', '));
+  console.log('Care plan adult-fallthrough test passed (every adult dose has a pediatric entry; no adult-headed card on a neonate)');
 }

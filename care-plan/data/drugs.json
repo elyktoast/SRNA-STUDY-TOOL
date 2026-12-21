@@ -177,6 +177,15 @@
       "label-propofol"
      ],
      "pedBlocked": true
+    },
+    {
+     "use": "induction_reduced",
+     "label": "Reduced-dose induction in children",
+     "pedBlocked": true,
+     "note": "This is the adult reduced-dose induction for patients 65 and over, the debilitated and ASA III-IV, and it does not apply to a child. The label does not recommend propofol induction under 3 years at all; from 3 to 16 use the pediatric induction entry and take the lower end for ASA III-IV.",
+     "src": [
+      "label-propofol"
+     ]
     }
    ],
    "moaPage": 260
@@ -812,11 +821,12 @@
      "unit": "mcg",
      "weight": "TBW",
      "weightSrc": "peds-dose-chart",
-     "note": "10 to 20 mcg/kg every 2 to 4 hours as needed; 4 to 8 mcg/kg is the usual PACU increment. The label does not establish this in children, so pediatric practice references are what this figure rests on: off-label, but standard.",
+     "note": "10 to 20 mcg/kg every 2 to 4 hours as needed; 4 to 8 mcg/kg is the usual PACU increment. The label does not establish this in children, so pediatric practice references are what this figure rests on: off-label, but standard. Capped at 1000 mcg, which is the top of the adult label's 0.2 to 1 mg starting dose: the per-kilogram figure comes from a chart written for small children and has no ceiling of its own, so without this an adolescent would be shown more than an adult. Use the 4 to 8 mcg/kg PACU increment for titration.",
      "src": [
       "peds-dose-chart"
      ],
-     "offLabelPed": true
+     "offLabelPed": true,
+     "singleMax": 1000
     }
    ],
    "moaPage": 2701
@@ -1136,6 +1146,21 @@
      "label": "Rapid sequence intubation, child",
      "pedBlocked": true,
      "note": "The label does not recommend rocuronium for rapid sequence intubation in children.",
+     "src": [
+      "label-rocuronium"
+     ]
+    },
+    {
+     "use": "maintenance",
+     "label": "Maintenance, child",
+     "perKg": [
+      0.075,
+      0.15
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "label-rocuronium",
+     "note": "Lower than the adult 0.1 to 0.2 mg/kg. Watch the twitch rather than the clock: duration is more variable in infants.",
      "src": [
       "label-rocuronium"
      ]
@@ -1607,12 +1632,13 @@
      "unit": "mg",
      "weight": "TBW",
      "weightSrc": "peds-dose-chart",
-     "note": "Under 6 months, expect the usual dose to fail. A multicentre dose-escalation trial in neonates and infants under 6 months with hypotension after sevoflurane induction found the effective dose was about 1.2 mg/kg, roughly tenfold the usual starting dose, and even then succeeded in about two thirds of cases. Treat 0.1 to 0.3 mg/kg as a starting point in that age group rather than an adequate dose, have a plan for when it does not work, and consider epinephrine instead.",
+     "note": "Under 6 months, expect the usual dose to fail. A multicentre dose-escalation trial in neonates and infants under 6 months with hypotension after sevoflurane induction found the effective dose was about 1.2 mg/kg, roughly tenfold the usual starting dose, and even then succeeded in about two thirds of cases. Treat 0.1 to 0.3 mg/kg as a starting point in that age group rather than an adequate dose, have a plan for when it does not work, and consider epinephrine instead. The adult total ceiling of 50 mg carries over; the per-kilogram dose stays under it at any pediatric weight, so this only guards the edge.",
      "src": [
       "peds-dose-chart",
       "peds-anesth-doses",
       "szostek-ephedrine"
-     ]
+     ],
+     "maxTotal": 50
     }
    ]
   },
@@ -1806,11 +1832,10 @@
      ],
      "unit": "mg",
      "weight": "TBW",
-     "weightSrc": "rch-ponv-peds",
+     "weightSrc": "nhs-ponv-peds",
      "singleMax": 8,
-     "note": "0.15 mg/kg by slow IV is the dose in pediatric hospital guidelines; the FDA label has no pediatric PONV dose. Capped here at the adult 8 mg. Confirm against your facility protocol.",
+     "note": "0.15 mg/kg by slow IV is the dose in pediatric hospital guidelines; the FDA label has no pediatric PONV dose. Capped here at the adult 8 mg. Confirm against your facility protocol. The 0.15 mg/kg figure is NHS Highland's; the RCH guideline gives no dexamethasone dose at all, only ondansetron and droperidol, so it is not cited here.",
      "src": [
-      "rch-ponv-peds",
       "nhs-ponv-peds"
      ]
     }
@@ -2232,11 +2257,12 @@
      "unit": "mg",
      "weight": "TBW",
      "weightSrc": "label-acetaminophen",
-     "note": "15 mg/kg every 6 h, or 12.5 mg/kg every 4 h. Maximum 75 mg/kg/day.",
+     "note": "15 mg/kg every 6 h, or 12.5 mg/kg every 4 h. Maximum 75 mg/kg/day. Maximum single dose 15 mg/kg up to 750 mg, and 75 mg/kg up to 3750 mg per day.",
      "src": [
       "label-acetaminophen"
      ],
-     "ageMax": 13
+     "ageMax": 13,
+     "singleMax": 750
     },
     {
      "use": "analgesia",
@@ -2416,10 +2442,11 @@
      "unit": "mg",
      "weight": "TBW",
      "weightSrc": "label-lidocaine",
-     "note": "The label gives no fixed pediatric cap: the maximum varies with age and weight. Its worked example is a 5-year-old of about 23 kg at roughly 75 to 100 mg, which is 3.3 to 4.4 mg/kg. Use the lowest effective dose and concentration.",
+     "note": "The label gives no fixed pediatric cap: the maximum varies with age and weight. Its worked example is a 5-year-old of about 23 kg at roughly 75 to 100 mg, which is 3.3 to 4.4 mg/kg. Use the lowest effective dose and concentration. The label's total ceiling of about 300 mg applies here too: an adolescent is an adult as far as local anesthetic toxicity goes, and without this cap a large teenager would be shown a dose well into LAST territory.",
      "src": [
       "label-lidocaine"
-     ]
+     ],
+     "maxTotal": 300
     },
     {
      "use": "max_plain",
@@ -2608,10 +2635,13 @@
      "unit": "mg",
      "weight": "TBW",
      "weightSrc": "pals-2020",
-     "note": "PALS uses 0.02 mg/kg for bradycardia from increased vagal tone or AV block. Treat hypoxia first: that is the usual cause in children.",
+     "note": "PALS uses 0.02 mg/kg for bradycardia from increased vagal tone or AV block. Treat hypoxia first: that is the usual cause in children. Maximum single dose 0.5 mg in a child, and it may be repeated once. The historical 0.1 mg minimum, meant to avoid paradoxical bradycardia, is disputed in more recent work, so it is not applied here: in a small neonate 0.02 mg/kg can compute below it, and if you want that floor, apply it yourself.",
      "src": [
-      "pals-2020"
-     ]
+      "pals-2020",
+      "book-barash"
+     ],
+     "singleMax": 0.5,
+     "page": 4942
     },
     {
      "use": "arrest",
@@ -2623,10 +2653,13 @@
      "unit": "mg",
      "weight": "TBW",
      "weightSrc": "pals-2020",
-     "note": "Follow the PALS algorithm; epinephrine 0.01 mg/kg is the arrest drug.",
+     "note": "Follow the PALS algorithm; epinephrine 0.01 mg/kg is the arrest drug. Maximum single dose 0.5 mg in a child, and it may be repeated once. The historical 0.1 mg minimum, meant to avoid paradoxical bradycardia, is disputed in more recent work, so it is not applied here: in a small neonate 0.02 mg/kg can compute below it, and if you want that floor, apply it yourself.",
      "src": [
-      "pals-2020"
-     ]
+      "pals-2020",
+      "book-barash"
+     ],
+     "singleMax": 0.5,
+     "page": 4942
     }
    ],
    "moaPage": 632
@@ -2705,9 +2738,9 @@
     {
      "use": "infusion",
      "label": "Infusion, child",
-     "rate": "0.05 to 1 mcg/kg/min, titrated",
+     "rate": "0.01 to 1 mcg/kg/min, titrated",
      "weight": "TBW",
-     "note": "Pediatric range. For arrest the bolus is 10 mcg/kg (0.1 mL/kg of 1:10,000) IV or IO; by tracheal tube it is tenfold that, 100 mcg/kg.",
+     "note": "Pediatric range. For arrest the bolus is 10 mcg/kg (0.1 mL/kg of 1:10,000) IV or IO; by tracheal tube it is tenfold that, 100 mcg/kg. The floor here is the pediatric chart's 0.01, not the adult label's 0.05.",
      "src": [
       "peds-dose-chart",
       "peds-anesth-doses"
@@ -3473,16 +3506,17 @@
    "pedUses": [
     {
      "use": "postop",
-     "label": "Opioid depression, child",
+     "label": "Postoperative respiratory depression, child",
      "perKg": [
-      0.01,
-      0.01
+      2,
+      2
      ],
-     "unit": "mg",
+     "unit": "mcg",
      "weight": "TBW",
-     "weightSrc": "label-naloxone",
-     "note": "Label initial dose for known or suspected overdose in children is 0.01 mg/kg; a further 0.1 mg/kg may follow if there is no response. The same 0.01 mg/kg initial dose applies to neonates. Watch for at least 24 hours: relapse can occur as naloxone wears off.",
+     "weightSrc": "peds-dose-chart",
+     "note": "Start at 2 mcg/kg and repeat every 2 minutes, up to about four further doses, to a total of 10 mcg/kg. Note what that total is: 10 mcg/kg is the same as 0.01 mg/kg, which is the label's dose for known or suspected opioid OVERDOSE. Giving it all at once to a patient who is simply oversedated after surgery is the error to avoid, since the label warns that excessive naloxone postoperatively reverses analgesia and causes agitation, and in an adolescent full reversal can bring on hypertension and negative-pressure pulmonary oedema. For a genuine overdose or arrest, 0.01 mg/kg is the starting dose and 0.1 mg/kg may follow if there is no response.",
      "src": [
+      "peds-dose-chart",
       "label-naloxone"
      ]
     }
@@ -3588,15 +3622,16 @@
      "use": "mh",
      "label": "Malignant hyperthermia treatment",
      "perKg": [
-      1,
-      1
+      2.5,
+      2.5
      ],
      "unit": "mg",
      "weight": "TBW",
      "weightSrc": "label-ryanodex",
      "why": "MH crisis, with full supportive care",
-     "note": "Ryanodex label: IV push at a minimum of 1 mg/kg, with further boluses to a cumulative maximum of 10 mg/kg. MHAUS guidance starts at 2.5 mg/kg; follow your facility's MH protocol and call the MH hotline.",
+     "note": "2.5 mg/kg IV pushed rapidly through a large-bore line, repeated as often as needed until the end-tidal CO2, the rigidity and the heart rate come down. More than 10 mg/kg may be needed if contractures or rigidity persist, and there is no stated cumulative maximum: if you are past 10 mg/kg with no response, start thinking about another diagnosis. The Ryanodex label phrases its dose as a minimum of 1 mg/kg, which is a floor and not the crisis dose, so do not start there.",
      "src": [
+      "mhaus-crisis",
       "label-ryanodex"
      ],
      "onset": "Give 2.5 mg/kg IV as fast as it can be reconstituted and pushed",
@@ -3641,15 +3676,16 @@
      "use": "mh",
      "label": "Malignant hyperthermia, child",
      "perKg": [
-      1,
-      1
+      2.5,
+      2.5
      ],
      "unit": "mg",
      "weight": "TBW",
      "weightSrc": "mhaus-crisis",
-     "note": "MH dosing is the same 2.5 mg/kg in children; repeat until EtCO2, rigidity and heart rate fall.",
+     "note": "Same 2.5 mg/kg as an adult; MHAUS gives no separate pediatric dose. 2.5 mg/kg IV pushed rapidly through a large-bore line, repeated as often as needed until the end-tidal CO2, the rigidity and the heart rate come down. More than 10 mg/kg may be needed if contractures or rigidity persist, and there is no stated cumulative maximum: if you are past 10 mg/kg with no response, start thinking about another diagnosis. The Ryanodex label phrases its dose as a minimum of 1 mg/kg, which is a floor and not the crisis dose, so do not start there.",
      "src": [
-      "mhaus-crisis"
+      "mhaus-crisis",
+      "label-ryanodex"
      ]
     }
    ],
@@ -3847,9 +3883,9 @@
      "use": "ponv",
      "label": "Metoclopramide in children",
      "pedBlocked": true,
-     "note": "Pediatric guidance advises avoiding metoclopramide and prochlorperazine under 12 years because of extrapyramidal effects. Use a 5-HT3 antagonist, dexamethasone or droperidol instead.",
+     "note": "Restricted, and not at the age this tool used to state. The regulators' position is: not to be used at all below 1 year; from 1 to 18 years only as a second-line option for established postoperative nausea and vomiting, by the intravenous route, for no more than 5 days, with a maximum of 0.5 mg/kg in 24 hours. The risk of acute extrapyramidal effects is higher in children than adults, and slower intravenous administration lowers it, so give it over at least 3 minutes. Reach for a 5-HT3 antagonist first.",
      "src": [
-      "nhs-ponv-peds"
+      "mhra-metoclopramide"
      ]
     }
    ],

@@ -315,10 +315,10 @@
    "id": "label-acetaminophen",
    "tier": 2,
    "org": "FDA label",
-   "title": "Acetaminophen (Ofirmev) injection",
+   "title": "Acetaminophen injection, prescribing information (current label, incl. neonate and infant dosing tables)",
    "version": "FDA label",
-   "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2010/022450lbl.pdf",
-   "lastChecked": "2026-12-19",
+   "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2021/206610s000lbl.pdf",
+   "lastChecked": "2026-12-21",
    "reviewEveryMonths": 12
   },
   {
@@ -1281,6 +1281,15 @@
    "title": "Szostek AS, Saunier C, Elsensohn MH, et al. Effective dose of ephedrine for treatment of hypotension after induction of general anaesthesia in neonates and infants less than 6 months of age: a multicentre randomised, controlled, open label, dose escalation trial",
    "url": "https://pubmed.ncbi.nlm.nih.gov/36707364/",
    "lastChecked": "2026-12-21"
+  },
+  {
+   "id": "mhra-metoclopramide",
+   "tier": 1,
+   "org": "MHRA / EMA",
+   "title": "Metoclopramide: risk of neurological adverse effects — restricted dose and duration of use (MHRA Drug Safety Update, Aug 2013; EMA Article 31 referral)",
+   "url": "https://www.gov.uk/drug-safety-update/metoclopramide-risk-of-neurological-adverse-effects",
+   "lastChecked": "2026-12-21",
+   "reviewEveryMonths": 24
   }
  ]
 }
