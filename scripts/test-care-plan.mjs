@@ -1838,3 +1838,24 @@ console.log('Care plan surgeries and blocks test passed');
     'pediatric doses exceeding what an adult of the same weight would be given: ' + over.join('; '));
   console.log('Care plan exceeds-adult test passed (no pediatric per-kg dose outruns its own adult card at 60, 80 or 110 kg)');
 }
+
+// asa-override test. The override set only the displayed label, so a plan could print
+// ASA III while propofolReduced and everything else reading asa.asa still computed from
+// the suggested class. The printed class and the class the doses are computed from have
+// to be the same number.
+{
+  const base = { age: '58', ageUnit: 'years', sex: 'male', height: '175', weight: '80',
+    surgeryId: 'ex_lap', conditions: [], meds: [], airway: {} };
+  const dose = o => {
+    const p = E.buildPlan({ ...base, asaOverride: o }, data);
+    return { label: p.asa.label, asa: p.asa.asa, propofol: p.drugs.find(d => d.drugId === 'propofol')?.dose.text };
+  };
+  const none = dose(null), three = dose('3'), roman = dose('III');
+  assert.equal(none.asa, 1, 'unoverridden plan should suggest ASA I for a healthy adult');
+  assert.equal(three.asa, 3, 'asaOverride 3 must reach asa.asa, not just the label');
+  assert.equal(three.label, 'ASA III', 'overridden label should use the same numeral style as the suggested one');
+  assert.equal(roman.asa, 3, 'asaOverride accepts the roman numeral too');
+  assert.notEqual(three.propofol, none.propofol,
+    'ASA III must actually reduce the propofol induction dose, not only relabel the plan');
+  console.log('Care plan asa-override test passed (override reaches the dose logic and prints as a numeral)');
+}

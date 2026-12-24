@@ -929,7 +929,16 @@
     const asa = asaSuggest(input, data, b, age);
     if (input.asaOverride) {
       asa.overridden = true;
-      asa.label = 'ASA ' + input.asaOverride + (input.emergency ? 'E' : '');
+      // The override used to set only the label, so a plan could print ASA III while every
+      // dose was still computed from the suggested class: propofolReduced below and anything
+      // else reading asa.asa never saw it. Set the number too.
+      const n = { I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6 }[String(input.asaOverride).toUpperCase()]
+        || parseInt(input.asaOverride, 10);
+      if (n >= 1 && n <= 6) asa.asa = n;
+      // Print the numeral the same way the suggested label does, so an overridden plan does
+      // not read "ASA 3" where an unoverridden one reads "ASA III".
+      asa.label = 'ASA ' + (n >= 1 && n <= 6 ? ['', 'I', 'II', 'III', 'IV', 'V', 'VI'][n] : input.asaOverride)
+        + (input.emergency ? 'E' : '');
     }
     const tech = technique(input, ctx, surgery);
 
