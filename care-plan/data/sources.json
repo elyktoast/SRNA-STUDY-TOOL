@@ -1299,6 +1299,15 @@
    "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2017/021692s015lbl.pdf",
    "lastChecked": "2026-12-21",
    "reviewEveryMonths": 24
+  },
+  {
+   "id": "usuhs-peds-regional",
+   "tier": 3,
+   "org": "USU Defense & Veterans CIPM",
+   "title": "Basic Pediatric Regional Anesthesia (Chapter 30), Defense & Veterans Center for Integrative Pain Management",
+   "url": "https://dvcipm.usuhs.edu/sites/default/files/2025-04/chapt30.pdf",
+   "lastChecked": "2026-12-24",
+   "reviewEveryMonths": 24
   }
  ]
 }

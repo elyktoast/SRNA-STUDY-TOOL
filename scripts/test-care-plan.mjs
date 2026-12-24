@@ -1797,3 +1797,44 @@ console.log('Care plan surgeries and blocks test passed');
     'an adult fixed dose is reaching a child');
   console.log('Care plan pediatric-fixed-dose test passed (label flat doses render for children; adult fixed doses still blocked)');
 }
+
+// exceeds-adult test. A per-kg pediatric figure taken from a chart written for small
+// children has no ceiling of its own, so at adolescent weight it can print more than an
+// adult of the same weight would get. That happened to hydromorphone, ephedrine,
+// phenylephrine and naloxone. The principle is already written into hydromorphone's note;
+// this enforces it everywhere instead of drug by drug.
+{
+  const num = t => { const m = /(\d+(?:\.\d+)?)/.exec(String(t || '')); return m ? parseFloat(m[1]) : null; };
+  // Highest figure the adult card can show for a drug, from a fixed dose only. Per-kg adult
+  // uses scale with weight too, so they are not a fixed ceiling and are skipped.
+  // Must be matched on the SAME use: midazolam's adult fixed dose is for anxiolysis while
+  // its pediatric induction dose is per-kg, and comparing the two flagged a false positive
+  // on the first run of this test.
+  const adultTopFor = (d, useId) => {
+    const u = (d.uses || []).find(x => x.use === useId && x.fixed !== undefined && !x.perKg);
+    if (!u) return { cap: null, unit: null };
+    const hi = Array.isArray(u.fixed) ? u.fixed[1] : u.fixed;
+    return { cap: typeof hi === 'number' ? hi : null, unit: u.unit };
+  };
+  const over = [];
+  for (const kg of [60, 80, 110]) {
+    const plan = E.buildPlan({ age: '16', ageUnit: 'years', sex: 'male', height: '175',
+      weight: String(kg), surgeryId: 'ex_lap', conditions: [], meds: [], airway: {} }, data);
+    for (const card of plan.drugs) {
+      const d = data.drugs.find(x => x.id === card.drugId);
+      if (!d) continue;
+      const ped = (d.pedUses || []).find(u => u.perKg && !u.pedBlocked && !u.useAdult);
+      if (!ped) continue;
+      const { cap, unit: adultUnit } = adultTopFor(d, ped.use);
+      if (cap == null) continue;
+      // Compare like with like: only where the pediatric unit matches the adult card's.
+      if (adultUnit && ped.unit && adultUnit !== ped.unit) continue;
+      const shown = num(card.dose.text);
+      if (shown != null && shown > cap * 1.001)
+        over.push(d.id + ' at ' + kg + ' kg shows ' + card.dose.text + ' against an adult maximum of ' + cap);
+    }
+  }
+  assert.deepEqual(over, [],
+    'pediatric doses exceeding what an adult of the same weight would be given: ' + over.join('; '));
+  console.log('Care plan exceeds-adult test passed (no pediatric per-kg dose outruns its own adult card at 60, 80 or 110 kg)');
+}

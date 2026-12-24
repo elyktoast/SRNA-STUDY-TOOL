@@ -524,6 +524,34 @@
    ],
    "pedUses": [
     {
+     "use": "induction",
+     "label": "Induction, 12 to 16 years",
+     "ageMin": 12,
+     "ageMax": 17,
+     "perKg": [
+      0.3,
+      0.35
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "label-midazolam",
+     "singleMax": 10,
+     "note": "The label doses 12-to-16-year-olds as adults, and notes some need more than the recommended adult dose, but it also says the total usually does not exceed 10 mg, so the adult per-kilogram band is capped at that here. Midazolam is rarely the induction agent on its own; at this dose expect a long emergence and have flumazenil accessible.",
+     "src": [
+      "label-midazolam"
+     ]
+    },
+    {
+     "use": "induction",
+     "label": "Adult dosing resumes",
+     "ageMin": 17,
+     "useAdult": true,
+     "note": "The label's pediatric band ends at 16, so a 17-year-old is dosed as an adult with no pediatric ceiling.",
+     "src": [
+      "label-midazolam"
+     ]
+    },
+    {
      "use": "sedation",
      "ageMin": 12,
      "label": "Sedation, 12 to 16 years",
@@ -533,17 +561,6 @@
       "label-midazolam-dose"
      ],
      "useAdult": true
-    },
-    {
-     "use": "induction",
-     "label": "Adult dosing resumes",
-     "ageMin": 12,
-     "useAdult": true,
-     "note": "The label gives no pediatric induction dose at any age; an adolescent is induced as an adult.",
-     "src": [
-      "label-midazolam-dose"
-     ],
-     "minWeightKg": 40
     },
     {
      "use": "sedation",
@@ -1593,11 +1610,12 @@
      "unit": "mcg",
      "weight": "TBW",
      "weightSrc": "peds-dose-chart",
-     "note": "Per kilogram in a child, not the adult fixed 40 to 100 mcg. Two independent pediatric references give the same 1 to 2 mcg/kg.",
+     "note": "Per kilogram in a child, not the adult fixed 40 to 100 mcg. Two independent pediatric references give the same 1 to 2 mcg/kg. Capped at the top of this tool's own adult bolus, because the per-kilogram figure comes from a chart written for small children and carries no ceiling: without one, an adolescent is shown more than an adult of the same weight would get.",
      "src": [
       "peds-dose-chart",
       "peds-anesth-doses"
-     ]
+     ],
+     "singleMax": 100
     },
     {
      "use": "infusion",
@@ -1666,13 +1684,14 @@
      "unit": "mg",
      "weight": "TBW",
      "weightSrc": "peds-dose-chart",
-     "note": "Under 6 months, expect the usual dose to fail. A multicentre dose-escalation trial in neonates and infants under 6 months with hypotension after sevoflurane induction found the effective dose was about 1.2 mg/kg, roughly tenfold the usual starting dose, and even then succeeded in about two thirds of cases. Treat 0.1 to 0.3 mg/kg as a starting point in that age group rather than an adequate dose, have a plan for when it does not work, and consider epinephrine instead. The adult total ceiling of 50 mg carries over; the per-kilogram dose stays under it at any pediatric weight, so this only guards the edge.",
+     "note": "Under 6 months, expect the usual dose to fail. A multicentre dose-escalation trial in neonates and infants under 6 months with hypotension after sevoflurane induction found the effective dose was about 1.2 mg/kg, roughly tenfold the usual starting dose, and even then succeeded in about two thirds of cases. Treat 0.1 to 0.3 mg/kg as a starting point in that age group rather than an adequate dose, have a plan for when it does not work, and consider epinephrine instead. The adult total ceiling of 50 mg carries over; the per-kilogram dose stays under it at any pediatric weight, so this only guards the edge. Capped at the top of this tool's own adult bolus, because the per-kilogram figure comes from a chart written for small children and carries no ceiling: without one, an adolescent is shown more than an adult of the same weight would get. The existing 50 mg limit is cumulative and never binds on a single dose.",
      "src": [
       "peds-dose-chart",
       "peds-anesth-doses",
       "szostek-ephedrine"
      ],
-     "maxTotal": 50
+     "maxTotal": 50,
+     "singleMax": 10
     }
    ]
   },
@@ -2597,24 +2616,20 @@
    "pedUses": [
     {
      "use": "max_plain",
-     "label": "Adult dosing resumes",
-     "ageMin": 12,
-     "useAdult": true,
-     "note": "The label's maximum-dose table is written for the average adult and fits an adolescent of adult size.",
-     "src": [
-      "label-bupivacaine"
+     "label": "Maximum single dose, child, without epinephrine",
+     "perKg": [
+      2,
+      2
      ],
-     "minWeightKg": 40
-    },
-    {
-     "use": "max_plain",
-     "label": "Bupivacaine maximum in children",
-     "pedBlocked": true,
-     "note": "The label's dosing table is for the average adult and gives no pediatric mg/kg cap. Use a pediatric reference or your facility limit before dosing a child.",
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "usuhs-peds-regional",
+     "singleMax": 175,
+     "note": "2 mg/kg without epinephrine, 2.5 mg/kg with it, capped at the adult 175 mg. This is a ceiling and not a target: a usual bolus is nearer 1.2 to 1.4 mg/kg of 0.25%. Children are more exposed to local anesthetic toxicity than adults because protein binding is lower and clearance slower, and neonates are more vulnerable to bupivacaine cardiotoxicity specifically, so use dilute concentrations and halve again in the very young. The adult card's flat 175 mg is about 2.5 mg/kg for a 70 kg adult and far more than that per kilogram for a child, which is why it is not handed over here.",
      "src": [
+      "usuhs-peds-regional",
       "label-bupivacaine"
-     ],
-     "ageMax": 12
+     ]
     }
    ],
    "moaPage": 901
@@ -3632,11 +3647,12 @@
      "unit": "mcg",
      "weight": "TBW",
      "weightSrc": "peds-dose-chart",
-     "note": "Start at 2 mcg/kg and repeat every 2 minutes, up to about four further doses, to a total of 10 mcg/kg. Note what that total is: 10 mcg/kg is the same as 0.01 mg/kg, which is the label's dose for known or suspected opioid OVERDOSE. Giving it all at once to a patient who is simply oversedated after surgery is the error to avoid, since the label warns that excessive naloxone postoperatively reverses analgesia and causes agitation, and in an adolescent full reversal can bring on hypertension and negative-pressure pulmonary oedema. For a genuine overdose or arrest, 0.01 mg/kg is the starting dose and 0.1 mg/kg may follow if there is no response.",
+     "note": "Start at 2 mcg/kg and repeat every 2 minutes, up to about four further doses, to a total of 10 mcg/kg. Note what that total is: 10 mcg/kg is the same as 0.01 mg/kg, which is the label's dose for known or suspected opioid OVERDOSE. Giving it all at once to a patient who is simply oversedated after surgery is the error to avoid, since the label warns that excessive naloxone postoperatively reverses analgesia and causes agitation, and in an adolescent full reversal can bring on hypertension and negative-pressure pulmonary oedema. For a genuine overdose or arrest, 0.01 mg/kg is the starting dose and 0.1 mg/kg may follow if there is no response. Capped at the top of this tool's own adult bolus, because the per-kilogram figure comes from a chart written for small children and carries no ceiling: without one, an adolescent is shown more than an adult of the same weight would get. The 10 mcg/kg total still applies across the titration; this caps each increment.",
      "src": [
       "peds-dose-chart",
       "label-naloxone"
-     ]
+     ],
+     "singleMax": 200
     }
    ],
    "moaPage": 186
