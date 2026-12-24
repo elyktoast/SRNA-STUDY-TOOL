@@ -1178,6 +1178,25 @@
    ],
    "pedUses": [
     {
+     "use": "rsi",
+     "label": "Rapid sequence intubation, child",
+     "perKg": [
+      1.2,
+      1.2
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "book-barash",
+     "note": "1.2 mg/kg, the top of the 0.9 to 1.2 mg/kg band Barash gives for pediatric rapid sequence induction, where it yields intubating conditions comparable to succinylcholine within 60 seconds. The label does not recommend rocuronium for rapid sequence intubation in children, so this rests on pediatric practice references: off-label, but standard. It is the non-depolarizing choice when succinylcholine is the wrong drug, which in a child includes any suspicion of an undiagnosed myopathy. Expect a long block at this dose and confirm sugammadex is to hand before giving it.",
+     "src": [
+      "book-barash"
+     ],
+     "pages": {
+      "book-barash": 3749
+     },
+     "offLabelPed": true
+    },
+    {
      "use": "intubation",
      "label": "Intubation, child",
      "perKg": [
@@ -1187,15 +1206,6 @@
      "unit": "mg",
      "weight": "TBW",
      "weightSrc": "label-rocuronium",
-     "note": "The label does not recommend rocuronium for rapid sequence intubation in children.",
-     "src": [
-      "label-rocuronium"
-     ]
-    },
-    {
-     "use": "rsi",
-     "label": "Rapid sequence intubation, child",
-     "pedBlocked": true,
      "note": "The label does not recommend rocuronium for rapid sequence intubation in children.",
      "src": [
       "label-rocuronium"
@@ -3402,6 +3412,30 @@
    "moaSrc": "book-flood",
    "uses": [
     {
+     "use": "analgesia",
+     "label": "Multimodal analgesia adjuvant",
+     "perKg": [
+      30,
+      50
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "book-barash",
+     "why": "Opioid-sparing NMDA antagonist adjuvant",
+     "note": "30 to 50 mg/kg as a loading dose, followed by an infusion of 6 to 20 mg/kg/hr, from Barash's table of perioperative magnesium indications. This is the opioid-sparing use; it is off-label, as the note on the obstetric dose already said. Barash gives the figure as mg/kg without naming a dosing weight, so total body weight is used here and is worth checking yourself in an obese patient. Watch for weakness, loss of deep tendon reflexes and potentiation of neuromuscular blockade.",
+     "src": [
+      "book-barash"
+     ],
+     "pages": {
+      "book-barash": 1238
+     },
+     "onset": "Loading dose of 30 to 50 mg/kg IV, then an infusion of 6 to 20 mg/kg/hr; Barash's table gives the doses without specifying a loading time",
+     "duration": "Run through the case for the opioid-sparing effect. Magnesium potentiates neuromuscular blockade, so monitor train-of-four and expect reversal to take longer than usual",
+     "peakNA": "not applicable, a loading infusion followed by a maintenance infusion, titrated to effect rather than to a peak. The same toxicity endpoints apply as for the obstetric dose: fading deep tendon reflexes first, then QRS widening, narcosis, respiratory depression, heart block. Treat with calcium gluconate 10 to 15 mg/kg IV",
+     "kineticSrc": "book-barash",
+     "kineticPage": 1238
+    },
+    {
      "use": "preeclampsia",
      "label": "Severe preeclampsia or eclampsia, IV loading",
      "fixed": [
@@ -3411,7 +3445,7 @@
      "unit": "g",
      "weight": "fixed",
      "why": "Seizure prevention and treatment in preeclampsia and eclampsia",
-     "note": "Label: 4 to 5 g IV in 250 mL as part of a 10 to 14 g total initial dose. Opioid-sparing and antiarrhythmic uses in anesthesia are off-label; dose pending a cited source.",
+     "note": "Label: 4 to 5 g IV in 250 mL as part of a 10 to 14 g total initial dose. The opioid-sparing analgesia dose is given separately on the multimodal analgesia card.",
      "src": [
       "label-magnesium"
      ],
@@ -3474,6 +3508,32 @@
     "aa-qrh-bronchospasm"
    ],
    "pedUses": [
+    {
+     "use": "analgesia",
+     "label": "Adult dosing resumes",
+     "ageMin": 17,
+     "useAdult": true,
+     "note": "Barash's perioperative magnesium table gives no pediatric column, so the figure is withheld for children. A 17-year-old of adult size is who the adult figure was written for, and leaving the card blank at that age makes the tool unusable for the patient rather than safer.",
+     "src": [
+      "book-barash"
+     ],
+     "pages": {
+      "book-barash": 1238
+     }
+    },
+    {
+     "use": "analgesia",
+     "label": "Magnesium analgesia in children",
+     "ageMax": 17,
+     "pedBlocked": true,
+     "note": "No pediatric figure for magnesium as an analgesia adjuvant is established in the references indexed here; Barash's perioperative magnesium table gives the 30 to 50 mg/kg loading dose without a pediatric column. The bronchospasm and torsades uses do have pediatric doses and appear on the crisis cards.",
+     "src": [
+      "book-barash"
+     ],
+     "pages": {
+      "book-barash": 1238
+     }
+    },
     {
      "use": "preeclampsia",
      "label": "Adult dosing resumes",

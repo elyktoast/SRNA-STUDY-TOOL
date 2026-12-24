@@ -310,7 +310,8 @@
     const apap = add('Multimodal analgesia', 'acetaminophen', 'analgesia'); if (apap) apap.recommended = !avoid('acetaminophen');
     const kt = add('Multimodal analgesia', 'ketorolac', 'single'); if (kt) kt.recommended = !avoid('ketorolac') && !kt.flags.some(x => x.level === 'caution');
     const ka = add('Multimodal analgesia', 'ketamine_analgesia', 'bolus'); if (ka) ka.recommended = (ctx.osa || ctx.stopBangHigh || ctx.opioidTolerant) && !avoid('ketamine_analgesia');
-    add('Multimodal analgesia', 'magnesium', 'preeclampsia');
+    add('Multimodal analgesia', 'magnesium', 'analgesia');
+    if (f.has('cond:pregnant') || f.has('cond:pregnant_t2')) add('Rescue', 'magnesium', 'preeclampsia');
     add('Multimodal analgesia', 'celecoxib', 'preop');
     add('Multimodal analgesia', 'gabapentin', 'preop');
     add('Multimodal analgesia', 'pregabalin', 'preop');
@@ -414,12 +415,15 @@
             : ', 5 mg nebulized')
           + '. Most of a metered dose is lost in the circuit, so it takes far more puffs than by mouth',
         'Epinephrine slow IV 0.1 to 1 mcg/kg' + (kg ? ' (' + fmt(Math.min(0.1 * kg, 10)) + ' to ' + fmt(Math.min(kg, 100)) + ' mcg)' : ' (adult 10 to 100 mcg)'),
-        'Magnesium ' + per(50, 2000) + ' IV over 20 min',
         (ped
-          ? 'Ketamine as a subanesthetic bronchodilator, then 1 to 3 mg/kg/h if needed'
+          ? 'Magnesium ' + (kg == null ? '25 to 45 mg/kg' : fmt(Math.min(25 * kg, 2000)) + ' to ' + fmt(Math.min(45 * kg, 2000)) + ' mg (25 to 45 mg/kg'
+              + (45 * kg > 2000 ? ', capped at 2000' : '') + ')') + ' IV over 30 min'
+          : 'Magnesium ' + per(50, 2000) + ' IV over 20 min'),
+        (ped
+          ? 'Ketamine ' + per(1, 100) + ' bolus, allowing time for effect before repeating, then 1 to 3 mg/kg/h if needed'
           : 'Ketamine 20 mg bolus, then 1 to 3 mg/kg/h if needed')
           + '; hydrocortisone ' + per(4, 200) + ' IV'
-      ], sourceIds: ['aa-qrh-bronchospasm'].concat(ped ? ['nagelhout-asthma'] : []) });
+      ], sourceIds: ['aa-qrh-bronchospasm'].concat(ped ? ['nagelhout-asthma', 'miller-ped-asthma'] : []) });
     const procMax = kg == null ? null : 17 * kg;
     cards.push({ id: 'laryngospasm', name: 'Laryngospasm', relevant: !!ctx.laryngospasmRisk,
       recognize: 'Stridor or silent obstruction, chest moving with no bag movement, falling SpO2; usually in a light plane or at emergence',

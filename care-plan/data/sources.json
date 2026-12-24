@@ -1321,6 +1321,19 @@
    "org": "Nagelhout & Elisha, Nurse Anesthesia",
    "version": "Copy indexed in this site's source library",
    "url": null
+  },
+  {
+   "id": "miller-ped-asthma",
+   "tier": 3,
+   "org": "Miller's Anesthesia (Gropper)",
+   "title": "Miller's Anesthesia, critical asthma in children: ketamine bolus, IV magnesium, terbutaline and steroid dosing",
+   "version": "Copy indexed in this site's source library",
+   "url": null,
+   "lastChecked": "2026-12-24",
+   "reviewEveryMonths": 24,
+   "pages": {
+    "book-miller": 11266
+   }
   }
  ]
 }
