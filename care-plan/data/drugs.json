@@ -2433,24 +2433,21 @@
    "pedUses": [
     {
      "use": "bolus",
-     "label": "Adult dosing resumes",
-     "ageMin": 12,
-     "useAdult": true,
-     "note": "No separate pediatric figure is published for this drug, which is why younger ages are blocked. An adolescent of adult size is dosed as an adult in practice, so adult dosing resumes here.",
-     "src": [
-      "asra-ketamine"
+     "label": "Subanesthetic bolus, child",
+     "perKg": [
+      0.5,
+      0.5
      ],
-     "minWeightKg": 40
-    },
-    {
-     "use": "bolus",
-     "label": "Ketamine (analgesic dose) in children",
-     "pedBlocked": true,
-     "note": "Subanesthetic ketamine dosing in children is not covered by the consensus thresholds used here; use a pediatric reference.",
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "book-jaffe",
+     "note": "0.5 mg/kg at the beginning of the anesthetic, then 0.25 mg/kg every hour. This is higher per kilogram than the adult 0.35 mg/kg consensus threshold because it comes from pediatric practice guidance rather than from the adult consensus, which sets 0.35 mg/kg as the point above which a monitored setting is needed.",
      "src": [
-      "asra-ketamine"
+      "book-jaffe"
      ],
-     "ageMax": 12
+     "pages": {
+      "book-jaffe": 3315
+     }
     }
    ],
    "moaPage": 629
@@ -4497,7 +4494,7 @@
      "label": "Adult dosing resumes",
      "ageMin": 12,
      "useAdult": true,
-     "note": "No separate pediatric figure is published for this drug, which is why younger ages are blocked. An adolescent of adult size is dosed as an adult in practice, so adult dosing resumes here.",
+     "note": "Palonosetron's pediatric figure covers chemotherapy-induced nausea, not PONV, so no pediatric PONV dose is carried here and younger ages are blocked. An adolescent of adult size is dosed as an adult in practice, so adult dosing resumes here.",
      "src": [
       "ponv-5"
      ],
@@ -4507,11 +4504,15 @@
      "use": "ponv",
      "label": "Palonosetron in children",
      "pedBlocked": true,
-     "note": "Adult dosing only here; use a pediatric reference.",
+     "note": "No pediatric figure for PONV prophylaxis. Nagelhout's postoperative nausea table gives pediatric doses for the other 5-HT3 antagonists, ondansetron at 50 to 100 mcg/kg to a 4 mg maximum and granisetron at 40 mcg/kg up to 0.6 mg, but lists palonosetron as an adult dose only. Palonosetron does have a labeled pediatric intravenous dose, but it is for chemotherapy-induced nausea rather than for PONV, so it is not carried over here. Use ondansetron or granisetron for a child, or look the figure up yourself.",
      "src": [
+      "book-nagelhout",
       "ponv-5"
      ],
-     "ageMax": 12
+     "ageMax": 12,
+     "pages": {
+      "book-nagelhout": 261
+     }
     }
    ]
   },
@@ -4588,24 +4589,22 @@
    "pedUses": [
     {
      "use": "preop",
-     "label": "Adult dosing resumes",
-     "ageMin": 12,
-     "useAdult": true,
-     "note": "No separate pediatric figure is published for this drug, which is why younger ages are blocked. An adolescent of adult size is dosed as an adult in practice, so adult dosing resumes here.",
-     "src": [
-      "poqi-multimodal"
+     "label": "Preoperative, child",
+     "perKg": [
+      15,
+      15
      ],
-     "minWeightKg": 40
-    },
-    {
-     "use": "preop",
-     "label": "Gabapentin in children",
-     "pedBlocked": true,
-     "note": "Adult ERAS dosing; use a pediatric reference.",
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "book-jaffe",
+     "singleMax": 300,
+     "note": "15 mg/kg by mouth preoperatively, to a 300 mg maximum, which is Jaffe's own ceiling and half the adult 600 mg. Postoperatively the same source gives 5 mg/kg three times a day for five days.",
      "src": [
-      "poqi-multimodal"
+      "book-jaffe"
      ],
-     "ageMax": 12
+     "pages": {
+      "book-jaffe": 3237
+     }
     }
    ]
   },
@@ -4666,24 +4665,22 @@
    "pedUses": [
     {
      "use": "preop",
-     "label": "Adult dosing resumes",
-     "ageMin": 12,
-     "useAdult": true,
-     "note": "No separate pediatric figure is published for this drug, which is why younger ages are blocked. An adolescent of adult size is dosed as an adult in practice, so adult dosing resumes here.",
-     "src": [
-      "poqi-multimodal"
+     "label": "Preoperative, child",
+     "perKg": [
+      2,
+      2
      ],
-     "minWeightKg": 40
-    },
-    {
-     "use": "preop",
-     "label": "Pregabalin in children",
-     "pedBlocked": true,
-     "note": "Adult ERAS dosing; use a pediatric reference.",
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "book-jaffe",
+     "singleMax": 150,
+     "note": "2 mg/kg by mouth preoperatively. Postoperatively the same source gives 1 mg/kg twice a day for five days, to a 150 mg maximum, which is also the adult preoperative dose and the cap used here.",
      "src": [
-      "poqi-multimodal"
+      "book-jaffe"
      ],
-     "ageMax": 12
+     "pages": {
+      "book-jaffe": 3237
+     }
     }
    ]
   },
@@ -4762,24 +4759,35 @@
    "pedUses": [
     {
      "use": "preop",
-     "label": "Adult dosing resumes",
-     "ageMin": 12,
-     "useAdult": true,
-     "note": "No separate pediatric figure is published for this drug, which is why younger ages are blocked. An adolescent of adult size is dosed as an adult in practice, so adult dosing resumes here.",
-     "src": [
-      "poqi-multimodal"
+     "label": "Preoperative, child 2 years and over",
+     "ageMin": 2,
+     "minWeightKg": 10,
+     "perKg": [
+      2,
+      4
      ],
-     "minWeightKg": 40
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "book-jaffe",
+     "singleMax": 100,
+     "note": "2 to 4 mg/kg by mouth preoperatively as part of a pediatric multimodal regimen. The label's own pediatric dosing for juvenile rheumatoid arthritis is by weight band, 50 mg twice daily from 10 to 25 kg and 100 mg twice daily above 25 kg, which brackets this figure at the weights where both apply. Capped at 100 mg, which is Jaffe's stated maximum per dose and the label's own per-dose figure above 25 kg; the adult 200 mg would make a single preoperative dose equal a full labeled day.",
+     "src": [
+      "book-jaffe",
+      "label-celecoxib"
+     ],
+     "pages": {
+      "book-jaffe": 3316
+     }
     },
     {
      "use": "preop",
-     "label": "Celecoxib in children",
+     "label": "Celecoxib under 2 years or under 10 kg",
+     "ageMax": 2,
      "pedBlocked": true,
-     "note": "Adult ERAS dosing; use a pediatric reference.",
+     "note": "The label states celecoxib has not been studied under 2 years of age or below 10 kg, and gives no dose for either group.",
      "src": [
-      "poqi-multimodal"
-     ],
-     "ageMax": 12
+      "label-celecoxib"
+     ]
     }
    ]
   },

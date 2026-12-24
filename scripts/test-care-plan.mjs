@@ -1736,8 +1736,20 @@ console.log('Care plan surgeries and blocks test passed');
   // Propofol induction must actually produce a dose for an adolescent.
   const prop = at(17, 70).drugs.find(d => d.drugId === 'propofol' && /Induction/i.test(d.use || ''));
   assert.match(prop.dose.text, /\d+ to \d+ mg/, 'propofol induction still blank at 17');
-  // Younger children must be unaffected: their blocks are real.
-  assert(blanks(at(4, 17)).length >= 20, 'a 4-year-old lost pediatric blocks it should keep');
+  // Younger children must be unaffected: their blocks are real. This was a count, which had
+  // to be edited downward every time a pediatric figure got sourced and would have let an
+  // unrelated block disappear unnoticed as long as the total held. The set is the actual
+  // intent: taking a drug off this list means a sourced pediatric figure was added for it,
+  // and losing a block some other way fails here.
+  assert.deepEqual([...new Set(blanks(at(4, 17)))].sort(),
+    ['albuterol', 'amisulpride', 'aprepitant', 'dexmedetomidine', 'etomidate', 'fentanyl',
+     'haloperidol', 'ketorolac', 'lidocaine', 'magnesium', 'metoclopramide', 'metoprolol',
+     'midazolam', 'palonosetron', 'promethazine', 'scopolamine'],
+    'a 4-year-old lost pediatric blocks it should keep, or gained one');
+  // Celecoxib's own floor: the label has not studied it under 2 years or below 10 kg, so the
+  // per-kg pediatric dose must not reach an 18-month-old.
+  assert(blanks(at(1.5, 11)).includes('celecoxib'),
+    'celecoxib must stay blocked below the label floor of 2 years and 10 kg');
   // A 4-year-old sits inside propofol's 3-to-16 band and must be dosed; a 2-year-old is
   // under the label's floor and must not be. (My first version of this asserted the
   // opposite and was simply wrong about which side of the band a 4-year-old is on.)
