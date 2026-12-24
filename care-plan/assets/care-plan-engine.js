@@ -1144,6 +1144,14 @@
     if (usesEtt) f.add('fact:anyParalysis');
     if (m.weightKg != null && m.weightKg < 50) f.add('fact:under50kg');
     ctx.age = age; ctx.ped = ped; ctx.apfel = apfelScore; ctx.opioidTolerant = meds.has('chronic_opioid') || meds.has('buprenorphine');
+    // For a child, LBW and IBW are deliberately collapsed onto actual weight. This is not an
+    // oversight to be tidied up later: Devine IBW and the Janmahasatian lean-weight formula are
+    // adult formulas, and the adult IBW here already gives up below 60 inches of height, which
+    // covers most children. Feeding an adult formula a child's height is the exact failure
+    // check-ped-leakage exists to catch, which is why it flags "ideal body weight" and "lean
+    // body weight" as adult weight formulas in a pediatric plan. The consequence is real and is
+    // stated in pedNotes: an obese adolescent is dosed on actual weight where an adult of the
+    // same weight would get a lean-weight reduction on propofol, etomidate and midazolam.
     const drugs = drugPlan(data, f, ctx, tech, ped ? { TBW: m.weightKg, LBW: m.weightKg, IBW: m.weightKg } : { TBW: m.weightKg, LBW: weights.lbw, IBW: weights.ibw });
     const ph = data.physiology?.entries || {};
     const physKeys = [...(age != null && age >= 65 ? ['age_older'] : []), ...(b != null && b >= 30 ? ['obesity'] : []), ...(ped && age >= 1.5 && age <= 6 ? ['emergence_delirium'] : []), ...data.conditions.filter(c => conds.has(c.id)).map(c => c.id)];
@@ -1164,6 +1172,10 @@
       pedNotes.push({ text: 'Succinylcholine carries a boxed warning in children: reserve it for emergency intubation or when a vein is not accessible, because cardiac arrest from hyperkalemic rhabdomyolysis has happened in apparently healthy children later found to have an undiagnosed myopathy', sourceIds: ['label-succinylcholine', 'label-quelicin'] });
       pedNotes.push({ text: 'Clear liquids: ASA says 2 hours. European and Canadian pediatric societies allow 1 hour for healthy children, which most US centers have not adopted. Follow your facility policy', sourceIds: ['asa-fasting', 'ped-fasting'] });
       pedNotes.push({ text: 'Weight-for-age formulas (IBW, LBW, adjusted) are adult formulas: dose on actual weight and check against a pediatric reference', sourceIds: ['tool-cutoff'] });
+      // The generic note above says which weight is used. For a large adolescent it is worth
+      // saying what that costs, because an adult at the same weight would be dosed differently
+      // on the same drugs, and because a child below this threshold can still be obese for age.
+      if (b != null && b >= 30) pedNotes.push({ text: 'This child\'s BMI is ' + C.round(b, 1) + ', so every per-kilogram figure here is on actual weight. An adult at the same weight would have propofol, etomidate and midazolam reduced onto lean weight, but that reduction is not applied to a child because the lean and ideal weight formulas are adult ones and are not validated in children. Judge the induction doses against a pediatric reference and titrate. Note also that pediatric obesity is defined by BMI percentile for age on the CDC growth charts rather than by an absolute BMI, and this tool does not calculate percentile, so a child under a BMI of 30 may still be obese for their age', sourceIds: ['book-miller', 'tool-cutoff'], page: 8297 });
       if (age < 1) pedNotes.push({ text: 'Local anesthetic clearance is immature in infants: bupivacaine clearance reaches its maximum around 12 months, so repeated or infusion dosing of long-acting agents needs extra caution. Neonates and small infants can also drop their blood pressure after a caudal', sourceIds: ['caudal-bja-2019'] });
       if (age < 1) pedNotes.push({ text: 'Infant: desaturates fast after apnea, from higher oxygen consumption and a smaller ratio of FRC to closing volume. The hypoxemia can then tip them into a bradycardic, poorly perfusing state, which is why bradycardia in a child is treated as hypoxia first. Capnography catches the apnea early, through a sudden drop or loss of the trace. Have the airway and temperature plan ready before you induce', sourceIds: ['book-barash'], page: 2112 });
     }
