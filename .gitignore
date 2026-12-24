@@ -1,0 +1,13 @@
+# Dependencies. Installing in any worker or tool directory drops a workerd binary
+# of about 155 MB here, which GitHub rejects at push time with a pre-receive hook
+# error that does not name the cause clearly.
+node_modules/
+
+# Wrangler and build scratch
+.wrangler/
+dist/
+.DS_Store
+
+# Local env files
+.env
+.env.local
