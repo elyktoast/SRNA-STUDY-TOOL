@@ -393,7 +393,7 @@
       steps: [
         'Remove the likely trigger (antibiotic, relaxant, chlorhexidine, latex, dye); call for help; 100% O2',
         ped
-          ? 'Epinephrine 1 mcg/kg IV' + (kg ? ' = ' + fmt(Math.min(kg, 50)) + ' mcg' : '') + ' (child under 12), repeat as needed; or 0.01 mg/kg IM into the thigh' + (kg ? ' = ' + fmt(Math.min(0.01 * kg, 0.5)) + ' mg' : '') + ', max 0.5 mg IM'
+          ? 'Epinephrine 1 mcg/kg IV' + (kg ? ' = ' + fmt(Math.min(kg, 50)) + ' mcg' : '') + ', repeat as needed; or 0.01 mg/kg IM into the thigh' + (kg ? ' = ' + fmt(Math.min(0.01 * kg, 0.5)) + ' mg' : '') + ', max 0.5 mg IM'
           : 'Epinephrine 50 mcg IV (0.5 mL of 1:10,000), repeat as needed; 0.5 mg IM if no IV',
         'Crystalloid 20 mL/kg' + (kg ? ' (' + n(20 * kg, -1) + ' mL)' : '') + ' rapidly, repeat until BP recovers',
         'Poor response to boluses: start an epinephrine infusion; involve ICU early',
@@ -406,11 +406,20 @@
       steps: [
         'Rule out mimics first: kinked, mainstem or misplaced tube, secretions, pulmonary edema, laryngospasm; consider anaphylaxis and aspiration',
         '100% O2; deepen with propofol or volatile agent; hand ventilate to feel compliance; longer expiratory time and watch for auto-PEEP',
-        'First line: inhaled albuterol (salbutamol) by inhaler into the circuit or nebulizer, 5 mg nebulized in adults',
+        'First line: inhaled albuterol (salbutamol) by inhaler into the circuit or nebulizer'
+          + (ped
+            ? (pedAge != null && pedAge < 5
+              ? '; nebulized 0.63 to 2.5 mg under 5 years'
+              : '; nebulized 1.25 to 5 mg from 5 years')
+            : ', 5 mg nebulized')
+          + '. Most of a metered dose is lost in the circuit, so it takes far more puffs than by mouth',
         'Epinephrine slow IV 0.1 to 1 mcg/kg' + (kg ? ' (' + fmt(Math.min(0.1 * kg, 10)) + ' to ' + fmt(Math.min(kg, 100)) + ' mcg)' : ' (adult 10 to 100 mcg)'),
         'Magnesium ' + per(50, 2000) + ' IV over 20 min',
-        'Ketamine 20 mg bolus in adults, then 1 to 3 mg/kg/h if needed; hydrocortisone ' + per(4, 200) + ' IV'
-      ], sourceIds: ['aa-qrh-bronchospasm'] });
+        (ped
+          ? 'Ketamine as a subanesthetic bronchodilator, then 1 to 3 mg/kg/h if needed'
+          : 'Ketamine 20 mg bolus, then 1 to 3 mg/kg/h if needed')
+          + '; hydrocortisone ' + per(4, 200) + ' IV'
+      ], sourceIds: ['aa-qrh-bronchospasm'].concat(ped ? ['nagelhout-asthma'] : []) });
     const procMax = kg == null ? null : 17 * kg;
     cards.push({ id: 'laryngospasm', name: 'Laryngospasm', relevant: !!ctx.laryngospasmRisk,
       recognize: 'Stridor or silent obstruction, chest moving with no bag movement, falling SpO2; usually in a light plane or at emergence',

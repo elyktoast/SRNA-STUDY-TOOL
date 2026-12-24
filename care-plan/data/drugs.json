@@ -2847,6 +2847,7 @@
      "weight": "TBW",
      "note": "Pediatric range. For arrest the bolus is 10 mcg/kg (0.1 mL/kg of 1:10,000) IV or IO; by tracheal tube it is tenfold that, 100 mcg/kg. The floor here is the pediatric chart's 0.01, not the adult label's 0.05.",
      "src": [
+      "pals-2020",
       "peds-dose-chart",
       "peds-anesth-doses"
      ]

@@ -275,9 +275,9 @@
    "id": "label-dexamethasone",
    "tier": 2,
    "org": "FDA label",
-   "title": "Dexamethasone sodium phosphate injection",
+   "title": "Dexamethasone sodium phosphate injection (Fresenius Kabi). FDA label via DailyMed",
    "version": "Label text",
-   "url": "https://drugcentral.org/label/3fcb106c-f729-17d9-e054-00144ff8d46c/view",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4fedef4f-ec96-4f36-b2f0-01e243e3b89e",
    "lastChecked": "2026-12-19",
    "reviewEveryMonths": 12
   },
@@ -325,9 +325,9 @@
    "id": "label-atropine",
    "tier": 2,
    "org": "FDA label",
-   "title": "Atropine sulfate injection",
+   "title": "Atropine sulfate injection (Hospira). FDA label via DailyMed",
    "version": "Revised 7/2026",
-   "url": "https://www.drugs.com/cdi/atropine-diphenoxylate.html",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ad8916e7-206e-409e-2582-30d072845dd4",
    "lastChecked": "2026-12-19",
    "reviewEveryMonths": 12
   },
@@ -355,9 +355,9 @@
    "id": "label-esmolol",
    "tier": 2,
    "org": "FDA label",
-   "title": "Brevibloc (esmolol) injection",
+   "title": "Brevibloc (esmolol) injection (Baxter, Brevibloc). FDA label via DailyMed",
    "version": "Current",
-   "url": "https://drugs.com/pro/esmolol-injection.html",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=220a07b8-5c68-41a3-8705-fd91f14c50b4",
    "lastChecked": "2026-12-19",
    "reviewEveryMonths": 12
   },
@@ -395,9 +395,9 @@
    "id": "label-droperidol",
    "tier": 2,
    "org": "FDA label",
-   "title": "Droperidol injection",
+   "title": "Droperidol injection (American Regent). FDA label via DailyMed",
    "version": "Current",
-   "url": "https://Drugs.com/pro/droperidol-injection.html",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=147e033d-d997-4ef6-8bb5-a9ba372590b2",
    "lastChecked": "2026-12-19",
    "reviewEveryMonths": 12
   },
@@ -495,9 +495,9 @@
    "id": "label-ryanodex",
    "tier": 2,
    "org": "FDA label",
-   "title": "Ryanodex (dantrolene sodium) injectable suspension",
+   "title": "Ryanodex (dantrolene sodium) injectable suspension (Eagle Pharmaceuticals). FDA label via DailyMed",
    "version": "Current",
-   "url": "https://drugs.com/pro/ryanodex.html",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8f7b3ac0-604d-4c78-b545-5e0f8ea3d698",
    "lastChecked": "2026-12-19",
    "reviewEveryMonths": 12
   },
@@ -1278,8 +1278,8 @@
    "id": "szostek-ephedrine",
    "tier": 4,
    "org": "Szostek, Br J Anaesth",
-   "title": "Szostek AS, Saunier C, Elsensohn MH, et al. Effective dose of ephedrine for treatment of hypotension after induction of general anaesthesia in neonates and infants less than 6 months of age: a multicentre randomised, controlled, open label, dose escalation trial",
-   "url": "https://pubmed.ncbi.nlm.nih.gov/36707364/",
+   "title": "Szostek AS, Saunier C, Elsensohn MH, et al. Effective dose of ephedrine for treatment of hypotension after induction of general anaesthesia in neonates and infants less than 6 months of age: a multicentre randomised, controlled, open label, dose escalation trial. Br J Anaesth 2023;130(5):603-610. doi:10.1016/j.bja.2022.12.006",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/36639328/",
    "lastChecked": "2026-12-21"
   },
   {
@@ -1308,6 +1308,19 @@
    "url": "https://dvcipm.usuhs.edu/sites/default/files/2025-04/chapt30.pdf",
    "lastChecked": "2026-12-24",
    "reviewEveryMonths": 24
+  },
+  {
+   "id": "nagelhout-asthma",
+   "tier": 3,
+   "title": "Nagelhout & Elisha, Table 29.14 FDA-Approved Drugs for Asthma (nebulized albuterol by age band)",
+   "pages": {
+    "book-nagelhout": 761
+   },
+   "lastChecked": "2026-12-24",
+   "reviewEveryMonths": 24,
+   "org": "Nagelhout & Elisha, Nurse Anesthesia",
+   "version": "Copy indexed in this site's source library",
+   "url": null
   }
  ]
 }

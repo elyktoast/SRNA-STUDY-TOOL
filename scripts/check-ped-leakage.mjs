@@ -25,6 +25,14 @@ const ADULT_ONLY = [
   [/Clindamycin 900 ?mg/i, 'adult antibiotic dose'],
   [/\bRate 10 to 14\b/, 'adult ventilator rate'],
   [/age over 55|age over 50/i, 'adult age criterion'],
+  // Prose that hands a child an adult figure without branching. The bronchospasm card
+  // never branched on ped at all, so a two-week-old's plan read "5 mg nebulized in adults"
+  // and "Ketamine 20 mg bolus in adults". The list above is all specific strings, so none
+  // of it matched; these catch the shape instead of the instance.
+  // Must require an actual dose figure: plenty of good pediatric text mentions adults for
+  // contrast ("the same range as adults", "higher in children than adults"), and a bare
+  // /in adults/ flagged 40 of those on the first run.
+  [/\d\s*(mg|mcg|g|units?|mL)\b[^.;]{0,30}\bin adults\b/i, 'adult dose figure stated on a child plan'],
 ];
 // A hit is excused when the sentence containing it is telling the reader the adult
 // thing does not apply here.
@@ -37,6 +45,12 @@ const CASES = [
   ['child 4y',      { age: '4',   ageUnit: 'years',  weight: '17',  height: '102', surgeryId: 'tonsillectomy_ped' }],
   ['child 8y OSA',  { age: '8',   ageUnit: 'years',  weight: '26',  height: '128', surgeryId: 'tonsillectomy_ped', conditions: ['osa'] }],
   ['teen 14y',      { age: '14',  ageUnit: 'years',  weight: '125', height: '175', surgeryId: 'ex_lap' }],
+  ['neonate crises', { age: '0.5', ageUnit: 'months', weight: '3.5', height: '50',  surgeryId: 'ex_lap',
+    conditions: ['asthma', 'anaphylaxis_hx', 'mh_personal'] }],
+  ['child 6y crises', { age: '6',  ageUnit: 'years',  weight: '21',  height: '116', surgeryId: 'ex_lap',
+    conditions: ['asthma', 'anaphylaxis_hx', 'long_qt'] }],
+  ['teen 17y crises', { age: '17', ageUnit: 'years',  weight: '70',  height: '175', surgeryId: 'ex_lap',
+    conditions: ['asthma', 'anaphylaxis_hx'] }],
 ];
 
 // Walk every string in the plan, keeping the path so a hit can be located.
