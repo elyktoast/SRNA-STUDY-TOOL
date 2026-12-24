@@ -196,7 +196,7 @@
       return { text: fmt(extra.neoRange[0] * use.ratio) + ' to ' + fmt(extra.neoRange[1] * use.ratio) + ' ' + unit, basis: '0.2 mg per 1 mg neostigmine' };
     }
     if (use.fixed !== undefined) {
-      if (ctx.ped && !use.allowAdult) return { text: 'adult fixed dose, not for children', basis: 'Look up the weight-based pediatric dose', pending: true, pedPending: true };
+      if (ctx.ped && !use.allowAdult && !use.pedFixed) return { text: 'adult fixed dose, not for children', basis: 'Look up the weight-based pediatric dose', pending: true, pedPending: true };
       let f = use.fixed;
       if (use.reducedFixed && ctx.ketorolacReduced) f = use.reducedFixed;
       if (!f) return { text: 'dose pending', basis: '', pending: true };
@@ -237,7 +237,7 @@
         else if (match) {
           use = { ...use, ...match };
           if (match.perKg) { delete use.fixed; delete use.rate; if (match.typicalPerKg == null) delete use.typicalPerKg; if (match.maxTotal == null) delete use.maxTotal; if (match.singleMax == null) delete use.singleMax; }
-          if (match.fixed !== undefined) { delete use.perKg; delete use.rate; }
+          if (match.fixed !== undefined) { delete use.perKg; delete use.rate; use.pedFixed = true; }
           if (match.rate) { delete use.fixed; delete use.perKg; }
           pedNote = 'Pediatric dose.';
         }
@@ -405,7 +405,7 @@
         'Remove the stimulus; suction under direct view; call for help',
         'Jaw thrust and 100% O2 by tight mask with CPAP',
         'Deepen with propofol 0.25 to 0.5 mg/kg' + (kg ? ' (' + fmt(0.25 * kg) + ' to ' + fmt(0.5 * kg) + ' mg)' : ''),
-        'Still obstructed or SpO2 falling: succinylcholine IV (QRH lists 0.25 to 0.5 mg/kg' + (kg ? ', ' + fmt(0.25 * kg) + ' to ' + fmt(0.5 * kg) + ' mg' : '') + '), or 4 mg/kg IM if no IV' + (kg ? ' (' + fmt(4 * kg) + ' mg)' : '') + '; then intubate if needed',
+        'Still obstructed or SpO2 falling: succinylcholine IV (QRH lists 0.25 to 0.5 mg/kg' + (kg ? ', ' + fmt(0.25 * kg) + ' to ' + fmt(0.5 * kg) + ' mg' : '') + '), or IM if no IV: ' + per(4, 150) + '; then intubate if needed',
         'Atropine for bradycardia, especially after succinylcholine',
         'Afterward: watch for aspiration and negative-pressure pulmonary edema'
       ], sourceIds: ['aa-qrh-laryngospasm', 'gavel-2014'] });
@@ -423,11 +423,11 @@
       steps: [
         'Look for the cause first: hypoxia; vagal stimulus (insufflation, traction, eye pressure, carotid manipulation) so ask the surgeon to stop; high spinal; drugs (succinylcholine, neostigmine, dexmedetomidine, opioids, beta blockers)',
         ped
-          ? 'Bradycardia in a child is usually hypoxia until proven otherwise: oxygenate and ventilate first. If HR stays under 60 with poor perfusion despite oxygenation and ventilation, start CPR. Then epinephrine 0.01 mg/kg' + (kg ? ' = ' + fmt(0.01 * kg) + ' mg' : '') + ', and atropine 0.02 mg/kg' + (kg ? ' = ' + fmt(0.02 * kg) + ' mg' : '') + ' for increased vagal tone or AV block (PALS)'
+          ? 'Bradycardia in a child is usually hypoxia until proven otherwise: oxygenate and ventilate first. If HR stays under 60 with poor perfusion despite oxygenation and ventilation, start CPR. Then epinephrine ' + per(0.01, 1) + ', max 1 mg a dose, and atropine ' + per(0.02, 0.5) + ' for increased vagal tone or AV block, repeated once, 0.5 mg maximum a dose' + (kg != null && 0.02 * kg < 0.1 ? '. At this weight 0.02 mg/kg computes below the 0.1 mg minimum PALS sets for bradycardia, so give 0.1 mg' : '') + ' (PALS)'
           : 'Atropine 1 mg IV, repeat every 3 to 5 min, max 3 mg',
         (ped
           ? 'Still bradycardic: repeat epinephrine every 3 to 5 min, consider an epinephrine or dopamine infusion per your pediatric guidance, and consider pacing. Atropine may be repeated once'
-          : 'Atropine not working: transcutaneous pacing, or epinephrine infusion 2 to 10 mcg/min, or dopamine 5 to 20 mcg/kg/min') + (kg ? ' (' + fmt(5 * kg) + ' to ' + fmt(20 * kg) + ' mcg/min)' : ''),
+          : 'Atropine not working: transcutaneous pacing, or epinephrine infusion 2 to 10 mcg/min, or dopamine 5 to 20 mcg/kg/min' + (kg ? ' (' + fmt(5 * kg) + ' to ' + fmt(20 * kg) + ' mcg/min)' : '')),
         'Consider transvenous pacing and expert help; check potassium',
         'Milder anesthesia-related bradycardia: glycopyrrolate or a smaller atropine dose is common practice (see the drug drawer)'
       ], sourceIds: ped ? ['pals-2020', 'core-texts'] : ['aha-2025-brady', 'core-texts'] });

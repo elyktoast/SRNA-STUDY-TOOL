@@ -228,7 +228,13 @@ t('Crisis: cemented hemiarthroplasty flags embolism; AHA atropine dose is 1 mg',
 t('Crisis: laryngospasm propofol and IM succinylcholine dosed by weight; procainamide max', () => {
   const p = E.buildPlan({ ...base, weight: 80, conditions: ['afib'], meds: [] }, data);
   const l = p.crises.find(c => c.id === 'laryngospasm');
-  assert.ok(l.steps.some(s => /20 to 40 mg/.test(s)) && l.steps.some(s => /320 mg/.test(s)));
+  // This asserted 320 mg of IM succinylcholine (4 mg/kg x 80 kg). The label caps the IM
+  // dose at 150 mg total, for adults as well as children, so the old figure was the bug
+  // and not the guard. Found by an independent review of the crisis cards.
+  assert.ok(l.steps.some(s => /20 to 40 mg/.test(s)), 'propofol laryngospasm dose missing');
+  assert.ok(l.steps.some(s => /150 mg \(4 mg\/kg, capped at 150\)/.test(s)),
+    'IM succinylcholine must be capped at the label maximum of 150 mg');
+  assert.ok(!l.steps.some(s => /320 mg/.test(s)), 'uncapped IM succinylcholine is back');
   const tc = p.crises.find(c => c.id === 'tachycardia');
   assert.ok(tc.relevant && tc.steps.some(s => /1360 mg/.test(s)));
 });
@@ -424,7 +430,31 @@ t('Peds doses: second batch follows the labels and their floors', () => {
 t('Crisis cards switch to pediatric doses', () => {
   const p = pedPlan(4, 16), c = id => p.crises.find(x => x.id === id);
   assert.ok(c('anaphylaxis').steps.some(s => /1 mcg\/kg IV = 16 mcg/.test(s)));
-  assert.ok(c('bradycardia').steps.some(s => /hypoxia until proven otherwise/.test(s) && /0\.02 mg\/kg = 0\.32 mg/.test(s)));
+  // Rendering changed when atropine and epinephrine were routed through per(), which
+  // applies the PALS ceilings: "0.32 mg (0.02 mg/kg)" rather than "0.02 mg/kg = 0.32 mg".
+  // The value is unchanged at 16 kg; only the format moved.
+  assert.ok(c('bradycardia').steps.some(s => /hypoxia until proven otherwise/.test(s) && /0\.32 mg \(0\.02 mg\/kg\)/.test(s)));
+  // And the ceilings must actually bite at adolescent weight, where this card used to
+  // print 2.2 mg of atropine and 1.1 mg of epinephrine while tagging the step (PALS).
+  {
+    const big = pedPlan(17, 110), bc = big.crises.find(x => x.id === 'bradycardia');
+    assert.ok(bc.steps.some(s => /atropine 0\.5 mg \(0\.02 mg\/kg, capped at 0\.5\)/.test(s)),
+      'atropine not capped at 0.5 mg on the bradycardia card');
+    assert.ok(bc.steps.some(s => /epinephrine 1 mg \(0\.01 mg\/kg, capped at 1\)/.test(s)),
+      'epinephrine not capped at 1 mg on the bradycardia card');
+    assert.ok(!bc.steps.some(s => /2\.2 mg|1\.1 mg/.test(s)), 'uncapped crisis doses are back');
+    // The dopamine infusion range belongs to the adult branch only. It used to be
+    // appended to both, so a child's card read "Atropine may be repeated once
+    // (550 to 2200 mcg/min)" - a dopamine rate presented as an atropine dose.
+    assert.ok(!bc.steps.some(s => /repeated once \(/.test(s)),
+      'the dopamine infusion range is back on the pediatric atropine sentence');
+  }
+  // The neonatal floor belongs where it is acted on, not only in the drug drawer.
+  {
+    const neo = pedPlan(0.04, 3.5), bc = neo.crises.find(x => x.id === 'bradycardia');
+    assert.ok(bc.steps.some(s => /below the 0\.1 mg minimum/.test(s)),
+      'a neonate whose 0.02 mg/kg falls under 0.1 mg must be told so on the crisis card');
+  }
   assert.ok(c('tachycardia').steps.some(s => /adenosine 0\.1 mg\/kg = 1\.6 mg/.test(s) && /0\.5 to 1 J\/kg = 8 to 16 J/.test(s)));
   assert.ok(c('tachycardia').steps.some(s => /amiodarone 5 mg\/kg = 80 mg/.test(s)));
   assert.ok(c('mh').steps.some(s => /insulin 0\.1 units\/kg = 1\.6 units/.test(s)));
@@ -1739,4 +1769,31 @@ console.log('Care plan surgeries and blocks test passed');
   // An adult does not need it.
   assert(!card(plan(38, 'tonsillectomy_adult')), 'adult tonsillectomy should not carry a pediatric warning');
   console.log('Care plan codeine-tramadol test passed (contraindication on every pediatric plan, in the T&A form where it applies)');
+}
+
+// pediatric-fixed-dose test. doseFor rejects any fixed dose for a pediatric patient, a
+// guard that exists to stop ADULT fixed doses leaking to children. It was also swallowing
+// pediatric ones: ondansetron's label gives a flat 4 mg over 40 kg, and a 10-year-old of
+// 45 kg was told "adult fixed dose, not for children. Look up the weight-based pediatric
+// dose" - most of the tonsillectomy population, refused a dose the label states plainly.
+{
+  const at = (age, kg) => E.buildPlan({ age: String(age), ageUnit: 'years', sex: 'male',
+    height: '150', weight: String(kg), surgeryId: 'tonsillectomy_ped', conditions: [], meds: [], airway: {} }, data);
+  const ond = p => (p.drugs.find(d => d.drugId === 'ondansetron') || {}).dose || {};
+
+  assert.equal(ond(at(8, 25)).text, '2.5 mg', '0.1 mg/kg band broken');
+  assert.equal(ond(at(10, 45)).text, '4 mg', 'child over 40 kg must get the label flat 4 mg');
+  assert.equal(ond(at(12, 45)).text, '4 mg', 'child over 40 kg must get the label flat 4 mg');
+  assert.equal(ond(at(14, 50)).text, '4 mg', '13-and-over band broken');
+
+  // The guard itself must still work: an adult fixed dose may never reach a child. Any
+  // pedUse declaring its own `fixed` is pediatric by construction; anything else is not.
+  for (const d of data.drugs) for (const u of d.pedUses || []) {
+    if (u.fixed === undefined || u.pedBlocked || u.useAdult) continue;
+    assert(u.src && u.src.length, d.id + ' declares a pediatric fixed dose with no source');
+  }
+  const child = at(4, 17);
+  assert.equal(child.drugs.filter(x => /adult fixed dose, not for children/.test(x.dose.text || '')).length, 0,
+    'an adult fixed dose is reaching a child');
+  console.log('Care plan pediatric-fixed-dose test passed (label flat doses render for children; adult fixed doses still blocked)');
 }
