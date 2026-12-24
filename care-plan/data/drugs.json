@@ -3378,24 +3378,29 @@
    "pedUses": [
     {
      "use": "bronchospasm",
-     "label": "Adult dosing resumes",
-     "ageMin": 12,
+     "label": "Metered-dose inhaler, 4 years and over",
+     "ageMin": 4,
      "useAdult": true,
-     "note": "No separate pediatric figure is published for this drug, which is why younger ages are blocked. An adolescent of adult size is dosed as an adult in practice, so adult dosing resumes here.",
+     "note": "Nagelhout's asthma table gives 90 to 180 mcg every 4 to 6 hours as needed for ages 4 and over, the same figure as for an adult, so two actuations at 90 mcg each is not an adult-only dose. Delivery is the real pediatric problem rather than the dose: most of a metered dose is lost in a breathing circuit, so it takes far more actuations through an endotracheal tube than by mouth, and a spacer or a nebulizer may suit a small child better. For nebulized dosing the same table gives 0.63 to 2.5 mg under 5 years and 1.25 to 5 mg from 5 years.",
      "src": [
-      "label-albuterol"
+      "nagelhout-asthma"
      ],
-     "minWeightKg": 40
+     "pages": {
+      "book-nagelhout": 761
+     }
     },
     {
      "use": "bronchospasm",
-     "label": "Albuterol in children",
+     "label": "Albuterol inhaler under 4 years",
+     "ageMax": 4,
      "pedBlocked": true,
-     "note": "Inhaler and nebulizer dosing in children depends on the device and the circuit; follow your facility's method.",
+     "note": "Nagelhout's asthma table starts metered-dose albuterol at 4 years and gives no inhaler figure below that; a small child generally cannot use the device without a spacer. Nebulized dosing is given instead, 0.63 to 2.5 mg under 5 years, and appears on the bronchospasm crisis card.",
      "src": [
-      "label-albuterol"
+      "nagelhout-asthma"
      ],
-     "ageMax": 12
+     "pages": {
+      "book-nagelhout": 761
+     }
     }
    ],
    "moaPage": 3156
@@ -4157,24 +4162,16 @@
    "pedUses": [
     {
      "use": "ponv",
-     "label": "Adult dosing resumes",
-     "ageMin": 12,
-     "useAdult": true,
-     "note": "The patch is a single adult-strength formulation, which suits an adolescent of adult size.",
-     "src": [
-      "label-scopolamine"
-     ],
-     "minWeightKg": 40
-    },
-    {
-     "use": "ponv",
      "label": "Scopolamine patch in children",
      "pedBlocked": true,
-     "note": "The transdermal patch is an adult formulation; it is not dosed for children here.",
+     "note": "The label states that safety and effectiveness have not been established in pediatric patients and that the patch is not approved for pediatric use, the indication being limited to adults. It also warns that pediatric patients are particularly susceptible to the anticholinergic adverse reactions of scopolamine, and lists acute psychosis, amblyopia, mydriasis and hyperthermia, one case fatal, among reactions reported in children. The patch comes in a single strength, so there is no smaller pediatric dose to give; that is a reason it cannot be scaled down, not a reason an adolescent of adult size should have one. For a child at moderate or high risk of postoperative nausea use a 5-HT3 antagonist plus a second drug, both of which have pediatric figures here.",
      "src": [
-      "label-scopolamine"
+      "label-scopolamine",
+      "book-nagelhout"
      ],
-     "ageMax": 12
+     "pages": {
+      "book-nagelhout": 261
+     }
     }
    ],
    "moaPage": 260
@@ -4225,21 +4222,29 @@
      "label": "Adult dosing resumes",
      "ageMin": 12,
      "useAdult": true,
-     "note": "No separate pediatric figure is published for this drug, which is why younger ages are blocked. An adolescent of adult size is dosed as an adult in practice, so adult dosing resumes here.",
+     "note": "Checked against Nagelhout's postoperative nausea table, which carries pediatric doses for ondansetron, granisetron and dexamethasone and lists this drug as an adult dose only. So the figure is withheld for children rather than merely unexamined. An adolescent of adult size is dosed as an adult in practice, so adult dosing resumes here.",
      "src": [
+      "book-nagelhout",
       "label-aprepitant"
      ],
-     "minWeightKg": 40
+     "minWeightKg": 40,
+     "pages": {
+      "book-nagelhout": 261
+     }
     },
     {
      "use": "ponv",
      "label": "Aprepitant in children",
      "pedBlocked": true,
-     "note": "The oral and IV doses here are adult doses; use a pediatric reference.",
+     "note": "Nagelhout's postoperative nausea table gives this drug an adult dose only, while carrying pediatric doses for ondansetron, granisetron and dexamethasone. For a child at moderate or high risk the same source advises a 5-HT3 antagonist plus a second drug, so use ondansetron or dexamethasone, both of which have pediatric figures here.",
      "src": [
+      "book-nagelhout",
       "label-aprepitant"
      ],
-     "ageMax": 12
+     "ageMax": 12,
+     "pages": {
+      "book-nagelhout": 261
+     }
     }
    ]
   },
@@ -4310,42 +4315,58 @@
      "label": "Adult dosing resumes",
      "ageMin": 12,
      "useAdult": true,
-     "note": "No separate pediatric figure is published for this drug, which is why younger ages are blocked. An adolescent of adult size is dosed as an adult in practice, so adult dosing resumes here.",
+     "note": "Checked against Nagelhout's postoperative nausea table, which carries pediatric doses for ondansetron, granisetron and dexamethasone and lists this drug as an adult dose only. So the figure is withheld for children rather than merely unexamined. An adolescent of adult size is dosed as an adult in practice, so adult dosing resumes here.",
      "src": [
+      "book-nagelhout",
       "label-amisulpride"
      ],
-     "minWeightKg": 40
+     "minWeightKg": 40,
+     "pages": {
+      "book-nagelhout": 261
+     }
     },
     {
      "use": "rescue",
      "label": "Adult dosing resumes",
      "ageMin": 12,
      "useAdult": true,
-     "note": "No separate pediatric figure is published for this drug, which is why younger ages are blocked. An adolescent of adult size is dosed as an adult in practice, so adult dosing resumes here.",
+     "note": "Checked against Nagelhout's postoperative nausea table, which carries pediatric doses for ondansetron, granisetron and dexamethasone and lists this drug as an adult dose only. So the figure is withheld for children rather than merely unexamined. An adolescent of adult size is dosed as an adult in practice, so adult dosing resumes here.",
      "src": [
+      "book-nagelhout",
       "label-amisulpride"
      ],
-     "minWeightKg": 40
+     "minWeightKg": 40,
+     "pages": {
+      "book-nagelhout": 261
+     }
     },
     {
      "use": "ponv",
      "label": "Amisulpride in children",
      "pedBlocked": true,
-     "note": "The label's doses are adult doses; no pediatric dose is established.",
+     "note": "Nagelhout's postoperative nausea table gives this drug an adult dose only, while carrying pediatric doses for ondansetron, granisetron and dexamethasone. For a child at moderate or high risk the same source advises a 5-HT3 antagonist plus a second drug, so use ondansetron or dexamethasone, both of which have pediatric figures here.",
      "src": [
+      "book-nagelhout",
       "label-amisulpride"
      ],
-     "ageMax": 12
+     "ageMax": 12,
+     "pages": {
+      "book-nagelhout": 261
+     }
     },
     {
      "use": "rescue",
      "label": "Amisulpride in children",
      "pedBlocked": true,
-     "note": "The label's doses are adult doses; no pediatric dose is established.",
+     "note": "Nagelhout's postoperative nausea table gives this drug an adult dose only, while carrying pediatric doses for ondansetron, granisetron and dexamethasone. For a child at moderate or high risk the same source advises a 5-HT3 antagonist plus a second drug, so use ondansetron or dexamethasone, both of which have pediatric figures here.",
      "src": [
+      "book-nagelhout",
       "label-amisulpride"
      ],
-     "ageMax": 12
+     "ageMax": 12,
+     "pages": {
+      "book-nagelhout": 261
+     }
     }
    ]
   },
@@ -4425,21 +4446,29 @@
      "label": "Adult dosing resumes",
      "ageMin": 12,
      "useAdult": true,
-     "note": "No separate pediatric figure is published for this drug, which is why younger ages are blocked. An adolescent of adult size is dosed as an adult in practice, so adult dosing resumes here.",
+     "note": "Checked against Nagelhout's postoperative nausea table, which carries pediatric doses for ondansetron, granisetron and dexamethasone and lists this drug as an adult dose only. So the figure is withheld for children rather than merely unexamined. An adolescent of adult size is dosed as an adult in practice, so adult dosing resumes here.",
      "src": [
+      "book-nagelhout",
       "ponv-5"
      ],
-     "minWeightKg": 40
+     "minWeightKg": 40,
+     "pages": {
+      "book-nagelhout": 261
+     }
     },
     {
      "use": "ponv",
      "label": "Haloperidol in children",
      "pedBlocked": true,
-     "note": "Adult dosing only here; use a pediatric reference.",
+     "note": "Nagelhout's postoperative nausea table gives this drug an adult dose only, while carrying pediatric doses for ondansetron, granisetron and dexamethasone. For a child at moderate or high risk the same source advises a 5-HT3 antagonist plus a second drug, so use ondansetron or dexamethasone, both of which have pediatric figures here.",
      "src": [
+      "book-nagelhout",
       "ponv-5"
      ],
-     "ageMax": 12
+     "ageMax": 12,
+     "pages": {
+      "book-nagelhout": 261
+     }
     }
    ],
    "notes": "The injection's own label does not approve the intravenous route, so PONV dosing by IV is off-label; the label says to monitor the ECG if it is given IV. Treat it as a droperidol alternative with the same QT caution, not a free swap."

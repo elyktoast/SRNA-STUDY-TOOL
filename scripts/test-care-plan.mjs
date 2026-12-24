@@ -1723,7 +1723,11 @@ console.log('Care plan surgeries and blocks test passed');
 
   const teen = blanks(at(17, 70));
   // Only the deliberate restrictions may remain at 17.
-  assert.deepEqual([...teen].sort(), ['dexmedetomidine', 'metoclopramide', 'promethazine'],
+  // Scopolamine joined these after the label was read: it is not approved for pediatric use,
+  // children are particularly susceptible to its anticholinergic effects, and the patch has
+  // one strength, so there is nothing to scale down. The handover at 12 had rested on that
+  // single strength suiting an adolescent, which the label contradicts.
+  assert.deepEqual([...teen].sort(), ['dexmedetomidine', 'metoclopramide', 'promethazine', 'scopolamine'],
     'unexpected blanks for a 17-year-old: ' + teen.join(', '));
   // And those three are blocked for stated reasons, not for want of a figure.
   for (const id of teen) {
@@ -1742,7 +1746,7 @@ console.log('Care plan surgeries and blocks test passed');
   // intent: taking a drug off this list means a sourced pediatric figure was added for it,
   // and losing a block some other way fails here.
   assert.deepEqual([...new Set(blanks(at(4, 17)))].sort(),
-    ['albuterol', 'amisulpride', 'aprepitant', 'dexmedetomidine', 'etomidate', 'fentanyl',
+    ['amisulpride', 'aprepitant', 'dexmedetomidine', 'etomidate', 'fentanyl',
      'haloperidol', 'ketorolac', 'lidocaine', 'magnesium', 'metoclopramide', 'metoprolol',
      'midazolam', 'palonosetron', 'promethazine', 'scopolamine'],
     'a 4-year-old lost pediatric blocks it should keep, or gained one');
