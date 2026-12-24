@@ -95,6 +95,27 @@
       "AI_REVIEWER_CALIBRATION_MODEL": "openai/gpt-oss-120b",
       "AI_MC_BATCH_ENABLED": "false"
     },
+    "containers": [
+      {
+        "class_name": "ReviewerContainer",
+        "image": "../reviewer-service/Dockerfile",
+        "image_build_context": "../../..",
+        "instance_type": "basic",
+        "max_instances": 1
+      }
+    ],
+    "durable_objects": {
+      "bindings": [
+        {
+          "name": "REVIEWER_CONTAINER",
+          "class_name": "ReviewerContainer"
+        },
+        {
+          "name": "MC_BATCH",
+          "class_name": "McBatch"
+        }
+      ]
+    },
     "ai": {
       "binding": "SEMANTIC_AI"
     }
