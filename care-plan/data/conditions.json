@@ -1136,7 +1136,7 @@
    "id": "heart_transplant",
    "system": "cardiac",
    "label": "Heart transplant",
-   "asaMin": "IV",
+   "asaMin": 4,
    "asaReason": "ASA IV example: the ASA list names a transplant recipient as a severe systemic disease that is a constant threat to life.",
    "tags": [
     "cvd"
