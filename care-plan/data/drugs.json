@@ -29,7 +29,8 @@
      "weightSrc": "barash-obesity",
      "note": "Sources differ on the weight: Barash's obesity table lists propofol induction on lean body weight, while Stoelting's Table 19.7 lists the loading dose under total body weight.",
      "peak": "Blood-brain equilibration half-time about 1 to 3 minutes",
-     "kineticSrc": "label-propofol"
+     "kineticSrc": "label-propofol",
+     "noteAdultOnly": true
     },
     {
      "use": "induction_reduced",
@@ -51,7 +52,8 @@
      "onset": "Anesthesia usually within 40 seconds of the start of injection",
      "peak": "Blood-brain equilibration half-time about 1 to 3 minutes",
      "duration": "Rapid awakening after stopping; after long infusions tissue stores slow it",
-     "kineticSrc": "label-propofol"
+     "kineticSrc": "label-propofol",
+     "noteAdultOnly": true
     },
     {
      "use": "maintenance",
@@ -69,7 +71,9 @@
      "peak": null,
      "duration": "Context-sensitive half-time stays under 40 minutes for infusions up to 8 hours and barely lengthens across ordinary surgical durations; days of ICU sedation are a different matter",
      "kineticSrc": "book-flood",
-     "kineticPage": 548
+     "kineticPage": 548,
+     "peakNA": "infusion titrated to effect",
+     "noteAdultOnly": true
     },
     {
      "use": "mac",
@@ -87,7 +91,9 @@
      "peak": null,
      "duration": "Short context-sensitive half-time means prompt recovery without residual sedation; 25 to 100 mcg/kg/min gives minimal analgesia and variable amnesia, so pair it for painful work",
      "kineticSrc": "book-flood",
-     "kineticPage": 551
+     "kineticPage": 551,
+     "peakNA": "infusion titrated to effect",
+     "noteAdultOnly": true
     }
    ],
    "sideEffects": [
@@ -125,6 +131,16 @@
     "stoelting-obesity"
    ],
    "pedUses": [
+    {
+     "use": "induction",
+     "label": "Adult dosing resumes",
+     "ageMin": 17,
+     "useAdult": true,
+     "note": "The label's pediatric induction band is 3 to 16 years, so adult induction dosing applies from 17.",
+     "src": [
+      "label-propofol"
+     ]
+    },
     {
      "use": "induction",
      "ageMin": 3,
@@ -171,6 +187,15 @@
       "label-propofol"
      ],
      "pedBlocked": true
+    },
+    {
+     "use": "induction_reduced",
+     "label": "Reduced-dose induction in children",
+     "pedBlocked": true,
+     "note": "This is the adult reduced-dose induction for patients 65 and over, the debilitated and ASA III-IV, and it does not apply to a child. The label does not recommend propofol induction under 3 years at all; from 3 to 16 use the pediatric induction entry and take the lower end for ASA III-IV.",
+     "src": [
+      "label-propofol"
+     ]
     }
    ],
    "moaPage": 260
@@ -201,7 +226,9 @@
      ],
      "weightSrc": "ingrande-2010",
      "peak": null,
-     "kineticSrc": "label-etomidate"
+     "kineticSrc": "label-etomidate",
+     "peakNotStated": "the FDA label gives onset and duration but no time to peak",
+     "peakNotStatedSrc": "label-etomidate"
     }
    ],
    "sideEffects": [
@@ -291,8 +318,9 @@
      ],
      "weightSrc": "core-texts",
      "note": "Neither Barash's nor Stoelting's obesity dosing-weight table lists this drug, so the weight choice here is the tool's.",
-     "peak": null,
-     "kineticSrc": "label-ketamine"
+     "peak": "The label frames it as full effect rather than a separate peak: 2 mg/kg IV gives surgical anesthesia within 30 seconds and it lasts 5 to 10 minutes. By the intramuscular route, 10 mg/kg takes 3 to 4 minutes and lasts 12 to 25, so IM is a different drug in terms of timing",
+     "kineticSrc": "label-ketamine",
+     "noteAdultOnly": true
     }
    ],
    "sideEffects": [
@@ -470,7 +498,7 @@
       ]
      },
      "level": "caution",
-     "text": "Reduce or skip: OSA, high STOP-BANG, or age over 60 raises the risk of respiratory depression.",
+     "text": "Reduce or skip: OSA at any age raises the risk of respiratory depression, and in an adult so do a high STOP-BANG and age over 60.",
      "src": [
       "label-midazolam",
       "asa-osa"
@@ -495,6 +523,28 @@
     "ingrande-2010"
    ],
    "pedUses": [
+    {
+     "use": "sedation",
+     "ageMin": 12,
+     "label": "Sedation, 12 to 16 years",
+     "unit": "mg",
+     "note": "Dosed as an adult; total usually does not exceed 10 mg.",
+     "src": [
+      "label-midazolam-dose"
+     ],
+     "useAdult": true
+    },
+    {
+     "use": "induction",
+     "label": "Adult dosing resumes",
+     "ageMin": 12,
+     "useAdult": true,
+     "note": "The label gives no pediatric induction dose at any age; an adolescent is induced as an adult.",
+     "src": [
+      "label-midazolam-dose"
+     ],
+     "minWeightKg": 40
+    },
     {
      "use": "sedation",
      "ageMin": 0.5,
@@ -531,17 +581,6 @@
     },
     {
      "use": "sedation",
-     "ageMin": 12,
-     "label": "Sedation, 12 to 16 years",
-     "unit": "mg",
-     "note": "Dosed as an adult; total usually does not exceed 10 mg.",
-     "src": [
-      "label-midazolam-dose"
-     ],
-     "useAdult": true
-    },
-    {
-     "use": "sedation",
      "ageMax": 0.5,
      "label": "Sedation under 6 months",
      "note": "Dosing under 6 months is unclear on the label; titrate in small increments with careful monitoring. No loading dose in neonates.",
@@ -557,7 +596,8 @@
      "note": "The label's induction doses are adult doses; it gives no pediatric induction dose.",
      "src": [
       "label-midazolam"
-     ]
+     ],
+     "ageMax": 12
     },
     {
      "use": "induction_older",
@@ -666,6 +706,26 @@
    ],
    "pedUses": [
     {
+     "use": "premed",
+     "label": "Adult dosing resumes",
+     "ageMin": 12,
+     "minWeightKg": 40,
+     "useAdult": true,
+     "note": "The adult fixed premedication dose works out at roughly 1 to 2.5 mcg/kg in an adolescent of this size, which is the usual range, so adult dosing applies.",
+     "src": [
+      "label-fentanyl"
+     ]
+    },
+    {
+     "use": "induction",
+     "ageMin": 12,
+     "useAdult": true,
+     "label": "12 and older",
+     "src": [
+      "label-fentanyl"
+     ]
+    },
+    {
      "use": "induction",
      "ageMin": 2,
      "ageMax": 12,
@@ -684,13 +744,20 @@
     },
     {
      "use": "induction",
-     "ageMax": 2,
      "label": "Under 2 years",
-     "note": "Safety and efficacy of fentanyl injection under 2 years are not established.",
-     "src": [
-      "label-fentanyl"
+     "ageMax": 2,
+     "perKg": [
+      0.5,
+      2
      ],
-     "pedBlocked": true
+     "unit": "mcg",
+     "weight": "TBW",
+     "weightSrc": "peds-dose-chart",
+     "note": "0.5 to 2 mcg/kg, infusion 0.5 to 2 mcg/kg/hr. The label does not establish this in children, so pediatric practice references are what this figure rests on: off-label, but standard. Titrate down in a neonate and watch for apnea and chest wall rigidity; a preterm or ex-preterm infant needs postoperative apnea monitoring.",
+     "src": [
+      "peds-dose-chart"
+     ],
+     "offLabelPed": true
     },
     {
      "use": "premed",
@@ -699,16 +766,8 @@
      "src": [
       "label-fentanyl"
      ],
-     "pedBlocked": true
-    },
-    {
-     "use": "induction",
-     "ageMin": 12,
-     "useAdult": true,
-     "label": "12 and older",
-     "src": [
-      "label-fentanyl"
-     ]
+     "pedBlocked": true,
+     "ageMax": 12
     }
    ],
    "moaPage": 2701
@@ -788,12 +847,20 @@
    "pedUses": [
     {
      "use": "analgesia",
-     "label": "Hydromorphone in children",
-     "pedBlocked": true,
-     "note": "The label's adult doses do not apply to children; use a pediatric opioid reference and your facility's policy.",
+     "label": "Child",
+     "perKg": [
+      10,
+      20
+     ],
+     "unit": "mcg",
+     "weight": "TBW",
+     "weightSrc": "peds-dose-chart",
+     "note": "10 to 20 mcg/kg every 2 to 4 hours as needed; 4 to 8 mcg/kg is the usual PACU increment. The label does not establish this in children, so pediatric practice references are what this figure rests on: off-label, but standard. Capped at 1000 mcg, which is the top of the adult label's 0.2 to 1 mg starting dose: the per-kilogram figure comes from a chart written for small children and has no ceiling of its own, so without this an adolescent would be shown more than an adult. Use the 4 to 8 mcg/kg PACU increment for titration.",
      "src": [
-      "label-hydromorphone"
-     ]
+      "peds-dose-chart"
+     ],
+     "offLabelPed": true,
+     "singleMax": 1000
     }
    ],
    "moaPage": 2701
@@ -826,8 +893,10 @@
       "stoelting-obesity"
      ],
      "weightSrc": "lemmens-2006-sux",
-     "peak": null,
-     "kineticSrc": "nagelhout-nmb"
+     "peak": "75 seconds, give or take 11, to 95% of peak effect. Measured at 1 x ED95 at the adductor pollicis; a clinical intubating dose is 2 to 3 times that and peaks sooner, and the muscles that decide intubating conditions, the laryngeal adductors, diaphragm and masseter, are faster than the thumb you are monitoring",
+     "kineticSrc": "book-miller",
+     "kineticPage": 3266,
+     "peakAlsoSrc": "kopman-2000"
     }
    ],
    "sideEffects": [
@@ -978,8 +1047,11 @@
      ],
      "weightSrc": "label-rocuronium",
      "note": "Sources differ: the FDA label uses actual body weight, while Barash and Stoelting both put rocuronium on lean body weight to avoid delayed recovery in obesity.",
-     "peak": null,
-     "kineticSrc": "nagelhout-nmb"
+     "peak": "105 seconds, give or take 36, to 95% of peak effect. Measured at 1 x ED95 at the adductor pollicis; a clinical intubating dose is 2 to 3 times that and peaks sooner, and the muscles that decide intubating conditions, the laryngeal adductors, diaphragm and masseter, are faster than the thumb you are monitoring",
+     "kineticSrc": "book-miller",
+     "kineticPage": 3266,
+     "peakAlsoSrc": "kopman-2000",
+     "noteAdultOnly": true
     },
     {
      "use": "rsi",
@@ -1000,8 +1072,11 @@
      ],
      "weightSrc": "label-rocuronium",
      "note": "Sources differ: the FDA label uses actual body weight, while Barash and Stoelting both put rocuronium on lean body weight to avoid delayed recovery in obesity.",
-     "peak": null,
-     "kineticSrc": "nagelhout-nmb"
+     "peak": "Faster than the 105 seconds measured at 1 x ED95, because 1.2 mg/kg is roughly four times that dose and onset shortens as the dose rises. Treat the ED95 figure as the slow end, and the laryngeal adductors and diaphragm are quicker still than the adductor pollicis",
+     "kineticSrc": "book-miller",
+     "kineticPage": 3266,
+     "peakAlsoSrc": "kopman-2000",
+     "noteAdultOnly": true
     },
     {
      "use": "maintenance",
@@ -1021,8 +1096,11 @@
      "weightSrc": "label-rocuronium",
      "note": "Sources differ: the FDA label uses actual body weight, while Barash and Stoelting both put rocuronium on lean body weight to avoid delayed recovery in obesity.",
      "onset": "1 to 1.5 minutes",
-     "peak": null,
-     "kineticSrc": "nagelhout-nmb"
+     "peak": "105 seconds, give or take 36, to 95% of peak effect. Measured at 1 x ED95 at the adductor pollicis; a clinical intubating dose is 2 to 3 times that and peaks sooner, and the muscles that decide intubating conditions, the laryngeal adductors, diaphragm and masseter, are faster than the thumb you are monitoring",
+     "kineticSrc": "book-miller",
+     "kineticPage": 3266,
+     "peakAlsoSrc": "kopman-2000",
+     "noteAdultOnly": true
     }
    ],
    "notes": "Label: dose obese patients by actual body weight. Some texts dose by IBW; the label is used here.",
@@ -1105,6 +1183,21 @@
      "src": [
       "label-rocuronium"
      ]
+    },
+    {
+     "use": "maintenance",
+     "label": "Maintenance, child",
+     "perKg": [
+      0.075,
+      0.15
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "label-rocuronium",
+     "note": "Lower than the adult 0.1 to 0.2 mg/kg. Watch the twitch rather than the clock: duration is more variable in infants.",
+     "src": [
+      "label-rocuronium"
+     ]
     }
    ]
   },
@@ -1131,9 +1224,9 @@
      ],
      "weightSrc": "label-sugammadex",
      "onset": "1 to 2 minutes",
-     "peak": null,
+     "peak": "Median time to a train-of-four ratio of 0.9 is around 2 minutes, 1.4 minutes in the rocuronium trial table. It stretches with age on the same dose: 2.2 minutes at 18 to 64, 2.6 at 65 to 74, 3.6 at 75 and over",
      "duration": "2 to 16 hours",
-     "kineticSrc": "nagelhout-reversal"
+     "kineticSrc": "emc-sugammadex"
     },
     {
      "use": "ptc",
@@ -1150,9 +1243,9 @@
      ],
      "weightSrc": "label-sugammadex",
      "onset": "1 to 2 minutes",
-     "peak": null,
+     "peak": "Median time to a train-of-four ratio of 0.9 is around 3 minutes, 2.7 minutes in the rocuronium trial table",
      "duration": "2 to 16 hours",
-     "kineticSrc": "nagelhout-reversal"
+     "kineticSrc": "emc-sugammadex"
     },
     {
      "use": "immediate",
@@ -1169,9 +1262,9 @@
      ],
      "weightSrc": "label-sugammadex",
      "onset": "1 to 2 minutes",
-     "peak": null,
+     "peak": "Median time to a train-of-four ratio of 0.9 is about 1.5 minutes when 16 mg/kg follows a 1.2 mg/kg rocuronium bolus by 3 minutes",
      "duration": "2 to 16 hours",
-     "kineticSrc": "nagelhout-reversal"
+     "kineticSrc": "emc-sugammadex"
     }
    ],
    "notes": "Label: dose by actual body weight.",
@@ -1249,11 +1342,18 @@
     {
      "use": "immediate",
      "label": "Immediate reversal, child",
-     "note": "Immediate reversal has not been studied in children.",
-     "src": [
-      "label-sugammadex"
+     "perKg": [
+      16,
+      16
      ],
-     "pedBlocked": true
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "peds-dose-chart",
+     "note": "16 mg/kg for immediate rescue reversal, the same per-kilogram dose as an adult. Immediate reversal has not been studied in children and is not an approved pediatric indication, but pediatric references carry the figure, and a cannot-intubate-cannot-ventilate situation after rocuronium is when it is needed.",
+     "src": [
+      "peds-dose-chart"
+     ],
+     "offLabelPed": true
     }
    ]
   },
@@ -1282,9 +1382,9 @@
       "label-neostigmine"
      ],
      "weightSrc": "core-texts",
-     "peak": null,
+     "peak": "The label puts a 0.03 to 0.07 mg/kg dose at a train-of-four ratio of 0.9 within 10 to 20 minutes. Worth holding next to sugammadex, which gets there in about 2 minutes: if you are waiting on neostigmine, you are waiting a good deal longer than most people assume, and the deeper the block the less reliably it gets there at all",
      "duration": "45 to 90 minutes",
-     "kineticSrc": "nagelhout-reversal"
+     "kineticSrc": "label-neostigmine"
     }
    ],
    "sideEffects": [
@@ -1370,7 +1470,8 @@
      "onset": "2 minutes",
      "peak": null,
      "duration": "2 to 4 hours",
-     "kineticSrc": "nagelhout-reversal"
+     "kineticSrc": "nagelhout-reversal",
+     "peakNA": "dosed as a ratio to neostigmine, so it peaks with it"
     },
     {
      "use": "intraop",
@@ -1391,7 +1492,10 @@
      "onset": "2 minutes",
      "peak": null,
      "duration": "2 to 4 hours",
-     "kineticSrc": "nagelhout-reversal"
+     "kineticSrc": "nagelhout-reversal",
+     "peakNotStated": "the label gives onset within one minute IV but no time to peak. What it does give is two different durations worth keeping apart: vagal blocking persists 2 to 3 hours, the antisialagogue effect up to 7, both longer than atropine",
+     "peakNotStatedSrc": "label-glycopyrrolate",
+     "noteAdultOnly": true
     }
    ],
    "sideEffects": [
@@ -1477,7 +1581,35 @@
     "label-phenylephrine",
     "nagelhout-vasoactive"
    ],
-   "moaPage": 6048
+   "moaPage": 6048,
+   "pedUses": [
+    {
+     "use": "bolus",
+     "label": "Bolus, child",
+     "perKg": [
+      1,
+      2
+     ],
+     "unit": "mcg",
+     "weight": "TBW",
+     "weightSrc": "peds-dose-chart",
+     "note": "Per kilogram in a child, not the adult fixed 40 to 100 mcg. Two independent pediatric references give the same 1 to 2 mcg/kg.",
+     "src": [
+      "peds-dose-chart",
+      "peds-anesth-doses"
+     ]
+    },
+    {
+     "use": "infusion",
+     "label": "Infusion, child",
+     "rate": "0.1 to 0.5 mcg/kg/min, titrated",
+     "weight": "TBW",
+     "src": [
+      "peds-dose-chart",
+      "peds-anesth-doses"
+     ]
+    }
+   ]
   },
   {
    "id": "ephedrine",
@@ -1522,6 +1654,26 @@
    "sourceIds": [
     "label-ephedrine",
     "nagelhout-vasoactive"
+   ],
+   "pedUses": [
+    {
+     "use": "bolus",
+     "label": "Bolus, child",
+     "perKg": [
+      0.1,
+      0.3
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "peds-dose-chart",
+     "note": "Under 6 months, expect the usual dose to fail. A multicentre dose-escalation trial in neonates and infants under 6 months with hypotension after sevoflurane induction found the effective dose was about 1.2 mg/kg, roughly tenfold the usual starting dose, and even then succeeded in about two thirds of cases. Treat 0.1 to 0.3 mg/kg as a starting point in that age group rather than an adequate dose, have a plan for when it does not work, and consider epinephrine instead. The adult total ceiling of 50 mg carries over; the per-kilogram dose stays under it at any pediatric weight, so this only guards the edge.",
+     "src": [
+      "peds-dose-chart",
+      "peds-anesth-doses",
+      "szostek-ephedrine"
+     ],
+     "maxTotal": 50
+    }
    ]
   },
   {
@@ -1550,7 +1702,8 @@
      "peak": null,
      "duration": "Give at the end of surgery for prophylaxis; a second dose within about 6 hours of the first adds little",
      "kineticSrc": "book-nagelhout",
-     "kineticPage": 1491
+     "kineticPage": 1491,
+     "peakNA": "not applicable, dosed by timing relative to surgery rather than titrated to a peak; the timing is on the onset line"
     }
    ],
    "sideEffects": [
@@ -1600,6 +1753,15 @@
    "pedUses": [
     {
      "use": "ponv",
+     "ageMin": 13,
+     "useAdult": true,
+     "label": "PONV prevention, 13 and older",
+     "src": [
+      "label-ondansetron"
+     ]
+    },
+    {
+     "use": "ponv",
      "ageMin": 0.0833,
      "ageMax": 13,
      "label": "PONV prevention, 1 month to 12 years",
@@ -1632,15 +1794,6 @@
      "src": [
       "label-ondansetron"
      ]
-    },
-    {
-     "use": "ponv",
-     "ageMin": 13,
-     "useAdult": true,
-     "label": "PONV prevention, 13 and older",
-     "src": [
-      "label-ondansetron"
-     ]
     }
    ]
   },
@@ -1670,7 +1823,8 @@
      "peak": null,
      "duration": "About 72 hours, so it covers the period after discharge and complements ondansetron's much shorter duration",
      "kineticSrc": "book-nagelhout",
-     "kineticPage": 258
+     "kineticPage": 258,
+     "peakNA": "not applicable, dosed by timing relative to surgery rather than titrated to a peak; its roughly one-hour onset is why it goes in before induction, see the onset line"
     }
    ],
    "sideEffects": [
@@ -1712,11 +1866,10 @@
      ],
      "unit": "mg",
      "weight": "TBW",
-     "weightSrc": "rch-ponv-peds",
+     "weightSrc": "nhs-ponv-peds",
      "singleMax": 8,
-     "note": "0.15 mg/kg by slow IV is the dose in pediatric hospital guidelines; the FDA label has no pediatric PONV dose. Capped here at the adult 8 mg. Confirm against your facility protocol.",
+     "note": "0.15 mg/kg by slow IV is the dose in pediatric hospital guidelines; the FDA label has no pediatric PONV dose. Capped here at the adult 8 mg. Confirm against your facility protocol. The 0.15 mg/kg figure is NHS Highland's; the RCH guideline gives no dexamethasone dose at all, only ondansetron and droperidol, so it is not cited here.",
      "src": [
-      "rch-ponv-peds",
       "nhs-ponv-peds"
      ]
     }
@@ -1843,12 +1996,23 @@
    "pedUses": [
     {
      "use": "single",
+     "label": "Adult dosing resumes",
+     "ageMin": 17,
+     "useAdult": true,
+     "note": "The label defines its pediatric exclusion as under 17, so adult dosing applies at 17 and over.",
+     "src": [
+      "label-ketorolac"
+     ]
+    },
+    {
+     "use": "single",
      "label": "Ketorolac in children",
      "note": "The label says ketorolac is not indicated in pediatric patients and that safety and effectiveness under 17 are not established. A 0.5 mg/kg dose is widely used off-label; follow your facility policy.",
      "src": [
       "label-ketorolac"
      ],
-     "pedBlocked": true
+     "pedBlocked": true,
+     "ageMax": 17
     }
    ]
   },
@@ -1879,7 +2043,8 @@
       "barash-obesity"
      ],
      "peak": null,
-     "kineticSrc": null
+     "kineticSrc": null,
+     "peakNA": "loading infusion over 10 minutes, then titrated"
     },
     {
      "use": "ivp",
@@ -1900,7 +2065,10 @@
       "tool-cutoff"
      ],
      "peak": null,
-     "kineticSrc": null
+     "kineticSrc": null,
+     "peakNotStated": "no time to peak in the sources behind this off-label push. The fact that governs it instead: bradycardia runs as high as 40% and typically follows the loading dose, and omitting the load lowers that incidence. So push slowly and be ready for the rate to fall",
+     "peakNotStatedSrc": "book-barash",
+     "peakNotStatedPage": 1496
     },
     {
      "use": "procedural_maint",
@@ -1917,7 +2085,8 @@
      "peak": "Early redistribution half-life about 7 minutes, so the level tracks the infusion closely",
      "duration": "Terminal elimination half-life about 2 hours; sedation lingers after the infusion stops",
      "kineticSrc": "book-barash",
-     "kineticPage": 4687
+     "kineticPage": 4687,
+     "noteAdultOnly": true
     }
    ],
    "sideEffects": [
@@ -2046,7 +2215,9 @@
      ],
      "peak": null,
      "kineticSrc": "book-jaffe",
-     "kineticPage": 1561
+     "kineticPage": 1561,
+     "peakNotStated": "checked the label and section 12.2 gives no onset, no time to peak and no duration for analgesia, only that acetaminophen has analgesic and antipyretic activity. The nearest figure it offers is from a trial in section 14.2, a significant antipyretic effect through 6 hours against placebo. Widely quoted peaks of about an hour come from secondary sources, not the label",
+     "peakNotStatedSrc": "label-acetaminophen"
     }
    ],
    "sideEffects": [
@@ -2089,6 +2260,49 @@
    "pedUses": [
     {
      "use": "analgesia",
+     "ageMin": 13,
+     "minWeightKg": 50,
+     "useAdult": true,
+     "label": "13 and older, 50 kg or more",
+     "src": [
+      "label-acetaminophen"
+     ]
+    },
+    {
+     "use": "analgesia",
+     "label": "IV, neonate to 28 days",
+     "ageMax": 0.0767,
+     "perKg": [
+      12.5,
+      12.5
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "label-acetaminophen",
+     "note": "12.5 mg/kg every 6 hours, maximum 50 mg/kg/day, for neonates including premature neonates born at 32 weeks gestational age or later. Note what the label is doing: its analgesia indication starts at 2 years, and these figures sit in the separate dosing section for neonates and infants. So using them for pain in a baby is off-label by indication while still being the label's own weight-based dose.",
+     "src": [
+      "label-acetaminophen"
+     ]
+    },
+    {
+     "use": "analgesia",
+     "label": "IV, 29 days to 2 years",
+     "ageMin": 0.0767,
+     "ageMax": 2,
+     "perKg": [
+      15,
+      15
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "label-acetaminophen",
+     "note": "15 mg/kg every 6 hours, maximum 60 mg/kg/day. The daily ceiling is lower than the 75 mg/kg/day allowed from 2 years up, so do not carry the older-child maximum down to an infant.",
+     "src": [
+      "label-acetaminophen"
+     ]
+    },
+    {
+     "use": "analgesia",
      "ageMin": 2,
      "label": "IV, child 2 to 12 years",
      "perKg": [
@@ -2098,31 +2312,12 @@
      "unit": "mg",
      "weight": "TBW",
      "weightSrc": "label-acetaminophen",
-     "note": "15 mg/kg every 6 h, or 12.5 mg/kg every 4 h. Maximum 75 mg/kg/day.",
+     "note": "15 mg/kg every 6 h, or 12.5 mg/kg every 4 h. Maximum 75 mg/kg/day. Maximum single dose 15 mg/kg up to 750 mg, and 75 mg/kg up to 3750 mg per day.",
      "src": [
       "label-acetaminophen"
      ],
-     "ageMax": 13
-    },
-    {
-     "use": "analgesia",
-     "ageMax": 2,
-     "label": "IV under 2 years",
-     "note": "Not studied under 2 years. The label's pharmacokinetics section mentions simulated reductions of about a third for infants and a half for neonates, which are not labeled dosing.",
-     "src": [
-      "label-acetaminophen"
-     ],
-     "pedBlocked": true
-    },
-    {
-     "use": "analgesia",
-     "ageMin": 13,
-     "minWeightKg": 50,
-     "useAdult": true,
-     "label": "13 and older, 50 kg or more",
-     "src": [
-      "label-acetaminophen"
-     ]
+     "ageMax": 13,
+     "singleMax": 750
     },
     {
      "use": "analgesia",
@@ -2172,7 +2367,9 @@
      "peak": null,
      "duration": "Norketamine is thought to prolong the analgesia from a bolus or an infusion; the effect is stronger for somatic than visceral pain",
      "kineticSrc": "book-flood",
-     "kineticPage": 632
+     "kineticPage": 632,
+     "peakNotStated": "the acute-pain guidelines cover dosing, monitoring and who may give it, but state no time to peak for a subanesthetic bolus. What governs the dose instead is where the effect changes: 0.1 to 0.3 mg/kg gives mainly analgesia, while dissociation and psychomimetic effects come in at 1 mg/kg and above, so the ceiling is there to keep you on the analgesic side of that line",
+     "peakNotStatedSrc": "cmaj-ketamine-2021"
     }
    ],
    "sideEffects": [
@@ -2207,12 +2404,24 @@
    "pedUses": [
     {
      "use": "bolus",
+     "label": "Adult dosing resumes",
+     "ageMin": 12,
+     "useAdult": true,
+     "note": "No separate pediatric figure is published for this drug, which is why younger ages are blocked. An adolescent of adult size is dosed as an adult in practice, so adult dosing resumes here.",
+     "src": [
+      "asra-ketamine"
+     ],
+     "minWeightKg": 40
+    },
+    {
+     "use": "bolus",
      "label": "Ketamine (analgesic dose) in children",
      "pedBlocked": true,
      "note": "Subanesthetic ketamine dosing in children is not covered by the consensus thresholds used here; use a pediatric reference.",
      "src": [
       "asra-ketamine"
-     ]
+     ],
+     "ageMax": 12
     }
    ],
    "moaPage": 629
@@ -2245,7 +2454,8 @@
      "peak": null,
      "duration": "Surgical anesthesia about 1 to 2 hours; epinephrine 1:200,000 lengthens it noticeably",
      "kineticSrc": "book-miller",
-     "kineticPage": 3582
+     "kineticPage": 3582,
+     "peakNA": "a maximum dose ceiling, not a bolus"
     },
     {
      "use": "infusion",
@@ -2261,7 +2471,8 @@
      "src": [
       "poqi-multimodal"
      ],
-     "kineticPage": 7284
+     "kineticPage": 7284,
+     "peakNA": "infusion titrated to effect"
     }
    ],
    "sideEffects": [
@@ -2278,6 +2489,17 @@
    ],
    "pedUses": [
     {
+     "use": "infusion",
+     "label": "Adult dosing resumes",
+     "ageMin": 12,
+     "useAdult": true,
+     "note": "No separate pediatric figure is published for this drug, which is why younger ages are blocked. An adolescent of adult size is dosed as an adult in practice, so adult dosing resumes here.",
+     "src": [
+      "label-lidocaine"
+     ],
+     "minWeightKg": 40
+    },
+    {
      "use": "max_plain",
      "ageMin": 3,
      "label": "Maximum without epinephrine, child over 3",
@@ -2288,10 +2510,11 @@
      "unit": "mg",
      "weight": "TBW",
      "weightSrc": "label-lidocaine",
-     "note": "The label gives no fixed pediatric cap: the maximum varies with age and weight. Its worked example is a 5-year-old of about 23 kg at roughly 75 to 100 mg, which is 3.3 to 4.4 mg/kg. Use the lowest effective dose and concentration.",
+     "note": "The label gives no fixed pediatric cap: the maximum varies with age and weight. Its worked example is a 5-year-old of about 23 kg at roughly 75 to 100 mg, which is 3.3 to 4.4 mg/kg. Use the lowest effective dose and concentration. The label's total ceiling of about 300 mg applies here too: an adolescent is an adult as far as local anesthetic toxicity goes, and without this cap a large teenager would be shown a dose well into LAST territory.",
      "src": [
       "label-lidocaine"
-     ]
+     ],
+     "maxTotal": 300
     },
     {
      "use": "max_plain",
@@ -2307,10 +2530,12 @@
      "use": "infusion",
      "label": "Lidocaine infusion in children",
      "pedBlocked": true,
-     "note": "Infusion regimens here are adult; use a pediatric reference.",
+     "note": "Infusion regimens here are adult; use a pediatric reference. Pediatric references do give 1 mg/kg as an IV bolus for arrhythmia or to blunt the intubation response, but that is a different indication from a multimodal analgesia infusion and is not a substitute for one.",
      "src": [
-      "poqi-multimodal"
-     ]
+      "peds-dose-chart",
+      "peds-anesth-doses"
+     ],
+     "ageMax": 12
     }
    ],
    "moaPage": 901
@@ -2341,7 +2566,8 @@
      "peak": null,
      "duration": "Suits procedures up to about 2.5 to 3 hours; epidural surgical anesthesia 3 to 4 hours",
      "kineticSrc": "book-miller",
-     "kineticPage": 6043
+     "kineticPage": 6043,
+     "peakNA": "a maximum dose ceiling, not a bolus"
     }
    ],
    "sideEffects": [
@@ -2371,12 +2597,24 @@
    "pedUses": [
     {
      "use": "max_plain",
+     "label": "Adult dosing resumes",
+     "ageMin": 12,
+     "useAdult": true,
+     "note": "The label's maximum-dose table is written for the average adult and fits an adolescent of adult size.",
+     "src": [
+      "label-bupivacaine"
+     ],
+     "minWeightKg": 40
+    },
+    {
+     "use": "max_plain",
      "label": "Bupivacaine maximum in children",
      "pedBlocked": true,
      "note": "The label's dosing table is for the average adult and gives no pediatric mg/kg cap. Use a pediatric reference or your facility limit before dosing a child.",
      "src": [
       "label-bupivacaine"
-     ]
+     ],
+     "ageMax": 12
     }
    ],
    "moaPage": 901
@@ -2404,8 +2642,8 @@
       "label-atropine"
      ],
      "onset": "1 to 2 minutes",
-     "peak": null,
-     "kineticSrc": "nagelhout-reversal"
+     "peak": "The label puts maximum heart rate and minimum saliva flow 7 to 8 minutes after the dose, which is later than most people expect. Worth knowing before you reach for a second dose. The label also notes small doses can slow the rate first, a transient stimulation phase, before the tachycardia you were after appears",
+     "kineticSrc": "label-atropine"
     },
     {
      "use": "arrest",
@@ -2421,8 +2659,8 @@
       "label-atropine"
      ],
      "onset": "1 to 2 minutes",
-     "peak": null,
-     "kineticSrc": "nagelhout-reversal"
+     "peak": "Maximum heart rate comes 7 to 8 minutes after the dose per the label, so in an arrest or peri-arrest you are following the ACLS repeat interval rather than waiting on peak effect",
+     "kineticSrc": "label-atropine"
     }
    ],
    "sideEffects": [
@@ -2478,10 +2716,13 @@
      "unit": "mg",
      "weight": "TBW",
      "weightSrc": "pals-2020",
-     "note": "PALS uses 0.02 mg/kg for bradycardia from increased vagal tone or AV block. Treat hypoxia first: that is the usual cause in children.",
+     "note": "PALS uses 0.02 mg/kg for bradycardia from increased vagal tone or AV block. Treat hypoxia first: that is the usual cause in children. Maximum single dose 0.5 mg in a child, and it may be repeated once. The historical 0.1 mg minimum, meant to avoid paradoxical bradycardia, is disputed in more recent work, so it is not applied here: in a small neonate 0.02 mg/kg can compute below it, and if you want that floor, apply it yourself.",
      "src": [
-      "pals-2020"
-     ]
+      "pals-2020",
+      "book-barash"
+     ],
+     "singleMax": 0.5,
+     "page": 4942
     },
     {
      "use": "arrest",
@@ -2493,10 +2734,13 @@
      "unit": "mg",
      "weight": "TBW",
      "weightSrc": "pals-2020",
-     "note": "Follow the PALS algorithm; epinephrine 0.01 mg/kg is the arrest drug.",
+     "note": "Follow the PALS algorithm; epinephrine 0.01 mg/kg is the arrest drug. Maximum single dose 0.5 mg in a child, and it may be repeated once. The historical 0.1 mg minimum, meant to avoid paradoxical bradycardia, is disputed in more recent work, so it is not applied here: in a small neonate 0.02 mg/kg can compute below it, and if you want that floor, apply it yourself.",
      "src": [
-      "pals-2020"
-     ]
+      "pals-2020",
+      "book-barash"
+     ],
+     "singleMax": 0.5,
+     "page": 4942
     }
    ],
    "moaPage": 632
@@ -2574,6 +2818,26 @@
    "pedUses": [
     {
      "use": "anaphylaxis",
+     "minWeightKg": 30,
+     "useAdult": true,
+     "label": "Anaphylaxis, child 30 kg or more",
+     "src": [
+      "label-epinephrine"
+     ]
+    },
+    {
+     "use": "infusion",
+     "label": "Infusion, child",
+     "rate": "0.01 to 1 mcg/kg/min, titrated",
+     "weight": "TBW",
+     "note": "Pediatric range. For arrest the bolus is 10 mcg/kg (0.1 mL/kg of 1:10,000) IV or IO; by tracheal tube it is tenfold that, 100 mcg/kg. The floor here is the pediatric chart's 0.01, not the adult label's 0.05.",
+     "src": [
+      "peds-dose-chart",
+      "peds-anesth-doses"
+     ]
+    },
+    {
+     "use": "anaphylaxis",
      "maxWeightKg": 30,
      "label": "Anaphylaxis, child under 30 kg (IM)",
      "perKg": [
@@ -2585,24 +2849,6 @@
      "weightSrc": "label-epinephrine",
      "singleMax": 0.3,
      "note": "IM or subcutaneous only, into the anterolateral thigh, repeat every 5 to 10 min as needed. Maximum 0.3 mg per injection.",
-     "src": [
-      "label-epinephrine"
-     ]
-    },
-    {
-     "use": "anaphylaxis",
-     "minWeightKg": 30,
-     "useAdult": true,
-     "label": "Anaphylaxis, child 30 kg or more",
-     "src": [
-      "label-epinephrine"
-     ]
-    },
-    {
-     "use": "infusion",
-     "label": "Infusion in children",
-     "pedBlocked": true,
-     "note": "The label's 0.05 to 2 mcg/kg/min infusion is for adults; safety and effectiveness in children with septic shock are not established. Use your facility's pediatric infusion guidance.",
      "src": [
       "label-epinephrine"
      ]
@@ -2695,12 +2941,21 @@
    "pedUses": [
     {
      "use": "bolus",
-     "label": "Labetalol in children",
-     "pedBlocked": true,
-     "note": "No pediatric dose is established on the label; use a pediatric reference.",
+     "label": "Bolus, child",
+     "perKg": [
+      0.2,
+      1
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "peds-dose-chart",
+     "singleMax": 20,
+     "note": "Maximum 20 mg per dose. Infusion 0.25 to 1 mg/kg/hr if a bolus is not holding. The label does not establish this in children, so pediatric practice references are what this figure rests on: off-label, but standard.",
      "src": [
-      "label-labetalol"
-     ]
+      "peds-dose-chart",
+      "peds-anesth-doses"
+     ],
+     "offLabelPed": true
     }
    ]
   },
@@ -2789,12 +3044,20 @@
    "pedUses": [
     {
      "use": "periop",
-     "label": "Esmolol in children",
-     "pedBlocked": true,
-     "note": "No pediatric dose is established on the label; use a pediatric reference.",
+     "label": "Bolus, child",
+     "perKg": [
+      0.1,
+      0.5
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "peds-dose-chart",
+     "note": "Infusion 100 to 500 mcg/kg/min, not above 1000. Short half-life makes this the easier beta-blocker to take back in a child, which is why pediatric references list it and not metoprolol. The label does not establish this in children, so pediatric practice references are what this figure rests on: off-label, but standard.",
      "src": [
-      "label-esmolol"
-     ]
+      "peds-dose-chart",
+      "peds-anesth-doses"
+     ],
+     "offLabelPed": true
     }
    ],
    "moaPage": 986
@@ -2823,8 +3086,8 @@
       "label-metoprolol"
      ],
      "onset": "1 to 5 minutes after a bolus",
-     "peak": null,
-     "kineticSrc": "book-flood",
+     "peak": "Maximum beta-blockade at about 20 minutes, measured after a 10-minute infusion. That is a long way behind the 2-minute bolus intervals the MI protocol uses, so doses stack by design: watch the rate and pressure rather than waiting to see each one work. Oral and IV reach equivalent maximal blockade at about a 2.5 to 1 dose ratio",
+     "kineticSrc": "label-metoprolol",
      "kineticPage": 1569
     }
    ],
@@ -2880,7 +3143,32 @@
    "sourceIds": [
     "label-metoprolol"
    ],
-   "moaPage": 1569
+   "moaPage": 1569,
+   "pedUses": [
+    {
+     "use": "iv",
+     "label": "Adult dosing resumes",
+     "ageMin": 12,
+     "useAdult": true,
+     "note": "No separate pediatric figure is published for this drug, which is why younger ages are blocked. An adolescent of adult size is dosed as an adult in practice, so adult dosing resumes here.",
+     "src": [
+      "peds-dose-chart",
+      "peds-anesth-doses"
+     ],
+     "minWeightKg": 40
+    },
+    {
+     "use": "iv",
+     "label": "IV bolus, child",
+     "pedBlocked": true,
+     "note": "No pediatric IV dose. Metoprolol is not listed in the standard pediatric anesthesia dose references at all, so there is no figure here to scale. What those references do list for acute beta-blockade in a child is esmolol 0.1 to 0.5 mg/kg as a bolus, with an infusion of 100 to 500 mcg/kg/min, or labetalol 0.2 to 1 mg/kg up to 20 mg per dose. Esmolol is also the easier drug to take back in a child, which is why it is usually the one reached for.",
+     "src": [
+      "peds-dose-chart",
+      "peds-anesth-doses"
+     ],
+     "ageMax": 12
+    }
+   ]
   },
   {
    "id": "hydralazine",
@@ -2905,9 +3193,9 @@
      "src": [
       "label-hydralazine"
      ],
-     "peak": null,
+     "peak": "The label puts the average maximal fall in blood pressure 10 to 80 minutes after the dose, and says no other pharmacokinetic data on the injection exist. That window is the point: the effect can still be deepening an hour later, so re-dosing at 5 or 10 minutes stacks doses you have not seen work yet",
      "duration": "Clinical effect 1 to 8 hours; plasma half-life 2 to 8 hours",
-     "kineticSrc": "book-flood",
+     "kineticSrc": "label-hydralazine",
      "kineticPage": 1569
     }
    ],
@@ -2941,12 +3229,20 @@
    "pedUses": [
     {
      "use": "iv",
-     "label": "Hydralazine in children",
-     "pedBlocked": true,
-     "note": "No pediatric dose is established on the label; use a pediatric reference.",
+     "label": "Child",
+     "perKg": [
+      0.1,
+      0.2
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "peds-dose-chart",
+     "singleMax": 20,
+     "note": "0.1 to 0.2 mg/kg every 4 to 6 hours, maximum 20 mg per dose. The label does not establish this in children, so pediatric practice references are what this figure rests on: off-label, but standard.",
      "src": [
-      "label-hydralazine"
-     ]
+      "peds-dose-chart"
+     ],
+     "offLabelPed": true
     }
    ],
    "moaPage": 1569
@@ -2972,7 +3268,8 @@
      "peak": null,
      "duration": "Half-life in an intact circulation 10 to 20 minutes, considerably longer than epinephrine during CPR",
      "kineticSrc": "book-barash",
-     "kineticPage": 4919
+     "kineticPage": 4919,
+     "peakNA": "infusion titrated to blood pressure"
     }
    ],
    "sideEffects": [
@@ -2988,12 +3285,14 @@
    "pedUses": [
     {
      "use": "infusion",
-     "label": "Vasopressin in children",
-     "pedBlocked": true,
-     "note": "The label's dosing is for adults; use a pediatric reference.",
+     "label": "Infusion, child",
+     "rate": "0.3 to 2 milliunits/kg/min, titrated",
+     "weight": "TBW",
+     "note": "Pediatric infusion range for shock. No pediatric bolus dose is given in these references, so do not scale the adult bolus. The label does not establish this in children, so pediatric practice references are what this figure rests on: off-label, but standard.",
      "src": [
-      "label-vasopressin"
-     ]
+      "peds-dose-chart"
+     ],
+     "offLabelPed": true
     }
    ],
    "moaPage": 4919
@@ -3022,8 +3321,8 @@
      "src": [
       "label-albuterol"
      ],
-     "peak": null,
-     "kineticSrc": null
+     "peak": "Mean time to peak effect 50 to 55 minutes, against a 6-minute onset measured as a 15% rise in FEV1. In a bronchospasm crisis that gap is the point: you get something early but the full effect is the best part of an hour away, so it is not the only thing you do. Mean duration 3 hours, up to 6 in some",
+     "kineticSrc": "label-albuterol"
     }
    ],
    "sideEffects": [
@@ -3056,12 +3355,24 @@
    "pedUses": [
     {
      "use": "bronchospasm",
+     "label": "Adult dosing resumes",
+     "ageMin": 12,
+     "useAdult": true,
+     "note": "No separate pediatric figure is published for this drug, which is why younger ages are blocked. An adolescent of adult size is dosed as an adult in practice, so adult dosing resumes here.",
+     "src": [
+      "label-albuterol"
+     ],
+     "minWeightKg": 40
+    },
+    {
+     "use": "bronchospasm",
      "label": "Albuterol in children",
      "pedBlocked": true,
      "note": "Inhaler and nebulizer dosing in children depends on the device and the circuit; follow your facility's method.",
      "src": [
       "label-albuterol"
-     ]
+     ],
+     "ageMax": 12
     }
    ],
    "moaPage": 3156
@@ -3092,7 +3403,8 @@
      "peak": null,
      "duration": "Therapeutic level of 4 to 8 mEq/L is then held with a continuous infusion of 1 to 2 g/h; it crosses the placenta readily",
      "kineticSrc": "book-barash",
-     "kineticPage": 3513
+     "kineticPage": 3513,
+     "peakNA": "not applicable, a loading infusion over 10 to 15 minutes followed by a maintenance infusion, titrated to plasma level and clinical signs rather than to a peak. Watch for the toxicity endpoints: fading deep tendon reflexes first, then QRS widening, narcosis, respiratory depression from paralysed ventilatory muscles, heart block. Treat with calcium gluconate 10 to 15 mg/kg IV"
     },
     {
      "use": "bronchospasm",
@@ -3113,7 +3425,8 @@
      "onset": "1.2 to 2 g IV over about 20 minutes, as an add-on after inhaled bronchodilators and steroids",
      "peak": null,
      "duration": "Second-line and off-label for severe asthma; watch for hypotension from smooth muscle relaxation",
-     "kineticSrc": "mag-asthma"
+     "kineticSrc": "mag-asthma",
+     "peakNA": "not applicable, an infusion given over 20 minutes rather than a bolus with a peak. The same toxicity endpoints apply, deep tendon reflexes first"
     }
    ],
    "sideEffects": [
@@ -3147,20 +3460,39 @@
    "pedUses": [
     {
      "use": "preeclampsia",
-     "label": "Magnesium sulfate in children",
-     "pedBlocked": true,
-     "note": "The label dose is an adult obstetric dose; use a pediatric reference for magnesium in children.",
+     "label": "Adult dosing resumes",
+     "ageMin": 12,
+     "useAdult": true,
+     "note": "A pregnant adolescent is managed on the obstetric protocol at adult doses.",
      "src": [
       "label-magnesium"
-     ]
+     ],
+     "minWeightKg": 40
+    },
+    {
+     "use": "preeclampsia",
+     "label": "Magnesium sulfate in children",
+     "pedBlocked": true,
+     "note": "Not applicable to a child. This is the adult obstetric regimen for severe preeclampsia or eclampsia. For an pregnant adolescent, use the obstetric protocol and dose as an adult, not from this tool's pediatric path. For magnesium as a bronchospasm rescue in a child, see the pediatric bronchospasm entry.",
+     "src": [
+      "label-magnesium"
+     ],
+     "ageMax": 12
     },
     {
      "use": "bronchospasm",
-     "label": "Magnesium sulfate in children",
-     "pedBlocked": true,
-     "note": "The label dose is an adult obstetric dose; use a pediatric reference for magnesium in children.",
+     "label": "Severe bronchospasm, child",
+     "perKg": [
+      25,
+      50
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "peds-dose-chart",
+     "singleMax": 2000,
+     "note": "25 to 50 mg/kg IV over 10 to 20 minutes, to a maximum of 2 g. Watch the same toxicity endpoints as in an adult, deep tendon reflexes fading first. The label does not establish this in children, so pediatric practice references are what this figure rests on: off-label, but standard.",
      "src": [
-      "label-magnesium"
+      "peds-dose-chart"
      ]
     }
    ],
@@ -3222,7 +3554,27 @@
     "label-calcium-chloride",
     "nagelhout-vasoactive"
    ],
-   "moaPage": 4914
+   "moaPage": 4914,
+   "pedUses": [
+    {
+     "use": "hypocalcemia",
+     "label": "Child",
+     "perKg": [
+      10,
+      20
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "peds-dose-chart",
+     "note": "10% solution, so 10 to 20 mg/kg is 0.1 to 0.2 mL/kg. Maximum 1 g. The PALS arrest dose is the top of that range, 20 mg/kg or 0.2 mL/kg, given slowly. Give it centrally if you have a line: it is a sclerosant.",
+     "src": [
+      "peds-dose-chart",
+      "peds-anesth-doses",
+      "book-barash"
+     ],
+     "singleMax": 1000
+    }
+   ]
   },
   {
    "id": "naloxone",
@@ -3249,7 +3601,9 @@
      ],
      "onset": "1 to 2 minutes (IV)",
      "peak": null,
-     "kineticSrc": "miller-naloxone"
+     "kineticSrc": "miller-naloxone",
+     "peakNotStated": "the label gives onset within 2 minutes IV but no separate peak. The number that matters instead is the mismatch: naloxone's half-life runs about 30 to 81 minutes and can be shorter than the opioid you are reversing, so the respiratory depression can come back as it wears off. Keep them watched and expect to repeat. Intramuscular lasts longer than intravenous",
+     "peakNotStatedSrc": "label-naloxone"
     }
    ],
    "sideEffects": [
@@ -3270,16 +3624,17 @@
    "pedUses": [
     {
      "use": "postop",
-     "label": "Opioid depression, child",
+     "label": "Postoperative respiratory depression, child",
      "perKg": [
-      0.01,
-      0.01
+      2,
+      2
      ],
-     "unit": "mg",
+     "unit": "mcg",
      "weight": "TBW",
-     "weightSrc": "label-naloxone",
-     "note": "Label initial dose for known or suspected overdose in children is 0.01 mg/kg; a further 0.1 mg/kg may follow if there is no response. The same 0.01 mg/kg initial dose applies to neonates. Watch for at least 24 hours: relapse can occur as naloxone wears off.",
+     "weightSrc": "peds-dose-chart",
+     "note": "Start at 2 mcg/kg and repeat every 2 minutes, up to about four further doses, to a total of 10 mcg/kg. Note what that total is: 10 mcg/kg is the same as 0.01 mg/kg, which is the label's dose for known or suspected opioid OVERDOSE. Giving it all at once to a patient who is simply oversedated after surgery is the error to avoid, since the label warns that excessive naloxone postoperatively reverses analgesia and causes agitation, and in an adolescent full reversal can bring on hypertension and negative-pressure pulmonary oedema. For a genuine overdose or arrest, 0.01 mg/kg is the starting dose and 0.1 mg/kg may follow if there is no response.",
      "src": [
+      "peds-dose-chart",
       "label-naloxone"
      ]
     }
@@ -3385,22 +3740,26 @@
      "use": "mh",
      "label": "Malignant hyperthermia treatment",
      "perKg": [
-      1,
-      1
+      2.5,
+      2.5
      ],
      "unit": "mg",
      "weight": "TBW",
      "weightSrc": "label-ryanodex",
      "why": "MH crisis, with full supportive care",
-     "note": "Ryanodex label: IV push at a minimum of 1 mg/kg, with further boluses to a cumulative maximum of 10 mg/kg. MHAUS guidance starts at 2.5 mg/kg; follow your facility's MH protocol and call the MH hotline.",
+     "note": "2.5 mg/kg IV pushed rapidly through a large-bore line, repeated as often as needed until the end-tidal CO2, the rigidity and the heart rate come down. More than 10 mg/kg may be needed if contractures or rigidity persist, and there is no stated cumulative maximum: if you are past 10 mg/kg with no response, start thinking about another diagnosis. The Ryanodex label phrases its dose as a minimum of 1 mg/kg, which is a floor and not the crisis dose, so do not start there.",
      "src": [
+      "mhaus-crisis",
       "label-ryanodex"
      ],
      "onset": "Give 2.5 mg/kg IV as fast as it can be reconstituted and pushed",
      "peak": null,
      "duration": "Repeat every 5 minutes until the crisis resolves or 10 mg/kg is reached, then 1 mg/kg every 6 hours for 48 hours; the 6-hour interval follows its 6-hour half-life",
      "kineticSrc": "book-stoelting",
-     "kineticPage": 528
+     "kineticPage": 528,
+     "peakNotStated": "given as 2.5 mg/kg repeated every 5 minutes until the crisis resolves or 10 mg/kg is reached, so the repeat interval is what you work to",
+     "peakNotStatedSrc": "book-stoelting",
+     "peakNotStatedPage": 528
     }
    ],
    "sideEffects": [
@@ -3435,15 +3794,16 @@
      "use": "mh",
      "label": "Malignant hyperthermia, child",
      "perKg": [
-      1,
-      1
+      2.5,
+      2.5
      ],
      "unit": "mg",
      "weight": "TBW",
      "weightSrc": "mhaus-crisis",
-     "note": "MH dosing is the same 2.5 mg/kg in children; repeat until EtCO2, rigidity and heart rate fall.",
+     "note": "Same 2.5 mg/kg as an adult; MHAUS gives no separate pediatric dose. 2.5 mg/kg IV pushed rapidly through a large-bore line, repeated as often as needed until the end-tidal CO2, the rigidity and the heart rate come down. More than 10 mg/kg may be needed if contractures or rigidity persist, and there is no stated cumulative maximum: if you are past 10 mg/kg with no response, start thinking about another diagnosis. The Ryanodex label phrases its dose as a minimum of 1 mg/kg, which is a floor and not the crisis dose, so do not start there.",
      "src": [
-      "mhaus-crisis"
+      "mhaus-crisis",
+      "label-ryanodex"
      ]
     }
    ],
@@ -3476,7 +3836,8 @@
      "peak": null,
      "duration": "Low doses of 0.625 to 1.25 mg have been used for PONV for decades; extrapyramidal effects are the dose-related worry",
      "kineticSrc": "book-nagelhout",
-     "kineticPage": 260
+     "kineticPage": 260,
+     "peakNA": "not applicable, dosed by timing relative to surgery rather than titrated to a peak; the timing is on the onset line"
     }
    ],
    "sideEffects": [
@@ -3567,7 +3928,8 @@
      "peak": null,
      "duration": "Short half-life of 30 to 45 minutes, which is why it often does nothing when given at the start of a case; give it late if you give it",
      "kineticSrc": "book-nagelhout",
-     "kineticPage": 260
+     "kineticPage": 260,
+     "peakNA": "not applicable, dosed by timing relative to surgery rather than titrated to a peak; the timing is on the onset line"
     }
    ],
    "sideEffects": [
@@ -3639,9 +4001,9 @@
      "use": "ponv",
      "label": "Metoclopramide in children",
      "pedBlocked": true,
-     "note": "Pediatric guidance advises avoiding metoclopramide and prochlorperazine under 12 years because of extrapyramidal effects. Use a 5-HT3 antagonist, dexamethasone or droperidol instead.",
+     "note": "Restricted, and not at the age this tool used to state. The regulators' position is: not to be used at all below 1 year; from 1 to 18 years only as a second-line option for established postoperative nausea and vomiting, by the intravenous route, for no more than 5 days, with a maximum of 0.5 mg/kg in 24 hours. The risk of acute extrapyramidal effects is higher in children than adults, and slower intravenous administration lowers it, so give it over at least 3 minutes. Reach for a 5-HT3 antagonist first.",
      "src": [
-      "nhs-ponv-peds"
+      "mhra-metoclopramide"
      ]
     }
    ],
@@ -3673,7 +4035,8 @@
      "peak": null,
      "duration": "At least 24 hours (Nagelhout p. 260); the system delivers about 1 mg over 3 days and a separate passage puts the antiemetic effect at 48 hours or more (p. 1385)",
      "kineticSrc": "book-nagelhout",
-     "kineticPage": 260
+     "kineticPage": 260,
+     "peakNA": "not applicable, dosed by timing relative to surgery rather than titrated to a peak; the timing is on the onset line"
     }
    ],
    "sideEffects": [
@@ -3720,12 +4083,24 @@
    "pedUses": [
     {
      "use": "ponv",
+     "label": "Adult dosing resumes",
+     "ageMin": 12,
+     "useAdult": true,
+     "note": "The patch is a single adult-strength formulation, which suits an adolescent of adult size.",
+     "src": [
+      "label-scopolamine"
+     ],
+     "minWeightKg": 40
+    },
+    {
+     "use": "ponv",
      "label": "Scopolamine patch in children",
      "pedBlocked": true,
      "note": "The transdermal patch is an adult formulation; it is not dosed for children here.",
      "src": [
       "label-scopolamine"
-     ]
+     ],
+     "ageMax": 12
     }
    ],
    "moaPage": 260
@@ -3756,7 +4131,8 @@
      "peak": null,
      "duration": "Half-life about 40 hours",
      "kineticSrc": "book-nagelhout",
-     "kineticPage": 1491
+     "kineticPage": 1491,
+     "peakNA": "not applicable, dosed by timing relative to surgery rather than titrated to a peak; the timing is on the onset line"
     }
    ],
    "sideEffects": [
@@ -3772,12 +4148,24 @@
    "pedUses": [
     {
      "use": "ponv",
+     "label": "Adult dosing resumes",
+     "ageMin": 12,
+     "useAdult": true,
+     "note": "No separate pediatric figure is published for this drug, which is why younger ages are blocked. An adolescent of adult size is dosed as an adult in practice, so adult dosing resumes here.",
+     "src": [
+      "label-aprepitant"
+     ],
+     "minWeightKg": 40
+    },
+    {
+     "use": "ponv",
      "label": "Aprepitant in children",
      "pedBlocked": true,
      "note": "The oral and IV doses here are adult doses; use a pediatric reference.",
      "src": [
       "label-aprepitant"
-     ]
+     ],
+     "ageMax": 12
     }
    ]
   },
@@ -3845,12 +4233,35 @@
    "pedUses": [
     {
      "use": "ponv",
+     "label": "Adult dosing resumes",
+     "ageMin": 12,
+     "useAdult": true,
+     "note": "No separate pediatric figure is published for this drug, which is why younger ages are blocked. An adolescent of adult size is dosed as an adult in practice, so adult dosing resumes here.",
+     "src": [
+      "label-amisulpride"
+     ],
+     "minWeightKg": 40
+    },
+    {
+     "use": "rescue",
+     "label": "Adult dosing resumes",
+     "ageMin": 12,
+     "useAdult": true,
+     "note": "No separate pediatric figure is published for this drug, which is why younger ages are blocked. An adolescent of adult size is dosed as an adult in practice, so adult dosing resumes here.",
+     "src": [
+      "label-amisulpride"
+     ],
+     "minWeightKg": 40
+    },
+    {
+     "use": "ponv",
      "label": "Amisulpride in children",
      "pedBlocked": true,
      "note": "The label's doses are adult doses; no pediatric dose is established.",
      "src": [
       "label-amisulpride"
-     ]
+     ],
+     "ageMax": 12
     },
     {
      "use": "rescue",
@@ -3859,7 +4270,8 @@
      "note": "The label's doses are adult doses; no pediatric dose is established.",
      "src": [
       "label-amisulpride"
-     ]
+     ],
+     "ageMax": 12
     }
    ]
   },
@@ -3888,7 +4300,8 @@
      "note": "IV or IM; optimal timing not established. Same QT caution as droperidol.",
      "src": [
       "ponv-5"
-     ]
+     ],
+     "peakNA": "not applicable, dosed by timing relative to surgery rather than titrated to a peak; the timing is on the onset line"
     }
    ],
    "sideEffects": [
@@ -3935,12 +4348,24 @@
    "pedUses": [
     {
      "use": "ponv",
+     "label": "Adult dosing resumes",
+     "ageMin": 12,
+     "useAdult": true,
+     "note": "No separate pediatric figure is published for this drug, which is why younger ages are blocked. An adolescent of adult size is dosed as an adult in practice, so adult dosing resumes here.",
+     "src": [
+      "ponv-5"
+     ],
+     "minWeightKg": 40
+    },
+    {
+     "use": "ponv",
      "label": "Haloperidol in children",
      "pedBlocked": true,
      "note": "Adult dosing only here; use a pediatric reference.",
      "src": [
       "ponv-5"
-     ]
+     ],
+     "ageMax": 12
     }
    ],
    "notes": "The injection's own label does not approve the intravenous route, so PONV dosing by IV is off-label; the label says to monitor the ECG if it is given IV. Treat it as a droperidol alternative with the same QT caution, not a free swap."
@@ -3971,7 +4396,8 @@
      "src": [
       "ponv-5"
      ],
-     "kineticPage": 1491
+     "kineticPage": 1491,
+     "peakNA": "not applicable, dosed by timing relative to surgery rather than titrated to a peak; the timing is on the onset line"
     }
    ],
    "sideEffects": [
@@ -3991,12 +4417,24 @@
    "pedUses": [
     {
      "use": "ponv",
+     "label": "Adult dosing resumes",
+     "ageMin": 12,
+     "useAdult": true,
+     "note": "No separate pediatric figure is published for this drug, which is why younger ages are blocked. An adolescent of adult size is dosed as an adult in practice, so adult dosing resumes here.",
+     "src": [
+      "ponv-5"
+     ],
+     "minWeightKg": 40
+    },
+    {
+     "use": "ponv",
      "label": "Palonosetron in children",
      "pedBlocked": true,
      "note": "Adult dosing only here; use a pediatric reference.",
      "src": [
       "ponv-5"
-     ]
+     ],
+     "ageMax": 12
     }
    ]
   },
@@ -4018,9 +4456,9 @@
      "unit": "mg",
      "weight": "fixed",
      "onset": "Oral, so give it well before incision; one described approach is 900 mg 1 to 2 hours preoperatively",
-     "peak": null,
+     "peak": "Maximum plasma concentration 3 to 4 hours after an oral dose, and absorption is saturable and nonlinear, so levels do not rise in proportion to the dose. Given in pre-op holding half an hour before incision, it has not peaked by the time you need it",
      "duration": null,
-     "kineticSrc": "book-barash",
+     "kineticSrc": "bockbrader-2010",
      "why": "Opioid-sparing adjunct in ERAS pathways",
      "note": "ERAS protocols commonly give 600 mg PO (or pregabalin 150 mg) before surgery. Renally excreted. Sedation, dizziness and respiratory depression with opioids are the reasons to be careful, especially in older or frail patients; many centers have pulled back from routine use.",
      "src": [
@@ -4073,12 +4511,24 @@
    "pedUses": [
     {
      "use": "preop",
+     "label": "Adult dosing resumes",
+     "ageMin": 12,
+     "useAdult": true,
+     "note": "No separate pediatric figure is published for this drug, which is why younger ages are blocked. An adolescent of adult size is dosed as an adult in practice, so adult dosing resumes here.",
+     "src": [
+      "poqi-multimodal"
+     ],
+     "minWeightKg": 40
+    },
+    {
+     "use": "preop",
      "label": "Gabapentin in children",
      "pedBlocked": true,
      "note": "Adult ERAS dosing; use a pediatric reference.",
      "src": [
       "poqi-multimodal"
-     ]
+     ],
+     "ageMax": 12
     }
    ]
   },
@@ -4100,9 +4550,9 @@
      "unit": "mg",
      "weight": "fixed",
      "onset": "Oral and given preoperatively; 300 mg before transperitoneal nephrectomy cut opioid use and the area of mechanical hyperalgesia",
-     "peak": null,
+     "peak": "Maximum plasma concentration within about 1 hour, and absorption is linear, so levels do rise in proportion to the dose. That makes the timing far more predictable than gabapentin for a preoperative dose",
      "duration": null,
-     "kineticSrc": "book-miller",
+     "kineticSrc": "bockbrader-2010",
      "why": "Opioid-sparing adjunct; the alternative to gabapentin in ERAS pathways",
      "note": "150 mg PO before surgery in common protocols. Same sedation and renal cautions as gabapentin.",
      "src": [
@@ -4139,12 +4589,24 @@
    "pedUses": [
     {
      "use": "preop",
+     "label": "Adult dosing resumes",
+     "ageMin": 12,
+     "useAdult": true,
+     "note": "No separate pediatric figure is published for this drug, which is why younger ages are blocked. An adolescent of adult size is dosed as an adult in practice, so adult dosing resumes here.",
+     "src": [
+      "poqi-multimodal"
+     ],
+     "minWeightKg": 40
+    },
+    {
+     "use": "preop",
      "label": "Pregabalin in children",
      "pedBlocked": true,
      "note": "Adult ERAS dosing; use a pediatric reference.",
      "src": [
       "poqi-multimodal"
-     ]
+     ],
+     "ageMax": 12
     }
    ]
   },
@@ -4166,9 +4628,9 @@
      "unit": "mg",
      "weight": "fixed",
      "onset": "Oral, so give it preoperatively rather than expecting an intraoperative effect",
-     "peak": null,
+     "peak": "Peak plasma levels about 3 hours after an oral dose, 2.8 hours as the mean Tmax in the single-dose table. Food pushes it back another 1 to 2 hours, which matters less in a fasted patient, but the 3 hours still does: given on call to the room it will not have peaked by incision",
      "duration": "Dosed 200 mg every 12 hours in multimodal regimens",
-     "kineticSrc": "book-jaffe",
+     "kineticSrc": "label-celecoxib",
      "why": "Opioid-sparing NSAID with less platelet inhibition; common in ERAS pathways",
      "note": "200 mg PO before surgery, up to 400 mg daily in these protocols.",
      "src": [
@@ -4223,12 +4685,24 @@
    "pedUses": [
     {
      "use": "preop",
+     "label": "Adult dosing resumes",
+     "ageMin": 12,
+     "useAdult": true,
+     "note": "No separate pediatric figure is published for this drug, which is why younger ages are blocked. An adolescent of adult size is dosed as an adult in practice, so adult dosing resumes here.",
+     "src": [
+      "poqi-multimodal"
+     ],
+     "minWeightKg": 40
+    },
+    {
+     "use": "preop",
      "label": "Celecoxib in children",
      "pedBlocked": true,
      "note": "Adult ERAS dosing; use a pediatric reference.",
      "src": [
       "poqi-multimodal"
-     ]
+     ],
+     "ageMax": 12
     }
    ]
   },
@@ -4258,7 +4732,8 @@
      "note": "Sedation is the main cost, which matters for a same-day discharge.",
      "src": [
       "book-nagelhout"
-     ]
+     ],
+     "peakNA": "not applicable, dosed by timing relative to surgery rather than titrated to a peak; the timing is on the onset line"
     }
    ],
    "sideEffects": [
@@ -4289,6 +4764,26 @@
    "sourceIds": [
     "book-nagelhout",
     "ponv-5"
+   ],
+   "pedUses": [
+    {
+     "use": "ponv",
+     "label": "Child",
+     "perKg": [
+      0.5,
+      1
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "peds-dose-chart",
+     "note": "Maximum 50 mg. Jaffe uses 1 mg/kg IV as premedication in children, at the top of this range.",
+     "src": [
+      "peds-dose-chart",
+      "peds-anesth-doses",
+      "book-jaffe"
+     ],
+     "singleMax": 50
+    }
    ]
   },
   {
@@ -4317,7 +4812,8 @@
      "note": "Route is the safety issue here, not the dose.",
      "src": [
       "book-nagelhout"
-     ]
+     ],
+     "peakNA": "not applicable, dosed by timing relative to surgery rather than titrated to a peak; the timing is on the onset line"
     }
    ],
    "sideEffects": [
@@ -4348,6 +4844,30 @@
    "sourceIds": [
     "book-nagelhout",
     "ponv-5"
+   ],
+   "pedUses": [
+    {
+     "use": "ponv",
+     "label": "Under 2 years",
+     "ageMax": 2,
+     "pedBlocked": true,
+     "note": "Contraindicated. The boxed warning is explicit: promethazine injection must not be used under 2 years of age because of the potential for fatal respiratory depression, and postmarketing deaths have been reported. A wide range of weight-based doses caused respiratory depression, so there is no safe mg/kg to give here. Use ondansetron 0.1 mg/kg instead, to a 4 mg maximum.",
+     "src": [
+      "label-promethazine",
+      "peds-dose-chart",
+      "peds-anesth-doses"
+     ]
+    },
+    {
+     "use": "ponv",
+     "label": "2 years and older",
+     "ageMin": 2,
+     "pedBlocked": true,
+     "note": "Still avoid. Above 2 years the label permits it only with caution and at the lowest effective dose, for the same reason: fatal respiratory depression. The boxed warning also covers severe tissue injury including gangrene. With ondansetron and dexamethasone available there is no good reason to pick this drug for a child, so this tool does not give a dose.",
+     "src": [
+      "label-promethazine"
+     ]
+    }
    ]
   }
  ]

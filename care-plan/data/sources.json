@@ -315,10 +315,10 @@
    "id": "label-acetaminophen",
    "tier": 2,
    "org": "FDA label",
-   "title": "Acetaminophen (Ofirmev) injection",
+   "title": "Acetaminophen injection, prescribing information (current label, incl. neonate and infant dosing tables)",
    "version": "FDA label",
-   "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2010/022450lbl.pdf",
-   "lastChecked": "2026-12-19",
+   "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2021/206610s000lbl.pdf",
+   "lastChecked": "2026-12-21",
    "reviewEveryMonths": 12
   },
   {
@@ -1150,6 +1150,155 @@
    "url": "https://pubmed.ncbi.nlm.nih.gov/37139824/",
    "lastChecked": "2026-12-20",
    "reviewEveryMonths": 12
+  },
+  {
+   "id": "book-ehrenwerth",
+   "tier": 3,
+   "org": "Ehrenwerth, Eisenkraft & Berry, Anesthesia Equipment",
+   "title": "Anesthesia Equipment: Principles and Applications, 3rd edition",
+   "version": "Copy indexed in this site's source library; page numbers are that copy's pages",
+   "lastChecked": "2026-12-20",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "kopman-2000",
+   "tier": 4,
+   "org": "Kopman et al., Anesthesiology 2000 (via Miller Fig. 24.8)",
+   "title": "Dose-response and onset/offset characteristics of rapacuronium; and molar potency as a predictor of onset speed",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/11020757/",
+   "lastChecked": "2026-12-20"
+  },
+  {
+   "id": "emc-sugammadex",
+   "tier": 2,
+   "org": "Bridion summary of product characteristics (EMA/emc)",
+   "title": "Bridion 100 mg/mL solution for injection: summary of product characteristics, sections 4.2 and 5.1",
+   "url": "https://www.medicines.org.uk/emc/product/6409/smpc",
+   "lastChecked": "2026-12-20",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "bockbrader-2010",
+   "tier": 4,
+   "org": "Bockbrader et al., Clinical Pharmacokinetics 2010",
+   "title": "A comparison of the pharmacokinetics and pharmacodynamics of pregabalin and gabapentin",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/20818832/",
+   "lastChecked": "2026-12-20"
+  },
+  {
+   "id": "label-celecoxib",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "CELEBREX (celecoxib) capsules: prescribing information, Clinical Pharmacology, Absorption",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0dcc7017-31c2-4979-ad33-2dc7f7a53d43",
+   "lastChecked": "2026-12-20",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "cmaj-ketamine-2021",
+   "tier": 4,
+   "org": "CMAJ 2021",
+   "title": "Ketamine for the treatment of acute pain (CMAJ 2021;193:E1663)",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8565968",
+   "lastChecked": "2026-12-20"
+  },
+  {
+   "id": "icaros-2019",
+   "tier": 1,
+   "org": "ICAROS consensus (BJA 2019)",
+   "title": "Memtsoudis SG, Cozowicz C, Bekeris J, et al. Anaesthetic care of patients undergoing primary hip and knee arthroplasty: consensus recommendations from the International Consensus on Anaesthesia-Related Outcomes after Surgery group (ICAROS). Br J Anaesth 2019;123(3):269-287",
+   "url": "https://doi.org/10.1016/j.bja.2019.05.042",
+   "lastChecked": "2026-12-20"
+  },
+  {
+   "id": "johnson-2016",
+   "tier": 4,
+   "org": "Johnson, BJA 2016",
+   "title": "Johnson RL, Kopp SL, Burkle CM, et al. Neuraxial vs general anaesthesia for total hip and total knee arthroplasty: a systematic review of comparative-effectiveness research. Br J Anaesth 2016;116(2):163-176",
+   "url": "https://doi.org/10.1093/bja/aev455",
+   "lastChecked": "2026-12-20"
+  },
+  {
+   "id": "salmasi-2017",
+   "tier": 4,
+   "org": "Salmasi, Anesthesiology 2017",
+   "title": "Salmasi V, Maheshwari K, Yang D, et al. Relationship between intraoperative hypotension, defined by either reduction from baseline or absolute thresholds, and acute kidney and myocardial injury after noncardiac surgery. Anesthesiology 2017;126(1):47-65",
+   "url": "https://doi.org/10.1097/ALN.0000000000001432",
+   "lastChecked": "2026-12-20"
+  },
+  {
+   "id": "apsf-hypotension",
+   "tier": 1,
+   "org": "APSF 2021",
+   "title": "Sessler DI. Perioperative Hypotension. APSF Newsletter, October 2021",
+   "url": "https://www.apsf.org/article/perioperative-hypotension/",
+   "lastChecked": "2026-12-20"
+  },
+  {
+   "id": "eberhart-povoc",
+   "tier": 4,
+   "org": "Eberhart, Anesth Analg 2004",
+   "title": "Eberhart LHJ, Geldner G, Kranke P, et al. The development and validation of a risk score to predict the probability of postoperative vomiting in pediatric patients. Anesth Analg 2004;99(6):1630-1637 (POVOC score)",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/15562045/",
+   "lastChecked": "2026-12-20"
+  },
+  {
+   "id": "aabb-pbm-peds",
+   "tier": 1,
+   "org": "AABB",
+   "title": "AABB. Patient Blood Management in Pediatrics",
+   "url": "https://www.aabb.org/docs/default-source/default-document-library/resources/patient-blood-management-in-pediatrics.pdf",
+   "lastChecked": "2026-12-20"
+  },
+  {
+   "id": "label-promethazine",
+   "tier": 2,
+   "org": "FDA label (promethazine injection)",
+   "title": "Promethazine hydrochloride injection, prescribing information, boxed warning: respiratory depression in pediatrics and severe tissue injury",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d7675718-0a57-41ff-a771-79afc12150aa",
+   "lastChecked": "2026-12-21"
+  },
+  {
+   "id": "peds-dose-chart",
+   "tier": 3,
+   "org": "Queen's Anesthesiology pediatric drug chart",
+   "title": "Pediatric Drug Dose Chart, Department of Anesthesiology and Perioperative Medicine, Queen's University (2021)",
+   "url": "https://anesthesiology.queensu.ca/sites/anesthesiology/files/inline-files/Pediatric%20Drug%20Dose%20Chart%20(2021_04_30).pdf",
+   "lastChecked": "2026-12-21"
+  },
+  {
+   "id": "peds-anesth-doses",
+   "tier": 3,
+   "org": "Drug Dosages for Pediatric Anesthesia",
+   "title": "Drug Dosages for Pediatric Anesthesia (AccessAnesthesiology, Chapter 167)",
+   "url": "https://accessanesthesiology.mhmedical.com/content.aspx?bookid=572&sectionid=42543758",
+   "lastChecked": "2026-12-21"
+  },
+  {
+   "id": "szostek-ephedrine",
+   "tier": 4,
+   "org": "Szostek, Br J Anaesth",
+   "title": "Szostek AS, Saunier C, Elsensohn MH, et al. Effective dose of ephedrine for treatment of hypotension after induction of general anaesthesia in neonates and infants less than 6 months of age: a multicentre randomised, controlled, open label, dose escalation trial",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/36707364/",
+   "lastChecked": "2026-12-21"
+  },
+  {
+   "id": "mhra-metoclopramide",
+   "tier": 1,
+   "org": "MHRA / EMA",
+   "title": "Metoclopramide: risk of neurological adverse effects — restricted dose and duration of use (MHRA Drug Safety Update, Aug 2013; EMA Article 31 referral)",
+   "url": "https://www.gov.uk/drug-safety-update/metoclopramide-risk-of-neurological-adverse-effects",
+   "lastChecked": "2026-12-21",
+   "reviewEveryMonths": 24
+  },
+  {
+   "id": "fda-codeine-tramadol",
+   "tier": 2,
+   "org": "FDA",
+   "title": "FDA Drug Safety Communication (April 2017) and codeine/tramadol boxed warnings: contraindicated under 12 years, and under 18 after tonsillectomy and/or adenoidectomy",
+   "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2017/021692s015lbl.pdf",
+   "lastChecked": "2026-12-21",
+   "reviewEveryMonths": 24
   }
  ]
 }

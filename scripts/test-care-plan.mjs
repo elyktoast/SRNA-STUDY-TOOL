@@ -342,11 +342,25 @@ t('Peds doses: 4-year-old 16 kg matches the labels', () => {
   assert.equal(dose(p, 'fentanyl', 'Opioid'), '32 to 48 mcg');          // 2 to 3 mcg/kg
   assert.equal(dose(p, 'glycopyrrolate', 'Rescue'), '64 mcg');          // 4 mcg/kg
 });
+const fullNote = (p, id) => (p.drugs.filter(d => d.drugId === id).map(d => d.note || '').join(' '));
 t('Peds doses: label age floors are enforced', () => {
   const inf = pedPlan(0.5, 7);
   assert.match(dose(inf, 'propofol', 'Induction'), /no labeled pediatric dose/); // not recommended under 3
-  assert.match(dose(inf, 'acetaminophen'), /no labeled pediatric dose/);          // not studied under 2
-  assert.match(dose(inf, 'fentanyl', 'Opioid'), /no labeled pediatric dose/);     // not established under 2
+  // This used to assert acetaminophen was blocked under 2, which pinned a mistake: the
+  // label's ANALGESIA INDICATION starts at 2 years, but the label also carries explicit
+  // neonate and infant dosing in its own section. Infant 29 days to 2 years is
+  // 15 mg/kg, so 7 kg is 105 mg. Blocking it withheld a dose given constantly in peds.
+  assert.equal(dose(inf, 'acetaminophen'), '105 mg');                            // 15 mg/kg, infant band
+  assert.equal(dose(pedPlan(0.04, 3.5), 'acetaminophen'), '44 mg');              // 12.5 mg/kg, neonate band
+  // Fentanyl under 2 differs from the acetaminophen case above. There the label itself
+  // carried the dose and the block was simply wrong. Here the label genuinely does not
+  // establish under-2 dosing, and the figure comes from a pediatric practice reference
+  // instead, marked off-label on the card. That is a deliberate widening of what this
+  // tool will dose, not a correction, and it is the same basis as labetalol, esmolol,
+  // hydralazine and vasopressin. Dosing is 0.5 to 2 mcg/kg, so 7 kg is 3.5 to 14 mcg.
+  assert.equal(dose(inf, 'fentanyl', 'Opioid'), '3.5 to 14 mcg');
+  assert.match(fullNote(inf, 'fentanyl'), /label does not establish this in children/,
+    'an off-label pediatric dose must say so on the card');
   assert.equal(dose(inf, 'midazolam', 'Premedication'), '0.35 to 0.7 mg');        // 0.05 to 0.1 mg/kg
   assert.match(pedPlan(4, 16).drugs.find(d => d.drugId === 'ketorolac').dose.text, /no labeled pediatric dose/);
 });
@@ -388,13 +402,24 @@ t('Peds doses: second batch follows the labels and their floors', () => {
   const p = pedPlan(4, 16), teen = pedPlan(12, 40);
   assert.match(dose(p, 'etomidate'), /no labeled pediatric dose/);          // not recommended under 10
   assert.equal(dose(teen, 'etomidate'), '8 to 24 mg; typical 12 mg');       // 0.2 to 0.6 mg/kg over 10
-  assert.equal(dose(p, 'naloxone'), '0.16 mg');                             // 0.01 mg/kg
+  // Was 0.01 mg/kg, which is the label's dose for known or suspected OVERDOSE, on a card
+  // titled for postoperative depression. At 16 kg that is 160 mcg given at once; the
+  // titrated approach starts at 2 mcg/kg and works up to the same 10 mcg/kg total.
+  // Full reversal in a postoperative patient costs analgesia and can bring on
+  // hypertension and negative-pressure pulmonary oedema, so the start dose matters.
+  assert.equal(dose(p, 'naloxone'), '32 mcg');                              // 2 mcg/kg, titrated
+  assert.match(fullNote(p, 'naloxone'), /0\.01 mg\/kg, which is the label's dose for\s*\n?\s*known or suspected opioid OVERDOSE|known or suspected opioid OVERDOSE/,
+    'the postoperative card must say that the full 10 mcg\/kg is the overdose dose');
   assert.equal(dose(p, 'flumazenil'), '0.16 mg');                           // 0.01 mg/kg, cap 0.2
   assert.equal(dose(pedPlan(0.5, 7), 'flumazenil'), 'no labeled pediatric dose for this age');
   assert.equal(dose(p, 'neostigmine'), '0.48 to 1.12 mg');                  // 0.03 to 0.07 mg/kg
   assert.equal(dose(p, 'epinephrine', 'Rescue'), '0.16 mg');                // 0.01 mg/kg IM, cap 0.3
   assert.equal(dose(teen, 'epinephrine', 'Rescue'), '0.3 to 0.5 mg');       // 30 kg or more: adult
-  assert.match(dose(p, 'epinephrine', 'Hypotension'), /no labeled pediatric dose/);
+  // Was blocked as an adult-only infusion; a pediatric range is now given, so this
+  // asserts the range rather than the block.
+  // Floor corrected from 0.05 to 0.01: 0.05 was the adult label's, not the cited
+  // pediatric chart's, so the figure did not match its own citation.
+  assert.match(dose(p, 'epinephrine', 'Hypotension'), /0\.01 to 1 mcg\/kg\/min/);
 });
 t('Crisis cards switch to pediatric doses', () => {
   const p = pedPlan(4, 16), c = id => p.crises.find(x => x.id === id);
@@ -566,7 +591,7 @@ t('Surgeries and adult blocks', () => {
   assert.ok(v.complications.some(x => /one-lung/i.test(x.what)));
   assert.ok(E.buildPlan({ age: 70, sex: 'male', height: 175, weight: 80, conditions: [], meds: [], surgeryId: 'turp' }, data)
     .complications.some(x => /TURP syndrome/.test(x.what)));
-  const sh = E.buildPlan({ age: 65, sex: 'male', height: 175, weight: 80, conditions: ['copd'], meds: ['doac'], surgeryId: 'shoulder_arthroscopy' }, data);
+  const sh = E.buildPlan({ age: 65, sex: 'male', height: 175, weight: 80, conditions: ['copd'], meds: ['apixaban'], surgeryId: 'shoulder_arthroscopy' }, data);
   assert.ok(sh.blocks.options.some(o => /Interscalene/.test(o.name)));
   assert.ok(sh.blocks.cautions.some(x => /ASRA interval/.test(x.text)));
   assert.ok(sh.blocks.cautions.some(x => /phrenic/.test(x.text)));
@@ -720,7 +745,15 @@ console.log('Care plan surgeries and blocks test passed');
   }
   const bogus = [...used].filter(id => !ids.has(id));
   assert.equal(bogus.length, 0, 'tests reference condition ids that do not exist: ' + bogus.join(', '));
-  console.log(`Care plan test-hygiene check passed (${used.size} condition ids referenced, all real)`);
+  // Same guard for medication ids: a split or rename must not leave a test silently matching nothing.
+  const medIds = new Set(JSON.parse(fs.readFileSync('care-plan/data/med-classes.json')).medClasses.map(m => m.id));
+  const medsUsed = new Set();
+  for (const m of src.matchAll(/meds:\s*\[([^\]]*)\]/g)) {
+    for (const q of m[1].matchAll(/'([a-z0-9_]+)'/g)) medsUsed.add(q[1]);
+  }
+  const bogusMeds = [...medsUsed].filter(id => !medIds.has(id));
+  assert.equal(bogusMeds.length, 0, 'tests reference medication ids that do not exist: ' + bogusMeds.join(', '));
+  console.log(`Care plan test-hygiene check passed (${used.size} condition ids, ${medsUsed.size} medication ids, all real)`);
 }
 
 // PHI guard: the patterns must catch identifiers without nagging on clinical shorthand.
@@ -845,4 +878,865 @@ console.log('Care plan surgeries and blocks test passed');
     }
   }
   console.log('Care plan placeholder-scope test passed (no rule or mechanism rests on core-texts)');
+}
+
+// Dentition: a status other than intact must produce guidance, and edentulous must still score MOANS.
+{
+  const plan = d => E.buildPlan({ age: 62, sex: 'male', height: 175, weight: 85, conditions: [], meds: [], surgeryId: 'lap_chole', airway: { dentition: d } }, data);
+  const hasDental = p => p.airwayPlan.some(x => /loose|dentition|incisor|denture|cap/i.test(typeof x === 'string' ? x : x.text));
+  for (const d of ['edentulous', 'partial', 'chipped', 'loose', 'poor']) assert.ok(hasDental(plan(d)), d + ' should produce dentition guidance');
+  assert.ok(!hasDental(plan('intact')), 'intact dentition should not add guidance');
+  assert.ok(plan('edentulous').airway.moans > plan('intact').airway.moans, 'edentulous should raise MOANS for mask seal');
+  console.log('Care plan dentition test passed');
+}
+
+// Pneumoperitoneum shows for insufflated cases only, and never for an open one.
+{
+  const lap = E.buildPlan({ age: 48, sex: 'male', height: 175, weight: 85, conditions: [], meds: [], surgeryId: 'lap_chole' }, data);
+  assert.ok(lap.pneumo && lap.pneumo.expect.length >= 4 && lap.pneumo.treat.length >= 4, 'laparoscopic case needs the pneumoperitoneum section');
+  assert.ok(/minute ventilation/i.test(lap.pneumo.treat.map(x => x.text).join(' ')), 'must say to raise minute ventilation');
+  const open = E.buildPlan({ age: 48, sex: 'male', height: 175, weight: 85, conditions: [], meds: [], surgeryId: 'knee_arthroscopy' }, data);
+  assert.equal(open.pneumo, null, 'an open case must not get a pneumoperitoneum section');
+  const steep = E.buildPlan({ age: 70, sex: 'male', height: 175, weight: 85, conditions: [], meds: [], surgeryId: 'robotic_prostatectomy' }, data);
+  assert.ok(steep.pneumo.treat.length > lap.pneumo.treat.length, 'steep head-down should add its own cautions');
+  console.log('Care plan pneumoperitoneum test passed');
+}
+
+// A ventilator mode is suggested for every general case, and it varies with the case.
+{
+  const mode = (id, conds = [], age = 50) => {
+    const p = E.buildPlan({ age, sex: 'male', height: age < 12 ? 110 : 175, weight: age < 12 ? 20 : 85, conditions: conds, meds: [], surgeryId: id }, data);
+    return p.ventilation && p.ventilation.suggest ? p.ventilation.suggest.mode : null;
+  };
+  assert.ok(/PCV-VG/.test(mode('lap_chole')), 'laparoscopy should suggest a volume-guaranteed pressure mode');
+  assert.ok(/PCV/.test(mode('tonsillectomy_ped', [], 5)), 'a child should get a pressure-limited mode');
+  assert.ok(/expiratory/i.test(mode('ex_lap', ['copd'])), 'obstruction should mention expiratory time');
+  assert.ok(mode('knee_arthroscopy'), 'every general case should carry a suggestion');
+  console.log('Care plan vent-mode suggestion test passed');
+}
+
+// Stepper: the five panels must cover every form section, and nothing may be gated behind a step.
+{
+  const html = fs.readFileSync('care-plan/index.html', 'utf8');
+  const stepBlocks = [...html.matchAll(/<section class="cp-step" data-step="(\d)"/g)].map(m => m[1]);
+  assert.deepEqual(stepBlocks, ['1', '2', '3', '4', '5'], 'expected five ordered step panels');
+  assert.ok(/id="cpReview"/.test(html), 'the review step needs its container');
+  assert.ok(/id="cpProgressBar"/.test(html) && /id="cpSkip"/.test(html), 'progress bar and skip link missing');
+  assert.ok(/id="cpSearch"/.test(html) && /id="cpSearchList"/.test(html) && /id="cpTray"/.test(html), 'quick-add search and tray missing');
+  assert.ok(/role="combobox"/.test(html) && /role="listbox"/.test(html), 'the quick-add box needs combobox semantics');
+  // Every input the engine reads must still exist somewhere on the page.
+  for (const id of ['age', 'sex', 'height', 'weight', 'surgeryId', 'dentition', 'mallampati', 'labK', 'caseLabel']) {
+    assert.ok(new RegExp('id="' + id + '"').test(html), id + ' input went missing in the step rewrite');
+  }
+  // Steps are presentation only: the plan container and its buttons sit outside them.
+  const firstStep = html.indexOf('<section class="cp-step"');
+  const lastStepEnd = html.lastIndexOf('</section>');
+  const planIdx = html.indexOf('id="plan"');
+  assert.ok(planIdx > lastStepEnd || planIdx < firstStep, 'the plan must not live inside a step panel');
+  assert.ok(/id="cpNext"/.test(html) && /id="cpBack"/.test(html) && /id="cpAll"/.test(html), 'step controls missing');
+  // Print must not hide the steps that happen to be collapsed.
+  const css = fs.readFileSync('care-plan/assets/care-plan.css', 'utf8');
+  assert.ok(/@media print\{[^}]*\.cp-step\[hidden\]\{display:block/.test(css.replace(/\s+/g, '')) ||
+            /\.cp-step\[hidden\]\{display:block!important\}/.test(css.replace(/\s+/g, '')),
+            'hidden steps must still print');
+  console.log('Care plan stepper test passed');
+}
+
+// A MAC case needs an oxygen delivery plan, not only a rescue airway.
+{
+  const mac = E.buildPlan({ age: 74, sex: 'female', height: 160, weight: 66, conditions: [], meds: [], surgeryId: 'cataract' }, data);
+  assert.equal(mac.technique.chosen.id, 'mac');
+  const txt = mac.airwayPlan.map(x => x.text || x).join(' ');
+  assert.ok(/nasal cannula/i.test(txt), 'MAC should name nasal cannula');
+  assert.ok(/face mask/i.test(txt), 'MAC should name a simple face mask');
+  assert.ok(/capnograph/i.test(txt), 'MAC must keep capnography');
+  assert.ok(/rescue ladder/i.test(txt), 'MAC needs an escalation ladder');
+  // The oxygen plan leads; the rescue LMA sizing is not the first thing a MAC case reads.
+  const first = (mac.airwayPlan[0].text || mac.airwayPlan[0]);
+  assert.ok(/oxygen delivery/i.test(first), 'the oxygen plan should lead for MAC, got: ' + first.slice(0, 60));
+
+  // SuperNO2VA appears where it earns its place, and not on a straightforward MAC.
+  const osa = E.buildPlan({ age: 62, sex: 'male', height: 175, weight: 98, conditions: ['osa', 'cpap'], meds: [], surgeryId: 'egd_colonoscopy' }, data);
+  assert.ok(/SuperNO2VA/.test(osa.airwayPlan.map(x => x.text || x).join(' ')), 'OSA on MAC should offer nasal positive pressure');
+  assert.ok(!/SuperNO2VA/.test(txt), 'a straightforward MAC should not need it');
+
+  // Surgical fire belongs to a head, neck or eye field, not to every shared airway.
+  assert.ok(/surgical fire/i.test(txt), 'an eye field with open oxygen should carry the fire warning');
+  assert.ok(!/surgical fire/i.test(osa.airwayPlan.map(x => x.text || x).join(' ')), 'an EGD should not get the fire warning');
+
+  // General anesthesia must not pick up the MAC oxygen lines.
+  const ga = E.buildPlan({ age: 50, sex: 'male', height: 175, weight: 85, conditions: [], meds: [], surgeryId: 'lap_chole' }, data);
+  assert.ok(!/Oxygen delivery, lightest first/i.test(ga.airwayPlan.map(x => x.text || x).join(' ')), 'GA should not get the MAC oxygen plan');
+  console.log('Care plan MAC oxygen-delivery test passed');
+}
+
+// Search aliases: the quick-add box is only as good as these, so every item needs them and the
+// drug names students actually type must land on the right class.
+{
+  const ids = new Set(data.sources.map(s => s.id));
+  for (const c of data.conditions) assert.ok((c.aliases || []).length, c.id + ' has no search aliases');
+  for (const m of data.medClasses) assert.ok((m.aliases || []).length, m.id + ' has no search aliases');
+  // The matcher in care-plan.js, kept in step with it by this test.
+  const norm = x => String(x || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const index = [
+    ...data.conditions.map(c => ({ kind: 'cond', id: c.id, label: c.label, hay: [norm(c.label), ...(c.aliases || []).map(norm)] })),
+    ...data.medClasses.map(m => ({ kind: 'med', id: m.id, label: m.label, hay: [norm(m.label), ...(m.aliases || []).map(norm)] })),
+  ];
+  const top = q => {
+    const n = norm(q), out = [];
+    for (const it of index) {
+      let best = 0;
+      for (const h of it.hay) {
+        if (h === n) best = Math.max(best, 4);
+        else if (h.startsWith(n)) best = Math.max(best, 3);
+        else if (h.split(' ').some(w => w.startsWith(n))) best = Math.max(best, 2);
+        else if (h.includes(n)) best = Math.max(best, 1);
+      }
+      if (best) out.push({ it, best });
+    }
+    return out.sort((a, b) => b.best - a.best || a.it.label.length - b.it.label.length)[0]?.it;
+  };
+  for (const [q, kind, id] of [
+    ['lisinopril', 'med', 'acei_arb'], ['losartan', 'med', 'acei_arb'], ['eliquis', 'med', 'apixaban'],
+    ['plavix', 'med', 'p2y12'], ['ozempic', 'med', 'glp1'], ['lasix', 'med', 'diuretic'],
+    ['metformin', 'med', 'oral_hypoglycemic'], ['lithium', 'med', 'lithium'], ['coumadin', 'med', 'warfarin'],
+    ['copd', 'cond', 'copd'], ['emphysema', 'cond', 'copd'], ['a fib', 'cond', 'afib'],
+    ['sleep apnea', 'cond', 'osa'], ['heart attack', 'cond', 'mi_remote'], ['hbss', 'cond', 'sickle_cell'],
+    ['torsades', 'cond', 'long_qt'], ['pcn', 'cond', 'beta_lactam_allergy'],
+  ]) {
+    const hit = top(q);
+    assert.ok(hit, 'no match for ' + q);
+    assert.equal(hit.kind + ':' + hit.id, kind + ':' + id, '"' + q + '" should resolve to ' + id + ', got ' + hit.id);
+  }
+  // Two characters is the floor, so a one-letter keystroke must not flood the list.
+  assert.ok(index.filter(i => i.hay.some(h => h.startsWith('a'))).length > 3, 'sanity: many entries start with a');
+  console.log('Care plan alias search test passed (' + index.length + ' searchable entries)');
+}
+
+// MAC: the baseline table, the age adjustment, and the modifiers that apply to this patient.
+{
+  const ids = new Set(data.sources.map(s => s.id));
+  const mk = (over = {}) => ({ age: '40', ageUnit: 'years', sex: 'male', height: '175', heightUnit: 'cm',
+    weight: '80', weightUnit: 'kg', surgeryId: 'lap_chole', conditions: [], meds: [], airway: {}, ...over });
+  const at = o => E.buildPlan(mk(o), data).mac;
+  const m40 = at({});
+  assert.ok(m40, 'a general anesthetic should carry a MAC section');
+  assert.equal(m40.pct, 0, 'the reference age should need no adjustment');
+  const sevo = m40.agents.find(a => /Sevo/.test(a.name));
+  assert.equal(sevo.mac, 1.8, 'sevoflurane baseline MAC');
+  assert.equal(sevo.adj, 1.8, 'no shift at the reference age');
+  const m80 = at({ age: '80' });
+  assert.equal(m80.pct, -24, '6% per decade over four decades');
+  assert.ok(Math.abs(m80.agents.find(a => /Sevo/.test(a.name)).adj - 1.37) < 0.02, 'sevo at 80');
+  const m20 = at({ age: '20' });
+  assert.ok(m20.pct > 0, 'a 20-year-old sits above the 40-year-old value');
+  // Every line in the tables must cite a real source and a page.
+  for (const key of ['up', 'down', 'none']) {
+    assert.ok(m40[key].length, 'MAC ' + key + ' list is empty');
+    for (const x of m40[key]) {
+      assert.ok((x.sourceIds || []).every(id => ids.has(id)), 'bad source in MAC ' + key + ': ' + x.text);
+      assert.ok(x.page, 'MAC ' + key + ' line has no page: ' + x.text);
+    }
+  }
+  // Where the texts disagree the tool must say so rather than pick a side.
+  assert.ok(/Nagelhout/.test(m40.conflict.text) && /Flood/.test(m40.conflict.text), 'both texts named');
+  assert.ok(m40.conflict.pages['book-nagelhout'] && m40.conflict.pages['book-flood'], 'the conflict needs a page each');
+  const etoh = at({ conditions: ['alcohol_dependence'] });
+  assert.ok(etoh.mine.some(x => /Nagelhout/.test(x.text)), 'chronic alcohol should surface the disagreement');
+  // Patient-specific modifiers.
+  assert.ok(at({ sex: 'female', conditions: ['pregnant'] }).mine.some(x => /30%/.test(x.text)), 'pregnancy lowers MAC');
+  assert.ok(at({ conditions: ['stimulant_use'] }).mine.some(x => /raises MAC/.test(x.text)), 'stimulants raise MAC');
+  assert.ok(at({ meds: ['clonidine'] }).mine.some(x => /alpha-2/.test(x.text)), 'a home alpha-2 agonist lowers MAC');
+  assert.ok(at({ age: '70' }).mine.some(x => /MAC-awake/.test(x.text)), 'MAC-awake note for older patients');
+  // Things the texts call unchanged must not be listed as raising or lowering it.
+  const noneText = m40.none.map(x => x.text).join(' ');
+  assert.ok(/[Tt]hyroid/.test(noneText), 'thyroid dysfunction belongs under no change');
+  assert.ok(/[Ss]ex/.test(noneText), 'sex belongs under no change');
+  // The adult age line must not be extrapolated onto a child.
+  const kid = E.buildPlan({ age: '4', ageUnit: 'years', sex: 'male', height: '102', heightUnit: 'cm',
+    weight: '17', weightUnit: 'kg', surgeryId: 'tonsillectomy_ped', conditions: [], meds: [], airway: {} }, data).mac;
+  assert.equal(kid.pct, null, 'no adult age adjustment for a child');
+  assert.equal(kid.agents.find(a => /Sevo/.test(a.name)).adj, undefined, 'no adjusted column for a child');
+  assert.ok(kid.mine.some(x => /[Pp]ediatric/.test(x.text)), 'a child should be told why the adjustment is absent');
+  // MAC is a maintenance idea: a pure regional or MAC case has no volatile to dose.
+  assert.equal(E.buildPlan(mk({ surgeryId: 'cataract' }), data).mac, null, 'no volatile, no MAC section');
+  console.log('Care plan MAC test passed (age 40 to 80: ' + m40.pct + '% to ' + m80.pct + '%)');
+}
+
+// The conditions and medication classes added for the quick-add release must each do real work.
+{
+  const ids = new Set(data.sources.map(s => s.id));
+  const byId = Object.fromEntries(data.conditions.map(c => [c.id, c]));
+  const phys = j('physiology.json').entries;
+  for (const id of ['long_qt', 'heart_transplant', 'sickle_cell', 'ms', 'dementia', 'bipolar', 'stimulant_use']) {
+    assert.ok(byId[id], id + ' missing from conditions');
+    assert.ok((byId[id].sourceIds || []).every(s => ids.has(s)), id + ' has an unknown source');
+  }
+  for (const id of ['long_qt', 'heart_transplant', 'sickle_cell', 'ms', 'dementia']) {
+    assert.ok(phys[id] && phys[id].src && phys[id].page, id + ' needs a page-cited physiology entry');
+  }
+  const run = (conds, meds, surgeryId = 'lap_chole') => E.buildPlan({ age: '60', ageUnit: 'years', sex: 'female',
+    height: '165', heightUnit: 'cm', weight: '70', weightUnit: 'kg', surgeryId, conditions: conds, meds, airway: {} }, data);
+  const qt = run(['long_qt'], []).interactions;
+  assert.ok(qt.some(x => /droperidol/i.test(x.text) && x.level === 'avoid'), 'long QT should flag droperidol');
+  assert.ok(qt.some(x => /ondansetron/i.test(x.text)), 'long QT should flag ondansetron');
+  assert.ok(qt.every(x => x.page), 'every QT interaction needs a page');
+  const tx = run(['heart_transplant'], []).interactions;
+  assert.ok(tx.some(x => /atropine/i.test(x.text) && x.level === 'avoid'), 'the denervated heart will not answer atropine');
+  assert.ok(run([], ['lithium']).interactions.some(x => /prolong/i.test(x.text)), 'lithium prolongs the block');
+  // Potassium stacking only matters when succinylcholine is actually in the plan.
+  const rsi = run(['bowel_obstruction'], ['acei_arb'], 'ex_lap').interactions;
+  assert.ok(rsi.some(x => /renin-angiotensin/i.test(x.text)), 'RAAS drugs plus succinylcholine should flag potassium');
+  assert.ok(!run([], ['acei_arb']).interactions.some(x => /renin-angiotensin/i.test(x.text)),
+    'no potassium flag without succinylcholine in the plan');
+  // Every new medication class carries sourced guidance with a page.
+  const byMed = Object.fromEntries(data.medClasses.map(m => [m.id, m]));
+  for (const id of ['lithium', 'statin', 'nitrate', 'digoxin', 'tca', 'thyroid_med', 'nsaid', 'theophylline',
+    'acid_suppression', 'immunosuppressant', 'methadone', 'amiodarone', 'leukotriene']) {
+    const m = byMed[id];
+    assert.ok(m, id + ' missing from medication classes');
+    assert.ok(m.page, id + ' guidance has no page');
+    assert.ok(m.sourceIds.every(s => ids.has(s)), id + ' has an unknown source');
+  }
+  console.log('Care plan new-content test passed (' + data.conditions.length + ' conditions, ' + data.medClasses.length + ' medication classes)');
+}
+
+// Citation quality: the placeholder source names the right books but admits it has no verified
+// page. It is being worked down, so this ratchets: the count may fall, never rise.
+{
+  const engine = fs.readFileSync('care-plan/assets/care-plan-engine.js', 'utf8');
+  const placeholders = (engine.match(/'core-texts'/g) || []).length;
+  assert.ok(placeholders <= 5, 'unverified core-texts citations rose to ' + placeholders
+    + '; the ceiling is 5. Cite a page instead of adding another placeholder.');
+  // Four of the five are the brady and tachy cards, which are dual-cited to AHA 2025 and
+  // PALS 2020 alongside the placeholder, so the advice itself is sourced and the
+  // placeholder only marks an unverified supporting page. Driving the count to zero by
+  // deleting those would make the metric look better and the citation no truer.
+
+  // The lines a student acts on must carry a page, not a placeholder.
+  const run = (over = {}) => E.buildPlan({ age: '62', ageUnit: 'years', sex: 'male', height: '178',
+    heightUnit: 'cm', weight: '82', weightUnit: 'kg', surgeryId: 'thoracotomy', conditions: ['copd'],
+    meds: [], airway: {}, ...over }, data);
+  const p = run();
+  const paged = (arr, match, label) => {
+    const hit = arr.find(x => match.test(x.text || ''));
+    assert.ok(hit, label + ': line not found');
+    assert.ok(hit.page || hit.pages, label + ': still has no page');
+    const ids = hit.sourceIds || [];
+    assert.ok(ids.length && !ids.includes('core-texts'), label + ': still cites the placeholder');
+  };
+  paged(p.ventilation.adjust, /auto-PEEP/, 'auto-PEEP');
+  paged(p.ventilation.adjust, /One-lung/, 'one-lung ventilation');
+  paged(p.emergence, /Extubation criteria/, 'extubation criteria');
+  paged(p.extras.temp, /[Pp]rewarming|Forced-air/, 'warming');
+  paged(p.extras.transfusion, /Type and screen/, 'type and screen');
+  paged(p.extras.transfusion, /massive transfusion/, 'massive transfusion');
+  const lat = run({ surgeryId: 'thoracotomy' }).positioning.points;
+  paged(lat, /axillary roll/, 'lateral positioning');
+  // One-lung tidal volume must match what Barash actually says: 4 to 5 mL/kg of ideal body weight.
+  const olv = p.ventilation.adjust.find(x => /One-lung/.test(x.text));
+  assert.ok(/4 to 5 mL\/kg of ideal body weight/.test(olv.text), 'one-lung volume must match the source');
+  assert.ok(!/predicted body weight/.test(olv.text), 'one-lung line should not say predicted body weight');
+  console.log('Care plan citation-quality test passed (' + placeholders + ' placeholders left, ceiling 11)');
+}
+
+// Platelet count: the box was collected but never read, so a student could type 40 and the plan
+// would say nothing. Targets are Miller Table 29.32.
+{
+  const run = over => E.buildPlan({ age: '68', ageUnit: 'years', sex: 'male', height: '175',
+    heightUnit: 'cm', weight: '88', weightUnit: 'kg', surgeryId: 'tka', conditions: [], meds: [],
+    airway: {}, ...over }, data);
+  assert.equal(run({}).platelets, null, 'no platelet count, nothing to say');
+  assert.equal(run({ labPlt: '250' }).platelets.length, 1, 'a normal count should not raise a thrombocytopenia line');
+  const low = run({ labPlt: '40' }).platelets;
+  assert.ok(low.some(x => x.level === 'avoid'), '40K should be an avoid');
+  assert.ok(low.every(x => x.page && (x.sourceIds || []).length), 'every platelet line needs a page');
+  // The obstetric target is lower, and 85K is exactly the count that separates the two.
+  const ob = run({ age: '31', sex: 'female', surgeryId: 'cesarean', conditions: ['pregnant', 'pregnant_t2'], labPlt: '85' }).platelets;
+  assert.ok(ob.some(x => /70K target/.test(x.text) && x.level === 'consider'), '85K clears the obstetric 70K target');
+  assert.ok(!ob.some(x => /100K target/.test(x.text)), 'the general 100K target should not be applied to an obstetric neuraxial');
+  const nonOb = run({ labPlt: '85' }).platelets;
+  assert.ok(nonOb.some(x => /100K/.test(x.text) && x.level === 'avoid'), 'the same 85K fails the non-obstetric 100K target');
+  // Where neuraxial is offered rather than chosen, the wording must stay conditional.
+  assert.ok(nonOb.some(x => /If you go neuraxial here/.test(x.text)), 'conditional wording when neuraxial is only an option');
+  // TURP carries its own sourced guidance rather than the generic line.
+  const turp = run({ surgeryId: 'turp', age: '72' }).technique;
+  const opt = (turp.alternatives || []).find(a => a.id === 'regional_option');
+  assert.ok(opt && /technique of choice/.test(opt.label), 'TURP should name spinal the technique of choice');
+  assert.ok(opt.page === 8413 && opt.sourceIds.includes('book-miller'), 'TURP guidance needs its page');
+  assert.ok(/perforation/.test(opt.why), 'TURP guidance should explain why an awake patient matters');
+  console.log('Care plan platelet test passed');
+}
+
+// Penicillin allergy severity: a reported allergy is not by itself a reason to drop cefazolin.
+{
+  const run = (conds, severity) => E.buildPlan({ age: '55', ageUnit: 'years', sex: 'male',
+    height: '175', heightUnit: 'cm', weight: '85', weightUnit: 'kg', surgeryId: 'tka',
+    conditions: conds, meds: [], airway: {}, allergySeverity: severity }, data).antibiotics;
+  const txt = a => a.map(x => x.text).join(' | ');
+  assert.ok(/Cefazolin 2 g/.test(txt(run([], ''))), 'no allergy still gets cefazolin');
+  // Unspecified: the plan must ask rather than assume either way.
+  const un = txt(run(['beta_lactam_allergy'], ''));
+  assert.ok(/find out what actually happened/.test(un), 'unspecified severity should ask');
+  // Mild or unknown reaction: cefazolin stands, with the numbers.
+  const mild = run(['beta_lactam_allergy'], 'mild');
+  assert.ok(/cefazolin 2 g .* is still the right prophylaxis/i.test(txt(mild)), 'a rash should not lose cefazolin');
+  assert.ok(/0\.7%/.test(txt(mild)), 'the cefazolin-specific cross-reactivity figure should be given');
+  assert.ok(mild.some(x => x.page === 3993), 'the cefazolin line needs its page');
+  assert.ok(/cefazolin every 4 hours/.test(txt(mild)), 'redosing should follow the drug actually chosen');
+  // Documented severe reaction: this is the one that rules it out.
+  const sev = txt(run(['beta_lactam_allergy'], 'severe'));
+  assert.ok(/clindamycin 900 mg or vancomycin/i.test(sev), 'a severe reaction needs the substitute');
+  assert.ok(!/is still the right prophylaxis/.test(sev), 'a severe reaction must not keep cefazolin');
+  assert.ok(/clindamycin every 6 hours/.test(sev), 'redosing should follow clindamycin here');
+  console.log('Care plan penicillin-allergy severity test passed');
+}
+
+// Claims that cut against common teaching, pinned so a future edit cannot quietly revert them.
+{
+  const ids = new Set(data.sources.map(s => s.id));
+  const run = (conds, meds, over = {}) => E.buildPlan({ age: '62', ageUnit: 'years', sex: 'male',
+    height: '175', heightUnit: 'cm', weight: '82', weightUnit: 'kg', surgeryId: 'cataract',
+    conditions: conds, meds, airway: {}, ...over }, data);
+  // Barash: systemic anticholinergics at clinical doses are safe in glaucoma, and atropine has no
+  // effect on IOP in either type. Scopolamine is the specific exception. The usual teaching
+  // overshoots to "avoid anticholinergics", which would wrongly withhold glycopyrrolate.
+  const g = run(['glaucoma'], []).interactions.find(x => /scopolamine|glaucoma/i.test(x.text));
+  assert.ok(g, 'glaucoma should still flag scopolamine');
+  assert.ok(/[Aa]tropine and glycopyrrolate at clinical doses are fine/.test(g.text),
+    'the glaucoma line must not overshoot into avoiding all anticholinergics');
+  assert.equal(g.page, 4143, 'glaucoma line needs its page');
+  const gp = j('physiology.json').entries.glaucoma;
+  assert.ok(/eye drops/.test(gp.so), 'keep the home eye drops guidance');
+  assert.ok(!/anticholinergic dilators/.test(gp.so), 'physiology must not repeat the overshoot either');
+  // Butyrylcholinesterase: the variants differ by an order of magnitude in duration.
+  // The engine swaps to rocuronium here, so succinylcholine never enters the plan and the
+  // interaction never fires. The physiology entry is what the student actually sees, so the
+  // detail has to live there.
+  const pcPlan = run(['pseudocholinesterase'], [], { surgeryId: 'ex_lap' });
+  assert.ok(pcPlan.physiology.some(x => /pseudocholinesterase/.test(x.id)), 'physiology should surface');
+  const pc = j('physiology.json').entries.pseudocholinesterase;
+  assert.ok(/4 to 8 hours/.test(pc.patho), 'the homozygous duration should be stated');
+  assert.ok(/quality of the enzyme/.test(pc.so), 'dibucaine measures quality, not quantity');
+  assert.equal(pc.page, 1050, 'dibucaine line needs its page');
+  assert.ok(/sedated and ventilated/.test(pc.so), 'say what to do if it has already been given');
+  // Beach chair: the arm cuff over-reads the pressure at the brain by a quantified amount.
+  const bc = run([], [], { surgeryId: 'shoulder_scope' }).positioning.points.find(x => /[Bb]each chair/.test(x.text));
+  if (bc) {
+    assert.ok(/7\.5 mmHg/.test(bc.text) && /20 cm/.test(bc.text), 'beach chair needs the hydrostatic numbers');
+    assert.equal(bc.page, 9160, 'beach chair needs its page');
+  }
+  console.log('Care plan counter-teaching test passed');
+}
+
+// Drug kinetics completeness. "pending" must mean a lookup is outstanding, not that a number does
+// not exist. Three other states say what is actually true, and the outstanding count only falls.
+{
+  const ids = new Set(data.sources.map(s => s.id));
+  const uses = j('drugs.json').drugs.flatMap(d => (d.uses || []).map(u => ({ id: d.id, ...u })));
+  const outstanding = uses.filter(u => !u.peak && !u.peakNA && !u.peakNotStated);
+  assert.ok(outstanding.length <= 0, 'drug uses with no peak and no reason rose to '
+    + outstanding.length + '; the ceiling is 0. Fill it, or say why there is none.');
+  assert.equal(uses.filter(u => !u.onset).length, 0, 'every use needs an onset');
+  // The three explaining states are mutually exclusive, so a card can never contradict itself.
+  for (const u of uses) {
+    const set = ['peak', 'peakNA', 'peakNotStated'].filter(k => u[k]);
+    assert.ok(set.length <= 1, u.id + ' has conflicting peak fields: ' + set.join(', '));
+  }
+  // Where the source was checked and gives none, say which source.
+  for (const u of uses.filter(x => x.peakNotStated)) {
+    assert.ok(u.peakNotStatedSrc, u.id + ' says the source states no peak but does not name it');
+    assert.ok(ids.has(u.peakNotStatedSrc), u.id + ' names an unknown source for the missing peak');
+  }
+  // Not-applicable is only for things that genuinely have no peak: infusions, ratios, dose ceilings.
+  for (const u of uses.filter(x => x.peakNA)) {
+    assert.ok(/infusion|ratio|ceiling|titrated|timing/.test(u.peakNA),
+      u.id + ': not-applicable needs a reason of the right kind, got "' + u.peakNA + '"');
+  }
+  console.log('Care plan kinetics test passed (' + uses.filter(u => u.peak).length + ' with a peak, '
+    + uses.filter(u => u.peakNA || u.peakNotStated).length + ' explained, ' + outstanding.length + ' outstanding)');
+}
+
+// Every source must survive rendering. A citation helper that assumes an optional field is
+// present will throw, and update() catches it, so the whole plan silently becomes an error banner
+// instead of a visible crash. Check the shape here where it is loud.
+{
+  for (const s of data.sources) {
+    assert.ok(s.id && s.org && s.tier !== undefined, 'source missing id, org or tier: ' + JSON.stringify(s).slice(0, 80));
+    assert.ok(typeof s.org === 'string', s.id + ': org must be a string');
+    if (s.version !== undefined) assert.ok(typeof s.version === 'string', s.id + ': version must be a string when present');
+    if (s.url) assert.ok(/^https?:\/\//.test(s.url), s.id + ': url must be absolute when set');
+  }
+  // Mirror of cite() in care-plan.js: it must not throw for any source in the registry.
+  const render = s => {
+    if (s.pagePending) return '[core texts, page not verified]';
+    if (!s.url) return '[' + s.org + ']';
+    return '[' + (s.org + ' ' + ((s.version || '').match(/\d{4}/)?.[0] || '')).trim() + ']';
+  };
+  for (const s of data.sources) {
+    const out = render(s);
+    assert.ok(out && out.length > 2, s.id + ': renders empty');
+  }
+  console.log('Care plan source-shape test passed (' + data.sources.length + ' sources render)');
+}
+
+// Plumbing: marking the data is useless if the engine does not carry the field onto the plan item.
+// This was a real miss: peakNA and peakNotStated were set on 22 uses, the renderer handled them,
+// and every card still printed "pending" because the item never carried them.
+{
+  const plan = E.buildPlan({ age: '58', ageUnit: 'years', sex: 'male', height: '178', heightUnit: 'cm',
+    weight: '88', weightUnit: 'kg', surgeryId: 'lap_chole', conditions: [], meds: [], airway: {} }, data);
+  const byId = Object.fromEntries(j('drugs.json').drugs.map(d => [d.id, d]));
+  let checked = 0;
+  for (const item of plan.drugs) {
+    const d = byId[item.drugId];
+    const use = (d.uses || []).find(u => u.label === item.use);
+    if (!use) continue;
+    for (const field of ['peak', 'peakNA', 'peakNotStated', 'peakNotStatedSrc', 'onset', 'duration']) {
+      if (use[field]) {
+        assert.ok(item[field], item.drugId + ': use has ' + field + ' but the plan item dropped it');
+        checked++;
+      }
+    }
+  }
+  assert.ok(checked > 20, 'expected to check a good number of fields, only saw ' + checked);
+  // And at least one card in a routine plan should carry an explanation rather than "pending".
+  assert.ok(plan.drugs.some(x => x.peakNA || x.peakNotStated), 'no explained peak reached a plan item');
+  console.log('Care plan kinetics plumbing test passed (' + checked + ' fields carried through)');
+}
+
+// Every source id a drug points at must exist in the registry. Pointing a kineticSrc at an id that
+// was never added renders nothing and silently drops the citation off a dose the student acts on.
+{
+  const ids = new Set(data.sources.map(s => s.id));
+  let checked = 0;
+  for (const d of j('drugs.json').drugs) {
+    for (const key of ['sourceIds']) for (const id of [].concat(d[key] || [])) {
+      assert.ok(ids.has(id), d.id + ': unknown source ' + id); checked++;
+    }
+    for (const u of (d.uses || [])) {
+      for (const key of ['src']) for (const id of [].concat(u[key] || [])) {
+        assert.ok(ids.has(id), d.id + '/' + (u.label || '') + ': unknown source ' + id); checked++;
+      }
+      for (const key of ['kineticSrc', 'peakNotStatedSrc', 'peakAlsoSrc']) {
+        if (u[key]) { assert.ok(ids.has(u[key]), d.id + '/' + (u.label || '') + ': unknown ' + key + ' ' + u[key]); checked++; }
+      }
+    }
+  }
+  console.log('Care plan drug-source test passed (' + checked + ' source references resolve)');
+}
+
+// Every rule must cite at least one real source, and any page map must name
+// only sources that rule actually cites. Unsourced advice is the thing this
+// tool exists not to give.
+{
+  const srcIds = new Set(data.sources.map(s => s.id));
+  let paged = 0;
+  for (const r of data.rules) {
+    const ids = r.sourceIds || [];
+    assert(ids.length > 0, 'rule ' + r.id + ' cites no source');
+    for (const id of ids) assert(srcIds.has(id), 'rule ' + r.id + ' cites unknown source ' + id);
+    if (r.pages) {
+      for (const k of Object.keys(r.pages)) {
+        assert(ids.includes(k), 'rule ' + r.id + ' pages names ' + k + ' which it does not cite');
+        assert(Number.isFinite(Number(r.pages[k])), 'rule ' + r.id + ' page for ' + k + ' is not a number');
+      }
+      paged++;
+    }
+    // A singular `page` is dead data here: the flag renderer reads `pages`
+    // only, so a page written this way never reaches the screen.
+    assert(!('page' in r), 'rule ' + r.id + ' uses singular page, which the renderer ignores; use a pages map');
+  }
+  console.log('Care plan rule-source test passed (' + data.rules.length + ' rules all sourced, ' + paged + ' with page maps)');
+}
+
+// Technique alternatives carry sourced reasoning. The renderer used to print the
+// label alone and silently drop `why` and the citations, so this asserts the data
+// is there AND that the render path keeps it.
+{
+  const srcIds = new Set(data.sources.map(s => s.id));
+  const plan = sid => E.buildPlan({ age: '68', sex: 'female', height: '165', weight: '82',
+    surgeryId: sid, conditions: [], meds: [], airway: {} }, data);
+
+  for (const sid of ['tka', 'tha']) {
+    const alts = (plan(sid).technique || {}).alternatives || [];
+    const n = alts.find(a => a.id === 'regional_option');
+    assert(n, sid + ' offers no neuraxial alternative');
+    assert(/recommended technique/.test(n.label), sid + ' understates the consensus: ' + n.label);
+    assert(n.sourceIds.includes('icaros-2019'), sid + ' neuraxial line does not cite ICAROS');
+    // The honest limits of the evidence must travel with the recommendation.
+    assert(/urinary retention/.test(n.why), sid + ' omits the one complication that favours general');
+    assert(/moderate to low|observational/.test(n.why), sid + ' omits the strength of the evidence');
+  }
+  // Hip fracture is a different literature and must not inherit the arthroplasty claim.
+  for (const sid of ['hip_orif', 'hip_hemi']) {
+    const alts = (plan(sid).technique || {}).alternatives || [];
+    const n = alts.find(a => a.id === 'regional_option');
+    if (n) assert(!n.sourceIds.includes('icaros-2019'),
+      sid + ' is hip fracture, not primary arthroplasty, and must not cite ICAROS');
+  }
+  // Every alternative anywhere must explain itself and cite something real.
+  let checked = 0;
+  for (const s of data.surgeries) {
+    for (const a of ((plan(s.id) || {}).technique || {}).alternatives || []) {
+      // The plain ETT fallback is a availability statement, not a clinical claim,
+      // so it needs no citation. Everything else is advice and must be sourced.
+      if (a.id === 'ett_fallback') continue;
+      assert(a.why && a.why.length > 40, s.id + ' alternative ' + a.id + ' has no reasoning');
+      assert((a.sourceIds || []).length > 0, s.id + ' alternative ' + a.id + ' cites nothing');
+      for (const id of a.sourceIds) assert(srcIds.has(id), s.id + ' alternative cites unknown source ' + id);
+      if (a.pages) for (const k of Object.keys(a.pages))
+        assert(a.sourceIds.includes(k), s.id + ' alternative pages names uncited source ' + k);
+      checked++;
+    }
+  }
+  console.log('Care plan technique-alternative test passed (' + checked + ' alternatives all explained and sourced)');
+}
+
+// pediatric-ventilation test. The adult starting rate and the adult CO2 target were
+// both being handed to children, including neonates, which is the one error in this
+// tool so far that could actually hurt a patient. These assertions keep it fixed.
+{
+  const vent = (age, unit, w, h) => {
+    const p = E.buildPlan({ age, ageUnit: unit, sex: 'male', height: h, weight: w,
+      surgeryId: 'ex_lap', conditions: [], meds: [], airway: {} }, data);
+    return ((p.ventilation || {}).plan || []).map(x => x.text).join(' \n ');
+  };
+  const neonate = vent('0.5', 'months', '3.5', '50');
+  const infant  = vent('2', 'months', '4.5', '55');
+  const child   = vent('8', 'years', '26', '128');
+  const adult   = vent('58', 'years', '88', '178');
+
+  for (const [label, t] of [['neonate', neonate], ['infant', infant], ['child', child]]) {
+    assert(/do not use the adult 10 to 14/.test(t),
+      label + ' is given a rate without warning off the adult default');
+    assert(/minute ventilation is substantially greater/.test(t),
+      label + ' omits why a child needs a higher rate');
+  }
+  // A neonate must be told its own CO2 range, not the adult one as a target.
+  assert(/30 to 35/.test(neonate), 'neonate not given the newborn CO2 range');
+  assert(!/target 35 to 45/.test(neonate), 'neonate still given the adult CO2 range as a target');
+  // Adults keep the adult guidance, and it says which part is a tool default.
+  assert(/Rate 10 to 14 to start/.test(adult), 'adult lost the starting rate');
+  assert(/this tool's default/.test(adult), 'adult rate no longer flagged as a tool default');
+  assert(!/do not use the adult/.test(adult), 'adult got the pediatric warning');
+  console.log('Care plan pediatric-ventilation test passed (neonate, infant, child and adult each get their own rate and CO2 guidance)');
+}
+
+// lma-sizing test. Sizes and maximum cuff volumes are transcribed from Nagelhout
+// Table 24.7 (p. 544), so they are pinned against that table rather than trusted.
+{
+  // weight kg -> adult size, and the first-generation maximum cuff volume in mL
+  for (const [kg, size, mL] of [[40, '3', 20], [62, '4', 30], [85, '5', 40]]) {
+    assert.equal(E.lmaSize(kg), size, kg + ' kg should be LMA size ' + size);
+    const plan = E.buildPlan({ age: '44', sex: 'female', height: '168', weight: String(kg),
+      surgeryId: 'knee_arthroscopy', conditions: [], meds: [], airway: {} }, data);
+    const line = (plan.airwayPlan || []).find(x => /LMA size/.test(x.text));
+    if (line) {
+      assert(line.text.includes('LMA size ' + size), kg + ' kg: wrong size on the airway line');
+      assert(line.text.includes('is ' + mL + ' mL of air'), kg + ' kg: cuff maximum should be ' + mL + ' mL');
+      assert(line.sourceIds.includes('book-nagelhout') && line.page === 544,
+        'LMA line must cite Nagelhout p. 544');
+    }
+  }
+  // Pediatric bands, same table.
+  for (const [kg, size] of [[4, '1'], [8, '1.5'], [15, '2'], [25, '2.5'], [40, '3']])
+    assert.equal(C.pedLmaSize(kg), size, kg + ' kg should be pediatric LMA size ' + size);
+  // Size 6 is past the table, and must say so rather than inventing a volume.
+  const big = E.buildPlan({ age: '72', sex: 'male', height: '175', weight: '130',
+    surgeryId: 'knee_arthroscopy', conditions: [], meds: [], airway: {} }, data);
+  const bigLine = (big.airwayPlan || []).find(x => /LMA size/.test(x.text));
+  if (bigLine) {
+    assert(/beyond the range of the sizing table/.test(bigLine.text),
+      'size 6 must admit it is past the table');
+    assert(!/mL of air/.test(bigLine.text), 'size 6 must not quote a cuff volume the table does not give');
+  }
+  console.log('Care plan lma-sizing test passed (sizes and cuff maxima match Nagelhout Table 24.7)');
+}
+
+// pediatric-adult-leakage test. Adult content was reaching children in several
+// places. Each assertion here marks one that did.
+{
+  const mk = (over) => E.buildPlan({ age: '4', ageUnit: 'years', sex: 'female', height: '102',
+    weight: '17', surgeryId: 'tonsillectomy_ped', conditions: [], meds: [], airway: {}, ...over }, data);
+  const adult = E.buildPlan({ age: '58', sex: 'female', height: '168', weight: '88',
+    surgeryId: 'lap_chole', conditions: [], meds: [], airway: {} }, data);
+
+  // Antibiotic prophylaxis is per kilogram in children, not the adult 2 g band.
+  const abx = p => (p.antibiotics || []).map(x => x.text).join(' | ');
+  const child = mk({});
+  assert(/Cefazolin 510 mg \(30 mg\/kg x 17 kg\)/.test(abx(child)),
+    'a 17 kg child must get 30 mg/kg, not an adult band: ' + abx(child).slice(0, 90));
+  assert(!/Cefazolin 2 g/.test(abx(child)), 'child still offered the adult 2 g dose');
+  assert(/Cefazolin 2 g \(under 120 kg\)/.test(abx(adult)), 'adult band changed');
+  // The pediatric dose is capped at the adult dose, so a big adolescent gets no more.
+  const teen = E.buildPlan({ age: '14', sex: 'male', height: '175', weight: '125',
+    surgeryId: 'ex_lap', conditions: [], meds: [], airway: {} }, data);
+  assert(/capped at the adult dose of 3000 mg/.test(abx(teen)),
+    '125 kg adolescent should be capped, got: ' + abx(teen).slice(0, 90));
+
+  // Adult-validated scores must not be reported for a child. A 4-year-old with OSA
+  // was being handed a "low risk" STOP-BANG, which is worse than no number at all.
+  const osaChild = mk({ conditions: ['osa'] });
+  for (const k of ['apfel', 'apfelRisk', 'stopBang', 'rcri'])
+    assert.equal(osaChild.calc[k], null, 'child still reports adult score ' + k);
+  assert.notEqual(osaChild.calc.povoc, null, 'child has no POVOC score');
+  // Adults keep theirs and get no POVOC.
+  assert(adult.calc.stopBang && typeof adult.calc.stopBang.score === 'number', 'adult lost STOP-BANG');
+  assert.equal(adult.calc.povoc, null, 'adult should not be scored with a pediatric instrument');
+
+  // POVOC arithmetic against the published factors and risks.
+  // 4 years old (age >= 3) + tonsillectomy at 45 min (> 30) = 2 factors = about 30%.
+  assert.equal(child.calc.povoc, 2, 'POVOC factor count wrong for a 4-year-old tonsillectomy');
+  assert.equal(child.calc.povocRisk, 30, 'POVOC risk should be about 30% at 2 factors');
+  // Under 3 drops the age factor; a POV history adds one back.
+  const two = E.buildPlan({ age: '2', ageUnit: 'years', sex: 'female', height: '86', weight: '12',
+    surgeryId: 'tonsillectomy_ped', conditions: ['ponv_hx'], meds: [], airway: {} }, data);
+  assert.equal(two.calc.povoc, 2, 'POVOC should count surgery duration and POV history for a 2-year-old');
+  assert(!two.calc.povocFactors.includes('age 3 or over'), 'a 2-year-old must not score the age factor');
+  console.log('Care plan pediatric-adult-leakage test passed (antibiotic dosing per kg and capped; adult scores withheld; POVOC used instead)');
+}
+
+// ped-text-and-notes test. Three mechanisms keep adult wording off a child's plan:
+// a rule may carry pedText, a drug use may mark its note adult-only, and the PACU
+// PONV line picks the score that applies. Each existed because something leaked.
+{
+  const ped = (over = {}) => E.buildPlan({ age: '4', ageUnit: 'years', sex: 'female', height: '102',
+    weight: '17', surgeryId: 'tonsillectomy_ped', conditions: [], meds: [], airway: {}, ...over }, data);
+  const adult = (over = {}) => E.buildPlan({ age: '58', sex: 'female', height: '168', weight: '130',
+    surgeryId: 'lap_chole', conditions: [], meds: [], airway: {}, ...over }, data);
+
+  // The PACU PONV line is computed separately from calc, and suppressing Apfel there
+  // was missed the first time: every pediatric plan still printed an Apfel score.
+  const pacuOf = p => (p.pacu || []).map(x => x.text).find(t => /PONV/.test(t)) || '';
+  assert(/POVOC/.test(pacuOf(ped())), 'pediatric PACU line does not use POVOC');
+  assert(!/Apfel \d of 4/.test(pacuOf(ped())), 'pediatric PACU line still reports an Apfel score');
+  assert(/Apfel/.test(pacuOf(adult())), 'adult PACU line lost Apfel');
+
+  // pedText: the OSA rule names an adult screen, the BMI rule names adult weight
+  // formulas. Neither may reach a child in its adult wording.
+  const osaFlags = ped({ conditions: ['osa'] }).flags.map(f => f.text).join(' ');
+  assert(!/high STOP-BANG:/.test(osaFlags), 'child got the adult OSA rule wording');
+  assert(/opioid-sparing/.test(osaFlags), 'child lost the OSA advice itself');
+  const adultOsa = adult({ conditions: ['osa'] }).flags.map(f => f.text).join(' ');
+  assert(/STOP-BANG/.test(adultOsa), 'adult OSA rule lost its screen reference');
+
+  // A note that is only about adult obesity dosing-weight tables is noise on a child.
+  const noteText = p => p.drugs.map(d => d.note || '').join(' ');
+  assert(!/obesity table/i.test(noteText(ped())), 'child still shown an adult obesity weight note');
+  assert(/obesity table/i.test(noteText(adult())), 'adult lost the weight-source note');
+  // But a note carrying real clinical content must survive: neostigmine keeps a
+  // pediatric note with its dose range and ceiling.
+  assert(/0.03 to 0.07 mg\/kg/.test(noteText(ped())), 'child lost the neostigmine dose note');
+
+  // Every use marked adult-only must be purely about weight selection, so that this
+  // gate can never be used to hide clinical content from a pediatric plan.
+  let marked = 0;
+  for (const d of data.drugs) for (const u of d.uses || []) if (u.noteAdultOnly) {
+    marked++;
+    assert(/weight/i.test(u.note || ''), d.id + ' marks a note adult-only that is not about weight');
+    assert(!/mg\/kg|maximum|max |whichever/i.test(u.note || ''),
+      d.id + ' marks a note adult-only that carries dosing content: ' + (u.note || '').slice(0, 60));
+  }
+  console.log('Care plan ped-text-and-notes test passed (' + marked + ' adult-only notes, all weight-selection; pedText and POVOC wired)');
+}
+
+// dead-field test. Four times now I have written a data field the code never reads:
+// `page` on a rule where the renderer wanted `pages`, a sixth argument to add() that
+// it did not accept, and `maxMg` on a dose where the engine wanted `singleMax`. Each
+// looked right in the data and did nothing on screen, and `maxMg` meant an 80 kg
+// adolescent was shown 80 mg of diphenhydramine against a 50 mg ceiling. A field that
+// no source file mentions is dead, so the suite now refuses it.
+{
+  // The suite counts as a reader: maintenance metadata such as a source's review
+  // interval is acted on by a check rather than drawn on screen, and that is not dead.
+  const src = ['care-plan/assets/care-plan-engine.js', 'care-plan/assets/care-plan.js',
+    'care-plan/assets/care-plan-calc.js', 'scripts/test-care-plan.mjs']
+    .map(f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8')).join('\n');
+
+  const keysOf = (objs) => {
+    const out = new Set();
+    for (const o of objs) if (o && typeof o === 'object') Object.keys(o).forEach(k => out.add(k));
+    return out;
+  };
+  const uses = [];
+  for (const d of data.drugs) {
+    uses.push(d, ...(d.uses || []), ...(d.pedUses || []));
+    for (const u of [...(d.uses || []), ...(d.pedUses || [])]) uses.push(...(u.flags || []));
+  }
+  const groups = [
+    ['drug/use', keysOf(uses)],
+    ['rule', keysOf(data.rules.concat(data.rules.map(r => r.then).filter(Boolean)))],
+    ['surgery', keysOf(data.surgeries)],
+    ['condition', keysOf(data.conditions)],
+    ['source', keysOf(data.sources)],
+  ];
+  const dead = [];
+  for (const [what, keys] of groups)
+    for (const k of keys)
+      if (!src.includes(k)) dead.push(what + ' field "' + k + '"');
+  assert.deepEqual(dead, [], 'data fields that no source file reads, so they do nothing on screen: ' + dead.join(', '));
+  const total = groups.reduce((n, g) => n + g[1].size, 0);
+  console.log('Care plan dead-field test passed (' + total + ' data field names, all read by the code)');
+}
+
+// source-staleness test. 118 sources carry reviewEveryMonths next to lastChecked and
+// nothing acted on either, so a guideline could be superseded and the tool would go on
+// citing it. This turns that metadata into a check.
+{
+  const today = new Date();
+  const overdue = [], undated = [];
+  for (const s of data.sources) {
+    if (s.reviewEveryMonths == null) continue;
+    if (!s.lastChecked) { undated.push(s.id); continue; }
+    const due = new Date(s.lastChecked);
+    due.setMonth(due.getMonth() + s.reviewEveryMonths);
+    if (due < today) overdue.push(s.id + ' (checked ' + s.lastChecked + ', every ' + s.reviewEveryMonths + ' months)');
+  }
+  assert.deepEqual(undated, [], 'sources with a review interval but no lastChecked: ' + undated.join(', '));
+  // Overdue is a warning, not a failure: a stale citation is a maintenance task, not a
+  // broken build, and failing the suite on a calendar date would block unrelated work.
+  if (overdue.length) {
+    console.log('Care plan source-staleness: ' + overdue.length + ' source(s) due for review');
+    for (const o of overdue) console.log('   - ' + o);
+  } else {
+    console.log('Care plan source-staleness test passed (no source past its review interval)');
+  }
+}
+
+// off-label-marking test. This tool used to dose children only where a label did and
+// block everything else. It now also carries figures from pediatric practice references
+// where the label is silent, because refusing a dose for fentanyl in a neonate or
+// sugammadex in a CICV is not safer, it just sends the student elsewhere.
+//
+// The line drawn is label-disclaims, not reference-sourced. A PALS or MHAUS pediatric
+// dose (atropine, calcium chloride, epinephrine, dantrolene) comes from a guideline
+// rather than a label and is entirely standard; marking those "off-label" would cry
+// wolf and devalue the marker where it matters. So the drugs whose own label disclaims
+// pediatric use carry offLabelPed, and those are the ones that must say so on the card.
+{
+  const flagged = [], unmarked = [];
+  for (const d of data.drugs) for (const u of d.pedUses || []) {
+    if (!u.offLabelPed) continue;
+    flagged.push(d.id + '/' + (u.label || u.use));
+    assert(!u.pedBlocked, d.id + ' is flagged off-label but also blocked, which is contradictory');
+    assert(u.perKg || u.rate || u.fixed, d.id + ' is flagged off-label but carries no dose');
+    if (!/off-label|does not establish|not an approved pediatric indication|not studied in children/i.test(u.note || ''))
+      unmarked.push(d.id + '/' + (u.label || u.use));
+  }
+  assert.deepEqual(unmarked, [],
+    'doses whose label disclaims pediatric use, with nothing on the card saying so: ' + unmarked.join(', '));
+  assert(flagged.length >= 7, 'expected the known off-label pediatric doses to be flagged, found ' + flagged.length);
+  console.log('Care plan off-label-marking test passed (' + flagged.length + ' label-disclaimed pediatric doses, all declared)');
+}
+
+// cap-inheritance test. The engine drops maxTotal and singleMax from an adult use when
+// the matching pedUse sets neither, so an adult ceiling is silently erased for children.
+// That showed up as a plain-lidocaine card reading up to 484 mg for a large adolescent,
+// which is a LAST dose. Rather than change engine semantics, every pediatric card that
+// shadows a capped adult use must carry its own ceiling, and this fails if one does not.
+{
+  const erased = [];
+  for (const d of data.drugs) for (const au of d.uses || []) {
+    const adultCap = au.maxTotal ?? au.singleMax;
+    if (adultCap == null) continue;
+    for (const pu of d.pedUses || []) {
+      if (pu.use !== au.use || pu.pedBlocked || !pu.perKg) continue;
+      if ((pu.maxTotal ?? pu.singleMax) == null)
+        erased.push(d.id + '/' + au.use + ' (adult cap ' + adultCap + ')');
+    }
+  }
+  assert.deepEqual(erased, [],
+    'pediatric cards that shadow a capped adult use without a ceiling of their own, so the cap is erased: '
+    + erased.join(', '));
+  console.log('Care plan cap-inheritance test passed (no adult dose ceiling is erased on a pediatric card)');
+}
+
+// adult-fallthrough test. add() only applies a pediatric block when a pedUse exists for
+// that exact use id, so an adult use with no pediatric counterpart passes its adult
+// figure straight through to a child. A two-week-old was shown propofol under a card
+// headed "Induction, 65 or older, debilitated or ASA III-IV", which both reads as
+// nonsense and defeats this tool's own label-sourced under-3 block.
+{
+  const through = [];
+  for (const d of data.drugs) {
+    const covered = new Set((d.pedUses || []).map(u => u.use));
+    for (const au of d.uses || []) {
+      if (!(au.perKg || au.fixed || au.rate)) continue;
+      if (!covered.has(au.use)) through.push(d.id + '/' + au.use);
+    }
+  }
+  assert.deepEqual(through, [],
+    'adult doses with no pediatric entry for that use, so a child gets the adult figure: ' + through.join(', '));
+
+  // And the symptom, checked on a rendered plan rather than the data: no card shown to a
+  // child may be headed with adult-only wording.
+  const neo = E.buildPlan({ age: '0.5', ageUnit: 'months', sex: 'male', height: '50', weight: '3.5',
+    surgeryId: 'ex_lap', conditions: [], meds: [], airway: {} }, data);
+  const adultHeaded = neo.drugs.filter(x => /65 or older|debilitated|^Adults? /i.test(x.use || ''))
+    .map(x => x.name + ' / ' + x.use);
+  assert.deepEqual(adultHeaded, [],
+    'cards shown to a neonate under adult-only headings: ' + adultHeaded.join(', '));
+  console.log('Care plan adult-fallthrough test passed (every adult dose has a pediatric entry; no adult-headed card on a neonate)');
+}
+
+// adolescent-handover test. isPed is age < 18, but many drugs carried an open-ended
+// "X in children" block, so a 17-year-old of adult size got nothing at all for 22 of 54
+// cards, propofol induction among them. The failure direction was safe but the tool was
+// unusable for that patient. Adult dosing now resumes via useAdult entries, and the
+// bands were bounded because an unbounded block shadowed them in find().
+{
+  const at = (age, kg) => E.buildPlan({ age: String(age), ageUnit: 'years', sex: 'male',
+    height: '175', weight: String(kg), surgeryId: 'ex_lap', conditions: [], meds: [], airway: {} }, data);
+  const blanks = p => p.drugs.filter(d => /no labeled pediatric dose/.test(d.dose.text || ''))
+    .map(d => d.drugId);
+
+  const teen = blanks(at(17, 70));
+  // Only the deliberate restrictions may remain at 17.
+  assert.deepEqual([...teen].sort(), ['dexmedetomidine', 'metoclopramide', 'promethazine'],
+    'unexpected blanks for a 17-year-old: ' + teen.join(', '));
+  // And those three are blocked for stated reasons, not for want of a figure.
+  for (const id of teen) {
+    const note = at(17, 70).drugs.filter(d => d.drugId === id).map(d => d.note || '').join(' ');
+    assert(note.length > 40, id + ' is blocked at 17 with no explanation');
+  }
+  // Ketorolac hands over at 17, not 12, because its label defines pediatric as under 17.
+  assert(blanks(at(12, 40)).includes('ketorolac'), 'ketorolac should still be blocked at 12');
+  assert(!teen.includes('ketorolac'), 'ketorolac should be dosed at 17');
+  // Propofol induction must actually produce a dose for an adolescent.
+  const prop = at(17, 70).drugs.find(d => d.drugId === 'propofol' && /Induction/i.test(d.use || ''));
+  assert.match(prop.dose.text, /\d+ to \d+ mg/, 'propofol induction still blank at 17');
+  // Younger children must be unaffected: their blocks are real.
+  assert(blanks(at(4, 17)).length >= 20, 'a 4-year-old lost pediatric blocks it should keep');
+  // A 4-year-old sits inside propofol's 3-to-16 band and must be dosed; a 2-year-old is
+  // under the label's floor and must not be. (My first version of this asserted the
+  // opposite and was simply wrong about which side of the band a 4-year-old is on.)
+  assert(!blanks(at(4, 17)).includes('propofol'), 'a 4-year-old should get the 3-to-16 propofol dose');
+  assert(blanks(at(2, 12)).includes('propofol'), 'a 2-year-old must stay under the under-3 block');
+  console.log('Care plan adolescent-handover test passed (17-year-old down to 3 deliberate blanks from 22; younger blocks intact)');
+}
+
+// codeine-tramadol test. Neither drug is in this formulary, so nothing here can mis-dose
+// them, and that is exactly why the contraindication was missing. The discharge script is
+// written by someone else, and tonsillectomy is the operation the warning came from.
+{
+  const plan = (age, sid) => E.buildPlan({ age: String(age), ageUnit: 'years', sex: 'male',
+    height: '110', weight: '20', surgeryId: sid, conditions: [], meds: [], airway: {} }, data);
+  const card = p => (p.complications || []).find(x => /[Cc]odeine/.test(x.what || ''));
+
+  const ta = card(plan(4, 'tonsillectomy_ped'));
+  assert(ta, 'no codeine/tramadol warning on a pediatric tonsillectomy');
+  assert(/under 18/.test(ta.treat), 'the T&A warning must carry the under-18 contraindication');
+  assert(/obstructive sleep apnoea|obstructive sleep apnea/.test(ta.treat),
+    'the T&A warning should name the higher-risk group the FDA singles out');
+  assert((ta.sourceIds || []).includes('fda-codeine-tramadol'), 'warning is not sourced');
+
+  // Any pediatric plan gets the under-12 contraindication, in a shorter form.
+  const other = card(plan(4, 'ex_lap'));
+  assert(other, 'no codeine/tramadol warning on a non-airway pediatric plan');
+  assert(/under 12/.test(other.treat), 'the general warning must carry the under-12 contraindication');
+
+  // An adult does not need it.
+  assert(!card(plan(38, 'tonsillectomy_adult')), 'adult tonsillectomy should not carry a pediatric warning');
+  console.log('Care plan codeine-tramadol test passed (contraindication on every pediatric plan, in the T&A form where it applies)');
 }

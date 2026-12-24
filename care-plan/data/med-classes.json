@@ -7,6 +7,19 @@
    "guidance": "Most patients can continue. Higher risk of retained gastric contents: dose-escalation phase, GI symptoms on the day of surgery. Higher-risk patients: liquid diet for 24 h before, and treat as an aspiration risk. Gastric ultrasound can help when unsure.",
    "sourceIds": [
     "glp1-multisociety"
+   ],
+   "aliases": [
+    "semaglutide",
+    "ozempic",
+    "wegovy",
+    "tirzepatide",
+    "mounjaro",
+    "zepbound",
+    "dulaglutide",
+    "trulicity",
+    "liraglutide",
+    "victoza",
+    "saxenda"
    ]
   },
   {
@@ -15,15 +28,82 @@
    "guidance": "Stop canagliflozin, dapagliflozin and empagliflozin at least 3 days before scheduled surgery; ertugliflozin at least 4 days. Risk if continued: euglycemic ketoacidosis.",
    "sourceIds": [
     "fda-sglt2"
+   ],
+   "aliases": [
+    "empagliflozin",
+    "jardiance",
+    "dapagliflozin",
+    "farxiga",
+    "canagliflozin",
+    "invokana",
+    "ertugliflozin",
+    "gliflozin"
    ]
   },
   {
-   "id": "doac",
-   "label": "DOAC (apixaban, rivaroxaban, dabigatran, edoxaban)",
-   "guidance": "Usually held before surgery; bridging with heparin is generally not advised because of bleeding risk. Before any neuraxial or deep block, check hold times in ASRA fifth edition.",
+   "id": "apixaban",
+   "label": "Apixaban",
+   "guidance": "Factor Xa inhibitor. ASRA puts the neuraxial procedure at 72 hours after the last dose, and the first dose back no sooner than 6 hours after needle placement or catheter removal. The same intervals apply to deep plexus and peripheral blocks.",
    "sourceIds": [
-    "aha-acc-periop",
-    "asra-anticoag"
+    "asra-anticoag",
+    "book-nagelhout"
+   ],
+   "page": 1065,
+   "aliases": [
+    "eliquis",
+    "doac",
+    "noac",
+    "factor xa",
+    "blood thinner"
+   ]
+  },
+  {
+   "id": "rivaroxaban",
+   "label": "Rivaroxaban",
+   "guidance": "Factor Xa inhibitor. Neuraxial procedure 72 hours after the last dose, first dose back no sooner than 6 hours after needle placement or catheter removal, and the same for deep plexus and peripheral blocks.",
+   "sourceIds": [
+    "asra-anticoag",
+    "book-nagelhout"
+   ],
+   "page": 1065,
+   "aliases": [
+    "xarelto",
+    "doac",
+    "noac",
+    "factor xa",
+    "blood thinner"
+   ]
+  },
+  {
+   "id": "edoxaban",
+   "label": "Edoxaban",
+   "guidance": "Factor Xa inhibitor, same ASRA interval as apixaban and rivaroxaban: 72 hours before a neuraxial procedure, 6 hours before the first dose back.",
+   "sourceIds": [
+    "asra-anticoag",
+    "book-nagelhout"
+   ],
+   "page": 1065,
+   "aliases": [
+    "savaysa",
+    "lixiana",
+    "doac",
+    "factor xa"
+   ]
+  },
+  {
+   "id": "dabigatran",
+   "label": "Dabigatran",
+   "guidance": "Not the same as the Xa inhibitors, which is the reason to name the drug rather than tick a generic DOAC box. Dabigatran is a direct thrombin inhibitor and ASRA records neuraxial block as contraindicated per the manufacturer; first dose back no sooner than 6 hours after needle placement or catheter removal.",
+   "sourceIds": [
+    "asra-anticoag",
+    "book-nagelhout"
+   ],
+   "page": 1065,
+   "aliases": [
+    "pradaxa",
+    "doac",
+    "direct thrombin",
+    "blood thinner"
    ]
   },
   {
@@ -33,15 +113,48 @@
    "sourceIds": [
     "aha-acc-periop",
     "asra-anticoag"
+   ],
+   "aliases": [
+    "coumadin",
+    "jantoven",
+    "inr",
+    "blood thinner"
    ]
   },
   {
-   "id": "antiplatelet",
-   "label": "Antiplatelet (aspirin, clopidogrel, ticagrelor, prasugrel)",
-   "guidance": "Before neuraxial or deep blocks, check P2Y12 inhibitor hold times in ASRA fifth edition. Recent stents: hold decisions go to the cardiology team.",
+   "id": "aspirin",
+   "label": "Aspirin",
+   "guidance": "Decided case by case rather than stopped by reflex: continue it selectively where the cardiac risk is judged to outrun the bleeding risk, and a POISE-2 subgroup analysis found benefit in patients with a prior PCI. Where it is stopped for surgery, restarting about 24 hours later once hemostasis is adequate is preferred to waiting longer.",
    "sourceIds": [
-    "asra-anticoag",
-    "aha-acc-periop"
+    "book-miller",
+    "book-flood"
+   ],
+   "page": 3886,
+   "aliases": [
+    "asa",
+    "ecotrin",
+    "baby aspirin",
+    "antiplatelet"
+   ]
+  },
+  {
+   "id": "p2y12",
+   "label": "P2Y12 inhibitor (clopidogrel, prasugrel, ticagrelor)",
+   "guidance": "Different handling from aspirin, which is why they are separate boxes. Current advice is to stop 5 to 7 days before elective surgery and to avoid regional anesthesia until the effect has worn off. If the patient has a coronary stent, do not stop anything without the cardiologist: interrupting dual antiplatelet therapy in the vulnerable period risks stent thrombosis.",
+   "sourceIds": [
+    "book-flood",
+    "book-miller"
+   ],
+   "page": 2061,
+   "aliases": [
+    "clopidogrel",
+    "plavix",
+    "ticagrelor",
+    "brilinta",
+    "prasugrel",
+    "effient",
+    "antiplatelet",
+    "dapt"
    ]
   },
   {
@@ -50,6 +163,19 @@
    "guidance": "Continue in patients already taking it.",
    "sourceIds": [
     "aha-acc-periop"
+   ],
+   "aliases": [
+    "metoprolol",
+    "lopressor",
+    "toprol",
+    "atenolol",
+    "carvedilol",
+    "coreg",
+    "propranolol",
+    "bisoprolol",
+    "labetalol",
+    "nadolol",
+    "olol"
    ]
   },
   {
@@ -58,6 +184,22 @@
    "guidance": "Individualize. The 2024 AHA/ACC guideline takes a tailored approach: holding 24 h before an elevated-risk procedure may limit intraoperative hypotension, while continuing is reasonable in heart failure with reduced EF. Expect refractory hypotension if continued; vasopressin may help.",
    "sourceIds": [
     "aha-acc-periop"
+   ],
+   "aliases": [
+    "lisinopril",
+    "enalapril",
+    "ramipril",
+    "benazepril",
+    "captopril",
+    "losartan",
+    "valsartan",
+    "olmesartan",
+    "irbesartan",
+    "telmisartan",
+    "pril",
+    "sartan",
+    "ace inhibitor",
+    "arb"
    ]
   },
   {
@@ -66,6 +208,18 @@
    "guidance": "Hold short- and rapid-acting insulin the morning of surgery. On the day of surgery give about 75 to 80% of a long-acting analog or pump basal dose, or half an NPH dose, and hold other glucose-lowering drugs. Never hold basal insulin in type 1. Target 80 to 180 mg/dL; check glucose on arrival.",
    "sourceIds": [
     "ada-hospital"
+   ],
+   "aliases": [
+    "lantus",
+    "humalog",
+    "novolog",
+    "levemir",
+    "tresiba",
+    "glargine",
+    "lispro",
+    "aspart",
+    "nph",
+    "insulin pump"
    ]
   },
   {
@@ -74,6 +228,12 @@
    "guidance": "Continue. Stopping abruptly causes rebound hypertension. Expect lower anesthetic requirement and more intraoperative hypotension and bradycardia.",
    "sourceIds": [
     "psychotropics-2021"
+   ],
+   "aliases": [
+    "catapres",
+    "alpha 2 agonist",
+    "guanfacine",
+    "tizanidine"
    ]
   },
   {
@@ -82,14 +242,51 @@
    "guidance": "Continuing is now usual, with an MAOI-safe anesthetic. Never give meperidine: it is the best-documented and most dangerous opioid interaction. Avoid other serotonergic drugs and methylene blue, and avoid indirect-acting vasopressors such as ephedrine; use small doses of a direct agent like phenylephrine.",
    "sourceIds": [
     "psychotropics-2021"
+   ],
+   "aliases": [
+    "phenelzine",
+    "nardil",
+    "tranylcypromine",
+    "parnate",
+    "selegiline",
+    "isocarboxazid",
+    "monoamine oxidase"
    ]
   },
   {
    "id": "ssri",
-   "label": "SSRI or SNRI",
-   "guidance": "Usually continued; stopping abruptly causes discontinuation symptoms. Watch for platelet dysfunction and bleeding, hyponatremia, and serotonin syndrome if methylene blue, meperidine, tramadol or linezolid is given.",
+   "label": "SSRI",
+   "guidance": "Continue. Serotonergic, so watch the total serotonergic load: methylene blue, meperidine, tramadol and linezolid are the ones that matter, with ondansetron adding to it.",
    "sourceIds": [
     "psychotropics-2021"
+   ],
+   "aliases": [
+    "sertraline",
+    "zoloft",
+    "fluoxetine",
+    "prozac",
+    "escitalopram",
+    "lexapro",
+    "citalopram",
+    "celexa",
+    "paroxetine",
+    "paxil"
+   ]
+  },
+  {
+   "id": "snri",
+   "label": "SNRI",
+   "guidance": "Continue. The same serotonergic caution as an SSRI, and perioperative handling is essentially identical, so the split is for accuracy in your history rather than a change in management. The noradrenergic component can add to sympathomimetic effects.",
+   "sourceIds": [
+    "psychotropics-2021"
+   ],
+   "aliases": [
+    "venlafaxine",
+    "effexor",
+    "duloxetine",
+    "cymbalta",
+    "desvenlafaxine",
+    "pristiq"
    ]
   },
   {
@@ -98,6 +295,19 @@
    "guidance": "Continue the baseline dose, including the morning of surgery. Expect tolerance and higher requirements; plan multimodal and regional analgesia rather than opioids alone.",
    "sourceIds": [
     "asra-buprenorphine"
+   ],
+   "aliases": [
+    "oxycodone",
+    "hydrocodone",
+    "norco",
+    "percocet",
+    "morphine",
+    "ms contin",
+    "methadone",
+    "fentanyl patch",
+    "tramadol",
+    "dilaudid",
+    "hydromorphone"
    ]
   },
   {
@@ -106,6 +316,14 @@
    "guidance": "Do not routinely stop it. The multisociety panel says buprenorphine should not be routinely discontinued in the perioperative setting, because stopping raises the risk of opioid use disorder recurrence. Add multimodal and regional analgesia; full agonists still work but may need higher doses.",
    "sourceIds": [
     "asra-buprenorphine"
+   ],
+   "aliases": [
+    "suboxone",
+    "subutex",
+    "belbuca",
+    "butrans",
+    "sublocade",
+    "mat"
    ]
   },
   {
@@ -114,6 +332,15 @@
    "guidance": "Estrogen-containing contraception and HRT raise VTE risk; progestogen-only methods do not. One consensus suggests stopping 2 to 4 weeks before major surgery with immobilization, and alternative contraception must be arranged. Many UK sources quote a 4-week rule credited to NICE, which this tool could not confirm on the NICE page itself. If it is not stopped, or for emergency surgery, use VTE prophylaxis.",
    "sourceIds": [
     "hormones-vte"
+   ],
+   "aliases": [
+    "birth control",
+    "ocp",
+    "oral contraceptive",
+    "estrogen",
+    "hrt",
+    "nuvaring",
+    "patch"
    ]
   },
   {
@@ -123,6 +350,371 @@
    "sourceIds": [
     "herbal-2024",
     "ang-lee-2001"
+   ],
+   "aliases": [
+    "supplements",
+    "ginkgo",
+    "ginseng",
+    "garlic",
+    "echinacea",
+    "st johns wort",
+    "kava",
+    "valerian",
+    "fish oil"
+   ]
+  },
+  {
+   "id": "ccb",
+   "label": "Calcium channel blocker",
+   "guidance": "Continue. The one to remember: if malignant hyperthermia is in play, a calcium channel blocker is avoided, both because it raises intracellular calcium in skeletal muscle and because combining it with dantrolene can worsen hyperkalemia to the point of cardiac arrest.",
+   "sourceIds": [
+    "book-stoelting"
+   ],
+   "page": 528,
+   "aliases": [
+    "amlodipine",
+    "norvasc",
+    "diltiazem",
+    "cardizem",
+    "verapamil",
+    "nifedipine",
+    "felodipine",
+    "calcium channel"
+   ]
+  },
+  {
+   "id": "anticonvulsant",
+   "label": "Anticonvulsant (phenytoin, carbamazepine, levetiracetam, valproate)",
+   "guidance": "Continue through the morning of surgery. Chronic anticonvulsants induce liver enzymes, so expect resistance to long-acting nondepolarizing relaxants and plan to monitor quantitatively rather than guess the dose.",
+   "sourceIds": [
+    "book-nagelhout"
+   ],
+   "page": 843,
+   "aliases": [
+    "levetiracetam",
+    "keppra",
+    "phenytoin",
+    "dilantin",
+    "valproate",
+    "depakote",
+    "carbamazepine",
+    "tegretol",
+    "lamotrigine",
+    "lamictal",
+    "topiramate",
+    "topamax"
+   ]
+  },
+  {
+   "id": "inhaled_pulm",
+   "label": "Inhalers (beta-2 agonist, inhaled steroid, LAMA)",
+   "guidance": "Continue chronic inhaled therapy up to the morning of surgery, and have the patient bring the rescue inhaler.",
+   "sourceIds": [
+    "book-stoelting"
+   ],
+   "page": 38,
+   "aliases": [
+    "albuterol",
+    "ventolin",
+    "proair",
+    "symbicort",
+    "advair",
+    "spiriva",
+    "tiotropium",
+    "fluticasone",
+    "inhaler",
+    "nebulizer"
+   ]
+  },
+  {
+   "id": "diuretic",
+   "label": "Diuretic (loop or thiazide)",
+   "guidance": "Usually held the morning of surgery. Check potassium and volume status before induction: more than 90% of thiazides and about 70% of furosemide are renally excreted, so both last longer when kidney function is poor.",
+   "sourceIds": [
+    "book-miller"
+   ],
+   "page": 8402,
+   "aliases": [
+    "furosemide",
+    "lasix",
+    "hydrochlorothiazide",
+    "hctz",
+    "spironolactone",
+    "aldactone",
+    "bumetanide",
+    "torsemide",
+    "chlorthalidone",
+    "water pill"
+   ]
+  },
+  {
+   "id": "oral_hypoglycemic",
+   "label": "Oral hypoglycemic other than SGLT2 or GLP-1 (metformin, sulfonylurea)",
+   "guidance": "Held on the day in most protocols. A sulfonylurea is the hypoglycemia risk on a fasting patient, so check a glucose on arrival and again intraoperatively.",
+   "sourceIds": [
+    "ada-hospital"
+   ],
+   "aliases": [
+    "metformin",
+    "glucophage",
+    "glipizide",
+    "glyburide",
+    "sulfonylurea",
+    "sitagliptin",
+    "januvia",
+    "pioglitazone"
+   ]
+  },
+  {
+   "id": "antipsychotic",
+   "label": "Antipsychotic",
+   "guidance": "Continue. Watch the QT, and remember it stacks with the antiemetics from the same families: droperidol, haloperidol and metoclopramide are all dopamine antagonists. In an older patient, antipsychotics are also on the Beers list for delirium risk.",
+   "sourceIds": [
+    "book-miller",
+    "beers"
+   ],
+   "page": 9248,
+   "aliases": [
+    "quetiapine",
+    "seroquel",
+    "risperidone",
+    "risperdal",
+    "olanzapine",
+    "zyprexa",
+    "aripiprazole",
+    "abilify",
+    "haloperidol",
+    "haldol",
+    "clozapine"
+   ]
+  },
+  {
+   "id": "lithium",
+   "label": "Lithium",
+   "guidance": "Continue with caution and watch sodium and fluid status. It may prolong the block from both depolarizing and nondepolarizing relaxants, so use a twitch monitor and confirm full reversal before you extubate. Sedation from lithium can also lower anesthetic requirement.",
+   "sourceIds": [
+    "book-jaffe",
+    "book-stoelting"
+   ],
+   "page": 3274,
+   "aliases": [
+    "lithobid",
+    "eskalith",
+    "li"
+   ]
+  },
+  {
+   "id": "statin",
+   "label": "Statin",
+   "guidance": "Continue. It may be cardioprotective and antiinflammatory through the perioperative period.",
+   "sourceIds": [
+    "book-jaffe"
+   ],
+   "page": 3273,
+   "aliases": [
+    "atorvastatin",
+    "lipitor",
+    "simvastatin",
+    "zocor",
+    "rosuvastatin",
+    "crestor",
+    "pravastatin",
+    "statin"
+   ]
+  },
+  {
+   "id": "nitrate",
+   "label": "Nitrate",
+   "guidance": "Continue. Nitroglycerin 2% ointment can stand in for the oral dose while the patient is NPO.",
+   "sourceIds": [
+    "book-jaffe"
+   ],
+   "page": 3274,
+   "aliases": [
+    "nitroglycerin",
+    "isosorbide",
+    "imdur",
+    "nitro",
+    "ntg",
+    "sublingual nitro"
+   ]
+  },
+  {
+   "id": "digoxin",
+   "label": "Digoxin",
+   "guidance": "Continue; the half-life is long enough that a missed dose matters little.",
+   "sourceIds": [
+    "book-jaffe"
+   ],
+   "page": 3271,
+   "aliases": [
+    "lanoxin",
+    "dig",
+    "digitalis"
+   ]
+  },
+  {
+   "id": "tca",
+   "label": "Tricyclic antidepressant",
+   "guidance": "Long half-life. If it is being stopped, taper over 3 weeks. Norepinephrine is the pressor of choice. Expect an exaggerated response to direct-acting sympathomimetics and a blunted one to ephedrine, and stronger anticholinergic effects from glycopyrrolate and atropine.",
+   "sourceIds": [
+    "book-jaffe"
+   ],
+   "page": 3276,
+   "aliases": [
+    "amitriptyline",
+    "elavil",
+    "nortriptyline",
+    "pamelor",
+    "imipramine",
+    "doxepin",
+    "tricyclic"
+   ]
+  },
+  {
+   "id": "thyroid_med",
+   "label": "Thyroid replacement",
+   "guidance": "The half-life is long, so omitting the morning dose is unlikely to have any clinical effect.",
+   "sourceIds": [
+    "book-jaffe"
+   ],
+   "page": 3276,
+   "aliases": [
+    "levothyroxine",
+    "synthroid",
+    "liothyronine",
+    "armour thyroid",
+    "thyroid"
+   ]
+  },
+  {
+   "id": "nsaid",
+   "label": "NSAID (home)",
+   "guidance": "Usually stopped 1 to 3 days before surgery, depending on which one.",
+   "sourceIds": [
+    "book-jaffe"
+   ],
+   "page": 3274,
+   "aliases": [
+    "ibuprofen",
+    "motrin",
+    "advil",
+    "naproxen",
+    "aleve",
+    "meloxicam",
+    "mobic",
+    "celecoxib",
+    "celebrex",
+    "diclofenac",
+    "nsaid"
+   ]
+  },
+  {
+   "id": "theophylline",
+   "label": "Theophylline",
+   "guidance": "Hold the morning dose. Toxic levels are associated with arrhythmias.",
+   "sourceIds": [
+    "book-jaffe"
+   ],
+   "page": 3276,
+   "aliases": [
+    "theo-24",
+    "aminophylline",
+    "uniphyl"
+   ]
+  },
+  {
+   "id": "acid_suppression",
+   "label": "PPI or H2 blocker",
+   "guidance": "Continue; consider the IV formulation while NPO.",
+   "sourceIds": [
+    "book-jaffe"
+   ],
+   "page": 3275,
+   "aliases": [
+    "omeprazole",
+    "prilosec",
+    "pantoprazole",
+    "protonix",
+    "esomeprazole",
+    "nexium",
+    "famotidine",
+    "pepcid",
+    "ranitidine",
+    "ppi",
+    "h2 blocker"
+   ]
+  },
+  {
+   "id": "immunosuppressant",
+   "label": "Immunosuppressant or biologic DMARD",
+   "guidance": "Consider a consult. These raise immunosuppression and the risk of wound infection. Methotrexate is continued when renal function is normal; leflunomide is stopped 2 weeks ahead for its long half-life; sulfasalazine, azathioprine and hydroxychloroquine are continued.",
+   "sourceIds": [
+    "book-jaffe"
+   ],
+   "page": 3272,
+   "aliases": [
+    "methotrexate",
+    "humira",
+    "adalimumab",
+    "etanercept",
+    "enbrel",
+    "infliximab",
+    "remicade",
+    "tacrolimus",
+    "cyclosporine",
+    "mycophenolate",
+    "azathioprine",
+    "biologic",
+    "dmard"
+   ]
+  },
+  {
+   "id": "methadone",
+   "label": "Methadone",
+   "guidance": "Continue to avoid withdrawal and a pain flare, and plan a multimodal approach for the surgical pain on top of the home requirement. Methadone also prolongs the QT, so take care stacking it with ondansetron, droperidol or haloperidol.",
+   "sourceIds": [
+    "book-jaffe",
+    "book-miller"
+   ],
+   "page": 3274,
+   "aliases": [
+    "methadose",
+    "dolophine",
+    "mat",
+    "opioid treatment program"
+   ]
+  },
+  {
+   "id": "amiodarone",
+   "label": "Amiodarone or other antiarrhythmic",
+   "guidance": "Amiodarone prolongs the QT, so take care stacking it with ondansetron, droperidol or haloperidol. Long half-life, measured in weeks.",
+   "sourceIds": [
+    "book-miller"
+   ],
+   "page": 11503,
+   "aliases": [
+    "cordarone",
+    "pacerone",
+    "sotalol",
+    "flecainide",
+    "dofetilide",
+    "antiarrhythmic"
+   ]
+  },
+  {
+   "id": "leukotriene",
+   "label": "Leukotriene inhibitor",
+   "guidance": "Continue. Jaffe's preoperative medication table puts leukotriene inhibitors among the drugs carried straight through surgery with no hold period.",
+   "sourceIds": [
+    "book-jaffe"
+   ],
+   "page": 3273,
+   "aliases": [
+    "montelukast",
+    "singulair",
+    "zafirlukast",
+    "accolate"
    ]
   }
  ]

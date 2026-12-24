@@ -143,7 +143,8 @@
    },
    "then": {
     "level": "caution",
-    "text": "OSA or high STOP-BANG: opioid-sparing plan, head-up position, extubate fully awake, continuous pulse oximetry after surgery, CPAP in PACU if used at home."
+    "text": "OSA, or a high STOP-BANG in an adult: opioid-sparing plan, head-up position, extubate fully awake, continuous pulse oximetry after surgery, CPAP in PACU if used at home.",
+    "pedText": "OSA: opioid-sparing plan, head-up position, extubate fully awake, continuous pulse oximetry after surgery, and CPAP in PACU if used at home. A child with OSA for adenotonsillectomy is the higher-risk group for post-obstructive complications, and is more opioid-sensitive, so plan the opioid down rather than up."
    },
    "sourceIds": [
     "asa-osa"
@@ -192,9 +193,14 @@
    },
    "then": {
     "level": "caution",
-    "text": "Latex allergy: latex-free room and supplies; first case of the day if your facility requires it."
+    "text": "Latex allergy: latex-free room and supplies, and a latex-avoidance protocol, first case of the day where your facility requires it. Ask about the cross-reacting foods as well as gloves: avocado, kiwi, banana, mango and chestnut."
    },
-   "sourceIds": []
+   "sourceIds": [
+    "book-jaffe"
+   ],
+   "pages": {
+    "book-jaffe": 3277
+   }
   },
   {
    "id": "alpha_gal",
@@ -222,9 +228,14 @@
    },
    "then": {
     "level": "caution",
-    "text": "Cardiac device: get device type, dependence and last check; plan magnet or reprogramming with the device team; bipolar cautery when possible."
+    "text": "Cardiac device: get the type, whether the patient is pacing-dependent and the date of the last check, and plan magnet or reprogramming with the device team. Monopolar electrocautery is the commonest source of interference and matters most within about 15 cm of the generator, where it can inhibit pacing, trigger inappropriate or asynchronous pacing, damage the lead or generator, or force an electrical reset. Bipolar is usually not a concern."
    },
-   "sourceIds": []
+   "sourceIds": [
+    "book-miller"
+   ],
+   "pages": {
+    "book-miller": 5154
+   }
   },
   {
    "id": "bmi40",
@@ -235,9 +246,19 @@
    },
    "then": {
     "level": "caution",
-    "text": "BMI 40 or more: ramp position, preoxygenate, expect faster desaturation; dose by the weights shown, not actual weight alone."
+    "text": "BMI 40 or more: ramp the patient and preoxygenate before you induce. A 20-degree head-up, Fowler's or reverse Trendelenburg position lengthens the safe apnea period, and preoxygenation matters most in exactly this group because the functional residual capacity is already small. Expect mask ventilation and intubation to be harder from rapid desaturation, redundant tissue and limited neck movement. Dose induction hypnotics and opioids by lean body weight, since cardiac output governs distribution and tracks lean weight, not actual weight.",
+    "pedText": "BMI in the obese range for age: ramp the patient and preoxygenate before you induce. A 20-degree head-up, Fowler's or reverse Trendelenburg position lengthens the safe apnea period, and preoxygenation matters most here because functional residual capacity is already small. Expect mask ventilation and intubation to be harder from rapid desaturation, redundant tissue and limited neck movement. Dose on actual weight and check against a pediatric reference: the lean and adjusted weight formulas are adult ones and are not used in a child."
    },
-   "sourceIds": []
+   "sourceIds": [
+    "book-ehrenwerth",
+    "book-miller",
+    "book-jaffe"
+   ],
+   "pages": {
+    "book-ehrenwerth": 322,
+    "book-miller": 5840,
+    "book-jaffe": 1086
+   }
   },
   {
    "id": "k_high",

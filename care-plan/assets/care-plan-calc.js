@@ -63,7 +63,8 @@
     return 4 * Math.min(w, 10) + 2 * Math.max(Math.min(w - 10, 10), 0) + 1 * Math.max(w - 20, 0);
   }
 
-  // Estimated blood volume, mL/kg. First release is adults only.
+  // Estimated blood volume, mL/kg, for adults and adolescents. Children are handled by
+  // pedEbvPerKg below, which the engine prefers whenever an age under 18 is known.
   function ebvPerKg(sex) { return sex === 'male' ? 70 : 65; }
 
 
@@ -112,6 +113,9 @@
   }
 
   // Estimated blood volume per kg falls with age.
+  // Stoelting Table 31.4: term neonate 80-90, infants 75-80, children over 1 year 70-75. Barash
+  // gives 85-90 / 75-80 / 70-75 and Miller runs higher still for preterm, so these sit inside
+  // every one of the three. Over 12 this returns null and the adult figure is used instead.
   function pedEbvPerKg(ageYears) {
     if (ageYears == null) return null;
     if (ageYears < 0.0767) return 85;
@@ -139,6 +143,15 @@
     return [female, nonsmoker, ponvOrMotion, postopOpioids].filter(Boolean).length;
   }
   const apfelRisk = s => [10, 20, 40, 60, 80][s] ?? null; // approximate % PONV risk
+
+  // POVOC (Eberhart), 0-4: postoperative vomiting in children. Adult scores do not
+  // transfer, because several Apfel items are not assessable or not applicable in a
+  // child, smoking status most obviously. Each factor scores 1 point.
+  function povoc({ ageOver3, surgeryOver30, strabismus, povHistory }) {
+    return [ageOver3, surgeryOver30, strabismus, povHistory].filter(Boolean).length;
+  }
+  // Published risk of vomiting at 0 to 4 factors.
+  const povocRisk = s => [9, 10, 30, 55, 70][s] ?? null;
 
   // STOP-BANG (0-8)
   function stopBang(x) {
@@ -179,6 +192,6 @@
 
   return {
     round, num, toMetric, bmi, bmiClass, ibw, lbw, adjBw, maintenanceRate, ebvPerKg,
-    allowableBloodLoss, isPed, pedWeightEstimate, pedEtt, pedLmaSize, pedVitals, pedEbvPerKg, apfel, apfelRisk, stopBang, rcri, hoursSince, npoStatus, ventSettings
+    allowableBloodLoss, isPed, pedWeightEstimate, pedEtt, pedLmaSize, pedVitals, pedEbvPerKg, apfel, apfelRisk, povoc, povocRisk, stopBang, rcri, hoursSince, npoStatus, ventSettings
   };
 });

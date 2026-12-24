@@ -301,10 +301,10 @@
    "page": 524
   },
   "pseudocholinesterase": {
-   "patho": "Abnormal plasma cholinesterase cannot break down succinylcholine or mivacurium",
-   "so": "Prolonged paralysis after succinylcholine; use rocuronium with sugammadex",
-   "src": "book-barash",
-   "page": 1612
+   "patho": "Atypical butyrylcholinesterase cannot hydrolyze succinylcholine or mivacurium. How long the block runs depends on which variant: heterozygous atypical, about 1 in 480, lengthens it 50 to 100%; homozygous atypical, about 1 in 3200, stretches it to 4 to 8 hours",
+   "so": "Use rocuronium with sugammadex instead. The dibucaine number grades the quality of the enzyme, not how much of it there is: 70 to 80 typical, 50 to 60 heterozygous, 20 to 30 homozygous. If succinylcholine has already gone in, there is no reversal: keep them sedated and ventilated until the twitches return",
+   "src": "book-flood",
+   "page": 1050
   },
   "difficult_airway_hx": {
    "patho": "Known anatomy that made ventilation or intubation hard",
@@ -313,8 +313,8 @@
    "page": 5833
   },
   "latex": {
-   "patho": "IgE-mediated allergy to latex proteins",
-   "so": "Latex-free room, first case if possible",
+   "patho": "IgE-mediated allergy to latex proteins, the second most common cause of anaphylaxis under anesthesia at about 20% of cases, behind the muscle relaxants. Cross-reacting proteins mean a history of reactions to avocado, kiwi, banana, mango or chestnut counts, and so does spina bifida, repeated surgery, atopy or occupational exposure",
+   "so": "Latex-free room and a latex-avoidance protocol, first case of the day where possible. Ask about those fruits and about balloons and rubber bands, not just about gloves",
    "src": "book-jaffe",
    "page": 3277
   },
@@ -331,10 +331,10 @@
    "page": 587
   },
   "glaucoma": {
-   "patho": "Narrow angle can close with pupil dilation",
-   "so": "Avoid scopolamine and other anticholinergic dilators; keep eye drops going",
+   "patho": "Aqueous outflow is exquisitely sensitive to venous pressure, so anything that raises ocular venous pressure raises intraocular pressure",
+   "so": "Keep the home eye drops going through the morning of surgery. Avoid overhydration, anything constricting the neck, prolonged Trendelenburg or prone, and hypercapnia, which congests the choroid. Coughing and bucking on the tube matter more than the drugs: systemic anticholinergics at usual doses are safe here, scopolamine excepted",
    "src": "book-barash",
-   "page": 4142
+   "page": 4143
   },
   "pregnant": {
    "patho": "Higher blood volume and cardiac output, lower FRC, more O2 use, relaxed LES, aortocaval compression later on",
@@ -372,6 +372,54 @@
    "so": "Symptoms usually run about 10 to 15 minutes and settle on their own; recognize it rather than treating it as pain by reflex, and keep the child safe while it passes",
    "src": "book-nagelhout",
    "page": 120
+  },
+  "long_qt": {
+   "patho": "A prolonged QT interval leaves the ventricle vulnerable to an R-on-T beat and polymorphic VT (torsades)",
+   "so": "Avoid stacking QT-prolonging drugs: the ones you reach for most are ondansetron, droperidol, haloperidol, methadone and amiodarone. Treat torsades with magnesium 1 to 2 g IV over 5 minutes, repeated if needed",
+   "src": "book-miller",
+   "page": 11503
+  },
+  "heart_transplant": {
+   "patho": "The transplanted heart is denervated, so it cannot raise its rate reflexively and raises cardiac output by raising stroke volume instead",
+   "so": "It is preload dependent and will not answer a sudden drop in volume with a faster rate, so keep it full. Direct agonists work normally (epinephrine, isoproterenol, dobutamine); ephedrine is blunted and atropine will not change the rate at all",
+   "src": "book-stoelting",
+   "page": 229
+  },
+  "sickle_cell": {
+   "patho": "Hypoxia, acidosis, dehydration, hypothermia and stasis all push HbS toward polymerizing and sickling the cell",
+   "so": "Keep them warm, full, well oxygenated and not acidotic, and shorten the fast by booking early. Avoid a tourniquet where you can. Type and screen even for a low-risk case, since repeated transfusion makes alloimmunization likely",
+   "src": "book-miller",
+   "page": 4329
+  },
+  "ms": {
+   "patho": "Demyelinating plaques in the brain and cord, with symptoms that fluctuate and worsen with raised temperature",
+   "so": "Relapse can follow a perfectly managed anesthetic, so document the baseline deficit before you start and avoid hyperthermia",
+   "src": "book-barash",
+   "page": 1824
+  },
+  "dementia": {
+   "patho": "Reduced cognitive reserve, so a small insult produces a large and lasting deficit",
+   "so": "Strongest single risk factor for postoperative delirium: keep sedatives light, protect sleep and orientation, get family in early, and skip the drugs on the Beers list where you can",
+   "src": "book-miller",
+   "page": 11719
+  },
+  "nmba_allergy": {
+   "patho": "Neuromuscular blocking drugs are the commonest cause of anaphylaxis under anesthesia, ahead of latex. Perioperative anaphylaxis runs at roughly 1 in 10,000 procedures",
+   "so": "Find out what actually happened: a patient’s idea of an allergy often turns out to be a side effect rather than anaphylaxis, and the two lead to completely different plans. If it was real, refer for testing and pick a technique that avoids a relaxant where the surgery allows",
+   "src": "book-miller",
+   "page": 3991
+  },
+  "thrombocytopenia": {
+   "patho": "A platelet count under 150,000. What it means for you depends on the cause and on how invasive the procedure is, not on the number alone",
+   "so": "Above 50K covers most surgery; neurosurgical, posterior ophthalmic and neuraxial want above 100K, and obstetric neuraxial 70K. In a consumptive process, DIC, TTP or heparin-induced thrombocytopenia, transfused platelets can cause thrombosis, so give them with caution there, but never withhold them from a patient who is bleeding",
+   "src": "book-miller",
+   "page": 4344
+  },
+  "anemia": {
+   "patho": "Reduced oxygen-carrying capacity, and an independent marker of risk going into surgery",
+   "so": "Raising the hemoglobin with transfusion is not reliably the answer: in a randomized trial of over 2000 hip fracture patients, transfusing at 10 g/dL was no better than transfusing at 8, and transfusion itself tracks with worse outcomes in observational work. Treat the cause before the number where the case can wait",
+   "src": "book-miller",
+   "page": 3972
   }
  }
 }

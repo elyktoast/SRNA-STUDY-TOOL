@@ -106,7 +106,8 @@
    "rcriHighRisk": false,
    "tags": [
     "cementPossible",
-    "extremity"
+    "extremity",
+    "primaryArthroplasty"
    ]
   },
   {
@@ -119,7 +120,8 @@
    "rcriHighRisk": false,
    "tags": [
     "cementPossible",
-    "extremity"
+    "extremity",
+    "primaryArthroplasty"
    ]
   },
   {

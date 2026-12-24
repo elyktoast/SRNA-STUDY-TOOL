@@ -21,7 +21,7 @@ input,select{font:inherit;font-size:16px;padding:7px 9px;border:1px solid var(--
 .cp-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px;align-items:start}
 .cp-form details{background:var(--card);border:1px solid var(--border);border-radius:12px;margin-bottom:12px;padding:0 14px}
 .cp-form summary{font-weight:700;color:var(--navy);padding:12px 0;cursor:pointer}
-.cp-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;padding-bottom:12px}
+.cp-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(172px,1fr));gap:10px 12px;padding-bottom:12px}
 .cp-fields label{font-size:14px;font-weight:600;display:grid;gap:4px}
 .cp-wide{grid-column:1/-1}
 .cp-unit{display:flex;gap:6px}.cp-unit select{width:72px;flex:none}
@@ -110,3 +110,115 @@ input,select{font:inherit;font-size:16px;padding:7px 9px;border:1px solid var(--
 .cp-mine textarea{width:100%;box-sizing:border-box;border:1px solid #c7d2e0;border-radius:6px;padding:6px;font:inherit}
 .cp-covered{filter:blur(6px);opacity:.35;pointer-events:none;user-select:none}
 @media print{.cp-quiz,.cp-myplan{display:none!important}.cp-covered{filter:none;opacity:1}}
+.cp-suggest{margin:6px 0 10px;padding:8px 10px;border-left:3px solid var(--navy,#1f3864);background:#f4f7fb;border-radius:0 6px 6px 0}
+.cp-dent{display:block;margin:8px 0}
+.cp-dent select{display:block;width:100%;box-sizing:border-box;margin-top:3px;padding:6px;border:1px solid #c7d2e0;border-radius:6px;font:inherit}
+.cp-steps{display:flex;gap:4px;margin:0 0 10px;flex-wrap:wrap}
+.cp-step-dot{flex:1 1 0;min-width:72px;display:flex;align-items:center;justify-content:center;gap:5px;
+  padding:7px 6px;border:1px solid #c7d2e0;border-radius:8px;background:#fff;color:#4a5a70;
+  font:inherit;font-size:.82rem;cursor:pointer;line-height:1.1}
+.cp-step-dot span{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;
+  border-radius:50%;background:#e7edf5;color:#4a5a70;font-size:.72rem;font-weight:700;flex:none}
+.cp-step-dot.is-current{border-color:var(--navy,#1f3864);color:var(--navy,#1f3864);font-weight:600}
+.cp-step-dot.is-current span{background:var(--navy,#1f3864);color:#fff}
+.cp-step-dot.is-done span{background:#5b7aa8;color:#fff}
+.cp-step-nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 14px}
+.cp-step-nav #cpNext{flex:1 1 auto;min-width:120px}
+
+
+/* ---- stepper chrome: progress, hint, live status ---- */
+.cp-stepwrap{margin:0 0 10px}
+.cp-progress{height:4px;background:var(--border);border-radius:999px;overflow:hidden;margin:0 0 8px}
+.cp-progress>div{height:100%;width:20%;background:var(--blue);border-radius:999px;transition:width .18s ease}
+.cp-stepwrap.flat .cp-progress{display:none}
+.cp-stephint{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:baseline;margin:0 0 6px;font-size:13.5px;color:var(--muted)}
+.cp-link{background:none;border:0;padding:0;min-height:0;color:var(--blue);font-weight:700;font-size:13.5px;cursor:pointer;text-decoration:underline}
+.cp-link:hover{background:none;color:var(--navy)}
+.cp-stepstat{margin:0 0 10px;padding:7px 11px;background:var(--info-bg);border:1px solid #bee3f8;border-radius:8px;
+  font-size:13.5px;font-weight:600;color:var(--navy)}
+
+/* ---- quick add ---- */
+.cp-quickadd{margin:10px 0 4px}
+.cp-search{display:block;font-weight:700;color:var(--navy);font-size:14px;margin-bottom:5px}
+.cp-search-box{position:relative}
+#cpSearch{font-size:16px;padding:11px 13px;border:2px solid var(--blue);border-radius:9px}
+.cp-results{position:absolute;z-index:40;left:0;right:0;top:calc(100% + 4px);margin:0;padding:4px;list-style:none;
+  background:#fff;border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px rgba(16,32,60,.16);max-height:300px;overflow:auto}
+.cp-results li{display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:7px;cursor:pointer;font-size:15px}
+.cp-results li.on{background:var(--info-bg)}
+.cp-results li.picked .cp-optlabel{color:var(--muted)}
+.cp-optlabel{flex:1 1 auto}
+.cp-optgroup{font-size:12px;color:var(--muted);background:var(--bg);border-radius:999px;padding:2px 8px;white-space:nowrap}
+.cp-opttick{color:var(--blue);font-weight:700}
+.cp-noresult{color:var(--muted);cursor:default;font-size:14px}
+
+/* ---- selected tray ---- */
+.cp-tray{margin:10px 0 12px}
+.cp-tray-empty{margin:0}
+.cp-tray p{margin:0 0 6px}
+.cp-traychips{display:flex;flex-wrap:wrap;gap:6px}
+.cp-traychip{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:600;min-height:34px;
+  padding:5px 10px;border-radius:999px;background:var(--info-bg);color:var(--navy);border:1px solid var(--blue)}
+.cp-traychip.med{background:#f0fff4;border-color:#38a169;color:#22543d}
+.cp-traychip:hover{background:var(--red-bg);border-color:var(--red);color:var(--red)}
+.cp-traychip span[aria-hidden]{font-size:17px;line-height:1;opacity:.7}
+.cp-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* ---- browse drawers ---- */
+.cp-browse{margin:0 0 4px}
+.cp-form .cp-group{background:var(--bg);border:1px solid var(--border);border-radius:9px;margin:0 0 6px;padding:0 11px}
+.cp-form .cp-group>summary{font-size:14px;padding:9px 0}
+.cp-count{display:none}
+.cp-count.on{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 5px;
+  margin-left:5px;border-radius:999px;background:var(--blue);color:#fff;font-size:12px;font-weight:700}
+
+/* ---- segmented controls ---- */
+.cp-seg{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+.cp-seg button{flex:0 1 auto;min-width:54px;min-height:38px;padding:7px 10px;font-size:14px;font-weight:600;
+  background:#fff;color:var(--text);border:1px solid var(--border);border-radius:7px}
+.cp-seg button:hover{background:var(--bg);color:var(--navy)}
+.cp-seg button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.cp-seg.compact{gap:3px;margin-top:0}
+.cp-seg.compact button{min-width:40px;min-height:34px;padding:5px 8px;font-size:13px;flex:0 0 auto}
+.cp-unit .cp-seg{flex:0 0 auto}
+/* The hidden select no longer reserves width, so the number input must hold its own against the
+   unit buttons instead of shrinking to nothing. */
+.cp-unit input{flex:1 1 auto;width:auto;min-width:68px}
+.cp-seg button.none{flex:0 0 auto;min-width:44px;color:var(--muted)}
+.cp-seg button.none.on{color:#fff}
+
+.cp-na{color:var(--muted);font-style:italic}
+.cp-autofill{margin:-4px 0 12px;font-size:13px;color:var(--muted);font-style:italic}
+
+/* ---- review step ---- */
+.cp-revrow{display:flex;justify-content:space-between;align-items:baseline;gap:12px;width:100%;text-align:left;
+  background:#fff;border:0;border-bottom:1px solid var(--border);border-radius:0;padding:10px 2px;min-height:0;
+  font-size:15px;font-weight:400;color:var(--text)}
+.cp-revrow:hover{background:var(--info-bg);color:var(--text)}
+.cp-revrow>span{color:var(--muted);font-size:14px;flex:0 0 38%}
+.cp-revrow>strong{text-align:right;color:var(--navy)}
+.cp-blank{color:var(--muted);font-weight:400;font-style:italic}
+
+/* ---- MAC table ---- */
+.cp-mactable{overflow-x:auto;margin:4px 0 8px}
+.cp-mactable table{border-collapse:collapse;width:100%;font-size:14px}
+.cp-mactable th,.cp-mactable td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--border)}
+.cp-mactable th{color:var(--muted);font-size:12.5px;text-transform:uppercase;letter-spacing:.03em}
+.cp-mactable td:first-child{font-weight:600;color:var(--navy)}
+
+@media (max-width:640px){
+  /* Five dots have to stay on one line: shrink the labels away and let only the current step
+     show its name, instead of letting a fifth dot wrap onto a row of its own. */
+  .cp-steps{gap:3px;flex-wrap:nowrap}
+  .cp-step-dot{flex:1 1 0;min-width:0;font-size:0;gap:0;padding:7px 2px}
+  .cp-step-dot span{font-size:12px;flex:none}
+  .cp-step-dot.is-current{flex:3 1 0;font-size:11.5px;gap:4px;padding:7px 5px;white-space:nowrap;overflow:hidden}
+  .cp-revrow>span{flex:0 0 42%}
+  .cp-seg button{flex:1 1 auto}
+}
+@media print{.cp-steps,.cp-step-nav,.cp-stepwrap,.cp-quickadd,.cp-tray,.cp-results{display:none!important}
+  .cp-step[hidden]{display:block!important}}
+
+/* Indication note on a dose row: why this particular dose, when the use label
+   alone does not say. */
+.cp-usenote { font-style: italic; opacity: .85; margin-top: 2px; }
