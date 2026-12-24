@@ -1827,6 +1827,91 @@
    ]
   },
   {
+   "id": "granisetron",
+   "name": "Granisetron",
+   "class": "5-HT3 antagonist",
+   "group": "ponv",
+   "moa": "Selective 5-HT3 receptor antagonist, more selective than ondansetron; not a dopamine antagonist",
+   "moaSrc": "book-flood",
+   "uses": [
+    {
+     "use": "ponv",
+     "label": "PONV prevention",
+     "fixed": [
+      1,
+      1
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "why": "PONV prophylaxis",
+     "note": "1 mg IV, given at the end of surgery as for the other first-generation 5-HT3 antagonists. Worth knowing that granisetron 1 mg IV has been reported ineffective at reducing intraoperative nausea and vomiting during elective cesarean delivery, so it is not the drug to reach for there. Being first generation it may prolong the QTc, as they all may; that is what took intravenous dolasetron off the market.",
+     "src": [
+      "book-nagelhout"
+     ],
+     "onset": "Given at the end of surgery for prophylaxis, as for ondansetron",
+     "peak": null,
+     "duration": "Elimination half-life across this class runs about 3.5 to 7.3 hours. Their pharmacokinetics are similar enough that they do not drive the choice between 5-HT3 antagonists when no other antiemetic is combined",
+     "kineticSrc": "book-flood",
+     "kineticPage": 2178,
+     "peakNA": "not applicable, dosed by timing relative to surgery rather than titrated to a peak; the timing is on the onset line"
+    }
+   ],
+   "pedUses": [
+    {
+     "use": "ponv",
+     "label": "PONV prevention, child",
+     "perKg": [
+      40,
+      40
+     ],
+     "unit": "mcg",
+     "weight": "TBW",
+     "weightSrc": "book-nagelhout",
+     "singleMax": 600,
+     "note": "40 mcg/kg up to 0.6 mg. This is one of only three drugs on Nagelhout's postoperative nausea table with a pediatric figure, the others being ondansetron and dexamethasone, and the same source advises a 5-HT3 antagonist plus a second drug for a child at moderate or high risk.",
+     "src": [
+      "book-nagelhout"
+     ],
+     "pages": {
+      "book-nagelhout": 261
+     }
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "QT prolongation; all first-generation 5-HT3 antagonists may prolong the QTc",
+     "treat": "Avoid in congenital long QT; have magnesium available if it is used anyway"
+    },
+    {
+     "effect": "Serotonin syndrome with serotonergic drugs",
+     "treat": "Stop the drug; supportive care"
+    },
+    {
+     "effect": "Headache",
+     "treat": "Supportive"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "med:ssri",
+       "med:maoi"
+      ]
+     },
+     "level": "caution",
+     "text": "Serotonergic home medication: watch for serotonin syndrome, reported with 5-HT3 antagonists given alongside SSRIs and SNRIs.",
+     "src": [
+      "book-nagelhout"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "book-nagelhout",
+    "book-flood"
+   ]
+  },
+  {
    "id": "dexamethasone",
    "name": "Dexamethasone",
    "class": "Glucocorticoid",

@@ -320,7 +320,7 @@
     add('Local anesthetic limits', 'lidocaine', 'max_plain');
     add('Local anesthetic limits', 'bupivacaine', 'max_plain');
     // PONV: fifth consensus guideline advises at least two interventions at any risk level
-    const ponvOrder = ['ondansetron', 'dexamethasone', 'amisulpride', 'palonosetron', 'haloperidol', 'aprepitant', 'scopolamine', 'droperidol', 'metoclopramide', 'diphenhydramine', 'promethazine'];
+    const ponvOrder = ['ondansetron', 'granisetron', 'dexamethasone', 'amisulpride', 'palonosetron', 'haloperidol', 'aprepitant', 'scopolamine', 'droperidol', 'metoclopramide', 'diphenhydramine', 'promethazine'];
     const want = Math.max(2, Math.min(4, ctx.apfel || 0));
     // Prophylaxis must combine different classes, so only one agent per class is recommended.
     const ponvClass = { ondansetron: '5HT3', palonosetron: '5HT3', dexamethasone: 'steroid', amisulpride: 'D2', haloperidol: 'D2', droperidol: 'D2', metoclopramide: 'D2', aprepitant: 'NK1', scopolamine: 'anticholinergic', diphenhydramine: 'antihistamine', promethazine: 'antihistamine' };
@@ -717,6 +717,7 @@
     // Prolonged QT: the drugs most often stacked onto it are the ones on this tray. Miller names
     // them and gives the torsades treatment, so each pairing cites the same page.
     { cond: 'long_qt', drug: 'ondansetron', level: 'caution', text: 'Prolonged QT with ondansetron: 5-HT3 antagonists are the QT-prolonging drugs most often given in PACU. Weigh a different antiemetic class, and have magnesium 1 to 2 g IV ready for torsades.', src: ['book-miller'], page: 11503 },
+    { cond: 'long_qt', drug: 'granisetron', level: 'caution', text: 'Prolonged QT with granisetron: every first-generation 5-HT3 antagonist may prolong the QTc, which is why intravenous dolasetron was withdrawn, so granisetron is not a safer substitute for ondansetron here. Weigh a different antiemetic class, and have magnesium 1 to 2 g IV ready for torsades.', src: ['book-nagelhout'], page: 260 },
     { cond: 'long_qt', drug: 'droperidol', level: 'avoid', text: 'Prolonged QT with droperidol: named among the commonest QT-prolonging drugs given perioperatively. Pick another antiemetic class; if it is used anyway, monitor the ECG and keep magnesium to hand.', src: ['book-miller'], page: 11503 },
     { cond: 'long_qt', drug: 'haloperidol', level: 'avoid', text: 'Prolonged QT with haloperidol: named among the commonest QT-prolonging drugs given perioperatively. Pick another antiemetic class.', src: ['book-miller'], page: 11503 },
     { cond: 'long_qt', drug: 'albuterol', level: 'caution', text: 'Prolonged QT with albuterol: listed among the QT-prolonging drugs commonly given perioperatively. Still treat real bronchospasm, but do not give it reflexively.', src: ['book-miller'], page: 11503 },
