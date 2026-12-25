@@ -1037,12 +1037,16 @@
      "unit": "mcg",
      "weight": "TBW",
      "weightSrc": "peds-dose-chart",
-     "note": "10 to 20 mcg/kg every 2 to 4 hours as needed; 4 to 8 mcg/kg is the usual PACU increment. The label does not establish this in children, so pediatric practice references are what this figure rests on: off-label, but standard. Capped at 1000 mcg, which is the top of the adult label's 0.2 to 1 mg starting dose: the per-kilogram figure comes from a chart written for small children and has no ceiling of its own, so without this an adolescent would be shown more than an adult. Use the 4 to 8 mcg/kg PACU increment for titration.",
+     "note": "10 to 20 mcg/kg every 2 to 4 hours as needed; 4 to 8 mcg/kg is the usual PACU increment. The label does not establish this in children, so pediatric practice references are what this figure rests on: off-label, but standard. Capped at 1000 mcg, which is the top of the adult label's 0.2 to 1 mg starting dose: the per-kilogram figure comes from a chart written for small children and has no ceiling of its own, so without this an adolescent would be shown more than an adult. Use the 4 to 8 mcg/kg PACU increment for titration. Corroborated independently by Jaffe, which gives 0.005 to 0.01 mg/kg hourly, that is 5 to 10 mcg/kg: a smaller dose more often than the 10 to 20 mcg/kg every 2 to 4 hours here, working out similar over a few hours. Jaffe also caps hourly infusions at 0.3 mg/kg/h because hepatic clearance and protein binding are both reduced in children, and uses 1 to 2 mcg/kg as a patient-controlled bolus with no basal rate.",
      "src": [
+      "book-jaffe",
       "peds-dose-chart"
      ],
      "offLabelPed": true,
-     "singleMax": 1000
+     "singleMax": 1000,
+     "pages": {
+      "book-jaffe": 2632
+     }
     }
    ],
    "moaPage": 2701

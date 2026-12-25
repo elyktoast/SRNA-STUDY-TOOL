@@ -23,7 +23,8 @@
     "test:care-plan": "node scripts/test-care-plan.mjs",
     "test:ped-leakage": "node scripts/check-ped-leakage.mjs",
     "test:care-plan-fuzz": "node scripts/fuzz-care-plan.mjs --cases=6000",
-    "test:care-plan-render": "node scripts/check-plan-rendered.mjs"
+    "test:care-plan-render": "node scripts/check-plan-rendered.mjs",
+    "report:corroboration": "node scripts/report-corroboration.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.55.0"
