@@ -37,8 +37,13 @@ async function reviewPageImage(path,page){
  return response.blob();}
 async function reviewDecisions(path){const response=await call('/materials/review-decisions?path='+key(path));return response.json();}
 async function recordReviewDecision(path,pdfPage,decision,note){
+ // key() percent-encodes, which is right for a query string and wrong here: a
+ // JSON body carries the raw value. Encoding it made the worker see
+ // "owner%2Ffile.pdf", which fails its owner-prefix check. Validate with key()
+ // for the same rejection of traversal and bad input, then send the raw path.
+ key(path);
  const response=await call('/materials/review-decisions',{method:'POST',headers:{'content-type':'application/json'},
-  body:JSON.stringify({path:key(path),pdf_page:pdfPage,decision:decision,note:note})});
+  body:JSON.stringify({path:path,pdf_page:pdfPage,decision:decision,note:note})});
  return response.json();}
 async function reviewPdf(path){
  const controller=new AbortController();
