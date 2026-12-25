@@ -323,9 +323,8 @@
      "label": "Induction, IV over 60 s",
      "perKg": [
       1,
-      4.5
+      2
      ],
-     "typicalPerKg": 2,
      "unit": "mg",
      "weight": "IBW",
      "onset": "Surgical anesthesia within 30 seconds of IV injection; 3 to 4 minutes after IM",
@@ -379,7 +378,7 @@
     {
      "when": {},
      "level": "caution",
-     "text": "The induction range on the label reaches 4.5 mg/kg intravenously, which no current text recommends. Barash teaches 1 to 2 mg/kg for induction and uses 1 mg/kg for rapid sequence induction. Treat 1 to 2 mg/kg as the working dose and the label's upper figure as a historical artefact rather than a target.",
+     "text": "The dose shown is what Barash teaches, 1 to 2 mg/kg, and 1 mg/kg for rapid sequence induction. The label's induction range reaches 4.5 mg/kg intravenously, which no current text recommends; if you see that figure quoted, it is the label's, not a target.",
      "src": [
       "book-barash",
       "label-ketamine"
@@ -432,13 +431,17 @@
      "weight": "fixed",
      "onset": "Sedation within 3 to 5 minutes of IV injection",
      "why": "Anxiolysis and amnesia before induction or during MAC",
-     "note": "Label: no more than 2.5 mg over at least 2 min, wait 2 min before more; a total over 5 mg is usually unnecessary. About 30% less with opioid premedication.",
+     "note": "Label: no more than 2.5 mg over at least 2 min, wait 2 min before more; a total over 5 mg is usually unnecessary. About 30% less with opioid premedication. Barash corroborates this independently, giving 0.02 to 0.04 mg/kg intravenously for premedication, about 1.4 to 2.8 mg in a 70 kg adult, which brackets the range shown.",
      "src": [
+      "book-barash",
       "label-midazolam-dose"
      ],
      "peak": "3 to 5 minutes; wait that long between doses",
      "duration": "Label gives no sedation duration; recovery usually within 2 hours, up to 6 in some cases",
-     "kineticSrc": "label-midazolam-dose"
+     "kineticSrc": "label-midazolam-dose",
+     "pages": {
+      "book-barash": 1501
+     }
     },
     {
      "use": "sedation_older",
@@ -451,27 +454,31 @@
      "weight": "fixed",
      "onset": "Sedation within 3 to 5 minutes of IV injection",
      "why": "Same, at the reduced label dose",
-     "note": "Label: no more than 1.5 mg over at least 2 min, then no more than 1 mg per 2 min; a total over 3.5 mg is usually unnecessary.",
+     "note": "Label: no more than 1.5 mg over at least 2 min, then no more than 1 mg per 2 min; a total over 3.5 mg is usually unnecessary. Barash gives the same 0.02 to 0.04 mg/kg premedication range with no separate older-patient figure. Miller's notes elderly patients need less, which is the reduction already applied here.",
      "src": [
+      "book-barash",
       "label-midazolam-dose"
      ],
      "peak": "3 to 5 minutes; wait that long between doses",
      "duration": "Label gives no sedation duration; recovery usually within 2 hours, up to 6 in some cases",
-     "kineticSrc": "label-midazolam-dose"
+     "kineticSrc": "label-midazolam-dose",
+     "pages": {
+      "book-barash": 1501
+     }
     },
     {
      "use": "induction",
      "label": "Induction, unpremedicated, under 55",
      "perKg": [
-      0.3,
-      0.35
+      0.1,
+      0.2
      ],
      "unit": "mg",
      "weight": "LBW",
      "weightSrc": "ingrande-2010",
      "onset": "Sedation within 3 to 5 minutes of IV injection",
      "why": "Induction when propofol or etomidate are unsuitable; slow onset and long recovery",
-     "note": "Give over 20 to 30 s; increments of about 25% if needed, up to 0.6 mg/kg total in resistant cases. Caution on this figure. It is the label's, but three texts agree on a lower dose: Miller's gives 0.1 to 0.2 mg/kg in premedicated patients and up to 0.3 mg/kg unpremedicated, Barash's dosing table gives 0.1 to 0.2 mg/kg, and Stoelting's Pharmacology gives 0.1 to 0.2 mg/kg over 30 to 60 seconds. Nothing current teaches 0.35 mg/kg. Stoelting's also notes midazolam is seldom used as a sole induction agent now, which is why the label's range still reflects 1980s practice. Use 0.1 to 0.2 mg/kg as the working dose.",
+     "note": "Give over 20 to 30 s; increments of about 25% if needed, up to 0.6 mg/kg total in resistant cases. Caution on this figure. It is the label's, but three texts agree on a lower dose: Miller's gives 0.1 to 0.2 mg/kg in premedicated patients and up to 0.3 mg/kg unpremedicated, Barash's dosing table gives 0.1 to 0.2 mg/kg, and Stoelting's Pharmacology gives 0.1 to 0.2 mg/kg over 30 to 60 seconds. Nothing current teaches 0.35 mg/kg. Stoelting's also notes midazolam is seldom used as a sole induction agent now, which is why the label's range still reflects 1980s practice. Use 0.1 to 0.2 mg/kg as the working dose. The figure shown is now the dose the textbooks teach, not the label's. Miller's gives 0.1 to 0.2 mg/kg in premedicated patients and up to 0.3 mg/kg unpremedicated, Barash's dosing table gives 0.1 to 0.2 mg/kg, and Stoelting's Pharmacology gives 0.1 to 0.2 mg/kg over 30 to 60 seconds. The label's own figures run higher, 0.3 to 0.35 mg/kg under 55 and 0.3 mg/kg at 55 or older, and are kept here for reference only: Stoelting's notes midazolam is seldom used as a sole induction agent now, so the label's range still reflects practice from when it was. Miller's allows up to 0.3 mg/kg in a patient who has had no premedication, so in that situation treat the top of this range as a point to titrate from rather than a ceiling.",
      "src": [
       "book-barash",
       "book-flood",
@@ -491,8 +498,8 @@
      "use": "induction_older",
      "label": "Induction, unpremedicated, 55 or older",
      "perKg": [
-      0.3,
-      0.3
+      0.1,
+      0.2
      ],
      "unit": "mg",
      "weight": "LBW",
@@ -513,14 +520,14 @@
       "book-barash": 1501,
       "book-flood": 597
      },
-     "note": "Caution on this figure. It is the label's, but three texts agree on a lower dose: Miller's gives 0.1 to 0.2 mg/kg in premedicated patients and up to 0.3 mg/kg unpremedicated, Barash's dosing table gives 0.1 to 0.2 mg/kg, and Stoelting's Pharmacology gives 0.1 to 0.2 mg/kg over 30 to 60 seconds. Nothing current teaches 0.35 mg/kg. Stoelting's also notes midazolam is seldom used as a sole induction agent now, which is why the label's range still reflects 1980s practice. Use 0.1 to 0.2 mg/kg as the working dose."
+     "note": "Caution on this figure. It is the label's, but three texts agree on a lower dose: Miller's gives 0.1 to 0.2 mg/kg in premedicated patients and up to 0.3 mg/kg unpremedicated, Barash's dosing table gives 0.1 to 0.2 mg/kg, and Stoelting's Pharmacology gives 0.1 to 0.2 mg/kg over 30 to 60 seconds. Nothing current teaches 0.35 mg/kg. Stoelting's also notes midazolam is seldom used as a sole induction agent now, which is why the label's range still reflects 1980s practice. Use 0.1 to 0.2 mg/kg as the working dose. The figure shown is now the dose the textbooks teach, not the label's. Miller's gives 0.1 to 0.2 mg/kg in premedicated patients and up to 0.3 mg/kg unpremedicated, Barash's dosing table gives 0.1 to 0.2 mg/kg, and Stoelting's Pharmacology gives 0.1 to 0.2 mg/kg over 30 to 60 seconds. The label's own figures run higher, 0.3 to 0.35 mg/kg under 55 and 0.3 mg/kg at 55 or older, and are kept here for reference only: Stoelting's notes midazolam is seldom used as a sole induction agent now, so the label's range still reflects practice from when it was. Miller's states elderly patients need smaller doses than younger ones but gives no separate figure, so this band carries the same range. Start at 0.1 mg/kg and titrate."
     },
     {
      "use": "induction_debilitated",
      "label": "Induction, severe systemic disease or debilitated",
      "perKg": [
-      0.15,
-      0.25
+      0.1,
+      0.2
      ],
      "unit": "mg",
      "weight": "LBW",
@@ -541,7 +548,7 @@
       "book-barash": 1501,
       "book-flood": 597
      },
-     "note": "Caution on this figure. It is the label's, but three texts agree on a lower dose: Miller's gives 0.1 to 0.2 mg/kg in premedicated patients and up to 0.3 mg/kg unpremedicated, Barash's dosing table gives 0.1 to 0.2 mg/kg, and Stoelting's Pharmacology gives 0.1 to 0.2 mg/kg over 30 to 60 seconds. Nothing current teaches 0.35 mg/kg. Stoelting's also notes midazolam is seldom used as a sole induction agent now, which is why the label's range still reflects 1980s practice. Use 0.1 to 0.2 mg/kg as the working dose."
+     "note": "Caution on this figure. It is the label's, but three texts agree on a lower dose: Miller's gives 0.1 to 0.2 mg/kg in premedicated patients and up to 0.3 mg/kg unpremedicated, Barash's dosing table gives 0.1 to 0.2 mg/kg, and Stoelting's Pharmacology gives 0.1 to 0.2 mg/kg over 30 to 60 seconds. Nothing current teaches 0.35 mg/kg. Stoelting's also notes midazolam is seldom used as a sole induction agent now, which is why the label's range still reflects 1980s practice. Use 0.1 to 0.2 mg/kg as the working dose. The figure shown is now the dose the textbooks teach, not the label's. Miller's gives 0.1 to 0.2 mg/kg in premedicated patients and up to 0.3 mg/kg unpremedicated, Barash's dosing table gives 0.1 to 0.2 mg/kg, and Stoelting's Pharmacology gives 0.1 to 0.2 mg/kg over 30 to 60 seconds. The label's own figures run higher, 0.3 to 0.35 mg/kg under 55 and 0.3 mg/kg at 55 or older, and are kept here for reference only: Stoelting's notes midazolam is seldom used as a sole induction agent now, so the label's range still reflects practice from when it was. None of the three texts gives a separate figure for debilitated patients, so this band carries the same range. Start at 0.1 mg/kg, and remember midazolam takes about 1 to 5 minutes to reach its effect site, so space the doses or you will stack them."
     }
    ],
    "sideEffects": [
@@ -3894,11 +3901,16 @@
      "duration": "5 to 10 minutes",
      "why": "First-line for anaphylaxis",
      "src": [
+      "book-miller",
       "label-epinephrine"
      ],
      "onset": "Under 1 minute",
      "peak": "1 to 2 minutes",
-     "kineticSrc": "nagelhout-vasoactive"
+     "kineticSrc": "nagelhout-vasoactive",
+     "pages": {
+      "book-miller": 4319
+     },
+     "note": "Miller's corroborates this independently: 1:1000 solution to a maximum of 0.5 mg in an adult and 0.3 mg in a child, intramuscularly into the anterolateral thigh, or the deltoid if the thigh cannot be reached. The part worth carrying to clinical is what Miller's says next, that intravenous epinephrine is not recommended first-line for acute anaphylaxis even in a medical setting, because of arrhythmia and ischaemia risk. Give it intramuscularly first and move to an infusion by pump only if that and fluids have not worked. Miller's also notes antihistamines do not treat the cardiovascular collapse."
     },
     {
      "use": "infusion",
@@ -5020,15 +5032,19 @@
      "weight": "fixed",
      "duration": "About 30 to 60 minutes; shorter than most opioids, so watch for renarcotization",
      "why": "Opioid-induced respiratory depression after surgery",
-     "note": "Label: titrate in 0.1 to 0.2 mg increments to adequate ventilation and alertness. Naloxone may wear off before the opioid, so keep watching.",
+     "note": "Label: titrate in 0.1 to 0.2 mg increments to adequate ventilation and alertness. Naloxone may wear off before the opioid, so keep watching. Miller's corroborates this independently and gives a finer way to titrate: 40 mcg every 2 minutes up to 200 mcg, which lifts the respiratory depression with less chance of stripping the analgesia or provoking a catecholamine surge than one larger dose.",
      "src": [
+      "book-miller",
       "label-naloxone"
      ],
      "onset": "1 to 2 minutes (IV)",
      "peak": null,
      "kineticSrc": "miller-naloxone",
      "peakNotStated": "the label gives onset within 2 minutes IV but no separate peak. The number that matters instead is the mismatch: naloxone's half-life runs about 30 to 81 minutes and can be shorter than the opioid you are reversing, so the respiratory depression can come back as it wears off. Keep them watched and expect to repeat. Intramuscular lasts longer than intravenous",
-     "peakNotStatedSrc": "label-naloxone"
+     "peakNotStatedSrc": "label-naloxone",
+     "pages": {
+      "book-miller": 11524
+     }
     }
    ],
    "sideEffects": [
@@ -5086,14 +5102,18 @@
      "weight": "fixed",
      "onset": "1 to 2 minutes",
      "why": "Reversal of benzodiazepine sedation",
-     "note": "Label studies: initial 0.4 mg IV as two 0.2 mg doses, with further 0.2 mg doses to a maximum total of 1 mg. Resedation can occur, so keep watching.",
+     "note": "Label studies: initial 0.4 mg IV as two 0.2 mg doses, with further 0.2 mg doses to a maximum total of 1 mg. Resedation can occur, so keep watching. Miller's corroborates 0.2 mg intravenously independently of the label and gives the ceiling this card lacked: titrate to a maximum of 1 mg.",
      "src": [
+      "book-miller",
       "label-flumazenil"
      ],
      "peak": "6 to 10 minutes",
      "duration": "45 to 90 minutes, depending on the flumazenil dose and how much agonist there is to reverse; watch for resedation",
      "kineticSrc": "book-nagelhout",
-     "kineticPage": 145
+     "kineticPage": 145,
+     "pages": {
+      "book-miller": 11469
+     }
     }
    ],
    "sideEffects": [
