@@ -125,6 +125,36 @@ test('review queue endpoint fails closed without verified PDF digest and denies 
 });
 
 
+test('verified queue accepts the quoted ETag boto3 actually stores',async()=>{
+ // Regression: the publisher stores ETag as boto3 returns it, quotes included,
+ // while the R2 binding exposes .etag unquoted. Compared raw they never matched,
+ // so this route failed for every book ever published, including the eight whose
+ // attestations are already in R2.
+ const pdf=uid+'/quoted-etag.pdf', queueKey=uid+'/_review_queues/quoted-etag.pdf.json';
+ const digest='b'.repeat(64);
+ const pdfBytes=new TextEncoder().encode('%PDF-1.4\nquoted');
+ const queue={source_sha256:digest,r2_key:pdf,pdf_page_count:2,approval_enabled:false,
+  pages:[{pdf_page:1,review_category:'image_content_review',characters:0,ocr_failed:false,has_images:true}]};
+ const queueText=JSON.stringify(queue);
+ const queueDigest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(queueText)))).map(b=>b.toString(16).padStart(2,'0')).join('');
+ const savedGet=env.TEXTBOOKS.get,savedHead=env.TEXTBOOKS.head;
+ env.TEXTBOOKS.head=async key=>key===pdf?{key:pdf,size:pdfBytes.length,etag:'abc123-36'}:savedHead(key);
+ env.TEXTBOOKS.get=async key=>key===queueKey+'.source.json'?{text:async()=>JSON.stringify({schema_version:1,
+   r2_key:pdf,source_sha256:digest,source_etag:'"abc123-36"',size_bytes:pdfBytes.length,queue_sha256:queueDigest})}:
+  key===queueKey?{size:queueText.length,text:async()=>queueText}:savedGet(key);
+ try{
+  const response=await request('/materials/review-queue?path='+encodeURIComponent(pdf));
+  assert.equal(response.status,200);
+  const body=await response.json();
+  assert.equal(body.verified_source_binding,true);
+  assert.equal(body.pages[0].pdf_page,1);
+  // A genuinely different digest must still be rejected.
+  env.TEXTBOOKS.head=async key=>key===pdf?{key:pdf,size:pdfBytes.length,etag:'different-9'}:savedHead(key);
+  const bad=await request('/materials/review-queue?path='+encodeURIComponent(pdf));
+  assert.equal(bad.status,409);
+ }finally{env.TEXTBOOKS.get=savedGet;env.TEXTBOOKS.head=savedHead;}
+});
+
 test('verified queue returns only digest-bound metadata and rejects tampering',async()=>{
  const pdf=uid+'/verified-review.pdf', queueKey=uid+'/_review_queues/verified-review.pdf.json';
  const digest='a'.repeat(64);
