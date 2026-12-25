@@ -359,7 +359,7 @@
     const ponvOrder = ['ondansetron', 'granisetron', 'dexamethasone', 'amisulpride', 'palonosetron', 'haloperidol', 'aprepitant', 'scopolamine', 'droperidol', 'metoclopramide', 'diphenhydramine', 'promethazine'];
     const want = Math.max(2, Math.min(4, ctx.apfel || 0));
     // Prophylaxis must combine different classes, so only one agent per class is recommended.
-    const ponvClass = { ondansetron: '5HT3', palonosetron: '5HT3', dexamethasone: 'steroid', amisulpride: 'D2', haloperidol: 'D2', droperidol: 'D2', metoclopramide: 'D2', aprepitant: 'NK1', scopolamine: 'anticholinergic', diphenhydramine: 'antihistamine', promethazine: 'antihistamine' };
+    const ponvClass = { ondansetron: '5HT3', granisetron: '5HT3', palonosetron: '5HT3', dexamethasone: 'steroid', amisulpride: 'D2', haloperidol: 'D2', droperidol: 'D2', metoclopramide: 'D2', aprepitant: 'NK1', scopolamine: 'anticholinergic', diphenhydramine: 'antihistamine', promethazine: 'antihistamine' };
     let chosen = 0; const usedClasses = new Set();
     for (const id of ponvOrder) {
       const cls = ponvClass[id];

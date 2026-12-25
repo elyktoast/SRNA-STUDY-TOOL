@@ -1660,6 +1660,26 @@ console.log('Care plan surgeries and blocks test passed');
   console.log('Care plan off-label-marking test passed (' + flagged.length + ' label-disclaimed pediatric doses, all declared)');
 }
 
+// ponv-class test. PONV prophylaxis is supposed to combine different classes, and the
+// engine enforces that by looking each candidate up in ponvClass. A drug missing from
+// that map has an undefined class, which no other drug collides with, so it is always
+// treated as a new class and recommended alongside one of its own kind. Granisetron was
+// missing, and the plan recommended it together with ondansetron: two 5-HT3 antagonists,
+// no added benefit, both QT-prolonging. Nothing in the data would have caught it, so this
+// reads the engine source and fails if any drug the loop can recommend has no class.
+{
+  const src = fs.readFileSync(new URL('../care-plan/assets/care-plan-engine.js', import.meta.url), 'utf8');
+  const order = src.match(/const ponvOrder = \[([^\]]+)\]/);
+  const classes = src.match(/const ponvClass = \{([^}]+)\}/);
+  assert(order && classes, 'could not read ponvOrder or ponvClass from the engine');
+  const ids = [...order[1].matchAll(/'([a-z_]+)'/g)].map(m => m[1]);
+  const classed = new Set([...classes[1].matchAll(/([a-z_]+)\s*:/g)].map(m => m[1]));
+  const missing = ids.filter(id => !classed.has(id));
+  assert.deepEqual(missing, [],
+    'PONV agents with no class, so the engine may recommend them beside their own class: ' + missing.join(', '));
+  console.log('Care plan ponv-class test passed (' + ids.length + ' PONV agents, all classed)');
+}
+
 // cap-inheritance test. The engine drops maxTotal and singleMax from an adult use when
 // the matching pedUse sets neither, so an adult ceiling is silently erased for children.
 // That showed up as a plain-lidocaine card reading up to 484 mg for a large adolescent,

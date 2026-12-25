@@ -822,6 +822,16 @@
    "reviewEveryMonths": 12
   },
   {
+   "id": "label-granisetron",
+   "tier": 1,
+   "org": "US Food and Drug Administration",
+   "title": "Granisetron hydrochloride injection, prescribing information (DailyMed)",
+   "version": "Mylan Institutional LLC label, setid 8d88adba-7f5e-4e97-84b3-6ca8ec98c023",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8d88adba-7f5e-4e97-84b3-6ca8ec98c023",
+   "lastChecked": "2026-12-25",
+   "reviewEveryMonths": 12
+  },
+  {
    "id": "label-haloperidol",
    "tier": 2,
    "org": "FDA label",
