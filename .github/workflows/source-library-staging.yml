@@ -173,6 +173,7 @@ jobs:
         run: |
           set -euo pipefail
           PYTHONPATH=. python3 test_pdf_encryption_guard.py
+          PYTHONPATH=. python3 test_page_review_approval.py
       - name: Real PostgreSQL concurrency acceptance
         working-directory: workers/source-library-staging/scripts
         env:
