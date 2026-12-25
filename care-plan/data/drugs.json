@@ -2602,10 +2602,11 @@
     {
      "use": "infusion",
      "label": "Adult dosing resumes",
-     "ageMin": 12,
+     "ageMin": 17,
      "useAdult": true,
-     "note": "No separate pediatric figure is published for this drug, which is why younger ages are blocked. An adolescent of adult size is dosed as an adult in practice, so adult dosing resumes here.",
+     "note": "No pediatric figure for an intravenous lidocaine analgesia infusion is established in the references indexed here, which is why it is withheld below this age rather than handed over at 12. A 17-year-old of adult size is who the adult regimen was written for, and leaving the card blank at that age makes the tool unusable for the patient rather than safer. Note that the adult regimen is dosed on ideal body weight, and for anyone the tool still counts as a child that collapses onto actual weight, so check it against a pediatric reference before running it.",
      "src": [
+      "book-barash",
       "label-lidocaine"
      ],
      "minWeightKg": 40
@@ -2641,12 +2642,16 @@
      "use": "infusion",
      "label": "Lidocaine infusion in children",
      "pedBlocked": true,
-     "note": "Infusion regimens here are adult; use a pediatric reference. Pediatric references do give 1 mg/kg as an IV bolus for arrhythmia or to blunt the intubation response, but that is a different indication from a multimodal analgesia infusion and is not a substitute for one.",
+     "note": "Infusion regimens here are adult; use a pediatric reference. Pediatric references do give 1 mg/kg as an IV bolus for arrhythmia or to blunt the intubation response, but that is a different indication from a multimodal analgesia infusion and is not a substitute for one. Newborns and young infants additionally have immature hepatic enzymes and eliminate lidocaine slowly, which matters most for a continuous infusion.",
      "src": [
-      "peds-dose-chart",
-      "peds-anesth-doses"
+      "book-miller",
+      "peds-anesth-doses",
+      "peds-dose-chart"
      ],
-     "ageMax": 12
+     "ageMax": 17,
+     "pages": {
+      "book-miller": 3591
+     }
     }
    ],
    "moaPage": 901
