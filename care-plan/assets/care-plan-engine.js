@@ -288,6 +288,12 @@
         if (it) it.recommended = id === pick;
       }
       add('Opioid', 'fentanyl', 'induction');
+      // Remifentanil is the opioid you reach for when the case needs a prompt neurologic
+      // exam or evoked-potential monitoring, and it was missing entirely. Recommended where
+      // waking up assessable matters more than residual analgesia.
+      const rem = add('Opioid', 'remifentanil', 'infusion');
+      if (rem) rem.recommended = f.has('cond:raised_icp') || !!ctx.neuroCase;
+      add('Opioid', 'remifentanil', 'bolus');
       if (tech.chosen.id === 'ett_rsi') {
         const sAvoid = avoid('succinylcholine');
         const s = add('Muscle relaxant', 'succinylcholine', 'intubation'); if (s) s.recommended = !sAvoid;
@@ -321,6 +327,11 @@
     } else if (tech.chosen.id === 'regional') {
       add('Sedation', 'propofol', 'mac');
       add('Sedation', 'dexmedetomidine', 'procedural_maint');
+    }
+    if (['large', 'moderate'].includes(ctx.surgeryEbl)) {
+      const tx = add('Blood conservation', 'tranexamic_acid', 'bolus');
+      if (tx) tx.recommended = ctx.surgeryEbl === 'large' && !avoid('tranexamic_acid');
+      add('Blood conservation', 'tranexamic_acid', 'infusion');
     }
     // Multimodal analgesia
     const apap = add('Multimodal analgesia', 'acetaminophen', 'analgesia'); if (apap) apap.recommended = !avoid('acetaminophen');
@@ -372,6 +383,10 @@ add('Hypotension', 'norepinephrine', 'infusion');
     // Mark the best pick in each cardiovascular group for this patient
     const hr = out.filter(x => x.role === 'Hypertension and heart rate');
     const firstOk = hr.find(x => !x.flags.some(fl => fl.level === 'avoid')); if (firstOk) firstOk.recommended = true;
+    // A card cannot be both "recommended" and "no labeled pediatric dose for this age": the
+    // plan would be telling the reader to give something it has just refused to dose. The
+    // recommendation flags are set per drug above, so this clears them in one place.
+    for (const card of out) if (card.dose && card.dose.pending) card.recommended = false;
     return out;
   }
 
@@ -1161,6 +1176,8 @@ add('Hypotension', 'norepinephrine', 'infusion');
     equipment.push('Emergency drugs drawn up: phenylephrine, ephedrine' + (usesEtt ? ', plus your rescue relaxant' : ''));
     if (usesEtt) f.add('fact:anyParalysis');
     if (m.weightKg != null && m.weightKg < 50) f.add('fact:under50kg');
+    ctx.surgeryEbl = surgery?.ebl || null;
+    ctx.neuroCase = (surgery?.tags || []).includes('neuro');
     ctx.age = age; ctx.ped = ped; ctx.apfel = apfelScore; ctx.opioidTolerant = meds.has('chronic_opioid') || meds.has('buprenorphine');
     // For a child, LBW and IBW are deliberately collapsed onto actual weight. This is not an
     // oversight to be tidied up later: Devine IBW and the Janmahasatian lean-weight formula are
