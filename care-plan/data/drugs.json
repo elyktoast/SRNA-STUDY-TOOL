@@ -3143,6 +3143,98 @@
    "moaPage": 901
   },
   {
+   "id": "ropivacaine",
+   "name": "Ropivacaine",
+   "class": "Amide local anesthetic, single S-enantiomer",
+   "group": "local",
+   "moa": "Blocks the voltage-gated sodium channel from inside the axon. Supplied as the single S-enantiomer rather than a racemic mixture, which is how it was developed as a less cardiotoxic alternative to bupivacaine",
+   "moaSrc": "book-barash",
+   "sourceIds": [
+    "book-miller",
+    "book-jaffe",
+    "book-barash"
+   ],
+   "uses": [
+    {
+     "use": "max_plain",
+     "label": "Maximum single dose",
+     "perKg": [
+      3,
+      3
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "book-miller",
+     "why": "Peripheral nerve and fascial plane blocks, where it is often preferred over bupivacaine",
+     "note": "3 mg/kg as a single-dose ceiling, which Miller's gives twice in two different block chapters, alongside the practical rule of 0.5 mL/kg of 0.2% per side and under 20 mL. Jaffe prefers it for peripheral nerve block for its lower cardiotoxicity; typical volumes there are 20 mL of 0.5% for an interscalene block, and 6 to 8 mL/h of 0.2% through a catheter afterwards. Worth knowing precisely what the lower cardiotoxicity means: Barash's table puts ropivacaine's relative potency for central nervous system toxicity at 2.9 against bupivacaine's 4.0, so less drug effect per milligram, but the ratio of cardiovascular to central nervous system toxic dose is 2.0 for both. The warning margin before the heart is involved is no wider, so the same vigilance and the same lipid emulsion apply. Capped at 225 mg here, which is this tool's own conservative ceiling and not a figure from a label: DailyMed could not be read when this was written, so no fixed adult maximum was confirmed. Without a cap, 3 mg/kg gives 330 mg at 110 kg, well above the volume any single block actually delivers - Miller's constraint is 3 mg/kg AND under 20 mL, and the volume usually binds first. Treat the per-kilogram number as a ceiling rather than a target, and check the label before going near it.",
+     "src": [
+      "book-barash",
+      "book-jaffe",
+      "book-miller",
+      "tool-cutoff"
+     ],
+     "pages": {
+      "book-miller": 10969,
+      "book-barash": 1703
+     },
+     "onset": "Similar to bupivacaine, slower than lidocaine",
+     "duration": "Long-acting; Jaffe puts shoulder blocks with long-acting agents at up to 10 to 12 hours",
+     "peakNA": "a maximum dose ceiling, not a bolus with a peak: the figure is the limit, and the dose actually given is set by the block and the volume",
+     "kineticSrc": "book-jaffe",
+     "kineticPage": 1950,
+     "singleMax": 225
+    }
+   ],
+   "pedUses": [
+    {
+     "use": "max_plain",
+     "label": "Maximum single dose, child",
+     "perKg": [
+      3,
+      3
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "book-miller",
+     "note": "The same 3 mg/kg ceiling; Miller's gives it in the context of pediatric plane blocks, where the dose is calculated as 0.5 mL/kg of 0.2% per side. Ropivacaine is often chosen over racemic bupivacaine in young infants: Miller's notes that under about four months, and occasionally up to nine, racemic bupivacaine can cause systemic toxicity even at nominally safe infusion rates because no steady-state concentration is reached, and recommends ropivacaine or levobupivacaine instead. Newborns eliminate all three slowly, so continuous infusions need the most caution. For epidural infusions Jaffe caps ropivacaine at 0.3 mg/kg/h up to 6 months and 0.5 mg/kg/h above that, while Miller's puts an adolescent rate at about 0.4 mg/kg/h. Capped at 225 mg here, which is this tool's own conservative ceiling and not a figure from a label: DailyMed could not be read when this was written, so no fixed adult maximum was confirmed. Without a cap, 3 mg/kg gives 330 mg at 110 kg, well above the volume any single block actually delivers - Miller's constraint is 3 mg/kg AND under 20 mL, and the volume usually binds first. Treat the per-kilogram number as a ceiling rather than a target, and check the label before going near it.",
+     "src": [
+      "book-jaffe",
+      "book-miller",
+      "tool-cutoff"
+     ],
+     "pages": {
+      "book-miller": 10893,
+      "book-jaffe": 3246
+     },
+     "singleMax": 225
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Local anesthetic systemic toxicity: perioral tingling and tinnitus, then seizures, then cardiac",
+     "treat": "Stop injecting, airway and oxygen, lipid emulsion 20% per the ASRA checklist, and call for help"
+    },
+    {
+     "effect": "Prolonged elimination in newborns and young infants",
+     "treat": "Lower infusion rates and a lower ceiling for repeat dosing"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "cond:cirrhosis"
+      ]
+     },
+     "level": "caution",
+     "text": "Hepatic impairment with an amide local anesthetic: ropivacaine is cleared by the liver, so repeat doses and infusions accumulate. A single block dose is usually fine; a catheter infusion needs a lower rate.",
+     "src": [
+      "book-miller"
+     ]
+    }
+   ]
+  },
+  {
    "id": "atropine",
    "name": "Atropine",
    "class": "Anticholinergic (antimuscarinic)",
@@ -3774,6 +3866,131 @@
     }
    ],
    "moaPage": 1569
+  },
+  {
+   "id": "nitroglycerin",
+   "name": "Nitroglycerin",
+   "class": "Nitrate vasodilator",
+   "group": "cardiovascular",
+   "moa": "Donates nitric oxide, relaxing venous capacitance vessels more than arterioles, so it drops preload first and afterload at higher rates",
+   "moaSrc": "nagelhout-antihypertensive",
+   "sourceIds": [
+    "nagelhout-antihypertensive",
+    "book-jaffe",
+    "book-miller"
+   ],
+   "uses": [
+    {
+     "use": "infusion",
+     "label": "Infusion",
+     "unit": "mcg",
+     "weight": "TBW",
+     "weightSrc": "nagelhout-antihypertensive",
+     "rate": "5 to 100 mcg/min by pump for blood pressure control, titrated; weight-based protocols run 0.5 to 10 mcg/kg/min in settings such as pheochromocytoma",
+     "why": "Myocardial ischemia and blood pressure control, especially where preload reduction is wanted",
+     "note": "The two conventions are far apart and the setting is why. Nagelhout's antihypertensive table gives a fixed 5 to 100 mcg/min for ordinary blood pressure control; Jaffe's pheochromocytoma figure is 0.5 to 10 mcg/kg/min, which at 70 kg is 35 to 700 mcg/min, because tumour manipulation produces hypertension that ordinary rates will not touch. Miller's uses 1 to 10 mcg/kg/min again for a different purpose, uterine relaxation in fetal surgery. Start at the low fixed rate unless you are in one of those situations. Tolerance develops over hours of continuous infusion, and it is the preload drop that causes most of the hypotension.",
+     "src": [
+      "nagelhout-antihypertensive",
+      "book-jaffe",
+      "book-miller"
+     ],
+     "pages": {
+      "book-nagelhout": 235,
+      "book-jaffe": 1413
+     },
+     "onset": "2 to 5 minutes",
+     "peakNA": "not applicable, an infusion titrated to blood pressure rather than to a peak",
+     "duration": "5 to 10 minutes after stopping, so it is controllable but needs a pump",
+     "kineticSrc": "nagelhout-antihypertensive",
+     "kineticPage": 235
+    }
+   ],
+   "pedUses": [
+    {
+     "use": "infusion",
+     "label": "Nitroglycerin infusion in children",
+     "pedBlocked": true,
+     "note": "No pediatric rate is established in the references indexed here. The adult figures are a fixed per-minute rate and a per-kilogram rate from two different settings, neither written for a child, so neither should be carried across without a pediatric source.",
+     "src": [
+      "nagelhout-antihypertensive"
+     ]
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Hypotension, mostly from the preload drop",
+     "treat": "Reduce the rate; volume if underfilled"
+    },
+    {
+     "effect": "Reflex tachycardia",
+     "treat": "Usually tolerated; a beta blocker if it is driving ischemia"
+    },
+    {
+     "effect": "Headache",
+     "treat": "Common and expected"
+    },
+    {
+     "effect": "Tolerance over hours of continuous infusion",
+     "treat": "Expect to climb the rate or change agent"
+    }
+   ],
+   "flags": []
+  },
+  {
+   "id": "nicardipine",
+   "name": "Nicardipine",
+   "class": "Dihydropyridine calcium channel blocker",
+   "group": "cardiovascular",
+   "moa": "Blocks L-type calcium channels in vascular smooth muscle, dilating arterioles with little direct effect on the heart, so it lowers afterload without depressing contractility",
+   "moaSrc": "nagelhout-antihypertensive",
+   "sourceIds": [
+    "nagelhout-antihypertensive"
+   ],
+   "uses": [
+    {
+     "use": "infusion",
+     "label": "Infusion",
+     "unit": "mg",
+     "weight": "fixed",
+     "rate": "5 mg/h, increased by 2.5 mg/h every 15 minutes to a maximum of 15 mg/h",
+     "why": "Blood pressure control where afterload reduction is wanted without negative inotropy",
+     "note": "This rests on a single source, Nagelhout's intravenous antihypertensive table, and has not yet been corroborated against a second independent publisher or the label, unlike the other drugs added alongside it. The figure is standard and widely used, but treat it as less well supported here until a second source is added. Reflex tachycardia is the expected side effect, and the 3 to 6 hour duration is far longer than nitroglycerin's, so it is harder to back out of.",
+     "src": [
+      "nagelhout-antihypertensive"
+     ],
+     "pages": {
+      "book-nagelhout": 235
+     },
+     "onset": "1 to 5 minutes",
+     "peakNA": "not applicable, an infusion titrated to blood pressure in steps every 15 minutes",
+     "duration": "3 to 6 hours, much longer than nitroglycerin, so overshoot takes a while to resolve",
+     "kineticSrc": "nagelhout-antihypertensive",
+     "kineticPage": 235
+    }
+   ],
+   "pedUses": [
+    {
+     "use": "infusion",
+     "label": "Nicardipine infusion in children",
+     "pedBlocked": true,
+     "note": "No pediatric rate in the references indexed here, though Jaffe does mention starting a nicardipine infusion in young infants after coarctation repair without giving a figure. Look the rate up in a pediatric source.",
+     "src": [
+      "nagelhout-antihypertensive",
+      "book-jaffe"
+     ]
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Reflex tachycardia",
+     "treat": "Expected; consider a beta blocker if it drives ischemia"
+    },
+    {
+     "effect": "Long offset compared with nitroglycerin",
+     "treat": "Titrate up slowly; overshoot is slow to correct"
+    }
+   ],
+   "flags": []
   },
   {
    "id": "norepinephrine",

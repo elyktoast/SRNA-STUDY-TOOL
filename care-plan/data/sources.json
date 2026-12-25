@@ -1357,6 +1357,19 @@
    "pages": {
     "book-nagelhout": 209
    }
+  },
+  {
+   "id": "nagelhout-antihypertensive",
+   "tier": 3,
+   "org": "Nagelhout & Elisha, Nurse Anesthesia",
+   "title": "Nagelhout & Elisha, intravenous antihypertensive agents table (dose, onset, duration, cautions)",
+   "version": "Copy indexed in this site's source library",
+   "url": null,
+   "lastChecked": "2026-12-24",
+   "reviewEveryMonths": 24,
+   "pages": {
+    "book-nagelhout": 235
+   }
   }
  ]
 }

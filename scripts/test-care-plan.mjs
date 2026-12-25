@@ -1727,7 +1727,11 @@ console.log('Care plan surgeries and blocks test passed');
   // children are particularly susceptible to its anticholinergic effects, and the patch has
   // one strength, so there is nothing to scale down. The handover at 12 had rested on that
   // single strength suiting an adolescent, which the label contradicts.
-  assert.deepEqual([...teen].sort(), ['dexmedetomidine', 'metoclopramide', 'promethazine', 'scopolamine'],
+  // Nitroglycerin and nicardipine joined these when they were added: neither has a pediatric
+  // rate in the indexed references, and their adult figures are a fixed per-minute rate and a
+  // stepped mg/h rate, neither written for a child, so neither carries across.
+  assert.deepEqual([...teen].sort(), ['dexmedetomidine', 'metoclopramide', 'nicardipine',
+    'nitroglycerin', 'promethazine', 'scopolamine'],
     'unexpected blanks for a 17-year-old: ' + teen.join(', '));
   // And those three are blocked for stated reasons, not for want of a figure.
   for (const id of teen) {
@@ -1748,8 +1752,8 @@ console.log('Care plan surgeries and blocks test passed');
   assert.deepEqual([...new Set(blanks(at(4, 17)))].sort(),
     ['amisulpride', 'aprepitant', 'dexmedetomidine', 'etomidate', 'fentanyl',
      'haloperidol', 'ketorolac', 'lidocaine', 'magnesium', 'metoclopramide', 'metoprolol',
-     'midazolam', 'palonosetron', 'promethazine', 'remifentanil', 'scopolamine',
-     'tranexamic_acid'],
+     'midazolam', 'nicardipine', 'nitroglycerin', 'palonosetron', 'promethazine',
+     'remifentanil', 'scopolamine', 'tranexamic_acid'],
     'a 4-year-old lost pediatric blocks it should keep, or gained one');
   // Celecoxib's own floor: the label has not studied it under 2 years or below 10 kg, so the
   // per-kg pediatric dose must not reach an 18-month-old.
