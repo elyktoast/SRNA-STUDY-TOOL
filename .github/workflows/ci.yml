@@ -165,7 +165,11 @@ jobs:
 
   care-plan:
     name: Care plan engine gates
-    runs-on: ubuntu-latest
+    # Pinned to match the browser job rather than ubuntu-latest, which is now 26.04: the
+    # pinned Playwright does not support that image and "playwright install --with-deps"
+    # fails on it with "Failed to install browsers". That is what broke this job on its
+    # first real run.
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
