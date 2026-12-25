@@ -32,6 +32,9 @@ async function list(){const response=await call('/materials');const data=await r
 async function file(path,name){const response=await call('/materials/item?path='+key(path));const blob=await response.blob();return new File([blob],name||'source-material.pdf',{type:'application/pdf'});}
 async function download(path,name){const response=await call('/materials/item?path='+key(path));const blob=await response.blob();const url=URL.createObjectURL(blob);try{const a=document.createElement('a');a.href=url;a.download=name||'source-material.pdf';a.click()}finally{setTimeout(()=>URL.revokeObjectURL(url),1000)}}
 async function reviewQueue(path){const response=await call('/materials/review-queue?path='+key(path));return response.json();}
+async function reviewPageImage(path,page){
+ const response=await call('/materials/review-page?path='+key(path)+'&page='+encodeURIComponent(page));
+ return response.blob();}
 async function reviewDecisions(path){const response=await call('/materials/review-decisions?path='+key(path));return response.json();}
 async function recordReviewDecision(path,pdfPage,decision,note){
  const response=await call('/materials/review-decisions',{method:'POST',headers:{'content-type':'application/json'},
@@ -276,5 +279,5 @@ async function saveDraftRevision(draftId,payload){
   throw Error('Revision requires a parent fingerprint, source corrections and reviewer notes.');
  return draftRevisionRequest(draftId,'POST',payload);
 }
-window.MBUSourceMaterialStagingStorage=Object.freeze({save,list,file,download,reviewPdf,reviewQueue,reviewDecisions,recordReviewDecision,verifiedReviewManifest,verifiedReviewPage,mobileReviewerAcceptance,remove,saveReviewDraft,loadReviewDraft,deleteReviewDraft,listIndexedTextbooks,generationPreflight,planLectureQuestions,planLectureFile,checkGroqConnection,manageMcBatch,generateOne,saveGeneratedDraft,listGeneratedDrafts,getGeneratedDraft,revalidateGeneratedDraft,completeGeneratedOptionReview,listDraftRevisions,saveDraftRevision,reviewGeneratedDraft});
+window.MBUSourceMaterialStagingStorage=Object.freeze({save,list,file,download,reviewPdf,reviewQueue,reviewDecisions,recordReviewDecision,reviewPageImage,verifiedReviewManifest,verifiedReviewPage,mobileReviewerAcceptance,remove,saveReviewDraft,loadReviewDraft,deleteReviewDraft,listIndexedTextbooks,generationPreflight,planLectureQuestions,planLectureFile,checkGroqConnection,manageMcBatch,generateOne,saveGeneratedDraft,listGeneratedDrafts,getGeneratedDraft,revalidateGeneratedDraft,completeGeneratedOptionReview,listDraftRevisions,saveDraftRevision,reviewGeneratedDraft});
 })();

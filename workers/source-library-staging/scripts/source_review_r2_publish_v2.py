@@ -18,6 +18,51 @@ from source_review_publication_lock_v2 import exclusive_publication_lock, Public
 MAX_BYTES = 300 * 1024 * 1024
 
 
+
+def render_flagged_pages(local_pdf, queue_json, pdf_key):
+    """PNG of each flagged page, so a reviewer can actually see it.
+
+    The UI used to point an iframe at the PDF with a #page fragment. Safari on
+    iOS ignores that fragment, so the reviewer was shown page 1 of a 300 MB file
+    and asked to approve page 2276. Rendering here, once, at publication, means
+    the browser fetches one image instead of the whole book, and it works on
+    every device rather than only where the PDF viewer honours fragments.
+    """
+    queue = json.loads(queue_json)
+    pages = [item["pdf_page"] for item in queue.get("pages", [])]
+    rendered = {}
+    if not pages:
+        return rendered
+    # A page that will not render must not abort a publication that is otherwise
+    # valid. The queue stands on its own; the images only save the reviewer from
+    # scrolling a large PDF. Where one is missing the worker says so plainly and
+    # the reviewer can open the original, which is better than refusing to
+    # publish a queue because one page could not be rasterised.
+    try:
+        import pymupdf
+        document = pymupdf.open(local_pdf)
+    except Exception:
+        return rendered
+    try:
+        for page in pages:
+            if not 1 <= page <= document.page_count:
+                continue
+            try:
+                # 2x is legible for a dose table without being large to download.
+                pix = document.load_page(page - 1).get_pixmap(matrix=pymupdf.Matrix(2, 2))
+                rendered[page] = pix.tobytes("png")
+            except Exception:
+                continue
+    finally:
+        document.close()
+    return rendered
+
+
+def review_page_key(pdf_key, page):
+    owner, _, rest = pdf_key.partition("/")
+    return owner + "/_review_pages/" + rest + "/" + str(int(page)) + ".png"
+
+
 def publish_verified_queue(client, bucket, pdf_key, extraction_dir, *, apply=False, publication_lock=None):
     if apply and (not isinstance(publication_lock, PublicationLock)):
         raise ValueError("A trusted exclusive publication lock is required for R2 writes")
@@ -53,6 +98,7 @@ def publish_verified_queue(client, bucket, pdf_key, extraction_dir, *, apply=Fal
         if received != size or digest.hexdigest() != manifest.get("sha256"):
             raise ValueError("R2 source fingerprint mismatch")
         artifacts = prepare_queue_artifacts(local, extraction_dir)
+        images = {}
         queue_key = artifacts["queue_r2_key"]
         attestation_key = queue_key + ".source.json"
         if apply:
@@ -95,6 +141,14 @@ def publish_verified_queue(client, bucket, pdf_key, extraction_dir, *, apply=Fal
             latest = client.head_object(Bucket=bucket, Key=pdf_key)
             if latest.get("ETag") != head.get("ETag") or latest.get("ContentLength") != size:
                 raise ValueError("R2 source changed during publication")
+            # Page images go up before the attestation. The attestation is what
+            # the worker treats as proof the queue is real, so publishing it last
+            # means a reviewer never sees a queue whose images are still missing.
+            images = render_flagged_pages(local, artifacts["queue_json"], pdf_key)
+            for page, png in sorted(images.items()):
+                publication_lock.assert_held(pdf_key)
+                client.put_object(Bucket=bucket, Key=review_page_key(pdf_key, page),
+                                  Body=png, ContentType="image/png")
             publication_lock.assert_held(pdf_key)
             client.put_object(Bucket=bucket, Key=attestation_key,
                               Body=attestation.encode("utf-8"),
@@ -107,6 +161,7 @@ def publish_verified_queue(client, bucket, pdf_key, extraction_dir, *, apply=Fal
                 raise ValueError("R2 source changed after attestation publication")
         return {"queue_r2_key": queue_key, "attestation_r2_key": attestation_key,
                 "source_sha256": artifacts["pdf_sha256"], "published": bool(apply),
+                "page_images": len(images) if apply else 0,
                 "approval_enabled": False}
 
 def main():

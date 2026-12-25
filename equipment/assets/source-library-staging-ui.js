@@ -810,6 +810,18 @@ async function showVerifiedQueue(path){
  const status=document.createElement('p');status.setAttribute('role','status');
  status.setAttribute('aria-live','polite');
 
+ // One viewer reused by every row, so the panel does not grow an image per page.
+ let shownUrl=null;
+ const viewer=document.createElement('figure');viewer.hidden=true;
+ viewer.style.cssText='margin:12px 0;border:1px solid #94a3b8;border-radius:8px;padding:8px;background:#fff';
+ const shownCaption=document.createElement('figcaption');
+ shownCaption.className='sl-muted';shownCaption.style.cssText='margin-bottom:6px';
+ const shownImage=document.createElement('img');
+ shownImage.style.cssText='display:block;width:100%;height:auto;border:1px solid #cbd5e1;border-radius:4px';
+ shownImage.loading='lazy';
+ viewer.append(shownCaption,shownImage);
+ panel.append(viewer);
+
  const paint=(row,item)=>{
   const current=recorded[item.pdf_page];
   row.dataset.decision=current?current.decision:'';
@@ -828,7 +840,22 @@ async function showVerifiedQueue(path){
   const actions=document.createElement('div');actions.className='sl-actions';
 
   const view=document.createElement('button');view.type='button';view.textContent='View page';
-  view.onclick=()=>{try{jumpToPage(item.pdf_page)}catch(error){message(error.message,true)}};
+  // Show a rendered image rather than jumping the PDF viewer. iOS Safari ignores
+  // a #page fragment on an embedded PDF, so the old jump left the reviewer looking
+  // at the cover while being asked about page 2276.
+  view.onclick=()=>run(async()=>{
+   if(typeof storage.reviewPageImage!=='function')throw Error('Page image adapter unavailable');
+   view.disabled=true;view.textContent='Loading…';
+   try{
+    const blob=await storage.reviewPageImage(path,item.pdf_page);
+    if(shownUrl)URL.revokeObjectURL(shownUrl);
+    shownUrl=URL.createObjectURL(blob);
+    shownCaption.textContent='Page '+item.pdf_page+' — '+item.review_category.replaceAll('_',' ');
+    shownImage.src=shownUrl;shownImage.alt='Rendered PDF page '+item.pdf_page;
+    viewer.hidden=false;
+    viewer.scrollIntoView({behavior:'smooth',block:'nearest'});
+   }finally{view.disabled=false;view.textContent='View page';}
+  });
 
   const decide=(decision,label)=>{
    const button=document.createElement('button');button.type='button';button.textContent=label;
