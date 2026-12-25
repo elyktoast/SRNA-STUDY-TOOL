@@ -74,6 +74,33 @@ def main():
             if exc.diagnostics.get("authenticated") is not False:
                 failures.append("EncryptedPdfError did not report authenticated=False")
 
+    # A textbook whose bookmarks are not in page order must still index. Coté and
+    # Lerman was rejected outright for this, which cost the whole book.
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        doc = pymupdf.open()
+        for i in range(12):
+            page = doc.new_page()
+            page.insert_text((72, 100), f"Page {i + 1}. " + "Clinical text. " * 8, fontsize=11)
+        doc.set_toc([[1, "Front matter", 1], [1, "Chapter 1", 3], [1, "Chapter 2", 6],
+                     [1, "Volume 2 Chapter 1", 2], [1, "Volume 2 Chapter 2", 8],
+                     [1, "Appendix", 4], [1, "Index", 11]])
+        doc.save(str(root / "toc.pdf"))
+        doc.close()
+        result = extract(root / "toc.pdf", root / "out_toc", OWNER, OWNER + "/toc.pdf")
+        if result["sections_dropped_out_of_order"] != 2:
+            failures.append("wrong number of out-of-order bookmarks dropped: "
+                            + str(result["sections_dropped_out_of_order"]))
+        if result["section_count"] != 5:
+            failures.append("wrong number of sections kept: " + str(result["section_count"]))
+        if result["passage_count"] < 1:
+            failures.append("a book with out-of-order bookmarks produced no passages")
+        try:
+            import_validate(root / "out_toc")
+        except ValueError as exc:
+            failures.append("validate() still rejects ordered-after-drop sections: "
+                            + type(exc).__name__)
+
     # The zero-passage raise lives in validate(), not in process_r2_textbook.
     # A PDF with pages but no extractable text must reach the operator with counts.
     with tempfile.TemporaryDirectory() as tmp:
