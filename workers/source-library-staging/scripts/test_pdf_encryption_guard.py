@@ -7,6 +7,7 @@ pipeline and surfaced only as a bare ValueError("No searchable passages") with t
 exception text stripped, which is indistinguishable from a book that genuinely has
 no text. Run: python3 test_pdf_encryption_guard.py
 """
+import json
 import re
 import sys
 import tempfile
@@ -17,6 +18,7 @@ import pymupdf
 from extract_textbook import EncryptedPdfError, extract
 from process_r2_backlog import safe_error_details
 from extract_textbook import NoSearchablePassagesError
+from import_extraction import validate as import_validate
 
 OWNER = "c003287a-10ce-4cc9-926e-ef7c3a162a26"
 
@@ -67,6 +69,31 @@ def main():
                 failures.append("EncryptedPdfError did not report encrypted=True")
             if exc.diagnostics.get("authenticated") is not False:
                 failures.append("EncryptedPdfError did not report authenticated=False")
+
+    # The zero-passage raise lives in validate(), not in process_r2_textbook.
+    # A PDF with pages but no extractable text must reach the operator with counts.
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = Path(tmp)
+        (folder / "passages.jsonl").write_text("", encoding="utf-8")
+        (folder / "manifest.json").write_text(json.dumps({
+            "schema_version": 1, "status": "extracted_not_indexed", "citation_verified": False,
+            "filename": "book.pdf", "owner_uid": OWNER, "r2_key": OWNER + "/book.pdf",
+            "sha256": "0" * 64, "size_bytes": 1024, "pdf_page_count": 1200,
+            "passage_count": 0, "requires_ocr_review": True, "ocr_attempted": True,
+            "ocr_pages": [1, 2, 3], "ocr_failed_pages": [1, 2, 3], "low_text_pages": [1, 2, 3],
+            "image_pages": [1, 2, 3], "encryption_scheme": None,
+            "ocr_error_types": ["RuntimeError"],
+        }), encoding="utf-8")
+        try:
+            import_validate(folder)
+            failures.append("an empty extraction validated without raising")
+        except NoSearchablePassagesError as exc:
+            if exc.diagnostics.get("pdf_pages") != 1200:
+                failures.append("validate() did not report the page count")
+            if exc.diagnostics.get("ocr_failed_pages_count") != 3:
+                failures.append("validate() did not report failed OCR pages")
+        except ValueError as exc:
+            failures.append("validate() raised a bare ValueError: " + type(exc).__name__)
 
     # Diagnostics must reach the operator, carrying no file text and no SQL.
     details = safe_error_details(NoSearchablePassagesError("x", {

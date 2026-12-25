@@ -17,6 +17,7 @@ from pathlib import Path
 
 from source_review_authorization_v2 import approved_pages_for_import
 from source_review_db_v2 import load_approved_pages
+from extract_textbook import NoSearchablePassagesError
 
 MAX_BATCH = 200
 SCHEMA = "source_library_staging"
@@ -55,7 +56,13 @@ def validate(folder):
         raise ValueError("Invalid owner/key relationship")
     page_count = manifest.get("pdf_page_count")
     if type(page_count) is not int or page_count < 1:
-        raise ValueError("Invalid PDF page count")
+        # A locked PDF reaches here reporting zero pages, so name that possibility
+        # rather than leaving it as a generic validation failure.
+        raise NoSearchablePassagesError("Invalid PDF page count", {
+            "pdf_pages": page_count if type(page_count) is int else None,
+            "encryption_scheme": manifest.get("encryption_scheme"),
+            "ocr_attempted": bool(manifest.get("ocr_attempted")),
+        })
     count, last = 0, -1
     for passage in read_jsonl(folder / "passages.jsonl"):
         idx = passage.get("chunk_index")
@@ -73,7 +80,24 @@ def validate(folder):
     if type(manifest.get("passage_count")) is not int or count != manifest["passage_count"]:
         raise ValueError("Manifest passage count mismatch")
     if count == 0:
-        raise ValueError("No searchable passages extracted; OCR or manual review required")
+        # This is the layer that actually sees an empty extraction. Carry the
+        # manifest's counts so an operator can tell a scanned book whose OCR
+        # failed from one that produced pages but no usable text. Numbers and
+        # booleans only; no page text travels with the error.
+        raise NoSearchablePassagesError(
+            "No searchable passages extracted; OCR or manual review required",
+            {
+            "pdf_pages": manifest.get("pdf_page_count") if type(manifest.get("pdf_page_count")) is int else None,
+            "passages": count,
+            "section_count": manifest.get("section_count") if type(manifest.get("section_count")) is int else None,
+            "encryption_scheme": manifest.get("encryption_scheme"),
+            "ocr_attempted": bool(manifest.get("ocr_attempted")),
+            "ocr_pages_count": len(manifest.get("ocr_pages") or []),
+            "ocr_failed_pages_count": len(manifest.get("ocr_failed_pages") or []),
+            "low_text_pages_count": len(manifest.get("low_text_pages") or []),
+            "image_pages_count": len(manifest.get("image_pages") or []),
+            "ocr_error_types": sorted(set(manifest.get("ocr_error_types") or []))[:8],
+        })
     low_pages = manifest.get("low_text_pages")
     if (not isinstance(low_pages, list) or any(type(p) is not int or p < 1 or p > page_count for p in low_pages)
             or len(set(low_pages)) != len(low_pages)
