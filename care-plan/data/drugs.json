@@ -2670,14 +2670,16 @@
      "weight": "TBW",
      "weightSrc": "book-nagelhout",
      "singleMax": 600,
-     "note": "40 mcg/kg up to 0.6 mg. This is one of only three drugs on Nagelhout's postoperative nausea table with a pediatric figure, the others being ondansetron and dexamethasone, and the same source advises a 5-HT3 antagonist plus a second drug for a child at moderate or high risk. The label does not support this use and says so directly: safety and efficacy for postoperative nausea and vomiting have not been established in children, and it states that use for PONV in children is not recommended, citing both a lack of efficacy and QT prolongation seen in a pediatric trial. So this is an off-label pediatric dose with a label that actively advises against it, not merely one the label is silent on. The label's only pediatric figure is 10 mcg/kg for chemotherapy-induced nausea in children 2 to 16, and it has not been studied below 2 years. Ondansetron and dexamethasone are the pediatric PONV agents with a dose here that the evidence supports.",
+     "note": "40 mcg/kg up to 0.6 mg. This is one of only three drugs on Nagelhout's postoperative nausea table with a pediatric figure, the others being ondansetron and dexamethasone, and the same source advises a 5-HT3 antagonist plus a second drug for a child at moderate or high risk. The label does not support this use and says so directly: safety and efficacy for postoperative nausea and vomiting have not been established in children, and it states that use for PONV in children is not recommended, citing both a lack of efficacy and QT prolongation seen in a pediatric trial. So this is an off-label pediatric dose with a label that actively advises against it, not merely one the label is silent on. The label's only pediatric figure is 10 mcg/kg for chemotherapy-induced nausea in children 2 to 16, and it has not been studied below 2 years. Ondansetron and dexamethasone are the pediatric PONV agents with a dose here that the evidence supports. Coté lists granisetron at 10 to 40 mcg/kg among pediatric antiemetic strategies, which contains the dose here, so the figure itself has textbook support even though the label advises against the indication. Those two facts sit together rather than cancelling: if granisetron is used in a child, this is the dose described, but the label's position above is the reason to reach for ondansetron or dexamethasone first.",
      "src": [
+      "book-cote",
       "book-nagelhout",
       "label-granisetron"
      ],
      "pages": {
       "book-nagelhout": 261,
-      "label-granisetron": 1
+      "label-granisetron": 1,
+      "book-cote": 2285
      },
      "offLabelPed": true
     }
@@ -2787,10 +2789,14 @@
      "weight": "TBW",
      "weightSrc": "nhs-ponv-peds",
      "singleMax": 8,
-     "note": "0.15 mg/kg by slow IV is the dose in pediatric hospital guidelines; the FDA label has no pediatric PONV dose. Capped here at the adult 8 mg. Confirm against your facility protocol. The 0.15 mg/kg figure is NHS Highland's; the RCH guideline gives no dexamethasone dose at all, only ondansetron and droperidol, so it is not cited here. Coté does not give a separate figure, but cites a trial finding no dose-escalation response across 0.0625 to 1 mg/kg in children having tonsillectomy, which supports a dose at this low end being enough rather than corroborating the number itself.",
+     "note": "0.15 mg/kg by slow IV is the dose in pediatric hospital guidelines; the FDA label has no pediatric PONV dose. Capped here at the adult 8 mg. Confirm against your facility protocol. The 0.15 mg/kg figure is NHS Highland's; the RCH guideline gives no dexamethasone dose at all, only ondansetron and droperidol, so it is not cited here. Coté does not give a separate figure, but cites a trial finding no dose-escalation response across 0.0625 to 1 mg/kg in children having tonsillectomy, which supports a dose at this low end being enough rather than corroborating the number itself. Coté corroborates independently, giving 100 to 150 mcg/kg every 6 hours for nausea and vomiting, the top of which is the dose here. Coté adds the age caveat that matters: efficacy was found in a trial down to 1 month, but the pharmacokinetics differ below 4 months, so infants that young need a longer interval between doses rather than the same one.",
      "src": [
+      "book-cote",
       "nhs-ponv-peds"
-     ]
+     ],
+     "pages": {
+      "book-cote": 471
+     }
     }
    ],
    "moaPage": 258
@@ -3450,11 +3456,15 @@
      "unit": "mg",
      "weight": "TBW",
      "weightSrc": "label-lidocaine",
-     "note": "The label gives no fixed pediatric cap: the maximum varies with age and weight. Its worked example is a 5-year-old of about 23 kg at roughly 75 to 100 mg, which is 3.3 to 4.4 mg/kg. Use the lowest effective dose and concentration. The label's total ceiling of about 300 mg applies here too: an adolescent is an adult as far as local anesthetic toxicity goes, and without this cap a large teenager would be shown a dose well into LAST territory.",
+     "note": "The label gives no fixed pediatric cap: the maximum varies with age and weight. Its worked example is a 5-year-old of about 23 kg at roughly 75 to 100 mg, which is 3.3 to 4.4 mg/kg. Use the lowest effective dose and concentration. The label's total ceiling of about 300 mg applies here too: an adolescent is an adult as far as local anesthetic toxicity goes, and without this cap a large teenager would be shown a dose well into LAST territory. Coté corroborates independently, limiting plain lidocaine to 4 mg/kg in children, which sits inside the range here. Coté is candid about where these ceilings come from: few data link block, blood concentration and dose in infants and children, most pediatric guidance is extrapolated from adult studies, and the advice is to stay inside the published maxima until there are studies in children.",
      "src": [
+      "book-cote",
       "label-lidocaine"
      ],
-     "maxTotal": 300
+     "maxTotal": 300,
+     "pages": {
+      "book-cote": 968
+     }
     },
     {
      "use": "max_plain",
