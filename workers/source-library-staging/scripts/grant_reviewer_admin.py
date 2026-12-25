@@ -63,12 +63,12 @@ def main():
                 # than stacking rows, so the table stays readable.
                 cur.execute(f"""insert into {SCHEMA}.reviewer_roles_v2
                                   (reviewer_uid, role, active, granted_at, revoked_at)
-                                values (%s, 'operator_admin', true, now(), null)
+                                values (%s, 'admin', true, now(), null)
                                 on conflict (reviewer_uid) do update
-                                  set role='operator_admin', active=true,
+                                  set role='admin', active=true,
                                       granted_at=now(), revoked_at=null""", (uid,))
                 conn.commit()
-                print(f"granted operator_admin to {uid}")
+                print(f"granted admin to {uid}")
             else:
                 cur.execute(f"""update {SCHEMA}.reviewer_roles_v2
                                 set active=false, revoked_at=now()
