@@ -6,7 +6,17 @@ function settings(){const base=String(config.apiUrl||'').replace(/\/$/,'');let u
 function token(){let s;try{s=JSON.parse(localStorage.getItem(sessionKey)||'null')}catch{}const jwt=s?.access_token;if(!jwt)throw Error('Sign in to the staging account first.');return jwt;}
 async function call(path,options={}){
  const response=await fetch(settings()+path,{...options,headers:{Authorization:'Bearer '+token(),...(options.headers||{})}});
- if(!response.ok){const error=await response.json().catch(()=>null);throw Error(error?.error||'Staging storage request failed ('+response.status+').')}
+ if(!response.ok){
+  // Keep the worker's own detail. A bare "Could not record the decision" sent
+  // someone looking at the wrong thing; the status, PostgREST's code and the
+  // hint name the cause. These describe our own configuration, not row data.
+  const error=await response.json().catch(()=>null);
+  const parts=[error?.error||'Staging storage request failed'];
+  if(error?.status||!error?.error)parts.push('HTTP '+(error?.status||response.status));
+  if(error?.detail)parts.push(String(error.detail).slice(0,200));
+  if(error?.hint)parts.push(String(error.hint).slice(0,200));
+  throw Error(parts.join(' — '));
+ }
  return response;
 }
 function key(path){if(typeof path!=='string'||!path||path.includes('..')||path.includes('\\')||path.startsWith('/'))throw Error('Invalid source material path.');return encodeURIComponent(path)}

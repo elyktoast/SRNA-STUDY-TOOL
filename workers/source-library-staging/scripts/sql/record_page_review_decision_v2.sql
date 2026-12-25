@@ -97,3 +97,45 @@ revoke all on function source_library_staging.list_page_review_decisions_v2(text
   from public, anon;
 grant execute on function source_library_staging.list_page_review_decisions_v2(text, text)
   to authenticated;
+
+-- PostgREST serves only the exposed schemas, which here are the default public
+-- and graphql_public. source_library_staging is not exposed, so the functions
+-- above are unreachable over the API and a call to them answers 404. Exposing
+-- the whole schema to widen the surface for two calls would be the wrong trade,
+-- so these wrappers publish exactly those two and nothing else.
+--
+-- They are security invoker and add no privilege. The functions above remain the
+-- control: they re-read reviewer_roles_v2 on every call and derive the owner
+-- from the key. The approvals table keeps forced RLS and its revoke-all grants.
+create or replace function public.record_page_review_decision_v2(
+  p_source_sha256 text,
+  p_r2_key text,
+  p_pdf_page integer,
+  p_decision text,
+  p_review_note text
+) returns void
+language sql
+set search_path = public, pg_temp
+as $$
+  select source_library_staging.record_page_review_decision_v2(
+    p_source_sha256, p_r2_key, p_pdf_page, p_decision, p_review_note);
+$$;
+
+revoke all on function public.record_page_review_decision_v2(
+  text, text, integer, text, text) from public, anon;
+grant execute on function public.record_page_review_decision_v2(
+  text, text, integer, text, text) to authenticated;
+
+create or replace function public.list_page_review_decisions_v2(
+  p_source_sha256 text,
+  p_r2_key text
+) returns table (pdf_page integer, decision text, review_note text, reviewed_at timestamptz)
+language sql
+set search_path = public, pg_temp
+as $$
+  select * from source_library_staging.list_page_review_decisions_v2(
+    p_source_sha256, p_r2_key);
+$$;
+
+revoke all on function public.list_page_review_decisions_v2(text, text) from public, anon;
+grant execute on function public.list_page_review_decisions_v2(text, text) to authenticated;
