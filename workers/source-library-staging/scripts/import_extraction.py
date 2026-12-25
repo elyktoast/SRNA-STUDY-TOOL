@@ -240,8 +240,19 @@ def import_passages(folder, manifest, connection, *,
         raise ValueError("Duplicate extraction review pages")
     if not set(mixed).issubset(set(low)):
         raise ValueError("Mixed-scan review pages must be included in low-text review metadata")
-    flagged = set(low) | set(failed) | set(mixed)
-    if flagged or manifest.get("requires_ocr_review") is True:
+    # Same rule the quality gate applies, enforced again here rather than trusted
+    # from upstream: a page whose only flag is visual blankness has no content for
+    # a reviewer to find, so an approval row for it would record a decision about
+    # nothing. Blankness must be the sole flag; a failed OCR pass, an embedded
+    # image or salvageable short text still require a recorded admin approval.
+    # Both layers now agree, instead of one clearing a page the other holds.
+    blank = (set(manifest.get("visual_blank_candidates", []))
+             - set(failed) - set(mixed) - set(manifest.get("image_pages", [])))
+    flagged = (set(low) | set(failed) | set(mixed)) - blank
+    # requires_ocr_review stays true for a book whose only flags were blank pages,
+    # so the stored row still records that extraction flagged something. Treat
+    # that as consistent rather than as missing metadata.
+    if flagged or (manifest.get("requires_ocr_review") is True and not blank):
         if not flagged:
             raise ValueError("Unresolved extraction review metadata")
         if reviewer_is_admin is not True or not authenticated_reviewer_uid:
