@@ -1501,10 +1501,14 @@
      "unit": "mg",
      "weight": "TBW",
      "weightSrc": "label-rocuronium",
-     "note": "The label does not recommend rocuronium for rapid sequence intubation in children.",
+     "note": "The label does not recommend rocuronium for rapid sequence intubation in children. Coté corroborates independently: the ED95 in children is about 303 mcg/kg, and 600 mcg/kg, twice the ED95, is the usual intubating dose, matching the top of the range here. At that dose Coté records 90% block by 0.8 minutes and 100% by 1.3, a heart rate rise of about 15 beats per minute, and recovery to 25% of control at roughly 28 minutes, which is the figure to plan a short case around. Coté adds that 0.3 mg/kg suffices during inhalational anaesthesia if intubation can wait 3 minutes.",
      "src": [
+      "book-cote",
       "label-rocuronium"
-     ]
+     ],
+     "pages": {
+      "book-cote": 425
+     }
     },
     {
      "use": "maintenance",
@@ -1606,10 +1610,14 @@
      "unit": "mg",
      "weight": "TBW",
      "weightSrc": "label-vecuronium",
-     "note": "The label states that patients 10 to 16 years of age have approximately the same per-kilogram requirement as adults. Barash gives 0.1 to 0.15 mg/kg, but states it for the neonate, where hepatic metabolism yields active metabolites cleared by the kidney, so it is context for the younger patient rather than a second voice on this age band.",
+     "note": "The label states that patients 10 to 16 years of age have approximately the same per-kilogram requirement as adults. Barash gives 0.1 to 0.15 mg/kg, but states it for the neonate, where hepatic metabolism yields active metabolites cleared by the kidney, so it is context for the younger patient rather than a second voice on this age band. Coté corroborates independently, giving 0.07 to 0.1 mg/kg in its table of effective relaxant doses for children, which overlaps the range here.",
      "src": [
+      "book-cote",
       "label-vecuronium"
-     ]
+     ],
+     "pages": {
+      "book-cote": 418
+     }
     },
     {
      "use": "intubation",
@@ -1623,10 +1631,14 @@
      "unit": "mg",
      "weight": "TBW",
      "weightSrc": "label-vecuronium",
-     "note": "The adult per-kilogram range. The label says younger patients from 1 to 10 years may need a slightly higher initial dose but does not quantify how much higher, so the figure here is the adult one and the twitch monitor settles the rest. Barash gives 0.1 to 0.15 mg/kg, but states it for the neonate, where hepatic metabolism yields active metabolites cleared by the kidney, so it is context for the younger patient rather than a second voice on this age band.",
+     "note": "The adult per-kilogram range. The label says younger patients from 1 to 10 years may need a slightly higher initial dose but does not quantify how much higher, so the figure here is the adult one and the twitch monitor settles the rest. Barash gives 0.1 to 0.15 mg/kg, but states it for the neonate, where hepatic metabolism yields active metabolites cleared by the kidney, so it is context for the younger patient rather than a second voice on this age band. Coté corroborates independently, giving 0.07 to 0.1 mg/kg in its table of effective relaxant doses for children, which overlaps the range here.",
      "src": [
+      "book-cote",
       "label-vecuronium"
-     ]
+     ],
+     "pages": {
+      "book-cote": 418
+     }
     },
     {
      "use": "intubation",
@@ -2324,7 +2336,7 @@
      "weight": "TBW",
      "weightSrc": "label-glycopyrrolate",
      "singleMax": 100,
-     "note": "Repeat every 2 to 3 minutes as needed.",
+     "note": "Repeat every 2 to 3 minutes as needed. Coté gives no pediatric glycopyrrolate dose to corroborate this figure, but twice records one thing worth knowing before reaching for it: treating dexmedetomidine-induced bradycardia with glycopyrrolate has produced severe and prolonged hypertension, by a mechanism that is not understood. Coté's anticholinergic doses are atropine 0.01 to 0.02 mg/kg and scopolamine 0.005 to 0.01 mg/kg.",
      "src": [
       "label-glycopyrrolate"
      ]
@@ -3039,7 +3051,7 @@
      "unit": "mcg",
      "weight": "TBW",
      "weightSrc": "label-dexmedetomidine",
-     "note": "Approved for sedation of non-intubated children for non-invasive procedures. Given over 10 minutes.",
+     "note": "Approved for sedation of non-intubated children for non-invasive procedures. Given over 10 minutes. Coté does not give a separate figure for this age band; its 2 to 3 mcg/kg describes larger doses in older children. It does report heart rates below 50 in children under 6 at those larger doses, which is the reason to stay at the lower load here rather than scale up.",
      "src": [
       "label-dexmedetomidine"
      ]
@@ -3055,10 +3067,14 @@
      "unit": "mcg",
      "weight": "TBW",
      "weightSrc": "label-dexmedetomidine",
-     "note": "Approved for sedation of non-intubated children for non-invasive procedures. Given over 10 minutes.",
+     "note": "Approved for sedation of non-intubated children for non-invasive procedures. Given over 10 minutes. Coté corroborates independently that this is a dose in clinical use, describing 2 to 3 mcg/kg over 10 minutes, and attaches the warning that matters: in 12 children under 6 the heart rate fell below 50 while blood pressure held. Coté found no value in pretreating to blunt that bradycardia, and reaching for glycopyrrolate to treat it has caused severe and prolonged hypertension by an unknown mechanism.",
      "src": [
+      "book-cote",
       "label-dexmedetomidine"
-     ]
+     ],
+     "pages": {
+      "book-cote": 466
+     }
     },
     {
      "use": "procedural_maint",
@@ -3068,8 +3084,13 @@
      "weight": "TBW",
      "weightSrc": "label-dexmedetomidine",
      "src": [
+      "book-cote",
       "label-dexmedetomidine"
-     ]
+     ],
+     "pages": {
+      "book-cote": 466
+     },
+     "note": "Coté corroborates independently, giving 1.5 to 2 mcg/kg per hour as the maintenance infusion following a load, which contains the rate here."
     },
     {
      "use": "ivp",
@@ -3842,10 +3863,14 @@
      "weight": "TBW",
      "weightSrc": "label-epinephrine",
      "singleMax": 0.3,
-     "note": "IM or subcutaneous only, into the anterolateral thigh, repeat every 5 to 10 min as needed. Maximum 0.3 mg per injection.",
+     "note": "IM or subcutaneous only, into the anterolateral thigh, repeat every 5 to 10 min as needed. Maximum 0.3 mg per injection. Stoelting corroborates independently with the same figure, 0.01 mg/kg intramuscularly to a maximum of 0.5 mg, preferably into the mid-outer thigh, repeated every 5 to 15 minutes as needed.",
      "src": [
+      "book-stoelting",
       "label-epinephrine"
-     ]
+     ],
+     "pages": {
+      "book-stoelting": 585
+     }
     }
    ],
    "moaPage": 3156
@@ -4993,10 +5018,14 @@
      "weight": "TBW",
      "weightSrc": "label-flumazenil",
      "singleMax": 0.2,
-     "note": "0.01 mg/kg (up to 0.2 mg) over 15 s; repeat at 60-second intervals up to 4 more times. Maximum total 0.05 mg/kg or 1 mg, whichever is lower.",
+     "note": "0.01 mg/kg (up to 0.2 mg) over 15 s; repeat at 60-second intervals up to 4 more times. Maximum total 0.05 mg/kg or 1 mg, whichever is lower. Coté corroborates independently, using 10 mcg/kg as the studied single intravenous dose in children, and notes 24 mcg/kg was clinically effective without re-sedation in children. The number that matters after giving it is the half-life: about 35 minutes in children, shorter than the benzodiazepine being reversed, so re-sedation is the expected failure mode and the child needs watching rather than discharging.",
      "src": [
+      "book-cote",
       "label-flumazenil"
-     ]
+     ],
+     "pages": {
+      "book-cote": 475
+     }
     },
     {
      "use": "sedation",
