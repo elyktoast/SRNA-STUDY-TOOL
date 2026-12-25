@@ -227,13 +227,22 @@
      "duration": "Dose dependent and brief: about 3 to 5 minutes at an average 0.3 mg/kg dose",
      "why": "Little effect on cardiac output and circulation at induction doses; choice when hemodynamics are fragile",
      "src": [
+      "book-barash",
+      "book-miller",
+      "book-nagelhout",
       "label-etomidate"
      ],
      "weightSrc": "ingrande-2010",
      "peak": null,
      "kineticSrc": "label-etomidate",
      "peakNotStated": "the FDA label gives onset and duration but no time to peak",
-     "peakNotStatedSrc": "label-etomidate"
+     "peakNotStatedSrc": "label-etomidate",
+     "pages": {
+      "book-miller": 2568,
+      "book-nagelhout": 137,
+      "book-barash": 3499
+     },
+     "note": "Three texts corroborate this independently, and together they explain why the range is so wide. Miller's states the induction dose as 0.2 to 0.6 mg/kg, the same span shown here. Nagelhout's induction-dose table gives 0.2 to 0.3 mg/kg, and Barash uses 0.2 to 0.3 mg/kg for rapid sequence induction but lists 0.6 mg/kg among resuscitation doses. Read the low end as the routine dose and the high end as what appears in resuscitation, not as a range to pick freely from. Miller's adds that premedication with an opioid, a benzodiazepine or a barbiturate reduces the dose needed."
     }
    ],
    "sideEffects": [
@@ -323,13 +332,17 @@
      "duration": "5 to 10 minutes of surgical anesthesia from a 2 mg/kg IV dose",
      "why": "Keeps blood pressure and airway reflexes up; bronchodilates; analgesic",
      "src": [
+      "book-barash",
       "label-ketamine"
      ],
      "weightSrc": "core-texts",
      "note": "Neither Barash's nor Stoelting's obesity dosing-weight table lists this drug, so the weight choice here is the tool's.",
      "peak": "The label frames it as full effect rather than a separate peak: 2 mg/kg IV gives surgical anesthesia within 30 seconds and it lasts 5 to 10 minutes. By the intramuscular route, 10 mg/kg takes 3 to 4 minutes and lasts 12 to 25, so IM is a different drug in terms of timing",
      "kineticSrc": "label-ketamine",
-     "noteAdultOnly": true
+     "noteAdultOnly": true,
+     "pages": {
+      "book-barash": 4500
+     }
     }
    ],
    "sideEffects": [
@@ -362,6 +375,16 @@
      "src": [
       "label-ketamine"
      ]
+    },
+    {
+     "when": {},
+     "level": "caution",
+     "text": "The induction range on the label reaches 4.5 mg/kg intravenously, which no current text recommends. Barash teaches 1 to 2 mg/kg for induction and uses 1 mg/kg for rapid sequence induction. Treat 1 to 2 mg/kg as the working dose and the label's upper figure as a historical artefact rather than a target.",
+     "src": [
+      "book-barash",
+      "label-ketamine"
+     ],
+     "page": 4500
     }
    ],
    "sourceIds": [
@@ -448,13 +471,21 @@
      "weightSrc": "ingrande-2010",
      "onset": "Sedation within 3 to 5 minutes of IV injection",
      "why": "Induction when propofol or etomidate are unsuitable; slow onset and long recovery",
-     "note": "Give over 20 to 30 s; increments of about 25% if needed, up to 0.6 mg/kg total in resistant cases.",
+     "note": "Give over 20 to 30 s; increments of about 25% if needed, up to 0.6 mg/kg total in resistant cases. Caution on this figure. It is the label's, but three texts agree on a lower dose: Miller's gives 0.1 to 0.2 mg/kg in premedicated patients and up to 0.3 mg/kg unpremedicated, Barash's dosing table gives 0.1 to 0.2 mg/kg, and Stoelting's Pharmacology gives 0.1 to 0.2 mg/kg over 30 to 60 seconds. Nothing current teaches 0.35 mg/kg. Stoelting's also notes midazolam is seldom used as a sole induction agent now, which is why the label's range still reflects 1980s practice. Use 0.1 to 0.2 mg/kg as the working dose.",
      "src": [
+      "book-barash",
+      "book-flood",
+      "book-miller",
       "label-midazolam-dose"
      ],
      "peak": "3 to 5 minutes; wait that long between doses",
      "duration": "Label gives no sedation duration; recovery usually within 2 hours, up to 6 in some cases",
-     "kineticSrc": "label-midazolam-dose"
+     "kineticSrc": "label-midazolam-dose",
+     "pages": {
+      "book-miller": 2523,
+      "book-barash": 1501,
+      "book-flood": 597
+     }
     },
     {
      "use": "induction_older",
@@ -468,12 +499,21 @@
      "weightSrc": "ingrande-2010",
      "why": "Same, label dose for age 55 or more",
      "src": [
+      "book-barash",
+      "book-flood",
+      "book-miller",
       "label-midazolam-dose"
      ],
      "onset": "Sedation within 3 to 5 minutes of IV injection",
      "peak": "3 to 5 minutes; wait that long between doses",
      "duration": "Label gives no sedation duration; recovery usually within 2 hours, up to 6 in some cases",
-     "kineticSrc": "label-midazolam-dose"
+     "kineticSrc": "label-midazolam-dose",
+     "pages": {
+      "book-miller": 2523,
+      "book-barash": 1501,
+      "book-flood": 597
+     },
+     "note": "Caution on this figure. It is the label's, but three texts agree on a lower dose: Miller's gives 0.1 to 0.2 mg/kg in premedicated patients and up to 0.3 mg/kg unpremedicated, Barash's dosing table gives 0.1 to 0.2 mg/kg, and Stoelting's Pharmacology gives 0.1 to 0.2 mg/kg over 30 to 60 seconds. Nothing current teaches 0.35 mg/kg. Stoelting's also notes midazolam is seldom used as a sole induction agent now, which is why the label's range still reflects 1980s practice. Use 0.1 to 0.2 mg/kg as the working dose."
     },
     {
      "use": "induction_debilitated",
@@ -487,12 +527,21 @@
      "weightSrc": "ingrande-2010",
      "why": "Same, label dose for ASA III or more",
      "src": [
+      "book-barash",
+      "book-flood",
+      "book-miller",
       "label-midazolam-dose"
      ],
      "onset": "Sedation within 3 to 5 minutes of IV injection",
      "peak": "3 to 5 minutes; wait that long between doses",
      "duration": "Label gives no sedation duration; recovery usually within 2 hours, up to 6 in some cases",
-     "kineticSrc": "label-midazolam-dose"
+     "kineticSrc": "label-midazolam-dose",
+     "pages": {
+      "book-miller": 2523,
+      "book-barash": 1501,
+      "book-flood": 597
+     },
+     "note": "Caution on this figure. It is the label's, but three texts agree on a lower dose: Miller's gives 0.1 to 0.2 mg/kg in premedicated patients and up to 0.3 mg/kg unpremedicated, Barash's dosing table gives 0.1 to 0.2 mg/kg, and Stoelting's Pharmacology gives 0.1 to 0.2 mg/kg over 30 to 60 seconds. Nothing current teaches 0.35 mg/kg. Stoelting's also notes midazolam is seldom used as a sole induction agent now, which is why the label's range still reflects 1980s practice. Use 0.1 to 0.2 mg/kg as the working dose."
     }
    ],
    "sideEffects": [
@@ -2027,13 +2076,18 @@
      "weight": "TBW",
      "why": "Moderate block",
      "src": [
+      "book-miller",
       "label-sugammadex"
      ],
      "weightSrc": "label-sugammadex",
      "onset": "1 to 2 minutes",
      "peak": "Median time to a train-of-four ratio of 0.9 is around 2 minutes, 1.4 minutes in the rocuronium trial table. It stretches with age on the same dose: 2.2 minutes at 18 to 64, 2.6 at 65 to 74, 3.6 at 75 and over",
      "duration": "2 to 16 hours",
-     "kineticSrc": "emc-sugammadex"
+     "kineticSrc": "emc-sugammadex",
+     "pages": {
+      "book-miller": 3422
+     },
+     "note": "Miller's corroborates 2 mg/kg at the reappearance of the second twitch independently of the label. Two points it adds are worth carrying to clinical: no dose adjustment is needed in older patients, though recovery may run slightly longer, and 2 mg/kg still worked in severe renal impairment with a creatinine clearance under 30 mL/min."
     },
     {
      "use": "ptc",
@@ -2046,13 +2100,18 @@
      "weight": "TBW",
      "why": "Deep block",
      "src": [
+      "book-miller",
       "label-sugammadex"
      ],
      "weightSrc": "label-sugammadex",
      "onset": "1 to 2 minutes",
      "peak": "Median time to a train-of-four ratio of 0.9 is around 3 minutes, 2.7 minutes in the rocuronium trial table",
      "duration": "2 to 16 hours",
-     "kineticSrc": "emc-sugammadex"
+     "kineticSrc": "emc-sugammadex",
+     "pages": {
+      "book-miller": 3414
+     },
+     "note": "Miller's corroborates 4 mg/kg at this depth independently of the label, and notes that unlike neostigmine, sugammadex can reverse a block with no response to either train-of-four or post-tetanic count. In liver cirrhosis of Child class A it still reversed efficiently, but recovery from a deep block is predicted to take longer than in a healthy patient."
     },
     {
      "use": "immediate",
@@ -2065,13 +2124,18 @@
      "weight": "TBW",
      "why": "Cannot intubate, cannot ventilate after rocuronium RSI",
      "src": [
+      "book-miller",
       "label-sugammadex"
      ],
      "weightSrc": "label-sugammadex",
      "onset": "1 to 2 minutes",
      "peak": "Median time to a train-of-four ratio of 0.9 is about 1.5 minutes when 16 mg/kg follows a 1.2 mg/kg rocuronium bolus by 3 minutes",
      "duration": "2 to 16 hours",
-     "kineticSrc": "emc-sugammadex"
+     "kineticSrc": "emc-sugammadex",
+     "pages": {
+      "book-miller": 3416
+     },
+     "note": "Miller's corroborates 16 mg/kg given 3 minutes after 1.2 mg/kg rocuronium independently of the label. In the trial it cites, first twitch recovered to 90 percent a mean of 2.9 minutes after the sugammadex went in, giving a total onset-to-offset time of under 5 minutes, which beat spontaneous recovery from succinylcholine. That is the number worth knowing for a can't intubate, can't oxygenate plan."
     }
    ],
    "notes": "Label: dose by actual body weight.",
@@ -2197,14 +2261,18 @@
      "maxTotal": 5,
      "onset": "5 to 15 minutes",
      "why": "Reversal when sugammadex is not suitable",
-     "note": "Maximum 0.07 mg/kg or 5 mg, whichever is less. Give an anticholinergic before or with it. Neither Barash's nor Stoelting's obesity dosing-weight table lists this drug, so the weight choice here is the tool's.",
+     "note": "Maximum 0.07 mg/kg or 5 mg, whichever is less. Give an anticholinergic before or with it. Neither Barash's nor Stoelting's obesity dosing-weight table lists this drug, so the weight choice here is the tool's. Miller's corroborates the 0.07 mg/kg end of this range independently, and adds the timing that matters more than the dose: reversing at a train-of-four count of 1 took a median 22 minutes to reach a train-of-four ratio of 0.90, with some patients needing 44. Reverse shallower, or expect to wait.",
      "src": [
+      "book-miller",
       "label-neostigmine"
      ],
      "weightSrc": "core-texts",
      "peak": "The label puts a 0.03 to 0.07 mg/kg dose at a train-of-four ratio of 0.9 within 10 to 20 minutes. Worth holding next to sugammadex, which gets there in about 2 minutes: if you are waiting on neostigmine, you are waiting a good deal longer than most people assume, and the deeper the block the less reliably it gets there at all",
      "duration": "45 to 90 minutes",
-     "kineticSrc": "label-neostigmine"
+     "kineticSrc": "label-neostigmine",
+     "pages": {
+      "book-miller": 3372
+     }
     }
    ],
    "sideEffects": [
@@ -2375,14 +2443,18 @@
      "unit": "mcg",
      "weight": "fixed",
      "why": "Hypotension from vasodilation during anesthesia",
-     "note": "Not over 200 mcg per bolus",
+     "note": "Not over 200 mcg per bolus Miller's corroborates 50 to 100 mcg as a bolus independently of the label, listing it among the drugs to have drawn up before induction alongside esmolol and nitroglycerine. Miller's also records that phenylephrine is now the vasopressor of choice for spinal hypotension in pregnancy, crossing to the fetus less than ephedrine and causing less fetal acidosis.",
      "src": [
+      "book-miller",
       "label-phenylephrine"
      ],
      "onset": "Under 1 minute",
      "peak": "1 minute",
      "duration": "15 to 20 minutes",
-     "kineticSrc": "nagelhout-vasoactive"
+     "kineticSrc": "nagelhout-vasoactive",
+     "pages": {
+      "book-miller": 7912
+     }
     },
     {
      "use": "infusion",
