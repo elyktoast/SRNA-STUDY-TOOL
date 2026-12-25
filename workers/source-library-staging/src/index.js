@@ -165,8 +165,18 @@ export default {async fetch(request,env){
        'content-type':'application/json'},
      body:JSON.stringify({p_source_sha256:v.digest,p_r2_key:key,p_pdf_page:page,
        p_decision:decision,p_review_note:note})});
-   if(rpc.status===403||rpc.status===401)
-     return json({error:'Active admin reviewer required; grant the role server-side first'},403,h);
+   if(rpc.status===403||rpc.status===401){
+     // Do not assert the cause. PostgREST returns 403 for an insufficient
+     // privilege of any kind, and mapping every one of them to "grant the role"
+     // sent an operator looking at a role that was already correct while the
+     // real fault was a missing schema permission. Report what the database
+     // said and let it name itself.
+     let detail=null;
+     try{const body=await rpc.json();detail=body&&(body.message||body.code||null);}catch{}
+     return json({error:'The database refused the decision',status:rpc.status,
+       detail:typeof detail==='string'?detail.slice(0,200):null,
+       hint:'If this says the admin reviewer is required, grant the role server-side. Any other message is a permission or schema fault, not your role.'},403,h);
+   }
    if(!rpc.ok){
      // "Could not record the decision" told the operator nothing, and the real
      // cause was a 404: the function was not reachable at all. Pass the status

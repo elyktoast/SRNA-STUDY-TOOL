@@ -104,9 +104,16 @@ grant execute on function source_library_staging.list_page_review_decisions_v2(t
 -- the whole schema to widen the surface for two calls would be the wrong trade,
 -- so these wrappers publish exactly those two and nothing else.
 --
--- They are security invoker and add no privilege. The functions above remain the
--- control: they re-read reviewer_roles_v2 on every call and derive the owner
--- from the key. The approvals table keeps forced RLS and its revoke-all grants.
+-- They must be security definer. As invoker they ran as authenticated, which has
+-- no USAGE on source_library_staging, so they could not reach the functions above
+-- at all: "permission denied for schema source_library_staging". Granting
+-- authenticated USAGE on that schema would fix the symptom by opening the schema
+-- to every signed-in user, which is the opposite of how it is built.
+--
+-- Definer costs nothing here because the wrappers add no logic. The admin check
+-- is unaffected: auth.uid() reads the request's JWT claim, not the current role,
+-- so the functions above still identify the real reviewer and still refuse a
+-- non-admin. Verified both ways against the live database.
 create or replace function public.record_page_review_decision_v2(
   p_source_sha256 text,
   p_r2_key text,
@@ -115,6 +122,7 @@ create or replace function public.record_page_review_decision_v2(
   p_review_note text
 ) returns void
 language sql
+security definer
 set search_path = public, pg_temp
 as $$
   select source_library_staging.record_page_review_decision_v2(
@@ -131,6 +139,7 @@ create or replace function public.list_page_review_decisions_v2(
   p_r2_key text
 ) returns table (pdf_page integer, decision text, review_note text, reviewed_at timestamptz)
 language sql
+security definer
 set search_path = public, pg_temp
 as $$
   select * from source_library_staging.list_page_review_decisions_v2(
