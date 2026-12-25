@@ -28,6 +28,51 @@ async function identity(request,env){
  const allowed=[env.ADMIN_USER_IDS,env.ADDITIONAL_ADMIN_USER_IDS||''].join(',').split(',').map(x=>x.trim().toLowerCase());
  return allowed.includes(user.id.toLowerCase())?user.id:null;
 }
+
+// Verified flagged-page queue for a source, or an error response. Shared by the
+// read route and the approval route: an approval must be checked against the
+// same attested queue the reviewer was shown, never against a page number the
+// browser supplies on its own.
+async function verifiedQueue(env,uid,key,h,json){
+  if(!validKey(key,uid)||!key.toLowerCase().endsWith('.pdf'))return {error:json({error:'Invalid owner-scoped PDF path'},400,h)};
+  const pdf=await env.TEXTBOOKS.head(key);
+  if(!pdf)return {error:json({error:'Source PDF not found'},404,h)};
+  const queueKey=uid+'/_review_queues/'+key.slice(uid.length+1)+'.json';
+  const attestationObject=await env.TEXTBOOKS.get(queueKey+'.source.json');
+  if(!attestationObject)return {error:json({error:'Verified extraction queue unavailable'},404,h)};
+  let attestation;try{attestation=JSON.parse(await attestationObject.text())}catch{
+    return {error:json({error:'Invalid source attestation'},409,h)};
+  }
+  const digest=attestation?.source_sha256;
+  if(attestation?.schema_version!==1||attestation?.r2_key!==key||
+     typeof digest!=='string'||!/^[0-9a-f]{64}$/.test(digest)||
+     attestation?.size_bytes!==pdf.size||
+     !attestation.source_etag||attestation.source_etag!==pdf.etag||
+     typeof attestation.queue_sha256!=='string'||!/^[0-9a-f]{64}$/.test(attestation.queue_sha256))
+    return {error:json({error:'Review queue source attestation mismatch'},409,h)};
+  const stored=await env.TEXTBOOKS.get(queueKey);
+  if(!stored)return {error:json({error:'Verified extraction queue unavailable'},404,h)};
+  if(stored.size>256*1024)return {error:json({error:'Invalid review queue size'},409,h)};
+  const queueText=await stored.text();
+  const queueDigest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(queueText)))).map(b=>b.toString(16).padStart(2,'0')).join('');
+  if(queueDigest!==attestation.queue_sha256)return {error:json({error:'Review queue attestation mismatch'},409,h)};
+  let queue;try{queue=JSON.parse(queueText)}catch{return {error:json({error:'Invalid stored review queue'},409,h)}}
+  if(!queue||queue.source_sha256!==digest||queue.r2_key!==key||queue.approval_enabled!==false||
+     !Number.isSafeInteger(queue.pdf_page_count)||queue.pdf_page_count<1||
+     !Array.isArray(queue.pages)||queue.pages.length>queue.pdf_page_count)
+     return {error:json({error:'Review queue source mismatch'},409,h)};
+  const seen=new Set();
+  const categories=new Set(['ocr_error','image_content_review','short_text_review','blank_candidate_review','visual_blank_candidate_review']);
+  for(const item of queue.pages){
+    if(!item||!Number.isSafeInteger(item.pdf_page)||item.pdf_page<1||item.pdf_page>queue.pdf_page_count||
+       seen.has(item.pdf_page)||!categories.has(item.review_category)||
+       !Number.isSafeInteger(item.characters)||item.characters<0)
+      return {error:json({error:'Invalid review queue page'},409,h)};
+    seen.add(item.pdf_page);
+  }
+  return {digest,queue,flagged:seen};
+}
+
 export default {async fetch(request,env){
  const origin=request.headers.get('origin')||'';
  const allowed=env.ALLOWED_ORIGIN||'https://staging.srnastudytool.com';
@@ -44,46 +89,55 @@ export default {async fetch(request,env){
  // metadata. Browser-uploaded review JSON must never become an approval source.
  if(url.pathname==='/materials/review-queue'&&request.method==='GET'){
    const key=url.searchParams.get('path');
-   if(!validKey(key,uid)||!key.toLowerCase().endsWith('.pdf'))return json({error:'Invalid owner-scoped PDF path'},400,h);
-   const pdf=await env.TEXTBOOKS.head(key);
-   if(!pdf)return json({error:'Source PDF not found'},404,h);
-   const queueKey=uid+'/_review_queues/'+key.slice(uid.length+1)+'.json';
-   const attestationObject=await env.TEXTBOOKS.get(queueKey+'.source.json');
-   if(!attestationObject)return json({error:'Verified extraction queue unavailable'},404,h);
-   let attestation;try{attestation=JSON.parse(await attestationObject.text())}catch{
-     return json({error:'Invalid source attestation'},409,h);
-   }
-   const digest=attestation?.source_sha256;
-   if(attestation?.schema_version!==1||attestation?.r2_key!==key||
-      typeof digest!=='string'||!/^[0-9a-f]{64}$/.test(digest)||
-      attestation?.size_bytes!==pdf.size||
-      !attestation.source_etag||attestation.source_etag!==pdf.etag||
-      typeof attestation.queue_sha256!=='string'||!/^[0-9a-f]{64}$/.test(attestation.queue_sha256))
-     return json({error:'Review queue source attestation mismatch'},409,h);
-   const stored=await env.TEXTBOOKS.get(queueKey);
-   if(!stored)return json({error:'Verified extraction queue unavailable'},404,h);
-   if(stored.size>256*1024)return json({error:'Invalid review queue size'},409,h);
-   const queueText=await stored.text();
-   const queueDigest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(queueText)))).map(b=>b.toString(16).padStart(2,'0')).join('');
-   if(queueDigest!==attestation.queue_sha256)return json({error:'Review queue attestation mismatch'},409,h);
-   let queue;try{queue=JSON.parse(queueText)}catch{return json({error:'Invalid stored review queue'},409,h)}
-   if(!queue||queue.source_sha256!==digest||queue.r2_key!==key||queue.approval_enabled!==false||
-      !Number.isSafeInteger(queue.pdf_page_count)||queue.pdf_page_count<1||
-      !Array.isArray(queue.pages)||queue.pages.length>queue.pdf_page_count)
-      return json({error:'Review queue source mismatch'},409,h);
-   const seen=new Set();
-   const categories=new Set(['ocr_error','image_content_review','short_text_review','blank_candidate_review','visual_blank_candidate_review']);
-   for(const item of queue.pages){
-     if(!item||!Number.isSafeInteger(item.pdf_page)||item.pdf_page<1||item.pdf_page>queue.pdf_page_count||
-        seen.has(item.pdf_page)||!categories.has(item.review_category)||
-        !Number.isSafeInteger(item.characters)||item.characters<0)
-       return json({error:'Invalid review queue page'},409,h);
-     seen.add(item.pdf_page);
-   }
-   return json({source_sha256:digest,r2_key:key,pdf_page_count:queue.pdf_page_count,
-     pages:queue.pages.map(p=>({pdf_page:p.pdf_page,review_category:p.review_category,
+   const v=await verifiedQueue(env,uid,key,h,json);
+   if(v.error)return v.error;
+   return json({source_sha256:v.digest,r2_key:key,pdf_page_count:v.queue.pdf_page_count,
+     pages:v.queue.pages.map(p=>({pdf_page:p.pdf_page,review_category:p.review_category,
        characters:p.characters,ocr_failed:p.ocr_failed===true,has_images:p.has_images===true})),
-     approval_enabled:false,verified_source_binding:true},200,h);
+     approval_enabled:true,verified_source_binding:true},200,h);
+ }
+ // Record or read back a reviewer's decision on a flagged page.
+ // The page must appear in the attested queue, so a browser cannot invent one.
+ // Writing goes through a security-definer function called with the reviewer's own
+ // token: the function re-reads reviewer_roles_v2 on every call, so admin status
+ // is checked in the database rather than inferred from this Worker's allowlist,
+ // and no service-role key exists here to be stolen.
+ if(url.pathname==='/materials/review-decisions'&&request.method==='GET'){
+   const key=url.searchParams.get('path');
+   const v=await verifiedQueue(env,uid,key,h,json);
+   if(v.error)return v.error;
+   const token=/^Bearer (.+)$/.exec(request.headers.get('authorization')||'')[1];
+   const rpc=await fetch(env.SUPABASE_URL.replace(/\/$/,'')+'/rest/v1/rpc/list_page_review_decisions_v2',{
+     method:'POST',headers:{authorization:'Bearer '+token,apikey:env.SUPABASE_ANON_KEY,
+       'content-type':'application/json','accept-profile':'source_library_staging',
+       'content-profile':'source_library_staging'},
+     body:JSON.stringify({p_source_sha256:v.digest,p_r2_key:key})});
+   if(!rpc.ok)return json({error:'Decision lookup unavailable'},rpc.status===403?403:503,h);
+   let rows;try{rows=await rpc.json()}catch{return json({error:'Invalid decision response'},502,h)}
+   return json({source_sha256:v.digest,r2_key:key,decisions:Array.isArray(rows)?rows:[]},200,h);
+ }
+ if(url.pathname==='/materials/review-decisions'&&request.method==='POST'){
+   let body;try{body=await request.json()}catch{return json({error:'Invalid JSON body'},400,h)}
+   const key=body?.path;
+   const v=await verifiedQueue(env,uid,key,h,json);
+   if(v.error)return v.error;
+   const page=body?.pdf_page, decision=body?.decision, note=typeof body?.note==='string'?body.note.trim():'';
+   if(!Number.isSafeInteger(page)||!v.flagged.has(page))
+     return json({error:'That page was not flagged for this source'},400,h);
+   if(decision!=='approved'&&decision!=='rejected')
+     return json({error:'Decision must be approved or rejected'},400,h);
+   if(!note||note.length>2000)
+     return json({error:'A review note is required'},400,h);
+   const token=/^Bearer (.+)$/.exec(request.headers.get('authorization')||'')[1];
+   const rpc=await fetch(env.SUPABASE_URL.replace(/\/$/,'')+'/rest/v1/rpc/record_page_review_decision_v2',{
+     method:'POST',headers:{authorization:'Bearer '+token,apikey:env.SUPABASE_ANON_KEY,
+       'content-type':'application/json','content-profile':'source_library_staging'},
+     body:JSON.stringify({p_source_sha256:v.digest,p_r2_key:key,p_pdf_page:page,
+       p_decision:decision,p_review_note:note})});
+   if(rpc.status===403||rpc.status===401)
+     return json({error:'Active admin reviewer required; grant the role server-side first'},403,h);
+   if(!rpc.ok)return json({error:'Could not record the decision'},503,h);
+   return json({ok:true,pdf_page:page,decision,source_sha256:v.digest},200,h);
  }
  // Source-bound PDF preview for authenticated reviewers. This is a verified
  // read-only delivery path, NOT page-image evidence or approval authorization.

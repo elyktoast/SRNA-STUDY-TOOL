@@ -32,7 +32,7 @@ def record(tmp, **over):
     path = Path(tmp) / "worksheet.json"
     path.write_text(json.dumps(WORKSHEET), encoding="utf-8")
     kw = dict(worksheet=str(path), reviewer="11111111-2222-4333-8444-555555555555",
-              approve="1,2", note="front matter")
+              approve="1,2", reject=None, note="front matter")
     kw.update(over)
     return R.cmd_record(Args(**kw))
 
@@ -48,6 +48,14 @@ def main():
         # No pages, or an empty note, means there is no decision to record.
         if record(tmp, approve="") == 0:
             failures.append("recorded an approval with no pages")
+
+        # A page cannot be both approved and rejected in one pass.
+        if record(tmp, approve="1,2", reject="2") == 0:
+            failures.append("accepted a page as both approved and rejected")
+
+        # Rejecting a page that was never flagged is refused the same way.
+        if record(tmp, approve=None, reject="999") == 0:
+            failures.append("rejected a page that was never flagged")
         if record(tmp, note="   ") == 0:
             failures.append("recorded an approval with a blank note")
         if record(tmp, reviewer="not-a-uuid") == 0:

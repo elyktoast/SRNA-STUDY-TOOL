@@ -12,7 +12,7 @@ style.textContent+=`#staging-source-dialog{box-sizing:border-box;max-width:calc(
 style.textContent+=`#staging-source-dialog .sl-dashboard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}#staging-source-dialog .sl-stat{padding:16px;border:1px solid #e2e8f0;border-radius:12px;background:white}#staging-source-dialog .sl-stat span{display:block;color:#64748b;font-size:12px}#staging-source-dialog .sl-stat strong{font-size:25px;display:block;margin-top:4px;color:#312e81}#staging-source-dialog .sl-section-heading{font-size:16px;margin:18px 0 8px;color:#172554}@media(max-width:700px){#staging-source-dialog .sl-dashboard{grid-template-columns:1fr}}`;
 const launch=document.createElement('button');launch.id='staging-source-launch';launch.type='button';launch.textContent='Source Library (Staging)';
 const dialog=document.createElement('dialog');dialog.id='staging-source-dialog';
-dialog.innerHTML='<div class="sl-body"><div class="sl-head"><h2>Source Library · Staging</h2><button type="button" id="sl-close" aria-label="Close">Close</button></div><div class="sl-hero"><div><strong>Textbook workspace</strong><p>Upload anesthesia textbooks, inspect original PDF pages, and review verified extraction flags.</p></div><span class="sl-muted">Admin-only · Staging</span></div><p class="sl-muted">Private PDF storage · 300 MiB maximum per file · Evidence search requires a separately deployed, authenticated staging reviewer service. Review actions are read-only and do not approve content.</p><div class="sl-row"><input type="file" id="sl-file" accept=".pdf,application/pdf" aria-label="Choose PDF"><button type="button" id="sl-upload">Upload PDF</button><button type="button" id="sl-refresh">Refresh</button><a href="https://github.com/elyktoast/SRNA-STUDY-TOOL/actions/workflows/source-library-index-staging.yml" target="_blank" rel="noopener noreferrer" id="sl-index-workflow">Index uploaded PDF (GitHub Actions)</a></div><p id="sl-status" role="status" aria-live="polite"></p><div id="sl-list"></div></div>';
+dialog.innerHTML='<div class="sl-body"><div class="sl-head"><h2>Source Library · Staging</h2><button type="button" id="sl-close" aria-label="Close">Close</button></div><div class="sl-hero"><div><strong>Textbook workspace</strong><p>Upload anesthesia textbooks, inspect original PDF pages, and review verified extraction flags.</p></div><span class="sl-muted">Admin-only · Staging</span></div><p class="sl-muted">Private PDF storage · 300 MiB maximum per file · Evidence search requires a separately deployed, authenticated staging reviewer service. Flagged-page decisions are recorded against the PDF digest by a verified admin.</p><div class="sl-row"><input type="file" id="sl-file" accept=".pdf,application/pdf" aria-label="Choose PDF"><button type="button" id="sl-upload">Upload PDF</button><button type="button" id="sl-refresh">Refresh</button><a href="https://github.com/elyktoast/SRNA-STUDY-TOOL/actions/workflows/source-library-index-staging.yml" target="_blank" rel="noopener noreferrer" id="sl-index-workflow">Index uploaded PDF (GitHub Actions)</a></div><p id="sl-status" role="status" aria-live="polite"></p><div id="sl-list"></div></div>';
 document.body.append(launch,dialog);
 const el=id=>dialog.querySelector('#'+id), status=el('sl-status'), list=el('sl-list'), file=el('sl-file');
 const dashboard=document.createElement('section');dashboard.className='sl-dashboard';dashboard.setAttribute('aria-label','Source Library overview');dashboard.innerHTML='<div class="sl-stat"><span>Uploaded textbooks</span><strong id="sl-count">—</strong></div><div class="sl-stat"><span>Storage</span><strong id="sl-bytes">—</strong></div><div class="sl-stat"><span>Review status</span><strong style="font-size:16px">Read-only staging</strong></div>';list.before(dashboard);const libraryHeading=document.createElement('h3');libraryHeading.className='sl-section-heading';libraryHeading.textContent='My textbooks';list.before(libraryHeading);
@@ -768,30 +768,96 @@ function jumpToPage(page){if(!previewUrl||!currentFrame||!currentPageInput)throw
 async function showVerifiedQueue(path){
  if(typeof storage.reviewQueue!=='function')throw Error('Verified review queue adapter unavailable');
  const queue=await storage.reviewQueue(path);
- if(queue.verified_source_binding!==true||queue.approval_enabled!==false||queue.r2_key!==path||
+ // approval_enabled is now true: the worker records decisions through a
+ // security-definer function that re-checks admin status in the database.
+ if(queue.verified_source_binding!==true||queue.r2_key!==path||
     !Array.isArray(queue.pages)||!Number.isSafeInteger(queue.pdf_page_count)||queue.pdf_page_count<1||
     !/^[0-9a-f]{64}$/.test(queue.source_sha256))throw Error('Unverified review queue rejected');
  const seen=new Set();
+ const categories=['ocr_error','image_content_review','short_text_review','blank_candidate_review','visual_blank_candidate_review'];
  for(const item of queue.pages){
   if(!item||!Number.isSafeInteger(item.pdf_page)||item.pdf_page<1||
      item.pdf_page>queue.pdf_page_count||seen.has(item.pdf_page)||
-     !['ocr_error','image_content_review','short_text_review','blank_candidate_review'].includes(item.review_category))
+     !categories.includes(item.review_category))
     throw Error('Invalid verified review queue page');
   seen.add(item.pdf_page);
  }
  await previewPdf(path);
+ let recorded={};
+ try{
+  const existing=await storage.reviewDecisions(path);
+  for(const row of (existing?.decisions||[]))recorded[row.pdf_page]=row;
+ }catch(error){/* first run, or the migration is not applied yet */}
+
  const panel=document.createElement('section');panel.id='sl-flagged-pages';
- const heading=document.createElement('h3');heading.textContent='Verified source queue — '+queue.pages.length+' flagged pages';
- const note=document.createElement('p');note.textContent='Read-only extraction review. Page inspection and approvals are not recorded.';
- panel.append(heading,note);
+ const heading=document.createElement('h3');
+ heading.textContent='Flagged pages — '+queue.pages.length+' to review';
+ const note=document.createElement('p');
+ note.className='sl-muted';
+ note.textContent='Open each page in the reader, then record what you saw. A decision is '
+  +'stored against this exact PDF digest, so re-uploading the book clears it. Approving a '
+  +'page you have not opened defeats the point of the check.';
+ const noteLabel=document.createElement('label');
+ noteLabel.textContent='Review note (required, applies to the next decision) ';
+ const noteInput=document.createElement('input');
+ noteInput.type='text';noteInput.id='sl-review-note';noteInput.maxLength=2000;
+ noteInput.placeholder='e.g. front matter, no clinical content';
+ noteInput.style.cssText='display:block;width:100%;box-sizing:border-box;margin:4px 0 10px';
+ noteLabel.append(noteInput);
+ panel.append(heading,note,noteLabel);
+
+ const status=document.createElement('p');status.setAttribute('role','status');
+ status.setAttribute('aria-live','polite');
+
+ const paint=(row,item)=>{
+  const current=recorded[item.pdf_page];
+  row.dataset.decision=current?current.decision:'';
+  row.querySelector('[data-state]').textContent=current
+   ? (current.decision==='approved'?'approved':'rejected')+(current.review_note?' — '+current.review_note:'')
+   : 'no decision yet';
+ };
+
  for(const item of queue.pages){
-  const button=document.createElement('button');button.type='button';
-  button.textContent='Page '+item.pdf_page+' — '+item.review_category.replaceAll('_',' ');
-  button.onclick=()=>{try{jumpToPage(item.pdf_page)}catch(error){message(error.message,true)}};
-  panel.append(button);
+  const row=document.createElement('div');row.className='sl-item';
+  const info=document.createElement('div');info.className='sl-name';
+  const name=document.createElement('strong');
+  name.textContent='Page '+item.pdf_page+' — '+item.review_category.replaceAll('_',' ');
+  const state=document.createElement('div');state.className='sl-muted';state.setAttribute('data-state','');
+  info.append(name,state);
+  const actions=document.createElement('div');actions.className='sl-actions';
+
+  const view=document.createElement('button');view.type='button';view.textContent='View page';
+  view.onclick=()=>{try{jumpToPage(item.pdf_page)}catch(error){message(error.message,true)}};
+
+  const decide=(decision,label)=>{
+   const button=document.createElement('button');button.type='button';button.textContent=label;
+   button.onclick=()=>run(async()=>{
+    const text=noteInput.value.trim();
+    if(!text){message('Enter a review note first: it is the record of what you saw.',true);noteInput.focus();return;}
+    if(typeof storage.recordReviewDecision!=='function')throw Error('Decision adapter unavailable');
+    await storage.recordReviewDecision(path,item.pdf_page,decision,text);
+    recorded[item.pdf_page]={pdf_page:item.pdf_page,decision:decision,review_note:text};
+    paint(row,item);
+    const left=queue.pages.filter(p=>!recorded[p.pdf_page]).length;
+    const rejected=queue.pages.filter(p=>recorded[p.pdf_page]?.decision==='rejected').length;
+    status.textContent=left?left+' page(s) still undecided.'
+     :(rejected?rejected+' page(s) rejected; the book will not import while one stands.'
+              :'All flagged pages approved. Re-run indexing with apply=true.');
+    message('Page '+item.pdf_page+' recorded as '+decision+'.');
+   });
+   return button;
+  };
+
+  actions.append(view,decide('approved','Approve'),decide('rejected','Reject'));
+  row.append(info,actions);
+  paint(row,item);
+  panel.append(row);
  }
+ panel.append(status);
  dialog.querySelector('.sl-body').append(panel);
- message('Verified source queue loaded. No approvals recorded.');
+ const undecided=queue.pages.filter(p=>!recorded[p.pdf_page]).length;
+ status.textContent=undecided?undecided+' page(s) still undecided.':'All flagged pages have a decision.';
+ message('Loaded '+queue.pages.length+' flagged pages for review.');
 }
 function message(t,error=false){status.textContent=t;status.style.color=error?'#b91c1c':'#334155'}
 function setBusy(v){busy=v;for(const b of dialog.querySelectorAll('button'))if(b.id!=='sl-close')b.disabled=v;file.disabled=v}

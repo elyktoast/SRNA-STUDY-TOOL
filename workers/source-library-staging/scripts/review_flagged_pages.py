@@ -21,7 +21,7 @@ worse than no gate: it records diligence that did not happen.
       --owner-uid <uuid> --r2-key <key> --out /tmp/review
   DATABASE_URL=... python3 review_flagged_pages.py record \\
       --worksheet /tmp/review/worksheet.json --reviewer <uuid> \\
-      --approve 1,2,3 --note "front matter, no clinical content"
+      --approve 1-4,27 --note "front matter, no clinical content"
 
 There is no flag that approves everything. That is not an oversight.
 """
@@ -136,13 +136,21 @@ def cmd_record(args):
         print("a review note is required; it is the record of what you saw", file=sys.stderr)
         return 2
 
-    pages = parse_pages(args.approve, worksheet["pdf_page_count"])
-    if not pages:
-        print("no pages given; use --approve with the pages you reviewed", file=sys.stderr)
+    approved = parse_pages(args.approve, worksheet["pdf_page_count"])
+    rejected = parse_pages(args.reject, worksheet["pdf_page_count"])
+    both = sorted(set(approved) & set(rejected))
+    if both:
+        print(f"these pages are listed as both approved and rejected: {both}", file=sys.stderr)
         return 2
-    # Approving a page that extraction never flagged would record a judgement about
-    # something nobody was asked to look at, and hide a worksheet/key mismatch.
-    stray = [p for p in pages if p not in flagged]
+    decisions = [(p, "approved") for p in approved] + [(p, "rejected") for p in rejected]
+    if not decisions:
+        print("no pages given; use --approve and/or --reject with the pages you reviewed",
+              file=sys.stderr)
+        return 2
+    # Recording a page that extraction never flagged would be a judgement about
+    # something nobody was asked to look at, and would hide a worksheet that does
+    # not belong to the key being indexed.
+    stray = sorted({p for p, _ in decisions} - flagged)
     if stray:
         print(f"these pages were not flagged for this source: {stray}", file=sys.stderr)
         return 2
@@ -153,21 +161,31 @@ def cmd_record(args):
                   f"grant it with grant_reviewer_admin.py first", file=sys.stderr)
             return 2
         with conn.cursor() as cur:
-            for page in pages:
+            for page, decision in decisions:
                 cur.execute(
+                    # The table is unique on (owner, sha, key, page, reviewer), so a
+                    # second look at the same page updates the decision rather than
+                    # failing or stacking rows. Re-recording also clears a revocation.
                     f"""insert into {SCHEMA}.page_review_approvals_v2
                           (id, owner_uid, source_sha256, r2_key, pdf_page,
                            reviewer_uid, decision, reviewed_at, revoked_at, review_note)
-                        values (gen_random_uuid(), %s, %s, %s, %s, %s, %s, now(), null, %s)""",
+                        values (gen_random_uuid(), %s, %s, %s, %s, %s, %s, now(), null, %s)
+                        on conflict (owner_uid, source_sha256, r2_key, pdf_page, reviewer_uid)
+                        do update set decision=excluded.decision, reviewed_at=now(),
+                                      revoked_at=null, review_note=excluded.review_note""",
                     (worksheet["owner_uid"], worksheet["source_sha256"], worksheet["r2_key"],
-                     page, args.reviewer, DECISION, args.note.strip()))
+                     page, args.reviewer, decision, args.note.strip()))
         conn.commit()
 
-    remaining = sorted(flagged - set(pages))
-    print(f"recorded {len(pages)} approval(s) by {args.reviewer}: {pages}")
+    remaining = sorted(flagged - {p for p, _ in decisions})
+    print(f"recorded {len(decisions)} decision(s) by {args.reviewer}: "
+          f"approved {approved or '[]'}, rejected {rejected or '[]'}")
+    if rejected:
+        print("a rejected page stays unresolved, so the book will not import while one stands. "
+              "That is the point: reject means the page needs fixing, not skipping.")
     if remaining:
-        print(f"still unapproved, so the book will not import yet: {remaining}")
-    else:
+        print(f"no decision yet on: {remaining}")
+    elif not rejected:
         print("every flagged page is approved; the book can now be indexed with apply=true")
     return 0
 
@@ -187,8 +205,8 @@ def main():
     record = sub.add_parser("record", help="record approvals for pages you reviewed")
     record.add_argument("--worksheet", required=True)
     record.add_argument("--reviewer", required=True)
-    record.add_argument("--approve", required=True,
-                        help="page numbers you reviewed, e.g. 1,2,3 or 1-4,27")
+    record.add_argument("--approve", help="page numbers you reviewed and accept, e.g. 1-4,27")
+    record.add_argument("--reject", help="page numbers you reviewed and will not accept")
     record.add_argument("--note", required=True)
     record.set_defaults(func=cmd_record)
 
