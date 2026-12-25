@@ -2828,13 +2828,15 @@
      "unit": "mg",
      "weight": "TBW",
      "weightSrc": "pals-2020",
-     "note": "PALS uses 0.02 mg/kg for bradycardia from increased vagal tone or AV block. Treat hypoxia first: that is the usual cause in children. Maximum single dose 0.5 mg in a child, and it may be repeated once. The historical 0.1 mg minimum, meant to avoid paradoxical bradycardia, is disputed in more recent work, so it is not applied here: in a small neonate 0.02 mg/kg can compute below it, and if you want that floor, apply it yourself.",
+     "note": "0.02 mg/kg, may be repeated once, maximum single dose 0.5 mg in a child. For the bradycardia algorithm the guidelines also set a minimum dose of 0.1 mg, which this tool does not apply automatically: in a small infant 0.02 mg/kg computes below it, so round up to 0.1 mg if you are treating bradycardia. Note the guidelines' own exception, which is the opposite case: when atropine is given as premedication before emergency intubation, a dose of 0.02 mg/kg with NO minimum may be considered, and the single study behind that found no link between doses under 0.1 mg and bradycardia. So the floor depends on why you are giving it.",
      "src": [
       "pals-2020",
       "book-barash"
      ],
      "singleMax": 0.5,
-     "page": 4942
+     "pages": {
+      "book-barash": 4942
+     }
     },
     {
      "use": "arrest",
@@ -2846,13 +2848,15 @@
      "unit": "mg",
      "weight": "TBW",
      "weightSrc": "pals-2020",
-     "note": "Follow the PALS algorithm; epinephrine 0.01 mg/kg is the arrest drug. Maximum single dose 0.5 mg in a child, and it may be repeated once. The historical 0.1 mg minimum, meant to avoid paradoxical bradycardia, is disputed in more recent work, so it is not applied here: in a small neonate 0.02 mg/kg can compute below it, and if you want that floor, apply it yourself.",
+     "note": "0.02 mg/kg, may be repeated once, maximum single dose 0.5 mg in a child. The 0.1 mg minimum from the bradycardia algorithm applies here too if you are treating a slow rate rather than premedicating, so round up in a small infant.",
      "src": [
       "pals-2020",
       "book-barash"
      ],
      "singleMax": 0.5,
-     "page": 4942
+     "pages": {
+      "book-barash": 4942
+     }
     }
    ],
    "moaPage": 632
