@@ -181,7 +181,8 @@
      "weightSrc": "label-propofol",
      "src": [
       "label-propofol"
-     ]
+     ],
+     "note": "Jaffe's pediatric infusions run at 150 to 200 mcg/kg/min, which overlaps the later part of this range but not the 200 to 300 mcg/kg/min used immediately after induction, so treat the opening rate as resting on the label alone. The direction of travel is the point either way: children need a higher rate per kilogram than adults, and the rate comes down substantially after the first half hour."
     },
     {
      "use": "mac",
@@ -2613,8 +2614,13 @@
      "unit": "mg",
      "weight": "fixed",
      "src": [
+      "book-jaffe",
       "label-ondansetron"
-     ]
+     ],
+     "pages": {
+      "book-jaffe": 2349
+     },
+     "note": "Jaffe corroborates this ceiling independently, giving ondansetron 0.1 mg/kg to a maximum of 4 mg in children, which is the same cap reached here by weight."
     }
    ]
   },
@@ -3194,7 +3200,7 @@
      "unit": "mg",
      "weight": "TBW",
      "weightSrc": "label-acetaminophen",
-     "note": "12.5 mg/kg every 6 hours, maximum 50 mg/kg/day, for neonates including premature neonates born at 32 weeks gestational age or later. Note what the label is doing: its analgesia indication starts at 2 years, and these figures sit in the separate dosing section for neonates and infants. So using them for pain in a baby is off-label by indication while still being the label's own weight-based dose. Coté's pediatric figures, 10 to 15 mg/kg orally and 10 to 30 mg/kg rectally, are for other routes and do not corroborate an intravenous dose. Coté's point about them is that rectal absorption is erratic and may not reach a sustained effective concentration.",
+     "note": "12.5 mg/kg every 6 hours, maximum 50 mg/kg/day, for neonates including premature neonates born at 32 weeks gestational age or later. Note what the label is doing: its analgesia indication starts at 2 years, and these figures sit in the separate dosing section for neonates and infants. So using them for pain in a baby is off-label by indication while still being the label's own weight-based dose. Coté's pediatric figures, 10 to 15 mg/kg orally and 10 to 30 mg/kg rectally, are for other routes and do not corroborate an intravenous dose. Coté's point about them is that rectal absorption is erratic and may not reach a sustained effective concentration. Barash's 10 to 15 mg/kg intravenously in children contains this reduced neonatal dose but is not age-banded, so it supports the magnitude without corroborating the lower figure used for neonates.",
      "src": [
       "label-acetaminophen"
      ]
@@ -3211,10 +3217,14 @@
      "unit": "mg",
      "weight": "TBW",
      "weightSrc": "label-acetaminophen",
-     "note": "15 mg/kg every 6 hours, maximum 60 mg/kg/day. The daily ceiling is lower than the 75 mg/kg/day allowed from 2 years up, so do not carry the older-child maximum down to an infant. Coté's pediatric figures, 10 to 15 mg/kg orally and 10 to 30 mg/kg rectally, are for other routes and do not corroborate an intravenous dose. Coté's point about them is that rectal absorption is erratic and may not reach a sustained effective concentration.",
+     "note": "15 mg/kg every 6 hours, maximum 60 mg/kg/day. The daily ceiling is lower than the 75 mg/kg/day allowed from 2 years up, so do not carry the older-child maximum down to an infant. Coté's pediatric figures, 10 to 15 mg/kg orally and 10 to 30 mg/kg rectally, are for other routes and do not corroborate an intravenous dose. Coté's point about them is that rectal absorption is erratic and may not reach a sustained effective concentration. Barash corroborates independently, giving 10 to 15 mg/kg intravenously every 4 to 6 hours in children, which contains the dose here. Two figures from Barash matter more than the dose itself: keep the 24-hour total under 90 mg/kg, and check every part of the record before giving it, because a dose given in another phase of care or at home is easy to miss and easy to double.",
      "src": [
+      "book-barash",
       "label-acetaminophen"
-     ]
+     ],
+     "pages": {
+      "book-barash": 3720
+     }
     },
     {
      "use": "analgesia",
@@ -3227,12 +3237,16 @@
      "unit": "mg",
      "weight": "TBW",
      "weightSrc": "label-acetaminophen",
-     "note": "15 mg/kg every 6 h, or 12.5 mg/kg every 4 h. Maximum 75 mg/kg/day. Maximum single dose 15 mg/kg up to 750 mg, and 75 mg/kg up to 3750 mg per day. Coté's pediatric figures, 10 to 15 mg/kg orally and 10 to 30 mg/kg rectally, are for other routes and do not corroborate an intravenous dose. Coté's point about them is that rectal absorption is erratic and may not reach a sustained effective concentration.",
+     "note": "15 mg/kg every 6 h, or 12.5 mg/kg every 4 h. Maximum 75 mg/kg/day. Maximum single dose 15 mg/kg up to 750 mg, and 75 mg/kg up to 3750 mg per day. Coté's pediatric figures, 10 to 15 mg/kg orally and 10 to 30 mg/kg rectally, are for other routes and do not corroborate an intravenous dose. Coté's point about them is that rectal absorption is erratic and may not reach a sustained effective concentration. Barash corroborates independently, giving 10 to 15 mg/kg intravenously every 4 to 6 hours in children, which contains the dose here. Two figures from Barash matter more than the dose itself: keep the 24-hour total under 90 mg/kg, and check every part of the record before giving it, because a dose given in another phase of care or at home is easy to miss and easy to double.",
      "src": [
+      "book-barash",
       "label-acetaminophen"
      ],
      "ageMax": 13,
-     "singleMax": 750
+     "singleMax": 750,
+     "pages": {
+      "book-barash": 3720
+     }
     },
     {
      "use": "analgesia",
@@ -3247,10 +3261,14 @@
      "weight": "TBW",
      "weightSrc": "label-acetaminophen",
      "singleMax": 750,
-     "note": "15 mg/kg every 6 h or 12.5 mg/kg every 4 h; maximum single dose 15 mg/kg up to 750 mg, and 75 mg/kg up to 3750 mg in 24 hours. Coté's pediatric figures, 10 to 15 mg/kg orally and 10 to 30 mg/kg rectally, are for other routes and do not corroborate an intravenous dose. Coté's point about them is that rectal absorption is erratic and may not reach a sustained effective concentration.",
+     "note": "15 mg/kg every 6 h or 12.5 mg/kg every 4 h; maximum single dose 15 mg/kg up to 750 mg, and 75 mg/kg up to 3750 mg in 24 hours. Coté's pediatric figures, 10 to 15 mg/kg orally and 10 to 30 mg/kg rectally, are for other routes and do not corroborate an intravenous dose. Coté's point about them is that rectal absorption is erratic and may not reach a sustained effective concentration. Barash corroborates independently, giving 10 to 15 mg/kg intravenously every 4 to 6 hours in children, which contains the dose here. Two figures from Barash matter more than the dose itself: keep the 24-hour total under 90 mg/kg, and check every part of the record before giving it, because a dose given in another phase of care or at home is easy to miss and easy to double.",
      "src": [
+      "book-barash",
       "label-acetaminophen"
-     ]
+     ],
+     "pages": {
+      "book-barash": 3720
+     }
     }
    ],
    "moaPage": 893
