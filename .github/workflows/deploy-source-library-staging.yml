@@ -1,0 +1,65 @@
+name: Deploy staging source library worker
+
+# The source library worker is not on Workers Builds: it was last deployed by
+# hand in November, so a merged change to src/index.js does not reach staging on
+# its own. This makes the deploy a button rather than a terminal command, which
+# matters because the person who needs to run it is often not at a computer.
+#
+# Manual only. It deploys whatever is on the selected branch, so run it from main
+# unless you are deliberately testing a branch.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-source-library-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: source-library-staging
+    defaults:
+      run:
+        working-directory: workers/source-library-staging
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check Cloudflare deployment credentials
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CF_TOKEN" || { echo "::error::Missing CLOUDFLARE_API_TOKEN secret"; exit 1; }
+          test -n "$CF_ACCOUNT" || { echo "::error::Missing CLOUDFLARE_ACCOUNT_ID secret"; exit 1; }
+      - name: Check the worker parses before deploying
+        run: node --check src/index.js
+      - name: Deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        # wrangler.jsonc carries the R2 binding and vars. Secrets already set on
+        # the worker are left alone by a deploy, so the four secret bindings
+        # survive; this never writes secret values.
+        run: npx --yes wrangler@latest deploy
+      - name: Confirm the new endpoints are live
+        run: |
+          set -euo pipefail
+          url=https://srna-source-library-staging.dalley-kyle.workers.dev
+          # /health sits behind the origin check, so send the allowed origin.
+          code=$(curl -s -o /tmp/health.json -w '%{http_code}' \
+            -H 'origin: https://staging.srnastudytool.com' "$url/health")
+          echo "health: $code $(cat /tmp/health.json)"
+          test "$code" = "200" || { echo "::error::Worker health check failed"; exit 1; }
+          # Unauthenticated, so 403 is the expected answer. A 404 would mean the
+          # route is missing, which is the failure this step exists to catch.
+          decisions=$(curl -s -o /dev/null -w '%{http_code}' \
+            -H 'origin: https://staging.srnastudytool.com' \
+            "$url/materials/review-decisions?path=x")
+          echo "review-decisions route: $decisions"
+          test "$decisions" != "404" || { echo "::error::review-decisions route not deployed"; exit 1; }
