@@ -90,6 +90,23 @@ t('Data: every sourceId resolves', () => {
 t('Data: med guidance always cites a source', () => {
   for (const m of data.medClasses) if (m.guidance) assert.ok(m.sourceIds.length, m.id + ' guidance has no source');
 });
+// Two induction doses deliberately show less than the FDA label, because Miller's,
+// Barash and Stoelting's Pharmacology all teach less and the label's figures date from
+// when these drugs were used as sole induction agents. Do not "correct" these back to
+// the label: 0.35 mg/kg of midazolam is 24.5 mg in a 70 kg adult, and no current text
+// recommends ketamine anywhere near 4.5 mg/kg IV.
+t('Data: midazolam and ketamine induction follow the texts, not the label', () => {
+  const use = (id, lab) => data.drugs.find(d => d.id === id).uses.find(u => u.label === lab);
+  for (const lab of ['Induction, unpremedicated, under 55', 'Induction, unpremedicated, 55 or older',
+                     'Induction, severe systemic disease or debilitated']) {
+    assert.deepEqual(use('midazolam', lab).perKg, [0.1, 0.2], 'midazolam reverted to label dosing: ' + lab);
+  }
+  const ket = use('ketamine', 'Induction, IV over 60 s');
+  assert.deepEqual(ket.perKg, [1, 2], 'ketamine induction reverted to the label range');
+  // typical must never sit at the top of the range, which would nudge toward the maximum.
+  assert.ok(ket.typicalPerKg == null || ket.typicalPerKg < ket.perKg[1], 'ketamine typical is at the range maximum');
+});
+
 t('Data: tier 1 and 2 sources have a URL and check date', () => {
   for (const s of sources) if (s.tier === 1 || s.tier === 2) assert.ok(s.url && s.lastChecked, s.id);
 });
