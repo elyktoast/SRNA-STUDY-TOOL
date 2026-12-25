@@ -3611,6 +3611,103 @@
    "moaPage": 1569
   },
   {
+   "id": "norepinephrine",
+   "name": "Norepinephrine",
+   "class": "Catecholamine vasopressor",
+   "group": "pressor",
+   "moa": "Potent alpha-1 agonist with modest beta-1 activity: vasoconstriction with some inotropy and little chronotropy, so mean pressure rises without much tachycardia",
+   "moaSrc": "book-nagelhout",
+   "sourceIds": [
+    "nagelhout-vasoactive",
+    "book-stoelting",
+    "book-jaffe"
+   ],
+   "uses": [
+    {
+     "use": "infusion",
+     "label": "Infusion",
+     "unit": "mcg",
+     "weight": "TBW",
+     "weightSrc": "nagelhout-vasoactive",
+     "rate": "0.01 to 0.2 mcg/kg/min for perioperative hypotension, titrated to mean arterial pressure; up to 0.5 mcg/kg/min is used in septic shock",
+     "why": "First-line vasopressor for septic shock and for vasoplegia that phenylephrine is not holding",
+     "note": "The sources give different ceilings and both are right for their setting: Nagelhout's perioperative table runs 0.01 to 0.2 mcg/kg/min, while Stoelting's septic shock figure runs 0.05 to 0.5 mcg/kg/min. Jaffe writes it as a fixed rate instead, 1 to 20 mcg/min, which at 70 kg is roughly 0.014 to 0.29 mcg/kg/min and so sits inside both. Give it centrally where you can: extravasation causes tissue necrosis, and phentolamine is the local antidote. Unlike phenylephrine it keeps some beta-1 activity, so cardiac output is better preserved.",
+     "src": [
+      "nagelhout-vasoactive",
+      "book-stoelting",
+      "book-jaffe"
+     ],
+     "pages": {
+      "book-nagelhout": 227
+     },
+     "onset": "Under a minute",
+     "peak": "1 to 2 minutes",
+     "duration": "2 to 10 minutes, so it must run as an infusion rather than a bolus",
+     "kineticSrc": "nagelhout-vasoactive",
+     "kineticPage": 227
+    }
+   ],
+   "pedUses": [
+    {
+     "use": "infusion",
+     "label": "Infusion, child",
+     "perKg": null,
+     "unit": "mcg",
+     "weight": "TBW",
+     "weightSrc": "nagelhout-vasoactive",
+     "rate": "0.01 to 0.2 mcg/kg/min, titrated to age-appropriate mean arterial pressure",
+     "note": "The per-kilogram rate is the same figure used in adults, which is how the vasoactive table writes it, so it carries to a child without conversion. What changes is the target: use age-appropriate blood pressure rather than an adult mean. Give centrally where possible, since extravasation necrosis is the same risk in a child and the vessels are smaller.",
+     "src": [
+      "nagelhout-vasoactive",
+      "book-stoelting"
+     ],
+     "pages": {
+      "book-nagelhout": 227
+     }
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Extravasation causes tissue necrosis",
+     "treat": "Infuse centrally where possible; phentolamine locally if it extravasates"
+    },
+    {
+     "effect": "Reflex bradycardia as mean pressure rises",
+     "treat": "Usually tolerated; it reflects the drug working"
+    },
+    {
+     "effect": "Reduced renal and splanchnic flow at high rates",
+     "treat": "Treat the underlying hypovolemia rather than climbing the dose"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "cond:sepsis"
+      ]
+     },
+     "level": "consider",
+     "text": "Septic shock: norepinephrine is the first-line vasopressor once intravascular volume is optimized, targeting a mean arterial pressure of about 65 mmHg. Vasopressin is the usual second agent rather than a higher norepinephrine rate.",
+     "src": [
+      "book-stoelting"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "med:maoi"
+      ]
+     },
+     "level": "caution",
+     "text": "MAO inhibitor with a direct-acting catecholamine: norepinephrine acts directly on the receptor rather than by releasing stored noradrenaline, so it is the safer choice here than ephedrine, but start low because the response can still be exaggerated.",
+     "src": [
+      "book-nagelhout"
+     ]
+    }
+   ]
+  },
+  {
    "id": "vasopressin",
    "name": "Vasopressin",
    "class": "V1 receptor agonist vasoconstrictor",

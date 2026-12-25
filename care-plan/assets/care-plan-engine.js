@@ -355,6 +355,7 @@
     add('Hypotension', 'phenylephrine', 'bolus');
     add('Hypotension', 'ephedrine', 'bolus');
     add('Hypotension', 'epinephrine', 'infusion');
+add('Hypotension', 'norepinephrine', 'infusion');
     add('Hypotension', 'vasopressin', 'infusion');
     add('Hypertension and heart rate', 'labetalol', 'bolus');
     add('Hypertension and heart rate', 'esmolol', 'periop');
