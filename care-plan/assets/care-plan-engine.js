@@ -293,7 +293,23 @@
         const s = add('Muscle relaxant', 'succinylcholine', 'intubation'); if (s) s.recommended = !sAvoid;
         const r = add('Muscle relaxant', 'rocuronium', 'rsi'); if (r) r.recommended = sAvoid;
       } else if (['ett', 'ett_fallback'].includes(tech.chosen.id)) {
-        const r = add('Muscle relaxant', 'rocuronium', 'intubation'); if (r) r.recommended = true;
+        // Nagelhout's properties table puts 70 to 90% of rocuronium's elimination in the
+        // liver, so it is the weaker first choice once the liver has failed; it stays on the
+        // plan as an option, but the recommendation moves to cisatracurium below.
+        const r = add('Muscle relaxant', 'rocuronium', 'intubation');
+        if (r) r.recommended = !f.has('cond:cirrhosis');
+      }
+      // Cisatracurium was absent entirely, so an ESRD-on-dialysis patient was offered
+      // rocuronium and nothing else. Hofmann elimination and ester hydrolysis are
+      // organ-independent, which is the whole reason it is the relaxant of choice when the
+      // kidney or liver cannot be relied on to clear one.
+      const organIndependent = ['cond:esrd_dialysis', 'cond:esrd_no_dialysis', 'cond:ckd',
+        'cond:cirrhosis'].some(c => f.has(c));
+      if (ett) {
+        const ci = add('Muscle relaxant', 'cisatracurium', 'intubation');
+        if (ci) ci.recommended = organIndependent && !avoid('cisatracurium');
+        add('Muscle relaxant', 'cisatracurium', 'maintenance');
+        add('Muscle relaxant', 'cisatracurium', 'infusion');
       }
       if (ett) {
         const sg = add('Reversal', 'sugammadex', 'ptc'); if (sg) sg.recommended = !avoid('sugammadex');
@@ -339,6 +355,7 @@
     add('Hypotension', 'phenylephrine', 'bolus');
     add('Hypotension', 'ephedrine', 'bolus');
     add('Hypotension', 'epinephrine', 'infusion');
+add('Hypotension', 'norepinephrine', 'infusion');
     add('Hypotension', 'vasopressin', 'infusion');
     add('Hypertension and heart rate', 'labetalol', 'bolus');
     add('Hypertension and heart rate', 'esmolol', 'periop');

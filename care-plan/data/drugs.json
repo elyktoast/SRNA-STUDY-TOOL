@@ -1229,6 +1229,252 @@
    ]
   },
   {
+   "id": "cisatracurium",
+   "name": "Cisatracurium",
+   "class": "Nondepolarizing neuromuscular blocker, benzylisoquinolinium",
+   "group": "nmb",
+   "moa": "Competitive antagonist at the postjunctional nicotinic acetylcholine receptor. Cleared by Hofmann elimination and nonspecific ester hydrolysis, which are organ-independent, so onset, duration and recovery are unchanged when the kidneys or liver are not working",
+   "moaSrc": "nagelhout-nmb-properties",
+   "sourceIds": [
+    "label-cisatracurium",
+    "nagelhout-nmb",
+    "nagelhout-nmb-properties",
+    "book-miller",
+    "book-jaffe"
+   ],
+   "uses": [
+    {
+     "use": "intubation",
+     "label": "Intubation",
+     "perKg": [
+      0.15,
+      0.2
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "label-cisatracurium",
+     "why": "Relaxation for intubation when the kidneys or liver cannot be relied on to clear a relaxant",
+     "note": "The label's intubating dose is 0.15 to 0.2 mg/kg; Nagelhout's table gives 0.1 mg/kg, which is twice the ED95 of 0.05 mg/kg and also intubates, just more slowly. Both figures are real and the difference is dose versus speed: more drug, faster onset, longer block. Doses up to 0.4 mg/kg have been given safely, including to patients with serious cardiovascular disease. It is about five times as potent as rocuronium with a slower onset, so do not expect rocuronium timing from it. Reversal is the catch: sugammadex binds rocuronium and vecuronium, not benzylisoquinoliniums, so there is no 16 mg/kg cannot-intubate-cannot-ventilate rescue after cisatracurium. Reversal is neostigmine with glycopyrrolate, which needs at least one twitch, so plan for the block to be recovering before you need it.",
+     "src": [
+      "label-cisatracurium",
+      "label-sugammadex",
+      "nagelhout-nmb",
+      "nagelhout-nmb-properties"
+     ],
+     "pages": {
+      "book-nagelhout": 198
+     },
+     "onset": "2 to 4 minutes, slower than rocuronium. In end-stage renal disease time to maximum block is about a minute longer, so the label advises waiting at least a minute more before intubating; in liver transplant patients it is about a minute faster",
+     "peak": "About 3 minutes after 0.1 mg/kg, shortening as the dose rises",
+     "duration": "Intermediate, 30 to 60 minutes",
+     "kineticSrc": "nagelhout-nmb",
+     "kineticPage": 198
+    },
+    {
+     "use": "maintenance",
+     "label": "Maintenance",
+     "perKg": [
+      0.03,
+      0.03
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "label-cisatracurium",
+     "why": "Top-up once the first dose starts to wear off",
+     "note": "0.03 mg/kg. The first top-up is usually needed 40 to 50 minutes after a 0.15 mg/kg dose, or 50 to 60 minutes after 0.2 mg/kg. Jaffe gives the alternative of 0.2 mg/kg roughly every 40 minutes, which is a larger, less frequent pattern for the same effect.",
+     "src": [
+      "label-cisatracurium",
+      "book-jaffe"
+     ],
+     "pages": {
+      "book-jaffe": 3202
+     },
+     "onset": "Same intermediate profile as the first dose",
+     "peakNA": "not applicable, a top-up titrated to train-of-four rather than to a peak",
+     "duration": "About 20 minutes of further block per top-up",
+     "kineticSrc": "label-cisatracurium"
+    },
+    {
+     "use": "infusion",
+     "label": "Infusion",
+     "unit": "mcg",
+     "weight": "TBW",
+     "weightSrc": "label-cisatracurium",
+     "rate": "Start 3 mcg/kg/min once neuromuscular function has begun to recover, then reduce to 1 to 2 mcg/kg/min, titrated to train-of-four",
+     "why": "Continuous relaxation for a long case",
+     "note": "The label's intensive-care range runs much wider, 0.5 to 10.2 mcg/kg/min. Laudanosine, a metabolite that causes seizures in animals, accumulates with prolonged infusion when the kidneys or liver are impaired, so monitor the block with a nerve stimulator rather than running it blind.",
+     "src": [
+      "label-cisatracurium",
+      "book-jaffe"
+     ],
+     "onset": "Titrated, not a bolus",
+     "peakNA": "not applicable, an infusion titrated to train-of-four",
+     "duration": "Recovery begins within minutes of stopping, since elimination does not depend on an organ",
+     "kineticSrc": "label-cisatracurium"
+    }
+   ],
+   "pedUses": [
+    {
+     "use": "intubation",
+     "label": "Intubation, 2 to 12 years",
+     "ageMin": 2,
+     "ageMax": 12,
+     "perKg": [
+      0.1,
+      0.15
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "label-cisatracurium",
+     "note": "0.1 to 0.15 mg/kg over 5 to 10 seconds. Miller's notes that Hofmann elimination and ester hydrolysis make this and atracurium particularly useful in newborns and children whose liver or kidney function is immature or abnormal.",
+     "src": [
+      "label-cisatracurium",
+      "book-miller"
+     ],
+     "pages": {
+      "book-miller": 10513
+     }
+    },
+    {
+     "use": "intubation",
+     "label": "Intubation, 1 to 23 months",
+     "ageMin": 0.0833,
+     "ageMax": 2,
+     "perKg": [
+      0.15,
+      0.15
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "label-cisatracurium",
+     "note": "0.15 mg/kg over 5 to 10 seconds. Jaffe uses 0.1 to 0.2 mg/kg across childhood, which brackets this.",
+     "src": [
+      "label-cisatracurium",
+      "book-jaffe"
+     ],
+     "pages": {
+      "book-jaffe": 2630
+     }
+    },
+    {
+     "use": "intubation",
+     "label": "Cisatracurium under 1 month",
+     "ageMax": 0.0833,
+     "pedBlocked": true,
+     "note": "The label establishes safety and effectiveness from 1 month of age and gives no dose below that.",
+     "src": [
+      "label-cisatracurium"
+     ]
+    },
+    {
+     "use": "intubation",
+     "label": "Adult dosing resumes",
+     "ageMin": 12,
+     "useAdult": true,
+     "note": "The label's pediatric bands stop at 12 years, so adult dosing applies from there.",
+     "src": [
+      "label-cisatracurium"
+     ],
+     "weight": "TBW",
+     "weightSrc": "label-cisatracurium"
+    },
+    {
+     "use": "maintenance",
+     "label": "Maintenance, child",
+     "ageMin": 2,
+     "useAdult": true,
+     "note": "The label does not give a separate pediatric top-up figure; the adult 0.03 mg/kg is used, titrated to train-of-four.",
+     "src": [
+      "label-cisatracurium"
+     ],
+     "weight": "TBW",
+     "weightSrc": "label-cisatracurium"
+    },
+    {
+     "use": "maintenance",
+     "label": "Cisatracurium top-up under 2 years",
+     "ageMax": 2,
+     "pedBlocked": true,
+     "note": "No pediatric maintenance figure below 2 years in the label. Dose the first intubating bolus and then titrate by train-of-four.",
+     "src": [
+      "label-cisatracurium"
+     ]
+    },
+    {
+     "use": "infusion",
+     "label": "Infusion, 2 years and over",
+     "ageMin": 2,
+     "useAdult": true,
+     "note": "The label covers surgical infusion from 2 years of age.",
+     "src": [
+      "label-cisatracurium"
+     ],
+     "weight": "TBW",
+     "weightSrc": "label-cisatracurium"
+    },
+    {
+     "use": "infusion",
+     "label": "Cisatracurium infusion under 2 years",
+     "ageMax": 2,
+     "pedBlocked": true,
+     "note": "The label's infusion data start at 2 years and it gives no rate below that.",
+     "src": [
+      "label-cisatracurium"
+     ]
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Not reversible by sugammadex, unlike rocuronium and vecuronium",
+     "treat": "Neostigmine with glycopyrrolate once at least one twitch has returned; there is no immediate rescue reversal"
+    },
+    {
+     "effect": "Prolonged block if given to a patient with a neuromuscular disease",
+     "treat": "The label caps the initial bolus at 0.02 mg/kg in neuromuscular disease; monitor with a nerve stimulator"
+    },
+    {
+     "effect": "Laudanosine accumulation with prolonged infusion in renal or hepatic impairment; seizures in animals",
+     "treat": "Monitor the block rather than running a blind infusion; consider an alternative for very long cases"
+    },
+    {
+     "effect": "No histamine release and no direct cardiac effect at clinical doses, unlike atracurium",
+     "treat": "None needed; this is why it suits unstable patients"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "cond:myasthenia",
+       "cond:lambert_eaton",
+       "cond:muscular_dystrophy"
+      ]
+     },
+     "level": "caution",
+     "text": "Neuromuscular disease with cisatracurium: the label limits the initial bolus to 0.02 mg/kg, a tenth of the usual intubating dose, and the block is unpredictable. Use a nerve stimulator from the start.",
+     "src": [
+      "label-cisatracurium"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "cond:esrd_dialysis",
+       "cond:esrd_no_dialysis",
+       "cond:ckd",
+       "cond:cirrhosis"
+      ]
+     },
+     "level": "consider",
+     "text": "Organ-independent clearance: Hofmann elimination and ester hydrolysis do not depend on the kidney or liver, so onset, duration and recovery after a single dose are essentially unchanged in renal or hepatic failure. Allow about a minute longer to maximum block in end-stage renal disease.",
+     "src": [
+      "label-cisatracurium",
+      "book-miller"
+     ]
+    }
+   ]
+  },
+  {
    "id": "sugammadex",
    "name": "Sugammadex",
    "class": "Selective relaxant binding agent",
@@ -3363,6 +3609,103 @@
     }
    ],
    "moaPage": 1569
+  },
+  {
+   "id": "norepinephrine",
+   "name": "Norepinephrine",
+   "class": "Catecholamine vasopressor",
+   "group": "pressor",
+   "moa": "Potent alpha-1 agonist with modest beta-1 activity: vasoconstriction with some inotropy and little chronotropy, so mean pressure rises without much tachycardia",
+   "moaSrc": "book-nagelhout",
+   "sourceIds": [
+    "nagelhout-vasoactive",
+    "book-stoelting",
+    "book-jaffe"
+   ],
+   "uses": [
+    {
+     "use": "infusion",
+     "label": "Infusion",
+     "unit": "mcg",
+     "weight": "TBW",
+     "weightSrc": "nagelhout-vasoactive",
+     "rate": "0.01 to 0.2 mcg/kg/min for perioperative hypotension, titrated to mean arterial pressure; up to 0.5 mcg/kg/min is used in septic shock",
+     "why": "First-line vasopressor for septic shock and for vasoplegia that phenylephrine is not holding",
+     "note": "The sources give different ceilings and both are right for their setting: Nagelhout's perioperative table runs 0.01 to 0.2 mcg/kg/min, while Stoelting's septic shock figure runs 0.05 to 0.5 mcg/kg/min. Jaffe writes it as a fixed rate instead, 1 to 20 mcg/min, which at 70 kg is roughly 0.014 to 0.29 mcg/kg/min and so sits inside both. Give it centrally where you can: extravasation causes tissue necrosis, and phentolamine is the local antidote. Unlike phenylephrine it keeps some beta-1 activity, so cardiac output is better preserved.",
+     "src": [
+      "nagelhout-vasoactive",
+      "book-stoelting",
+      "book-jaffe"
+     ],
+     "pages": {
+      "book-nagelhout": 227
+     },
+     "onset": "Under a minute",
+     "peak": "1 to 2 minutes",
+     "duration": "2 to 10 minutes, so it must run as an infusion rather than a bolus",
+     "kineticSrc": "nagelhout-vasoactive",
+     "kineticPage": 227
+    }
+   ],
+   "pedUses": [
+    {
+     "use": "infusion",
+     "label": "Infusion, child",
+     "perKg": null,
+     "unit": "mcg",
+     "weight": "TBW",
+     "weightSrc": "nagelhout-vasoactive",
+     "rate": "0.01 to 0.2 mcg/kg/min, titrated to age-appropriate mean arterial pressure",
+     "note": "The per-kilogram rate is the same figure used in adults, which is how the vasoactive table writes it, so it carries to a child without conversion. What changes is the target: use age-appropriate blood pressure rather than an adult mean. Give centrally where possible, since extravasation necrosis is the same risk in a child and the vessels are smaller.",
+     "src": [
+      "nagelhout-vasoactive",
+      "book-stoelting"
+     ],
+     "pages": {
+      "book-nagelhout": 227
+     }
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Extravasation causes tissue necrosis",
+     "treat": "Infuse centrally where possible; phentolamine locally if it extravasates"
+    },
+    {
+     "effect": "Reflex bradycardia as mean pressure rises",
+     "treat": "Usually tolerated; it reflects the drug working"
+    },
+    {
+     "effect": "Reduced renal and splanchnic flow at high rates",
+     "treat": "Treat the underlying hypovolemia rather than climbing the dose"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "cond:sepsis"
+      ]
+     },
+     "level": "consider",
+     "text": "Septic shock: norepinephrine is the first-line vasopressor once intravascular volume is optimized, targeting a mean arterial pressure of about 65 mmHg. Vasopressin is the usual second agent rather than a higher norepinephrine rate.",
+     "src": [
+      "book-stoelting"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "med:maoi"
+      ]
+     },
+     "level": "caution",
+     "text": "MAO inhibitor with a direct-acting catecholamine: norepinephrine acts directly on the receptor rather than by releasing stored noradrenaline, so it is the safer choice here than ephedrine, but start low because the response can still be exaggerated.",
+     "src": [
+      "book-nagelhout"
+     ]
+    }
+   ]
   },
   {
    "id": "vasopressin",
