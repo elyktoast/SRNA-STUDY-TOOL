@@ -3868,6 +3868,131 @@
    "moaPage": 1569
   },
   {
+   "id": "nitroglycerin",
+   "name": "Nitroglycerin",
+   "class": "Nitrate vasodilator",
+   "group": "cardiovascular",
+   "moa": "Donates nitric oxide, relaxing venous capacitance vessels more than arterioles, so it drops preload first and afterload at higher rates",
+   "moaSrc": "nagelhout-antihypertensive",
+   "sourceIds": [
+    "nagelhout-antihypertensive",
+    "book-jaffe",
+    "book-miller"
+   ],
+   "uses": [
+    {
+     "use": "infusion",
+     "label": "Infusion",
+     "unit": "mcg",
+     "weight": "TBW",
+     "weightSrc": "nagelhout-antihypertensive",
+     "rate": "5 to 100 mcg/min by pump for blood pressure control, titrated; weight-based protocols run 0.5 to 10 mcg/kg/min in settings such as pheochromocytoma",
+     "why": "Myocardial ischemia and blood pressure control, especially where preload reduction is wanted",
+     "note": "The two conventions are far apart and the setting is why. Nagelhout's antihypertensive table gives a fixed 5 to 100 mcg/min for ordinary blood pressure control; Jaffe's pheochromocytoma figure is 0.5 to 10 mcg/kg/min, which at 70 kg is 35 to 700 mcg/min, because tumour manipulation produces hypertension that ordinary rates will not touch. Miller's uses 1 to 10 mcg/kg/min again for a different purpose, uterine relaxation in fetal surgery. Start at the low fixed rate unless you are in one of those situations. Tolerance develops over hours of continuous infusion, and it is the preload drop that causes most of the hypotension.",
+     "src": [
+      "nagelhout-antihypertensive",
+      "book-jaffe",
+      "book-miller"
+     ],
+     "pages": {
+      "book-nagelhout": 235,
+      "book-jaffe": 1413
+     },
+     "onset": "2 to 5 minutes",
+     "peakNA": "not applicable, an infusion titrated to blood pressure rather than to a peak",
+     "duration": "5 to 10 minutes after stopping, so it is controllable but needs a pump",
+     "kineticSrc": "nagelhout-antihypertensive",
+     "kineticPage": 235
+    }
+   ],
+   "pedUses": [
+    {
+     "use": "infusion",
+     "label": "Nitroglycerin infusion in children",
+     "pedBlocked": true,
+     "note": "No pediatric rate is established in the references indexed here. The adult figures are a fixed per-minute rate and a per-kilogram rate from two different settings, neither written for a child, so neither should be carried across without a pediatric source.",
+     "src": [
+      "nagelhout-antihypertensive"
+     ]
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Hypotension, mostly from the preload drop",
+     "treat": "Reduce the rate; volume if underfilled"
+    },
+    {
+     "effect": "Reflex tachycardia",
+     "treat": "Usually tolerated; a beta blocker if it is driving ischemia"
+    },
+    {
+     "effect": "Headache",
+     "treat": "Common and expected"
+    },
+    {
+     "effect": "Tolerance over hours of continuous infusion",
+     "treat": "Expect to climb the rate or change agent"
+    }
+   ],
+   "flags": []
+  },
+  {
+   "id": "nicardipine",
+   "name": "Nicardipine",
+   "class": "Dihydropyridine calcium channel blocker",
+   "group": "cardiovascular",
+   "moa": "Blocks L-type calcium channels in vascular smooth muscle, dilating arterioles with little direct effect on the heart, so it lowers afterload without depressing contractility",
+   "moaSrc": "nagelhout-antihypertensive",
+   "sourceIds": [
+    "nagelhout-antihypertensive"
+   ],
+   "uses": [
+    {
+     "use": "infusion",
+     "label": "Infusion",
+     "unit": "mg",
+     "weight": "fixed",
+     "rate": "5 mg/h, increased by 2.5 mg/h every 15 minutes to a maximum of 15 mg/h",
+     "why": "Blood pressure control where afterload reduction is wanted without negative inotropy",
+     "note": "This rests on a single source, Nagelhout's intravenous antihypertensive table, and has not yet been corroborated against a second independent publisher or the label, unlike the other drugs added alongside it. The figure is standard and widely used, but treat it as less well supported here until a second source is added. Reflex tachycardia is the expected side effect, and the 3 to 6 hour duration is far longer than nitroglycerin's, so it is harder to back out of.",
+     "src": [
+      "nagelhout-antihypertensive"
+     ],
+     "pages": {
+      "book-nagelhout": 235
+     },
+     "onset": "1 to 5 minutes",
+     "peakNA": "not applicable, an infusion titrated to blood pressure in steps every 15 minutes",
+     "duration": "3 to 6 hours, much longer than nitroglycerin, so overshoot takes a while to resolve",
+     "kineticSrc": "nagelhout-antihypertensive",
+     "kineticPage": 235
+    }
+   ],
+   "pedUses": [
+    {
+     "use": "infusion",
+     "label": "Nicardipine infusion in children",
+     "pedBlocked": true,
+     "note": "No pediatric rate in the references indexed here, though Jaffe does mention starting a nicardipine infusion in young infants after coarctation repair without giving a figure. Look the rate up in a pediatric source.",
+     "src": [
+      "nagelhout-antihypertensive",
+      "book-jaffe"
+     ]
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Reflex tachycardia",
+     "treat": "Expected; consider a beta blocker if it drives ischemia"
+    },
+    {
+     "effect": "Long offset compared with nitroglycerin",
+     "treat": "Titrate up slowly; overshoot is slow to correct"
+    }
+   ],
+   "flags": []
+  },
+  {
    "id": "norepinephrine",
    "name": "Norepinephrine",
    "class": "Catecholamine vasopressor",

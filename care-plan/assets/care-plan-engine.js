@@ -373,6 +373,8 @@ add('Hypotension', 'norepinephrine', 'infusion');
     add('Hypertension and heart rate', 'esmolol', 'periop');
     add('Hypertension and heart rate', 'metoprolol', 'iv');
     add('Hypertension and heart rate', 'hydralazine', 'iv');
+    add('Hypertension and heart rate', 'nitroglycerin', 'infusion');
+    add('Hypertension and heart rate', 'nicardipine', 'infusion');
     add('Rescue', 'atropine', 'antivagal');
     add('Rescue', 'glycopyrrolate', 'intraop');
     add('Rescue', 'epinephrine', 'anaphylaxis');
