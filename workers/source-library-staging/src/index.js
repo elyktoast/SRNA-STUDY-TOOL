@@ -136,12 +136,14 @@ export default {async fetch(request,env){
    const v=await verifiedQueue(env,uid,key,h,json);
    if(v.error)return v.error;
    const token=/^Bearer (.+)$/.exec(request.headers.get('authorization')||'')[1];
+   // The wrappers live in public because PostgREST only serves exposed schemas,
+   // and source_library_staging is not one. Exposing the whole schema to widen
+   // the API for two calls would be the wrong trade.
    const rpc=await fetch(env.SUPABASE_URL.replace(/\/$/,'')+'/rest/v1/rpc/list_page_review_decisions_v2',{
      method:'POST',headers:{authorization:'Bearer '+token,apikey:env.SUPABASE_ANON_KEY,
-       'content-type':'application/json','accept-profile':'source_library_staging',
-       'content-profile':'source_library_staging'},
+       'content-type':'application/json'},
      body:JSON.stringify({p_source_sha256:v.digest,p_r2_key:key})});
-   if(!rpc.ok)return json({error:'Decision lookup unavailable'},rpc.status===403?403:503,h);
+   if(!rpc.ok)return json({error:'Decision lookup unavailable',status:rpc.status},rpc.status===403?403:503,h);
    let rows;try{rows=await rpc.json()}catch{return json({error:'Invalid decision response'},502,h)}
    return json({source_sha256:v.digest,r2_key:key,decisions:Array.isArray(rows)?rows:[]},200,h);
  }
@@ -160,12 +162,22 @@ export default {async fetch(request,env){
    const token=/^Bearer (.+)$/.exec(request.headers.get('authorization')||'')[1];
    const rpc=await fetch(env.SUPABASE_URL.replace(/\/$/,'')+'/rest/v1/rpc/record_page_review_decision_v2',{
      method:'POST',headers:{authorization:'Bearer '+token,apikey:env.SUPABASE_ANON_KEY,
-       'content-type':'application/json','content-profile':'source_library_staging'},
+       'content-type':'application/json'},
      body:JSON.stringify({p_source_sha256:v.digest,p_r2_key:key,p_pdf_page:page,
        p_decision:decision,p_review_note:note})});
    if(rpc.status===403||rpc.status===401)
      return json({error:'Active admin reviewer required; grant the role server-side first'},403,h);
-   if(!rpc.ok)return json({error:'Could not record the decision'},503,h);
+   if(!rpc.ok){
+     // "Could not record the decision" told the operator nothing, and the real
+     // cause was a 404: the function was not reachable at all. Pass the status
+     // and PostgREST's own code through. These are schema and permission facts
+     // about our own database, not row data, so nothing about the source leaks.
+     let detail=null;
+     try{const body=await rpc.json();detail=body&&(body.code||body.message||null);}catch{}
+     return json({error:'Could not record the decision',status:rpc.status,
+       detail:typeof detail==='string'?detail.slice(0,200):null,
+       hint:rpc.status===404?'The record_page_review_decision_v2 function is not reachable; apply the public wrapper migration.':null},503,h);
+   }
    return json({ok:true,pdf_page:page,decision,source_sha256:v.digest},200,h);
  }
  // Source-bound PDF preview for authenticated reviewers. This is a verified
