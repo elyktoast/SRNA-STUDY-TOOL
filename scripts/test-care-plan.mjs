@@ -101,6 +101,11 @@ t('Data: midazolam and ketamine induction follow the texts, not the label', () =
                      'Induction, severe systemic disease or debilitated']) {
     assert.deepEqual(use('midazolam', lab).perKg, [0.1, 0.2], 'midazolam reverted to label dosing: ' + lab);
   }
+  // Hydralazine likewise: the label says 20 to 40 mg, Stoelting's Pharmacology 5 to 20 and
+  // Stoelting's Co-Existing Disease 5 to 10 every 20 to 30 min. 40 mg IV is a preeclamptic's
+  // hypotension waiting to happen. Do not restore the label figure.
+  assert.deepEqual(use('hydralazine', 'IV or IM for severe hypertension').fixed, [5, 20],
+    'hydralazine reverted to label dosing');
   const ket = use('ketamine', 'Induction, IV over 60 s');
   assert.deepEqual(ket.perKg, [1, 2], 'ketamine induction reverted to the label range');
   // typical must never sit at the top of the range, which would nudge toward the maximum.

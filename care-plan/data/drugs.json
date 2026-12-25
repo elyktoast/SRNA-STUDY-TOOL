@@ -2538,14 +2538,18 @@
      "weight": "fixed",
      "maxTotal": 50,
      "why": "Hypotension during anesthesia, especially with a low heart rate",
-     "note": "Total not over 50 mg",
+     "note": "Total not over 50 mg Nagelhout corroborates this exactly, giving 5 to 10 mg intravenous boluses and calling ephedrine the agent of choice in symptomatic bradycardia, which is worth remembering when the pressure and the rate are both down and reaching for phenylephrine would drop the rate further.",
      "src": [
+      "book-nagelhout",
       "label-ephedrine"
      ],
      "onset": "Under 1 minute",
      "peak": "2 to 5 minutes",
      "duration": "10 to 60 minutes",
-     "kineticSrc": "nagelhout-vasoactive"
+     "kineticSrc": "nagelhout-vasoactive",
+     "pages": {
+      "book-nagelhout": 1304
+     }
     }
    ],
    "sideEffects": [
@@ -4352,21 +4356,27 @@
      "use": "iv",
      "label": "IV or IM for severe hypertension",
      "fixed": [
-      20,
-      40
+      5,
+      20
      ],
      "unit": "mg",
      "weight": "fixed",
      "onset": "5 to 20 minutes",
      "why": "Hypertension, including in pregnancy",
-     "note": "Label: 20 to 40 mg, repeated as necessary. Check blood pressure often.",
+     "note": "Label: 20 to 40 mg, repeated as necessary. Check blood pressure often. The figure shown is now the dose the texts teach, not the label's. Stoelting's Pharmacology lists hydralazine among perioperative intravenous antihypertensives at 5 to 20 mg, and Stoelting's Co-Existing Disease gives 5 to 10 mg intravenously every 20 to 30 minutes for preeclampsia. The label's own figure is 20 to 40 mg, kept here for reference only; it is two to four times what either text teaches. The timing matters as much as the dose: onset takes 5 to 20 minutes and the clinical effect lasts 1 to 8 hours, so a second dose given before the first has worked will stack, which is the usual way hydralazine causes hypotension. Wait 20 to 30 minutes. Miller's adds that it is slower in onset than nitroprusside or nitroglycerine, and that its half-life is prolonged in uraemia.",
      "src": [
+      "book-flood",
+      "book-stoelting",
       "label-hydralazine"
      ],
      "peak": "The label puts the average maximal fall in blood pressure 10 to 80 minutes after the dose, and says no other pharmacokinetic data on the injection exist. That window is the point: the effect can still be deepening an hour later, so re-dosing at 5 or 10 minutes stacks doses you have not seen work yet",
      "duration": "Clinical effect 1 to 8 hours; plasma half-life 2 to 8 hours",
      "kineticSrc": "label-hydralazine",
-     "kineticPage": 1569
+     "kineticPage": 1569,
+     "pages": {
+      "book-flood": 1569,
+      "book-stoelting": 715
+     }
     }
    ],
    "sideEffects": [
