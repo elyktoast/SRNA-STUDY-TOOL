@@ -1568,6 +1568,15 @@ console.log('Care plan surgeries and blocks test passed');
     assert(!/mg\/kg|maximum|max |whichever/i.test(u.note || ''),
       d.id + ' marks a note adult-only that carries dosing content: ' + (u.note || '').slice(0, 60));
   }
+  // A dosing caution must never be parked in an adult-only note, where a child would
+  // never see it. Ketamine's label tops out at 4.5 mg/kg, which no text teaches, so that
+  // warning lives on a flag and must reach both an adult and a child.
+  const ketFlag = p => p.drugs.filter(d => d.drugId === 'ketamine')
+    .flatMap(d => d.flags || []).some(f => /4\.5 mg\/kg/.test(f.text));
+  assert(ketFlag(adult()), 'adult lost the ketamine label-range caution');
+  assert(ketFlag(ped()), 'child lost the ketamine label-range caution');
+  assert(!/4\.5 mg\/kg/.test(noteText(ped())), 'ketamine caution leaked back into a strippable note');
+
   console.log('Care plan ped-text-and-notes test passed (' + marked + ' adult-only notes, all weight-selection; pedText and POVOC wired)');
 }
 
