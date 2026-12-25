@@ -23,6 +23,10 @@ from import_extraction import validate as import_validate
 OWNER = "c003287a-10ce-4cc9-926e-ef7c3a162a26"
 
 
+def _raise_marker():
+    raise ValueError("do not leak this")
+
+
 def build(path, **save_kwargs):
     doc = pymupdf.open()
     for i in range(3):
@@ -110,6 +114,19 @@ def main():
         failures.append("safe_error_details did not sanitize ocr_error_types")
     if not re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]*", details["error_type"]):
         failures.append("error_type is not a bare class name")
+
+    # Many guards in the chain raise a bare ValueError, so the operator needs the
+    # raise site to tell them apart. It must be a file name and line only, and the
+    # exception message must still never appear.
+    try:
+        _raise_marker()
+    except ValueError as exc:
+        located = safe_error_details(exc)
+    if "do not leak this" in repr(located):
+        failures.append("safe_error_details leaked the exception message")
+    site = located.get("raised_at")
+    if not isinstance(site, str) or not re.fullmatch(r"[A-Za-z0-9_.-]{1,64}\.py:[0-9]{1,6}", site):
+        failures.append("safe_error_details did not record a usable raise site")
 
     for line in failures:
         print("FAIL:", line)
