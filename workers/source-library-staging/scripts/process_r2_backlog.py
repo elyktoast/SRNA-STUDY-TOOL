@@ -31,6 +31,22 @@ def safe_error_details(exc):
     # Structured extraction diagnostics ride on the exception. Admit only
     # whitelisted numbers, booleans and exception class names, so a failing book
     # can be diagnosed without any of its text travelling with the error.
+    # Where the exception was raised, as this project's own file name and line
+    # number. Many guards in the extraction chain raise a bare ValueError, so the
+    # class name alone cannot say which one fired. A source location is metadata
+    # about our code, never about the PDF, so it crosses no content boundary --
+    # unlike the exception message, which this function still refuses to expose.
+    tb = getattr(exc, "__traceback__", None)
+    site = None
+    while tb is not None:
+        frame = tb.tb_frame
+        name = os.path.basename(getattr(frame.f_code, "co_filename", "") or "")
+        if re.fullmatch(r"[A-Za-z0-9_.-]{1,64}\.py", name):
+            site = name + ":" + str(tb.tb_lineno)
+        tb = tb.tb_next
+    if site:
+        details["raised_at"] = site
+
     diagnostics = getattr(exc, "diagnostics", None)
     if isinstance(diagnostics, dict):
         safe = {}
