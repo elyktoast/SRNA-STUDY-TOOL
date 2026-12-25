@@ -346,6 +346,7 @@
     if (general) add('Multimodal analgesia', 'hydromorphone', 'analgesia');
     add('Local anesthetic limits', 'lidocaine', 'max_plain');
     add('Local anesthetic limits', 'bupivacaine', 'max_plain');
+    add('Local anesthetic limits', 'ropivacaine', 'max_plain');
     // PONV: fifth consensus guideline advises at least two interventions at any risk level
     const ponvOrder = ['ondansetron', 'granisetron', 'dexamethasone', 'amisulpride', 'palonosetron', 'haloperidol', 'aprepitant', 'scopolamine', 'droperidol', 'metoclopramide', 'diphenhydramine', 'promethazine'];
     const want = Math.max(2, Math.min(4, ctx.apfel || 0));

@@ -3143,6 +3143,98 @@
    "moaPage": 901
   },
   {
+   "id": "ropivacaine",
+   "name": "Ropivacaine",
+   "class": "Amide local anesthetic, single S-enantiomer",
+   "group": "local",
+   "moa": "Blocks the voltage-gated sodium channel from inside the axon. Supplied as the single S-enantiomer rather than a racemic mixture, which is how it was developed as a less cardiotoxic alternative to bupivacaine",
+   "moaSrc": "book-barash",
+   "sourceIds": [
+    "book-miller",
+    "book-jaffe",
+    "book-barash"
+   ],
+   "uses": [
+    {
+     "use": "max_plain",
+     "label": "Maximum single dose",
+     "perKg": [
+      3,
+      3
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "book-miller",
+     "why": "Peripheral nerve and fascial plane blocks, where it is often preferred over bupivacaine",
+     "note": "3 mg/kg as a single-dose ceiling, which Miller's gives twice in two different block chapters, alongside the practical rule of 0.5 mL/kg of 0.2% per side and under 20 mL. Jaffe prefers it for peripheral nerve block for its lower cardiotoxicity; typical volumes there are 20 mL of 0.5% for an interscalene block, and 6 to 8 mL/h of 0.2% through a catheter afterwards. Worth knowing precisely what the lower cardiotoxicity means: Barash's table puts ropivacaine's relative potency for central nervous system toxicity at 2.9 against bupivacaine's 4.0, so less drug effect per milligram, but the ratio of cardiovascular to central nervous system toxic dose is 2.0 for both. The warning margin before the heart is involved is no wider, so the same vigilance and the same lipid emulsion apply. Capped at 225 mg here, which is this tool's own conservative ceiling and not a figure from a label: DailyMed could not be read when this was written, so no fixed adult maximum was confirmed. Without a cap, 3 mg/kg gives 330 mg at 110 kg, well above the volume any single block actually delivers - Miller's constraint is 3 mg/kg AND under 20 mL, and the volume usually binds first. Treat the per-kilogram number as a ceiling rather than a target, and check the label before going near it.",
+     "src": [
+      "book-barash",
+      "book-jaffe",
+      "book-miller",
+      "tool-cutoff"
+     ],
+     "pages": {
+      "book-miller": 10969,
+      "book-barash": 1703
+     },
+     "onset": "Similar to bupivacaine, slower than lidocaine",
+     "duration": "Long-acting; Jaffe puts shoulder blocks with long-acting agents at up to 10 to 12 hours",
+     "peakNA": "a maximum dose ceiling, not a bolus with a peak: the figure is the limit, and the dose actually given is set by the block and the volume",
+     "kineticSrc": "book-jaffe",
+     "kineticPage": 1950,
+     "singleMax": 225
+    }
+   ],
+   "pedUses": [
+    {
+     "use": "max_plain",
+     "label": "Maximum single dose, child",
+     "perKg": [
+      3,
+      3
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "book-miller",
+     "note": "The same 3 mg/kg ceiling; Miller's gives it in the context of pediatric plane blocks, where the dose is calculated as 0.5 mL/kg of 0.2% per side. Ropivacaine is often chosen over racemic bupivacaine in young infants: Miller's notes that under about four months, and occasionally up to nine, racemic bupivacaine can cause systemic toxicity even at nominally safe infusion rates because no steady-state concentration is reached, and recommends ropivacaine or levobupivacaine instead. Newborns eliminate all three slowly, so continuous infusions need the most caution. For epidural infusions Jaffe caps ropivacaine at 0.3 mg/kg/h up to 6 months and 0.5 mg/kg/h above that, while Miller's puts an adolescent rate at about 0.4 mg/kg/h. Capped at 225 mg here, which is this tool's own conservative ceiling and not a figure from a label: DailyMed could not be read when this was written, so no fixed adult maximum was confirmed. Without a cap, 3 mg/kg gives 330 mg at 110 kg, well above the volume any single block actually delivers - Miller's constraint is 3 mg/kg AND under 20 mL, and the volume usually binds first. Treat the per-kilogram number as a ceiling rather than a target, and check the label before going near it.",
+     "src": [
+      "book-jaffe",
+      "book-miller",
+      "tool-cutoff"
+     ],
+     "pages": {
+      "book-miller": 10893,
+      "book-jaffe": 3246
+     },
+     "singleMax": 225
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Local anesthetic systemic toxicity: perioral tingling and tinnitus, then seizures, then cardiac",
+     "treat": "Stop injecting, airway and oxygen, lipid emulsion 20% per the ASRA checklist, and call for help"
+    },
+    {
+     "effect": "Prolonged elimination in newborns and young infants",
+     "treat": "Lower infusion rates and a lower ceiling for repeat dosing"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "cond:cirrhosis"
+      ]
+     },
+     "level": "caution",
+     "text": "Hepatic impairment with an amide local anesthetic: ropivacaine is cleared by the liver, so repeat doses and infusions accumulate. A single block dose is usually fine; a catheter infusion needs a lower rate.",
+     "src": [
+      "book-miller"
+     ]
+    }
+   ]
+  },
+  {
    "id": "atropine",
    "name": "Atropine",
    "class": "Anticholinergic (antimuscarinic)",
