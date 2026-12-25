@@ -1748,7 +1748,8 @@ console.log('Care plan surgeries and blocks test passed');
   assert.deepEqual([...new Set(blanks(at(4, 17)))].sort(),
     ['amisulpride', 'aprepitant', 'dexmedetomidine', 'etomidate', 'fentanyl',
      'haloperidol', 'ketorolac', 'lidocaine', 'magnesium', 'metoclopramide', 'metoprolol',
-     'midazolam', 'palonosetron', 'promethazine', 'scopolamine'],
+     'midazolam', 'palonosetron', 'promethazine', 'remifentanil', 'scopolamine',
+     'tranexamic_acid'],
     'a 4-year-old lost pediatric blocks it should keep, or gained one');
   // Celecoxib's own floor: the label has not studied it under 2 years or below 10 kg, so the
   // per-kg pediatric dose must not reach an 18-month-old.
@@ -1902,4 +1903,24 @@ console.log('Care plan surgeries and blocks test passed');
   }
   assert.deepEqual(bad, [], 'conditions producing a non-class ASA: ' + bad.join('; '));
   console.log('Care plan asa-class test passed (' + ids.length + ' conditions each yield an integer ASA class)');
+}
+
+// recommended-vs-withheld test. A card marked "recommended" whose dose reads "no labeled
+// pediatric dose for this age" tells the reader to give something the plan has just refused
+// to dose. Five cards did this - propofol induction under 3 years, propofol MAC sedation in
+// children and ketorolac in children among them - because the recommendation flags are set
+// per drug, before the pediatric block is resolved. drugPlan now clears them in one place.
+{
+  const offenders = new Set();
+  for (const sx of data.surgeries.map(s => s.id))
+    for (const [age, kg] of [['0.5', '4'], ['4', '17'], ['10', '32'], ['16', '60']]) {
+      const plan = E.buildPlan({ age, ageUnit: 'years', sex: 'male', height: '120',
+        weight: kg, surgeryId: sx, conditions: [], meds: [], airway: {} }, data);
+      for (const d of plan.drugs)
+        if (d.recommended && d.dose && d.dose.pending)
+          offenders.add(d.drugId + ' (' + (d.use || '') + ')');
+    }
+  assert.deepEqual([...offenders], [],
+    'cards recommended while their dose is withheld: ' + [...offenders].join('; '));
+  console.log('Care plan recommended-vs-withheld test passed (no card is recommended while its dose is blocked)');
 }

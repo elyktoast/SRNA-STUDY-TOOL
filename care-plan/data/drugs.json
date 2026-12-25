@@ -790,6 +790,171 @@
    "moaPage": 2701
   },
   {
+   "id": "remifentanil",
+   "name": "Remifentanil",
+   "class": "Ultra-short-acting opioid",
+   "group": "opioid",
+   "moa": "Mu agonist broken down by nonspecific plasma and tissue esterases rather than by the liver or kidney, so its context-sensitive half-time stays flat however long the infusion runs",
+   "moaSrc": "book-miller",
+   "sourceIds": [
+    "book-jaffe",
+    "book-miller",
+    "book-stoelting"
+   ],
+   "uses": [
+    {
+     "use": "infusion",
+     "label": "Infusion",
+     "unit": "mcg",
+     "weight": "LBW",
+     "weightSrc": "book-miller",
+     "rate": "0.05 to 0.2 mcg/kg/min, titrated; reduce toward 0.05 mcg/kg/min as closure begins",
+     "why": "Opioid cover that stops when the infusion stops, useful where a prompt neurologic exam or evoked-potential monitoring matters",
+     "note": "Dosed on lean weight, not actual weight. Miller's shows that total body weight dosing in an obese patient drives effect-site concentrations dramatically higher than lean body mass dosing, while the context-sensitive half-time itself barely differs between obese and lean patients. The flip side of the fast offset is that there is no residual analgesia: give a longer-acting opioid before emergence or the patient wakes in pain. Opioid-induced hyperalgesia after higher-rate infusions is described.",
+     "src": [
+      "book-jaffe",
+      "book-miller"
+     ],
+     "pages": {
+      "book-miller": 2799
+     },
+     "onset": "About a minute to peak effect",
+     "peak": "1 to 2 minutes",
+     "duration": "Context-sensitive half-time of roughly 3 to 5 minutes whatever the infusion length, because esterase metabolism does not saturate",
+     "kineticSrc": "book-miller",
+     "kineticPage": 2799
+    },
+    {
+     "use": "bolus",
+     "label": "Bolus to blunt laryngoscopy",
+     "perKg": [
+      1,
+      3
+     ],
+     "unit": "mcg",
+     "weight": "LBW",
+     "weightSrc": "book-miller",
+     "why": "Blunting the pressor and intracranial response to laryngoscopy",
+     "note": "Jaffe uses 2 to 3 mcg/kg as part of induction where intracranial pressure is already raised; Miller's simulations use 1 mcg/kg. Expect apnea, chest wall rigidity at the upper end, and a blood pressure drop in anyone underfilled. Give it slowly and have a pressor drawn up.",
+     "src": [
+      "book-jaffe",
+      "book-miller"
+     ],
+     "pages": {
+      "book-jaffe": 126
+     },
+     "onset": "Under a minute",
+     "peak": "About 1.5 minutes",
+     "duration": "5 to 10 minutes from a single bolus",
+     "kineticSrc": "book-miller",
+     "kineticPage": 2799
+    }
+   ],
+   "pedUses": [
+    {
+     "use": "infusion",
+     "label": "Infusion, 17 years",
+     "ageMin": 17,
+     "unit": "mcg",
+     "weight": "TBW",
+     "weightSrc": "book-miller",
+     "rate": "0.05 to 0.2 mcg/kg/min, titrated; reduce toward 0.05 mcg/kg/min as closure begins",
+     "note": "The adult rate, given here on actual weight rather than the lean weight the adult card uses, because the lean and ideal weight formulas are adult ones and this tool does not apply them to anyone under 18. In an adolescent of ordinary build the two are close; in a heavy one they are not, so start at the low end and titrate. No pediatric rate is established in the references indexed here, which is why this is withheld below 17.",
+     "src": [
+      "book-miller",
+      "book-jaffe"
+     ],
+     "pages": {
+      "book-miller": 2799
+     }
+    },
+    {
+     "use": "bolus",
+     "label": "Bolus to blunt laryngoscopy, 17 years",
+     "ageMin": 17,
+     "perKg": [
+      1,
+      3
+     ],
+     "unit": "mcg",
+     "weight": "TBW",
+     "weightSrc": "book-miller",
+     "note": "The adult bolus, given on actual weight rather than the lean weight the adult card uses, because the lean and ideal weight formulas are adult ones and this tool does not apply them to anyone under 18. Start at 1 mcg/kg and expect apnea and a blood pressure drop.",
+     "src": [
+      "book-miller",
+      "book-jaffe"
+     ],
+     "pages": {
+      "book-miller": 2799
+     }
+    },
+    {
+     "use": "infusion",
+     "label": "Remifentanil infusion in children",
+     "pedBlocked": true,
+     "note": "No pediatric infusion rate is established in the references indexed here. Remifentanil is used in children and its esterase metabolism is if anything an advantage there, but the figure should come from a pediatric source rather than from the adult rate, which is scaled to a weight formula that is adult-only and therefore collapses onto actual weight for a child in this tool.",
+     "src": [
+      "book-miller"
+     ],
+     "ageMax": 17
+    },
+    {
+     "use": "bolus",
+     "label": "Remifentanil bolus in children",
+     "pedBlocked": true,
+     "note": "No pediatric bolus figure in the references indexed here. Look it up in a pediatric reference before using one.",
+     "src": [
+      "book-miller"
+     ],
+     "ageMax": 17
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "No residual analgesia once stopped",
+     "treat": "Give a longer-acting opioid before emergence"
+    },
+    {
+     "effect": "Chest wall rigidity with a rapid bolus",
+     "treat": "Slow the bolus; a relaxant or naloxone if severe"
+    },
+    {
+     "effect": "Bradycardia and hypotension, worse if underfilled",
+     "treat": "Reduce the rate; fluid and a pressor"
+    },
+    {
+     "effect": "Opioid-induced hyperalgesia after higher-rate infusions",
+     "treat": "Multimodal analgesia; consider ketamine"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "cond:raised_icp"
+      ]
+     },
+     "level": "consider",
+     "text": "Raised intracranial pressure: remifentanil blunts the laryngoscopy response and wears off fast enough to leave a neurologic exam, which is why Jaffe reaches for it here rather than a long-acting opioid.",
+     "src": [
+      "book-jaffe"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "fact:obese"
+      ]
+     },
+     "level": "caution",
+     "text": "Obesity: dose remifentanil on lean weight. Total body weight dosing drives effect-site concentrations dramatically higher, while the offset time is essentially unchanged, so the extra drug buys side effects rather than speed.",
+     "src": [
+      "book-miller"
+     ]
+    }
+   ]
+  },
+  {
    "id": "hydromorphone",
    "name": "Hydromorphone",
    "class": "Opioid agonist",
@@ -5417,6 +5582,160 @@
      "note": "Still avoid. Above 2 years the label permits it only with caution and at the lowest effective dose, for the same reason: fatal respiratory depression. The boxed warning also covers severe tissue injury including gangrene. With ondansetron and dexamethasone available there is no good reason to pick this drug for a child, so this tool does not give a dose.",
      "src": [
       "label-promethazine"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tranexamic_acid",
+   "name": "Tranexamic acid",
+   "class": "Antifibrinolytic, lysine analogue",
+   "group": "rescue",
+   "moa": "Blocks the lysine binding sites on plasminogen so it cannot attach to fibrin, slowing clot breakdown rather than promoting clot formation",
+   "moaSrc": "book-barash",
+   "sourceIds": [
+    "book-jaffe",
+    "book-stoelting",
+    "book-barash"
+   ],
+   "uses": [
+    {
+     "use": "bolus",
+     "label": "Loading dose",
+     "perKg": [
+      10,
+      10
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "book-jaffe",
+     "why": "Reducing blood loss and transfusion in surgery where bleeding is expected",
+     "note": "10 mg/kg as a loading dose, which Jaffe and Stoelting agree on independently. They then differ on the infusion: Jaffe gives 1 mg/kg/h, both for complex surgery and in its cardiac bleeding table, while Stoelting's spine figure is 2 mg/kg/h. Stoelting notes outright that a variety of dosing strategies appear in the literature, so treat the infusion rate as a range and follow your institution's protocol. Jaffe suggests considering it for major surgery and recommends it strongly for complex surgery.",
+     "src": [
+      "book-jaffe",
+      "book-stoelting"
+     ],
+     "pages": {
+      "book-jaffe": 249
+     },
+     "onset": "Minutes; give it before or at the start of the bleeding rather than after",
+     "peakNA": "not applicable, a loading dose followed by an infusion, dosed to the surgical plan rather than titrated to a peak",
+     "duration": "Hours, with the infusion maintaining the effect through the case",
+     "kineticSrc": "book-jaffe",
+     "kineticPage": 249
+    },
+    {
+     "use": "infusion",
+     "label": "Infusion",
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "book-jaffe",
+     "rate": "1 to 2 mg/kg/h through the procedure, after the loading dose",
+     "why": "Holding the antifibrinolytic effect for the length of the case",
+     "note": "The range spans the two sources rather than splitting them: 1 mg/kg/h in Jaffe, 2 mg/kg/h in Stoelting's spine chapter. Dose reduction is needed in renal impairment, since it is cleared renally.",
+     "src": [
+      "book-jaffe",
+      "book-stoelting"
+     ],
+     "pages": {
+      "book-stoelting": 326
+     },
+     "onset": "Continues the loading dose",
+     "peakNA": "not applicable, a maintenance infusion",
+     "duration": "Stopped at the end of surgery in most protocols",
+     "kineticSrc": "book-jaffe",
+     "kineticPage": 249
+    }
+   ],
+   "pedUses": [
+    {
+     "use": "infusion",
+     "label": "Adult dosing resumes",
+     "ageMin": 17,
+     "useAdult": true,
+     "weight": "TBW",
+     "weightSrc": "book-jaffe",
+     "note": "No pediatric figure for this is established in the references indexed here, which is why it is withheld below this age. A 17-year-old of adult size is who the adult regimen was written for, and leaving the card blank there makes the tool unusable for the patient rather than safer.",
+     "src": [
+      "book-jaffe"
+     ]
+    },
+    {
+     "use": "bolus",
+     "label": "Adult dosing resumes",
+     "ageMin": 17,
+     "useAdult": true,
+     "weight": "TBW",
+     "weightSrc": "book-jaffe",
+     "note": "No pediatric figure for this is established in the references indexed here, which is why it is withheld below this age. A 17-year-old of adult size is who the adult regimen was written for, and leaving the card blank there makes the tool unusable for the patient rather than safer.",
+     "src": [
+      "book-jaffe"
+     ]
+    },
+    {
+     "use": "bolus",
+     "label": "Tranexamic acid in children",
+     "pedBlocked": true,
+     "note": "No pediatric figure in the references indexed here. It is used in pediatric cardiac and scoliosis surgery, but the dose should come from a pediatric source rather than by carrying the adult 10 mg/kg across without checking.",
+     "src": [
+      "book-jaffe"
+     ],
+     "ageMax": 17
+    },
+    {
+     "use": "infusion",
+     "label": "Tranexamic acid infusion in children",
+     "pedBlocked": true,
+     "note": "No pediatric infusion rate in the references indexed here.",
+     "src": [
+      "book-jaffe"
+     ],
+     "ageMax": 17
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Thrombosis risk, especially with a thromboembolic history or malignancy",
+     "treat": "Weigh against the bleeding risk; Jaffe advises caution in both groups"
+    },
+    {
+     "effect": "Seizures at high doses, particularly after cardiac surgery",
+     "treat": "Keep to protocol doses; reduce in renal impairment"
+    },
+    {
+     "effect": "Accumulation in renal impairment",
+     "treat": "Reduce the dose; it is renally cleared"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "cond:vte_history",
+       "cond:afib",
+       "med:anticoagulant",
+       "med:apixaban",
+       "med:warfarin"
+      ]
+     },
+     "level": "caution",
+     "text": "Thromboembolic history or anticoagulation: Jaffe advises caution with tranexamic acid in patients with previous thromboembolic events or malignancy. The bleeding risk usually still wins in major surgery, but make it a deliberate decision with the surgeon.",
+     "src": [
+      "book-jaffe"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "cond:esrd_dialysis",
+       "cond:esrd_no_dialysis",
+       "cond:ckd"
+      ]
+     },
+     "level": "caution",
+     "text": "Renal impairment: tranexamic acid is cleared renally and accumulates, and the seizure risk is dose-related. Reduce the dose.",
+     "src": [
+      "book-jaffe"
      ]
     }
    ]
