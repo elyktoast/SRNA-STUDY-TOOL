@@ -147,12 +147,26 @@ def extract(pdf,out,owner_uid,r2_key,ocr=False,review_images=False,reading_order
                 {'encrypted': True, 'authenticated': True, 'pdf_pages': 0})
         # Use explicit PDF bookmarks where available; never infer chapter titles
         # from arbitrary text and present them as verified metadata.
+        sections_out_of_order = 0
+        previous_section_page = 0
         for level, heading, page in doc.get_toc(simple=True):
             # PDF bookmark titles can contain NUL characters. PostgreSQL text
             # rejects them (psycopg.DataError), even if passage text is clean.
             clean_heading = str(heading).replace('\x00', '').strip()
             if (type(level) is int and 1 <= level <= 32 and type(page) is int
                     and 1 <= page <= page_count and clean_heading):
+                # A real textbook's bookmarks are not always in page order. A
+                # two-volume work, or front matter and appendices bookmarked out
+                # of sequence, is enough to break the ordering the importer
+                # requires, and the importer rejected the whole book for it.
+                # Drop the bookmarks that go backwards and record how many, so a
+                # book still indexes and the loss is visible rather than silent.
+                # The sections that survive stay in order, so the importer's
+                # ordering guard keeps its meaning instead of being relaxed.
+                if page < previous_section_page:
+                    sections_out_of_order += 1
+                    continue
+                previous_section_page = page
                 sections.append({'level':level,'heading':clean_heading,
                                  'start_page':page,'source':'pdf_bookmark'})
         for i in range(page_count):
@@ -307,6 +321,7 @@ def extract(pdf,out,owner_uid,r2_key,ocr=False,review_images=False,reading_order
         'low_text_pages':low_text,'ocr_review_pages':ocr_review_pages,'low_text_details':low_text_details,'image_pages':image_pages,'ocr_pages':ocr_pages,'ocr_failed_pages':ocr_failures,
         'ocr_attempted':bool(ocr),'ocr_error_types':ocr_error_types,
         'encrypted':encrypted,'encryption_scheme':encryption_scheme,
+        'sections_dropped_out_of_order':sections_out_of_order,
         'visual_blank_candidates':blank_candidates,
         'visual_blank_candidates_verified':False,'requires_ocr_review':bool(low_text),
         'blank_candidate_passages_excluded':True,
