@@ -1730,8 +1730,11 @@ console.log('Care plan surgeries and blocks test passed');
   // Nitroglycerin and nicardipine joined these when they were added: neither has a pediatric
   // rate in the indexed references, and their adult figures are a fixed per-minute rate and a
   // stepped mg/h rate, neither written for a child, so neither carries across.
-  assert.deepEqual([...teen].sort(), ['dexmedetomidine', 'metoclopramide', 'nicardipine',
-    'nitroglycerin', 'promethazine', 'scopolamine'],
+  // Morphine joined these from its own label, which does not establish safety or
+  // effectiveness below 18 years. Vecuronium did not: its label gives pediatric dosing from
+  // 7 weeks, which is why it is dosed for a 17-year-old and blocked only below 7 weeks.
+  assert.deepEqual([...teen].sort(), ['dexmedetomidine', 'metoclopramide', 'morphine',
+    'nicardipine', 'nitroglycerin', 'promethazine', 'scopolamine'],
     'unexpected blanks for a 17-year-old: ' + teen.join(', '));
   // And those three are blocked for stated reasons, not for want of a figure.
   for (const id of teen) {
@@ -1752,8 +1755,8 @@ console.log('Care plan surgeries and blocks test passed');
   assert.deepEqual([...new Set(blanks(at(4, 17)))].sort(),
     ['amisulpride', 'aprepitant', 'dexmedetomidine', 'etomidate', 'fentanyl',
      'haloperidol', 'ketorolac', 'lidocaine', 'magnesium', 'metoclopramide', 'metoprolol',
-     'midazolam', 'nicardipine', 'nitroglycerin', 'palonosetron', 'promethazine',
-     'remifentanil', 'scopolamine', 'tranexamic_acid'],
+     'midazolam', 'morphine', 'nicardipine', 'nitroglycerin', 'palonosetron',
+     'promethazine', 'remifentanil', 'scopolamine', 'tranexamic_acid'],
     'a 4-year-old lost pediatric blocks it should keep, or gained one');
   // Celecoxib's own floor: the label has not studied it under 2 years or below 10 kg, so the
   // per-kg pediatric dose must not reach an 18-month-old.
