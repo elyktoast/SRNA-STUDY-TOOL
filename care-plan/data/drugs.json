@@ -153,10 +153,14 @@
      "unit": "mg",
      "weight": "TBW",
      "weightSrc": "label-propofol",
-     "note": "Younger children often need the higher end; ASA III-IV need less. Fentanyl with propofol can cause serious bradycardia in children.",
+     "note": "Younger children often need the higher end; ASA III-IV need less. Fentanyl with propofol can cause serious bradycardia in children. Coté corroborates independently, giving 3 to 4 mg/kg for induction after preoxygenation, which overlaps the range here. Coté also notes that 1.5 to 2 mg/kg suffices for intubation once sevoflurane has already been given, so the induction figure assumes no inhaled agent on board.",
      "src": [
+      "book-cote",
       "label-propofol"
-     ]
+     ],
+     "pages": {
+      "book-cote": 168
+     }
     },
     {
      "use": "induction",
@@ -274,10 +278,14 @@
      "weight": "TBW",
      "weightSrc": "label-etomidate",
      "typicalPerKg": 0.3,
-     "note": "Usual dose 0.3 mg/kg over 30 to 60 s.",
+     "note": "Usual dose 0.3 mg/kg over 30 to 60 s. Coté corroborates the lower part of this range and no more: it gives 0.2 to 0.3 mg/kg for induction, chosen by cardiovascular status, and its drug table gives 0.1 to 0.4 mg/kg. Both stop well short of the 0.6 mg/kg top end here, so treat the upper half of this range as resting on the label alone.",
      "src": [
+      "book-cote",
       "label-etomidate"
-     ]
+     ],
+     "pages": {
+      "book-cote": 167
+     }
     },
     {
      "use": "induction",
@@ -369,10 +377,14 @@
      "unit": "mg",
      "weight": "TBW",
      "weightSrc": "label-ketamine",
-     "note": "The label gives 1 to 4.5 mg/kg IV over 60 s without separating by age, but says safety and effectiveness below 16 years are not established. IM is 6.5 to 13 mg/kg. It also warns of neuronal loss in the developing brain, with a window that may extend to about 3 years.",
+     "note": "The label gives 1 to 4.5 mg/kg IV over 60 s without separating by age, but says safety and effectiveness below 16 years are not established. IM is 6.5 to 13 mg/kg. It also warns of neuronal loss in the developing brain, with a window that may extend to about 3 years. Coté corroborates independently, giving 1 to 2 mg/kg as the induction dose in healthy children, at the lower end of the range here, and says to reduce it in severe hypovolaemia because ketamine is itself a myocardial depressant and can drop the blood pressure once catecholamine reserves are low.",
      "src": [
+      "book-cote",
       "label-ketamine"
-     ]
+     ],
+     "pages": {
+      "book-cote": 167
+     }
     }
    ],
    "moaPage": 629
@@ -574,10 +586,14 @@
      "unit": "mg",
      "weight": "TBW",
      "weightSrc": "label-midazolam-dose",
-     "note": "Total dose up to 0.6 mg/kg may be needed but usually does not exceed 6 mg.",
+     "note": "Total dose up to 0.6 mg/kg may be needed but usually does not exceed 6 mg. Coté corroborates independently, giving 0.025 to 0.1 mg/kg intravenously for sedation, which brackets the range here.",
      "src": [
+      "book-cote",
       "label-midazolam-dose"
-     ]
+     ],
+     "pages": {
+      "book-cote": 145
+     }
     },
     {
      "use": "sedation",
@@ -591,10 +607,14 @@
      "unit": "mg",
      "weight": "TBW",
      "weightSrc": "label-midazolam-dose",
-     "note": "Total dose up to 0.4 mg/kg may be needed but usually does not exceed 10 mg.",
+     "note": "Total dose up to 0.4 mg/kg may be needed but usually does not exceed 10 mg. Coté corroborates independently, giving 0.025 to 0.1 mg/kg intravenously for sedation, which contains the range here.",
      "src": [
+      "book-cote",
       "label-midazolam-dose"
-     ]
+     ],
+     "pages": {
+      "book-cote": 145
+     }
     },
     {
      "use": "sedation",
@@ -770,7 +790,7 @@
      "unit": "mcg",
      "weight": "TBW",
      "weightSrc": "peds-dose-chart",
-     "note": "0.5 to 2 mcg/kg, infusion 0.5 to 2 mcg/kg/hr. The label does not establish this in children, so pediatric practice references are what this figure rests on: off-label, but standard. Titrate down in a neonate and watch for apnea and chest wall rigidity; a preterm or ex-preterm infant needs postoperative apnea monitoring.",
+     "note": "0.5 to 2 mcg/kg, infusion 0.5 to 2 mcg/kg/hr. The label does not establish this in children, so pediatric practice references are what this figure rests on: off-label, but standard. Titrate down in a neonate and watch for apnea and chest wall rigidity; a preterm or ex-preterm infant needs postoperative apnea monitoring. Searching Coté did not produce a second voice for this figure: its pediatric fentanyl doses are the high-dose cardiac range of 10 to 100 mcg/kg, a different purpose from analgesia. Coté does explain why the dose here is lower, which is worth knowing at the bedside: compared with term neonates, clearance in preterm infants is markedly reduced, with a mean elimination half-life of about 17.7 hours, so a dose repeated on an adult schedule will accumulate.",
      "src": [
       "peds-dose-chart"
      ],
@@ -1278,10 +1298,14 @@
      "unit": "mg",
      "weight": "TBW",
      "weightSrc": "label-quelicin",
-     "note": "Boxed warning: in children reserve succinylcholine for emergency intubation or when a vein is not accessible. The label also warns that IV bolus doses in children, infants included, can cause profound bradycardia and rarely asystole, more often after a second dose; anticholinergics such as atropine may reduce it. Jaffe gives 2 to 4 mg/kg intramuscularly and 0.5 to 1 mg/kg intravenously for breaking laryngospasm, a lower intravenous figure than the 2 mg/kg here. That is a different indication, a sub-paralytic dose to relieve spasm rather than a full intubating dose, so it neither corroborates nor contradicts this entry.",
+     "note": "Boxed warning: in children reserve succinylcholine for emergency intubation or when a vein is not accessible. The label also warns that IV bolus doses in children, infants included, can cause profound bradycardia and rarely asystole, more often after a second dose; anticholinergics such as atropine may reduce it. Jaffe gives 2 to 4 mg/kg intramuscularly and 0.5 to 1 mg/kg intravenously for breaking laryngospasm, a lower intravenous figure than the 2 mg/kg here. That is a different indication, a sub-paralytic dose to relieve spasm rather than a full intubating dose, so it neither corroborates nor contradicts this entry. Coté corroborates independently, giving 1.5 to 2 mg/kg intravenously to children, with the 2 mg/kg used here at the top of that range. Coté explains why the figure is this high: onset is dose related, and this dose depresses the twitch by 95% within 40 seconds.",
      "src": [
+      "book-cote",
       "label-quelicin"
-     ]
+     ],
+     "pages": {
+      "book-cote": 423
+     }
     },
     {
      "use": "intubation",
@@ -2216,10 +2240,14 @@
      "weight": "TBW",
      "weightSrc": "label-neostigmine",
      "maxTotal": 5,
-     "note": "Approved in pediatric patients of all ages at the same 0.03 to 0.07 mg/kg range as adults, up to 5 mg. Give the anticholinergic first and watch its effect: infants and neonates are sensitive to heart rate changes, and small children are at greater risk from incomplete reversal.",
+     "note": "Approved in pediatric patients of all ages at the same 0.03 to 0.07 mg/kg range as adults, up to 5 mg. Give the anticholinergic first and watch its effect: infants and neonates are sensitive to heart rate changes, and small children are at greater risk from incomplete reversal. Coté gives 0.02 to 0.05 mg/kg with atropine 0.02 mg/kg or glycopyrrolate 0.01 mg/kg. That overlaps the range here only between 0.03 and 0.05, and Coté's ceiling is lower than the 0.07 mg/kg here, so the two agree on the middle and disagree at the top.",
      "src": [
+      "book-cote",
       "label-neostigmine"
-     ]
+     ],
+     "pages": {
+      "book-cote": 3635
+     }
     }
    ],
    "moaPage": 3360
@@ -2550,11 +2578,15 @@
      "weight": "TBW",
      "weightSrc": "label-ondansetron",
      "singleMax": 4,
-     "note": "Over 40 kg give the flat 4 mg adult dose. Infuse over at least 30 seconds, preferably 2 to 5 minutes.",
+     "note": "Over 40 kg give the flat 4 mg adult dose. Infuse over at least 30 seconds, preferably 2 to 5 minutes. Coté corroborates independently with the same figure, 0.1 mg/kg intravenously to a maximum of 4 mg, repeated every 6 hours where ongoing treatment is needed.",
      "src": [
+      "book-cote",
       "label-ondansetron"
      ],
-     "maxWeightKg": 40
+     "maxWeightKg": 40,
+     "pages": {
+      "book-cote": 2921
+     }
     },
     {
      "use": "ponv",
@@ -2730,7 +2762,7 @@
      "weight": "TBW",
      "weightSrc": "nhs-ponv-peds",
      "singleMax": 8,
-     "note": "0.15 mg/kg by slow IV is the dose in pediatric hospital guidelines; the FDA label has no pediatric PONV dose. Capped here at the adult 8 mg. Confirm against your facility protocol. The 0.15 mg/kg figure is NHS Highland's; the RCH guideline gives no dexamethasone dose at all, only ondansetron and droperidol, so it is not cited here.",
+     "note": "0.15 mg/kg by slow IV is the dose in pediatric hospital guidelines; the FDA label has no pediatric PONV dose. Capped here at the adult 8 mg. Confirm against your facility protocol. The 0.15 mg/kg figure is NHS Highland's; the RCH guideline gives no dexamethasone dose at all, only ondansetron and droperidol, so it is not cited here. Coté does not give a separate figure, but cites a trial finding no dose-escalation response across 0.0625 to 1 mg/kg in children having tonsillectomy, which supports a dose at this low end being enough rather than corroborating the number itself.",
      "src": [
       "nhs-ponv-peds"
      ]
@@ -3141,7 +3173,7 @@
      "unit": "mg",
      "weight": "TBW",
      "weightSrc": "label-acetaminophen",
-     "note": "12.5 mg/kg every 6 hours, maximum 50 mg/kg/day, for neonates including premature neonates born at 32 weeks gestational age or later. Note what the label is doing: its analgesia indication starts at 2 years, and these figures sit in the separate dosing section for neonates and infants. So using them for pain in a baby is off-label by indication while still being the label's own weight-based dose.",
+     "note": "12.5 mg/kg every 6 hours, maximum 50 mg/kg/day, for neonates including premature neonates born at 32 weeks gestational age or later. Note what the label is doing: its analgesia indication starts at 2 years, and these figures sit in the separate dosing section for neonates and infants. So using them for pain in a baby is off-label by indication while still being the label's own weight-based dose. Coté's pediatric figures, 10 to 15 mg/kg orally and 10 to 30 mg/kg rectally, are for other routes and do not corroborate an intravenous dose. Coté's point about them is that rectal absorption is erratic and may not reach a sustained effective concentration.",
      "src": [
       "label-acetaminophen"
      ]
@@ -3158,7 +3190,7 @@
      "unit": "mg",
      "weight": "TBW",
      "weightSrc": "label-acetaminophen",
-     "note": "15 mg/kg every 6 hours, maximum 60 mg/kg/day. The daily ceiling is lower than the 75 mg/kg/day allowed from 2 years up, so do not carry the older-child maximum down to an infant.",
+     "note": "15 mg/kg every 6 hours, maximum 60 mg/kg/day. The daily ceiling is lower than the 75 mg/kg/day allowed from 2 years up, so do not carry the older-child maximum down to an infant. Coté's pediatric figures, 10 to 15 mg/kg orally and 10 to 30 mg/kg rectally, are for other routes and do not corroborate an intravenous dose. Coté's point about them is that rectal absorption is erratic and may not reach a sustained effective concentration.",
      "src": [
       "label-acetaminophen"
      ]
@@ -3174,7 +3206,7 @@
      "unit": "mg",
      "weight": "TBW",
      "weightSrc": "label-acetaminophen",
-     "note": "15 mg/kg every 6 h, or 12.5 mg/kg every 4 h. Maximum 75 mg/kg/day. Maximum single dose 15 mg/kg up to 750 mg, and 75 mg/kg up to 3750 mg per day.",
+     "note": "15 mg/kg every 6 h, or 12.5 mg/kg every 4 h. Maximum 75 mg/kg/day. Maximum single dose 15 mg/kg up to 750 mg, and 75 mg/kg up to 3750 mg per day. Coté's pediatric figures, 10 to 15 mg/kg orally and 10 to 30 mg/kg rectally, are for other routes and do not corroborate an intravenous dose. Coté's point about them is that rectal absorption is erratic and may not reach a sustained effective concentration.",
      "src": [
       "label-acetaminophen"
      ],
@@ -3194,7 +3226,7 @@
      "weight": "TBW",
      "weightSrc": "label-acetaminophen",
      "singleMax": 750,
-     "note": "15 mg/kg every 6 h or 12.5 mg/kg every 4 h; maximum single dose 15 mg/kg up to 750 mg, and 75 mg/kg up to 3750 mg in 24 hours.",
+     "note": "15 mg/kg every 6 h or 12.5 mg/kg every 4 h; maximum single dose 15 mg/kg up to 750 mg, and 75 mg/kg up to 3750 mg in 24 hours. Coté's pediatric figures, 10 to 15 mg/kg orally and 10 to 30 mg/kg rectally, are for other routes and do not corroborate an intravenous dose. Coté's point about them is that rectal absorption is erratic and may not reach a sustained effective concentration.",
      "src": [
       "label-acetaminophen"
      ]
@@ -3274,12 +3306,14 @@
      "unit": "mg",
      "weight": "TBW",
      "weightSrc": "book-jaffe",
-     "note": "0.5 mg/kg at the beginning of the anesthetic, then 0.25 mg/kg every hour. This is higher per kilogram than the adult 0.35 mg/kg consensus threshold because it comes from pediatric practice guidance rather than from the adult consensus, which sets 0.35 mg/kg as the point above which a monitored setting is needed.",
+     "note": "0.5 mg/kg at the beginning of the anesthetic, then 0.25 mg/kg every hour. This is higher per kilogram than the adult 0.35 mg/kg consensus threshold because it comes from pediatric practice guidance rather than from the adult consensus, which sets 0.35 mg/kg as the point above which a monitored setting is needed. Coté corroborates independently, giving 0.25 to 0.5 mg/kg intravenously as the smaller dose used for procedural sedation, with the 0.5 mg/kg here at the top of that range.",
      "src": [
+      "book-cote",
       "book-jaffe"
      ],
      "pages": {
-      "book-jaffe": 3315
+      "book-jaffe": 3315,
+      "book-cote": 167
      }
     }
    ],
@@ -4198,11 +4232,15 @@
      "weight": "TBW",
      "weightSrc": "peds-dose-chart",
      "singleMax": 20,
-     "note": "0.1 to 0.2 mg/kg every 4 to 6 hours, maximum 20 mg per dose. The label does not establish this in children, so pediatric practice references are what this figure rests on: off-label, but standard.",
+     "note": "0.1 to 0.2 mg/kg every 4 to 6 hours, maximum 20 mg per dose. The label does not establish this in children, so pediatric practice references are what this figure rests on: off-label, but standard. Coté corroborates independently, and in two places: the text gives an intravenous bolus of 0.1 to 0.2 mg/kg not to exceed 20 mg, matching both the dose and the 20 mg cap used here, and the drug table repeats 0.1 to 0.2 mg/kg every 4 to 6 hours. Coté adds that tachyphylaxis to the antihypertensive effect can develop, that the effect on pulmonary vascular resistance is variable, and that drug fever, rash, pancytopenia and a lupus-like syndrome are the adverse effects to know.",
      "src": [
+      "book-cote",
       "peds-dose-chart"
      ],
-     "offLabelPed": true
+     "offLabelPed": true,
+     "pages": {
+      "book-cote": 1319
+     }
     }
    ],
    "moaPage": 1569
@@ -4476,7 +4514,7 @@
      "label": "Infusion, child",
      "rate": "0.3 to 2 milliunits/kg/min, titrated",
      "weight": "TBW",
-     "note": "Pediatric infusion range for shock. No pediatric bolus dose is given in these references, so do not scale the adult bolus. The label does not establish this in children, so pediatric practice references are what this figure rests on: off-label, but standard.",
+     "note": "Pediatric infusion range for shock. No pediatric bolus dose is given in these references, so do not scale the adult bolus. The label does not establish this in children, so pediatric practice references are what this figure rests on: off-label, but standard. Searching Coté did not produce a second voice for this figure. Every pediatric vasopressin dose there is for diabetes insipidus, 1.5 milliunits/kg/hour titrated to urine output, which is a different indication from vasopressor infusion and is not corroboration of it. Coté also states why a second voice is hard to find: the evidence for vasopressin in children rests on case reports, small case series and three randomised trials in older children, and a Cochrane review found no eligible studies in neonates. Treat this dose as resting on one source because the evidence base is thin, not because the library is.",
      "src": [
       "peds-dose-chart"
      ],
@@ -4733,7 +4771,7 @@
      "weight": "TBW",
      "weightSrc": "peds-dose-chart",
      "singleMax": 2000,
-     "note": "25 to 50 mg/kg IV over 10 to 20 minutes, to a maximum of 2 g. Watch the same toxicity endpoints as in an adult, deep tendon reflexes fading first. The label does not establish this in children, so pediatric practice references are what this figure rests on: off-label, but standard.",
+     "note": "25 to 50 mg/kg IV over 10 to 20 minutes, to a maximum of 2 g. Watch the same toxicity endpoints as in an adult, deep tendon reflexes fading first. The label does not establish this in children, so pediatric practice references are what this figure rests on: off-label, but standard. Coté gives the same 25 to 50 mg/kg with a 2 g maximum, but for torsades de pointes rather than bronchospasm. The dose magnitude agrees; the indication does not, so this is not a second voice for this use.",
      "src": [
       "peds-dose-chart"
      ]

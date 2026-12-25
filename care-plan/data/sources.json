@@ -2,643 +2,12 @@
  "note": "Ranked source registry. Tier 1 = society guidelines and standards, 2 = FDA labels, 3 = core texts, 4 = peer-reviewed journals. Higher tier wins when sources disagree. Re-check every entry at least every 12 months.",
  "sources": [
   {
-   "id": "asa-monitoring",
-   "tier": 1,
-   "org": "ASA",
-   "title": "Standards for Basic Anesthetic Monitoring",
-   "version": "Last amended Oct 15, 2025",
-   "url": "https://www.asahq.org/standards-and-practice-parameters/standards-for-basic-anesthetic-monitoring",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "asa-ps",
-   "tier": 1,
-   "org": "ASA",
-   "title": "ASA Physical Status Classification System",
-   "version": "Last amended Dec 13, 2020",
-   "url": "https://asahq.org/resources/clinical-information/asa-physical-status-classification-system",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "asa-difficult-airway",
-   "tier": 1,
-   "org": "ASA",
-   "title": "Practice Guidelines for Management of the Difficult Airway",
-   "version": "2022 (Anesthesiology 136:31-81)",
-   "url": "https://pubmed.ncbi.nlm.nih.gov/34762729/",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "asa-fasting",
-   "tier": 1,
-   "org": "ASA",
-   "title": "Practice Guidelines for Preoperative Fasting",
-   "version": "2017, with 2023 modular update",
-   "url": "https://www.pubmed.gov/36629465/",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "asa-nmb",
-   "tier": 1,
-   "org": "ASA",
-   "title": "Practice Guidelines for Monitoring and Antagonism of Neuromuscular Blockade",
-   "version": "2023 (Anesthesiology 138:13-41)",
-   "url": "https://pubmed.ncbi.nlm.nih.gov/36520073/",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "asa-osa",
-   "tier": 1,
-   "org": "ASA",
-   "title": "Practice Guidelines for the Perioperative Management of Patients with Obstructive Sleep Apnea",
-   "version": "2014",
-   "url": "https://guidelinecentral.com/guideline/8780",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "asra-anticoag",
-   "tier": 1,
-   "org": "ASRA",
-   "title": "Regional Anesthesia in the Patient Receiving Antithrombotic or Thrombolytic Therapy",
-   "version": "Fifth edition, 2025",
-   "url": "https://asra.com/news-publications/asra-updates/blog-landing/guidelines/2025/01/31/regional-anesthesia-in-the-patient-receiving-antithrombotic-or-thrombolytic-therapy-american-society-of-regional-anesthesia-and-pain-medicine-evidence-based-guidelines-(fifth-edition)",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "asra-last",
-   "tier": 1,
-   "org": "ASRA",
-   "title": "Checklist for Treatment of Local Anesthetic Systemic Toxicity",
-   "version": "2020; ASRA says an update is expected early 2027",
-   "url": "https://asra.com/advisory-guidelines/article/3/local-anesthetic-systemic-toxicity",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "ponv-5",
-   "tier": 1,
-   "org": "ASER/SAMBA panel",
-   "title": "Gan TJ, Jin Z, Ayad S, Belani KG, Habib AS, Meyer TA, et al. Fifth Consensus Guidelines for the Management of Postoperative Nausea and Vomiting",
-   "version": "Anesth Analg, published online 14 Nov 2025; doi:10.1213/ANE.0000000000007816",
-   "url": "https://doi.org/10.1213/ANE.0000000000007816",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "aha-acc-periop",
-   "tier": 1,
-   "org": "AHA/ACC",
-   "title": "Guideline for Perioperative Cardiovascular Management for Noncardiac Surgery",
-   "version": "2024",
-   "url": "https://pubmed.ncbi.nlm.nih.gov/39316661/",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "glp1-multisociety",
-   "tier": 1,
-   "org": "ASA, AGA, ASMBS, ISPCOP, SAGES",
-   "title": "Multisociety Clinical Practice Guidance for the Safe Use of GLP-1 Receptor Agonists in the Perioperative Period",
-   "version": "Oct 29, 2024",
-   "url": "https://guidelinecentral.com/guideline/4050576",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 6
-  },
-  {
-   "id": "fda-sglt2",
-   "tier": 2,
-   "org": "FDA",
-   "title": "SGLT2 inhibitor labeling change: stop before scheduled surgery",
-   "version": "2020, page revised 2022",
-   "url": "https://www.fda.gov/drugs/drug-safety-and-availability/fda-revises-labels-sglt2-inhibitors-diabetes-include-warnings-about-too-much-acid-blood-and-serious",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "label-propofol",
-   "tier": 2,
-   "org": "FDA label",
-   "title": "Propofol injectable emulsion",
-   "version": "Revised 10/2025",
-   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3acf8e6c-827d-11e2-9e96-0800200c9a66",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "label-etomidate",
-   "tier": 2,
-   "org": "FDA label",
-   "title": "Etomidate injection",
-   "version": "DailyMed current",
-   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d07efb9e-5264-461d-96d8-e11fa71c5751",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "label-ketamine",
-   "tier": 2,
-   "org": "FDA label",
-   "title": "Ketamine hydrochloride injection",
-   "version": "Ketalar 2026",
-   "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/016812s057lbl.pdf",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "label-midazolam",
-   "tier": 2,
-   "org": "FDA label",
-   "title": "Midazolam injection",
-   "version": "Hospira current",
-   "url": "https://labeling.pfizer.com/ShowLabeling.aspx?id=4530",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "label-fentanyl",
-   "tier": 2,
-   "org": "FDA label",
-   "title": "Fentanyl citrate injection",
-   "version": "FDA label",
-   "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2019/016619s043lbl.pdf",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "label-hydromorphone",
-   "tier": 2,
-   "org": "FDA label",
-   "title": "Hydromorphone hydrochloride injection",
-   "version": "Current",
-   "url": "https://www.pfizermedicalinformation.com/hydromorphone-1",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "label-succinylcholine",
-   "tier": 2,
-   "org": "FDA label",
-   "title": "Succinylcholine chloride injection",
-   "version": "Updated Oct 2025",
-   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b94ff0a2-a770-47a6-e053-2995a90a7fbc",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "label-quelicin",
-   "tier": 2,
-   "org": "FDA label",
-   "title": "Quelicin (succinylcholine) dosing",
-   "version": "Current",
-   "url": "https://www.pfizermedical.com/quelicin/dosage-admin",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "label-rocuronium",
-   "tier": 2,
-   "org": "FDA label",
-   "title": "Rocuronium bromide injection",
-   "version": "DailyMed current",
-   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=818f7cc6-2c3f-1788-e053-2991aa0a4c6a",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "label-sugammadex",
-   "tier": 2,
-   "org": "FDA label",
-   "title": "Bridion (sugammadex)",
-   "version": "Merck current",
-   "url": "https://www.merck.com/product/usa/pi_circulars/b/bridion/bridion_pi.pdf",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "label-neostigmine",
-   "tier": 2,
-   "org": "FDA label",
-   "title": "Neostigmine methylsulfate injection",
-   "version": "Updated Jun 2024",
-   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=856c3775-8925-4bd5-a93d-604829e73440",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "label-glycopyrrolate",
-   "tier": 2,
-   "org": "FDA label",
-   "title": "Glycopyrrolate injection",
-   "version": "DailyMed current",
-   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=83d70378-011b-4ce3-e053-2991aa0a22be",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "label-phenylephrine",
-   "tier": 2,
-   "org": "FDA label",
-   "title": "Phenylephrine hydrochloride injection",
-   "version": "Current",
-   "url": "https://xellia.com/us/-/media/xellia/products/phenylephrine-hcl-injection/package-inserts/phenylephrine-hcl-pi.ashx",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "label-ephedrine",
-   "tier": 2,
-   "org": "FDA label",
-   "title": "Ephedrine sulfate injection",
-   "version": "DailyMed current",
-   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c021fe1b-3ac3-4577-b780-f6a3070908a1",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "label-ondansetron",
-   "tier": 2,
-   "org": "FDA label",
-   "title": "Ondansetron injection",
-   "version": "Revised 8/2025",
-   "url": "https://labeling.pfizer.com/ShowLabeling.aspx?id=21254",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "label-dexamethasone",
-   "tier": 2,
-   "org": "FDA label",
-   "title": "Dexamethasone sodium phosphate injection (Fresenius Kabi). FDA label via DailyMed",
-   "version": "Label text",
-   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4fedef4f-ec96-4f36-b2f0-01e243e3b89e",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "label-ketorolac",
-   "tier": 2,
-   "org": "FDA label",
-   "title": "Ketorolac tromethamine injection",
-   "version": "DailyMed current",
-   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8accbb78-fc64-45d5-69b0-35c23a1d2a2e",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "label-dexmedetomidine",
-   "tier": 2,
-   "org": "FDA label",
-   "title": "Precedex (dexmedetomidine) injection",
-   "version": "DailyMed, updated Jun 2026",
-   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4419162d-81d4-49bd-96de-1729440bdb74",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "label-midazolam-dose",
-   "tier": 2,
-   "org": "FDA label",
-   "title": "Midazolam injection dosage and administration",
-   "version": "Pfizer/Hospira current",
-   "url": "https://www.pfizermedical.com/midazolam/dosage-admin",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "label-acetaminophen",
-   "tier": 2,
-   "org": "FDA label",
-   "title": "Acetaminophen injection, prescribing information (current label, incl. neonate and infant dosing tables)",
-   "version": "FDA label",
-   "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2021/206610s000lbl.pdf",
-   "lastChecked": "2026-12-21",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "label-atropine",
-   "tier": 2,
-   "org": "FDA label",
-   "title": "Atropine sulfate injection (Hospira). FDA label via DailyMed",
-   "version": "Revised 7/2026",
-   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ad8916e7-206e-409e-2582-30d072845dd4",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "label-epinephrine",
-   "tier": 2,
-   "org": "FDA label",
-   "title": "Adrenalin (epinephrine) injection 1 mg/mL",
-   "version": "FDA label 2026",
-   "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/204640Orig1s022lbl.pdf",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "label-labetalol",
-   "tier": 2,
-   "org": "FDA label",
-   "title": "Labetalol hydrochloride injection",
-   "version": "FDA label 2024",
-   "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/213330s006lbl.pdf",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "label-esmolol",
-   "tier": 2,
-   "org": "FDA label",
-   "title": "Brevibloc (esmolol) injection (Baxter, Brevibloc). FDA label via DailyMed",
-   "version": "Current",
-   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=220a07b8-5c68-41a3-8705-fd91f14c50b4",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "label-metoprolol",
-   "tier": 2,
-   "org": "FDA label",
-   "title": "Metoprolol tartrate injection",
-   "version": "Revised 5/2024",
-   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c7ec36bb-bc6f-42de-9974-a50ac13e9410",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "label-albuterol",
-   "tier": 2,
-   "org": "FDA label",
-   "title": "Albuterol sulfate inhalation aerosol",
-   "version": "DailyMed current",
-   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=99782bc8-56d9-41f8-935e-0d0de27f0c34",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "label-scopolamine",
-   "tier": 2,
-   "org": "FDA label",
-   "title": "Transderm Scop (scopolamine) transdermal system",
-   "version": "FDA label 2024",
-   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b877a694-a1d0-4280-937a-a06820b12a88",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "label-droperidol",
-   "tier": 2,
-   "org": "FDA label",
-   "title": "Droperidol injection (American Regent). FDA label via DailyMed",
-   "version": "Current",
-   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=147e033d-d997-4ef6-8bb5-a9ba372590b2",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "label-metoclopramide",
-   "tier": 2,
-   "org": "FDA label",
-   "title": "Metoclopramide injection",
-   "version": "Pfizer current",
-   "url": "https://www.pfizermedical.com/metoclopramide",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "label-naloxone",
-   "tier": 2,
-   "org": "FDA label",
-   "title": "Naloxone hydrochloride injection",
-   "version": "Pfizer/Hospira current",
-   "url": "https://www.pfizermedicalinformation.com/naloxone",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "label-flumazenil",
-   "tier": 2,
-   "org": "FDA label",
-   "title": "Flumazenil injection",
-   "version": "DailyMed current",
-   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2190e8d0-d7ca-4f53-b243-0d2c31979aa8",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "label-magnesium",
-   "tier": 2,
-   "org": "FDA label",
-   "title": "Magnesium sulfate injection 50%",
-   "version": "Pfizer/Hospira current",
-   "url": "https://pfizermedicalinformation.com/magnesium-sulfate-injection-usp-vial/dosage-admin",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "label-hydralazine",
-   "tier": 2,
-   "org": "FDA label",
-   "title": "Hydralazine hydrochloride injection",
-   "version": "DailyMed current",
-   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f3c806a4-b971-421c-bcb9-9979c6d7aaec",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "label-vasopressin",
-   "tier": 2,
-   "org": "FDA label",
-   "title": "Vasostrict (vasopressin) injection",
-   "version": "FDA label",
-   "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2014/204485s000lbl.pdf",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "label-calcium-chloride",
-   "tier": 2,
-   "org": "FDA label",
-   "title": "Calcium chloride 10% injection",
-   "version": "Pfizer/Hospira current",
-   "url": "https://www.pfizermedicalinformation.com/calcium-chloride-0",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "label-lidocaine",
-   "tier": 2,
-   "org": "FDA label",
-   "title": "Lidocaine hydrochloride injection (Xylocaine)",
-   "version": "Pfizer current",
-   "url": "https://pfizermedicalinformation.com/lidocaine/dosage-admin",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "label-bupivacaine",
-   "tier": 2,
-   "org": "FDA label",
-   "title": "Marcaine (bupivacaine) injection",
-   "version": "Pfizer current",
-   "url": "https://www.pfizermedicalinformation.com/marcaine/dosage-admin",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "label-ryanodex",
-   "tier": 2,
-   "org": "FDA label",
-   "title": "Ryanodex (dantrolene sodium) injectable suspension (Eagle Pharmaceuticals). FDA label via DailyMed",
-   "version": "Current",
-   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8f7b3ac0-604d-4c78-b545-5e0f8ea3d698",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "label-aprepitant",
-   "tier": 2,
-   "org": "FDA label",
-   "title": "Emend (aprepitant) capsules",
-   "version": "Merck current",
-   "url": "https://www.merck.com/product/usa/pi_circulars/e/emend/emend_pi.pdf",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "asra-ketamine",
-   "tier": 1,
-   "org": "ASRA, AAPM, ASA",
-   "title": "Consensus Guidelines on the Use of Intravenous Ketamine Infusions for Acute Pain Management",
-   "version": "2018 (Reg Anesth Pain Med 43:456-66)",
-   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6023582",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "core-texts",
-   "tier": 3,
-   "org": "Core anesthesia texts",
-   "title": "Nagelhout & Elisha; Barash Clinical Anesthesia; Miller's Anesthesia (Gropper); Stoelting's Anesthesia and Co-Existing Disease (Hines); Flood Pharmacology and Physiology in Anesthetic Practice",
-   "version": "The copies indexed in this site's source library. The claim is standard teaching from these texts; a page-level citation has not been verified for this line.",
-   "url": "",
-   "lastChecked": "2026-12-20",
-   "reviewEveryMonths": 12,
-   "pagePending": true
-  },
-  {
-   "id": "tool-cutoff",
-   "tier": 0,
-   "org": "This tool",
-   "title": "Teaching cutoff chosen by this tool, not taken from a guideline",
-   "version": "Review with preceptor",
-   "url": "",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "bloor-1992",
-   "tier": 4,
-   "org": "Anesthesiology",
-   "title": "Bloor BC et al. Effects of intravenous dexmedetomidine in humans. II. Hemodynamic changes",
-   "version": "1992;77(6):1134-42",
-   "url": "https://pubmed.ncbi.nlm.nih.gov/1361311",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 60
-  },
-  {
-   "id": "mhaus-crisis",
-   "tier": 1,
-   "org": "MHAUS",
-   "title": "Managing an MH crisis: emergency therapy for malignant hyperthermia",
-   "version": "Web page, checked Dec 2026",
-   "url": "https://www.mhaus.org/healthcare-professionals/managing-a-crisis/",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "rcuk-anaphylaxis",
-   "tier": 1,
-   "org": "Resuscitation Council UK and Association of Anaesthetists",
-   "title": "Peri-operative anaphylaxis: for anaesthetists and intensivists",
-   "version": "Card, Jan 2024",
-   "url": "https://www.resus.org.uk/sites/default/files/2024-01/2526%20AAP%20RCUK%20periop%20anaphylaxis-8C.pdf",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 24
-  },
-  {
    "id": "aa-qrh-anaphylaxis",
    "tier": 1,
    "org": "Association of Anaesthetists",
    "title": "Quick Reference Handbook 3-1: Anaphylaxis",
    "version": "QRH, reproduced by NHS Lothian",
    "url": "https://rightdecisions.scot.nhs.uk/media/hqufftg4/anaphyl.pdf",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 24
-  },
-  {
-   "id": "aha-2025-brady",
-   "tier": 1,
-   "org": "American Heart Association",
-   "title": "Adult Bradycardia With a Pulse Algorithm (2025 Guidelines)",
-   "version": "2025",
-   "url": "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/Algorithm-ACLS-Bradycardia-250514.pdf",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 24
-  },
-  {
-   "id": "aha-2025-tachy",
-   "tier": 1,
-   "org": "American Heart Association",
-   "title": "Adult Tachyarrhythmia With a Pulse Algorithm (2025 Guidelines)",
-   "version": "2025",
-   "url": "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/Algorithm-ACLS-Tachycardia-250514.pdf",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 24
-  },
-  {
-   "id": "aa-qrh-laryngospasm",
-   "tier": 1,
-   "org": "Association of Anaesthetists",
-   "title": "Quick Reference Handbook 3-6: Laryngospasm and stridor",
-   "version": "QRH v.1, 2019 edition",
-   "url": "https://wuth.nhs.uk/media/21630/qrh-laryngospasm.pdf",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 24
-  },
-  {
-   "id": "gavel-2014",
-   "tier": 4,
-   "org": "BJA Education",
-   "title": "Gavel G, Walker RWM. Laryngospasm in anaesthesia",
-   "version": "CEACCP 2014;14(2):47-51",
-   "url": "https://doi.org/10.1093/bjaceaccp/mkt031",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 60
-  },
-  {
-   "id": "mirski-2007",
-   "tier": 4,
-   "org": "Anesthesiology",
-   "title": "Mirski MA et al. Diagnosis and treatment of vascular air embolism",
-   "version": "2007;106(1):164-77",
-   "url": "https://pubmed.ncbi.nlm.nih.gov/17197859/",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 60
-  },
-  {
-   "id": "aagbi-bcis-2015",
-   "tier": 1,
-   "org": "Association of Anaesthetists, BOA, BGS",
-   "title": "Safety guideline: reducing the risk from cemented hemiarthroplasty for hip fracture",
-   "version": "Anaesthesia 2015;70:623-6 (now archived as a reference document)",
-   "url": "https://anaesthetists.org/Home/Resources-publications/Guidelines/Reducing-the-risk-from-cemented-hemiarthroplasty-for-hip-fracture",
    "lastChecked": "2026-12-19",
    "reviewEveryMonths": 24
   },
@@ -653,14 +22,32 @@
    "reviewEveryMonths": 24
   },
   {
-   "id": "cruz-2023-pe",
-   "tier": 4,
-   "org": "BMC Anesthesiology",
-   "title": "Cruz G et al. Intraoperative circulatory arrest secondary to high-risk pulmonary embolism: case series and updated literature review",
-   "version": "2023;23:413",
-   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10726619/",
+   "id": "aa-qrh-laryngospasm",
+   "tier": 1,
+   "org": "Association of Anaesthetists",
+   "title": "Quick Reference Handbook 3-6: Laryngospasm and stridor",
+   "version": "QRH v.1, 2019 edition",
+   "url": "https://wuth.nhs.uk/media/21630/qrh-laryngospasm.pdf",
    "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 60
+   "reviewEveryMonths": 24
+  },
+  {
+   "id": "aabb-pbm-peds",
+   "tier": 1,
+   "org": "AABB",
+   "title": "AABB. Patient Blood Management in Pediatrics",
+   "url": "https://www.aabb.org/docs/default-source/default-document-library/resources/patient-blood-management-in-pediatrics.pdf",
+   "lastChecked": "2026-12-20"
+  },
+  {
+   "id": "aagbi-bcis-2015",
+   "tier": 1,
+   "org": "Association of Anaesthetists, BOA, BGS",
+   "title": "Safety guideline: reducing the risk from cemented hemiarthroplasty for hip fracture",
+   "version": "Anaesthesia 2015;70:623-6 (now archived as a reference document)",
+   "url": "https://anaesthetists.org/Home/Resources-publications/Guidelines/Reducing-the-risk-from-cemented-hemiarthroplasty-for-hip-fracture",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 24
   },
   {
    "id": "aana-standards",
@@ -673,36 +60,6 @@
    "reviewEveryMonths": 12
   },
   {
-   "id": "ingrande-2010",
-   "tier": 4,
-   "org": "British Journal of Anaesthesia",
-   "title": "Ingrande J, Lemmens HJM. Dose adjustment of anaesthetics in the morbidly obese",
-   "version": "2010;105 Suppl 1:i16-23",
-   "url": "https://pubmed.ncbi.nlm.nih.gov/21148651/",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 60
-  },
-  {
-   "id": "lemmens-2006-sux",
-   "tier": 4,
-   "org": "Anesthesia & Analgesia",
-   "title": "Lemmens HJM, Brodsky JB. The dose of succinylcholine in morbid obesity",
-   "version": "2006;102(2):438-42",
-   "url": "https://doi.org/10.1213/01.ane.0000194876.00551.0e",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 60
-  },
-  {
-   "id": "asra-buprenorphine",
-   "tier": 1,
-   "org": "ASRA Pain Medicine, ASA, AAPM, ASAM, ASHP",
-   "title": "Buprenorphine management in the perioperative period: multisociety expert panel recommendations",
-   "version": "Reg Anesth Pain Med 2021;46(10):840-59 (panel said it would be reviewed again in 2026)",
-   "url": "https://pubmed.ncbi.nlm.nih.gov/34385292/",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 12
-  },
-  {
    "id": "ada-hospital",
    "tier": 1,
    "org": "American Diabetes Association",
@@ -710,385 +67,6 @@
    "version": "Diabetes Care 2024;47(Suppl 1):S295-S306; confirm the current year's edition",
    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10725815",
    "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "ang-lee-2001",
-   "tier": 4,
-   "org": "JAMA",
-   "title": "Ang-Lee MK, Moss J, Yuan CS. Herbal medicines and perioperative care",
-   "version": "2001;286(2):208-16",
-   "url": "https://pubmed.ncbi.nlm.nih.gov/11448284/",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 60
-  },
-  {
-   "id": "herbal-2024",
-   "tier": 4,
-   "org": "Journal of Clinical Anesthesia (review)",
-   "title": "Use of herbal medication in the perioperative period: potential adverse drug interactions",
-   "version": "2024",
-   "url": "https://pubmed.ncbi.nlm.nih.gov/38613937/",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 36
-  },
-  {
-   "id": "psychotropics-2021",
-   "tier": 4,
-   "org": "Medicina (review)",
-   "title": "Perioperative management of psychotropic medications",
-   "version": "2021",
-   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8708655/",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 36
-  },
-  {
-   "id": "hormones-vte",
-   "tier": 4,
-   "org": "Thrombosis Research / expert consensus",
-   "title": "Use of hormones and contraception: what are the risks of VTE?",
-   "version": "2024 review and recommendations",
-   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11075397",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 36
-  },
-  {
-   "id": "ped-fasting",
-   "tier": 1,
-   "org": "APAGBI, European Society for Paediatric Anaesthesiology, ADARPEF",
-   "title": "Consensus statement on clear fluids fasting for elective pediatric general anesthesia",
-   "version": "Paediatr Anaesth 2018;28(5):411-14",
-   "url": "https://doi.org/10.1111/pan.13370",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 24
-  },
-  {
-   "id": "duracher-2008",
-   "tier": 4,
-   "org": "Pediatric Anesthesia",
-   "title": "Duracher C et al. Evaluation of cuffed tracheal tube size predicted using the Khine formula in children",
-   "version": "2008;18(2):113-18",
-   "url": "https://doi.org/10.1111/j.1460-9592.2007.02382.x",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 60
-  },
-  {
-   "id": "pals-vitals",
-   "tier": 1,
-   "org": "American Heart Association PALS",
-   "title": "Normal pediatric vital signs by age (PALS reference ranges)",
-   "version": "PALS 2020, as reproduced by San Francisco EMS Agency protocol 14.1",
-   "url": "https://media.api.sf.gov/documents/EMSA-Protocol-14.1-Pediatric-Vital-Signs-Final-10.1.25.pdf",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 24
-  },
-  {
-   "id": "pals-2020",
-   "tier": 1,
-   "org": "American Heart Association",
-   "title": "Topjian AA, Raymond TT, Atkins D, et al. Part 4: Pediatric Basic and Advanced Life Support: 2020 American Heart Association Guidelines for Cardiopulmonary Resuscitation and Emergency Cardiovascular Care. Circulation 2020;142(suppl 2):S469-S523. Bradycardia algorithm PDF",
-   "version": "2020 guidelines (doi:10.1161/CIR.0000000000000901); verify against the current PALS card",
-   "url": "https://cpr.heart.org/-/media/cpr-files/cpr-guidelines-files/algorithms/algorithmpals_bradycardia_200707.pdf",
-   "lastChecked": "2026-12-24",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "rch-ponv-peds",
-   "tier": 3,
-   "org": "Royal Children's Hospital Melbourne",
-   "title": "Postoperative nausea and vomiting: pediatric anesthesia guideline",
-   "version": "Institutional guideline; confirm against your own facility protocol",
-   "url": "https://www.rch.org.au/anaes/pain_management/Postoperative_Nausea_Vomiting_PONV",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "nhs-ponv-peds",
-   "tier": 3,
-   "org": "NHS Highland paediatric therapeutic guidelines",
-   "title": "Prevention and treatment of post-operative vomiting in children",
-   "version": "v2.1, reviewed Aug 2024",
-   "url": "https://rightdecisions.scot.nhs.uk/tam-treatments-and-medicines-nhs-highland/therapeutic-guidelines/paediatrics/prevention-and-treatment-of-post-operative-vomiting-in-children-guidelines",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "ed-bja-2020",
-   "tier": 4,
-   "org": "BJA Education",
-   "title": "Emergence delirium in children",
-   "version": "2020;20(1)",
-   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7808066",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 60
-  },
-  {
-   "id": "ed-paeddrugs-2016",
-   "tier": 4,
-   "org": "Pediatric Drugs",
-   "title": "Emergence delirium in children: prevention and treatment review",
-   "version": "2016",
-   "url": "https://link.springer.com/article/10.1007/s40272-016-0201-5",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 60
-  },
-  {
-   "id": "asra-esra-peds",
-   "tier": 1,
-   "org": "ASRA and ESRA",
-   "title": "Recommendations for single injection local anesthetic dose for neuraxial and peripheral nerve blocks in children",
-   "version": "Reproduced in BJA Education 2019;20(1):32 (erratum to 'General principles of regional anaesthesia in children')",
-   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7807992",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 36
-  },
-  {
-   "id": "caudal-bja-2019",
-   "tier": 4,
-   "org": "British Journal of Anaesthesia",
-   "title": "Wiegele M, Marhofer P, Lonnqvist PA. Caudal epidural blocks in paediatric patients: a review and practical considerations",
-   "version": "2019;122(4):509-17",
-   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6435837",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 60
-  },
-  {
-   "id": "apls-weight",
-   "tier": 4,
-   "org": "Advanced Paediatric Life Support (2011 formulas)",
-   "title": "Age-based weight estimation formulas, with validation studies",
-   "version": "APLS 2011; validation: Seddon 2012, Luscombe 2011",
-   "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3463167/",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 60
-  },
-  {
-   "id": "stoelting-obesity",
-   "tier": 3,
-   "org": "Hines & Marschall, Stoelting's Anesthesia and Co-Existing Disease",
-   "title": "Chapter 19, Nutritional Diseases: Obesity and Malnutrition, Table 19.7 Recommended Weights for Dosing of Common Anesthetic Drugs",
-   "version": "From the copy indexed in this site's source library",
-   "url": null,
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 24
-  },
-  {
-   "id": "barash-obesity",
-   "tier": 3,
-   "org": "Barash, Clinical Anesthesia",
-   "title": "Obesity chapter, drug dosing table (dosing weight and pharmacologic rationale by drug)",
-   "version": "From the copy indexed in this site's source library",
-   "url": null,
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 24
-  },
-  {
-   "id": "book-miller",
-   "tier": 3,
-   "org": "Miller's Anesthesia (Gropper)",
-   "title": "Miller's Anesthesia",
-   "version": "Copy indexed in this site's source library; page numbers are that copy's pages",
-   "url": null,
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 24
-  },
-  {
-   "id": "book-barash",
-   "tier": 3,
-   "org": "Barash, Clinical Anesthesia",
-   "title": "Barash Clinical Anesthesia",
-   "version": "Copy indexed in this site's source library; page numbers are that copy's pages",
-   "url": null,
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 24
-  },
-  {
-   "id": "book-nagelhout",
-   "tier": 3,
-   "org": "Nagelhout & Elisha, Nurse Anesthesia",
-   "title": "Nagelhout Nurse Anesthesia",
-   "version": "Copy indexed in this site's source library; page numbers are that copy's pages",
-   "url": null,
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 24
-  },
-  {
-   "id": "book-stoelting",
-   "tier": 3,
-   "org": "Hines & Marschall, Stoelting's Anesthesia and Co-Existing Disease",
-   "title": "Stoelting's Anesthesia and Co-Existing Disease",
-   "version": "Copy indexed in this site's source library; page numbers are that copy's pages",
-   "url": null,
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 24
-  },
-  {
-   "id": "book-jaffe",
-   "tier": 3,
-   "org": "Jaffe, Anesthesiologist's Manual of Surgical Procedures",
-   "title": "Anesthesiologist's Manual of Surgical Procedures",
-   "version": "Copy indexed in this site's source library; page numbers are that copy's pages",
-   "url": null,
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 24
-  },
-  {
-   "id": "book-orguide",
-   "tier": 3,
-   "org": "The Anesthesiologist's Guide to the OR",
-   "title": "The Anesthesiologist's Guide to the OR",
-   "version": "Copy indexed in this site's source library; page numbers are that copy's pages",
-   "url": null,
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 24
-  },
-  {
-   "id": "nagelhout-nmb",
-   "tier": 3,
-   "org": "Nagelhout & Elisha, Nurse Anesthesia",
-   "title": "Nagelhout & Elisha, Table 12.4 Neuromuscular Blocking Agents: Dose, Onset, and Duration (adults without significant disease)",
-   "version": "Copy indexed in this site's source library",
-   "url": null,
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 24
-  },
-  {
-   "id": "nagelhout-vasoactive",
-   "tier": 3,
-   "org": "Nagelhout & Elisha, Nurse Anesthesia",
-   "title": "Nagelhout & Elisha, Doses of Select Vasoactive Drugs (onset, peak effect, duration)",
-   "version": "Copy indexed in this site's source library",
-   "url": null,
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 24
-  },
-  {
-   "id": "nagelhout-reversal",
-   "tier": 3,
-   "org": "Nagelhout & Elisha, Nurse Anesthesia",
-   "title": "Table 12.11 Commonly Used Anticholinesterase, Anticholinergic, and Select Relaxant Binding Agents (dose, onset, duration)",
-   "version": "Copy indexed in this site's source library",
-   "url": null,
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 24
-  },
-  {
-   "id": "miller-naloxone",
-   "tier": 3,
-   "org": "Miller's Anesthesia (Gropper)",
-   "title": "Naloxone onset and duration of effect",
-   "version": "Copy indexed in this site's source library",
-   "url": null,
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 24
-  },
-  {
-   "id": "young-2019-lpv",
-   "tier": 1,
-   "org": "International expert panel (Br J Anaesth)",
-   "title": "Young CC, Harris EM, Vacchiano C, et al. Lung-protective ventilation for the surgical patient: international expert panel-based consensus recommendations",
-   "version": "Br J Anaesth 2019; doi:10.1016/j.bja.2019.08.017",
-   "url": "https://doi.org/10.1016/j.bja.2019.08.017",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 24
-  },
-  {
-   "id": "ehrenwerth-modes",
-   "tier": 3,
-   "org": "Ehrenwerth, Anesthesia Equipment (3rd ed.)",
-   "title": "Ventilator modes and waveforms: volume control square flow pattern, decelerating ramp in pressure control and pressure support",
-   "version": "Copy indexed in this site's source library",
-   "url": null,
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 24
-  },
-  {
-   "id": "nagelhout-modes",
-   "tier": 3,
-   "org": "Nagelhout & Elisha, Nurse Anesthesia",
-   "title": "Anesthesia machine ventilator mode availability (VCV, PCV, PCV-VG, SIMV, PSV, CPAP, APRV, PC-BiPAP)",
-   "version": "Copy indexed in this site's source library",
-   "url": null,
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 24
-  },
-  {
-   "id": "label-amisulpride",
-   "tier": 2,
-   "org": "FDA label",
-   "title": "Barhemsys (amisulpride) injection",
-   "version": "2020 approval label",
-   "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2020/209510s000lbl.pdf",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "poqi-multimodal",
-   "tier": 4,
-   "org": "Perioperative Quality Initiative / ERAS reviews",
-   "title": "Multimodal analgesia components and perioperative dosing (acetaminophen, NSAIDs and COX-2, gabapentinoids, IV lidocaine, ketamine, magnesium, dexamethasone)",
-   "version": "POQI table and ERAS protocol summaries",
-   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8635081/table/T2",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 36
-  },
-  {
-   "id": "ashp-prophylaxis",
-   "tier": 1,
-   "org": "ASHP, IDSA, SIS and SHEA",
-   "title": "Bratzler DW, Dellinger EP, Olsen KM, et al. Clinical practice guidelines for antimicrobial prophylaxis in surgery",
-   "version": "Am J Health Syst Pharm 2013;70:195-283",
-   "url": "https://www.unmc.edu/intmed/_documents/id/asp/surgical-ashp-surgical-prophylaxis-guidelines.pdf",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 24
-  },
-  {
-   "id": "asa-neuropathy",
-   "tier": 1,
-   "org": "American Society of Anesthesiologists",
-   "title": "Practice Advisory for the Prevention of Perioperative Peripheral Neuropathies",
-   "version": "Anesthesiology 2011;114:741; advisory updated 2018, reviewed 2022",
-   "url": "https://asa2.silverchair.com/anesthesiology/article/114/4/741/10482/Practice-Advisory-for-the-Prevention-of",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 24
-  },
-  {
-   "id": "book-flood",
-   "tier": 3,
-   "org": "Flood, Rathmell & Urman, Stoelting's Pharmacology and Physiology in Anesthetic Practice",
-   "title": "Pharmacology and Physiology in Anesthetic Practice",
-   "version": "Copy indexed in this site's source library; page numbers are that copy's pages",
-   "lastChecked": "2026-12-19",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "label-haloperidol",
-   "tier": 2,
-   "org": "FDA label",
-   "title": "Haloperidol (HALDOL) injection, for immediate release",
-   "version": "Label states the injection is not approved for intravenous administration",
-   "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2019/015923s095,018701s073lbl.pdf",
-   "lastChecked": "2026-12-20",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "mag-asthma",
-   "tier": 4,
-   "org": "FPIN clinical inquiry, Am Fam Physician",
-   "title": "Intravenous magnesium sulfate for acute asthma exacerbations",
-   "version": "Am Fam Physician 2019;99(2):127-128",
-   "url": "https://www.aafp.org/pubs/afp/issues/2019/0115/p127.html",
-   "lastChecked": "2026-12-20",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "dex-ponv-review",
-   "tier": 4,
-   "org": "Henzi, Walder & Tramer, Anesth Analg",
-   "title": "Dexamethasone for the prevention of PONV: a quantitative systematic review",
-   "version": "Anesth Analg 2000;90(1):186-94",
-   "url": "https://pubmed.ncbi.nlm.nih.gov/10625002/",
-   "lastChecked": "2026-12-20",
    "reviewEveryMonths": 12
   },
   {
@@ -1132,6 +110,114 @@
    "reviewEveryMonths": 12
   },
   {
+   "id": "aha-2025-brady",
+   "tier": 1,
+   "org": "American Heart Association",
+   "title": "Adult Bradycardia With a Pulse Algorithm (2025 Guidelines)",
+   "version": "2025",
+   "url": "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/Algorithm-ACLS-Bradycardia-250514.pdf",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 24
+  },
+  {
+   "id": "aha-2025-tachy",
+   "tier": 1,
+   "org": "American Heart Association",
+   "title": "Adult Tachyarrhythmia With a Pulse Algorithm (2025 Guidelines)",
+   "version": "2025",
+   "url": "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/Algorithm-ACLS-Tachycardia-250514.pdf",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 24
+  },
+  {
+   "id": "aha-acc-periop",
+   "tier": 1,
+   "org": "AHA/ACC",
+   "title": "Guideline for Perioperative Cardiovascular Management for Noncardiac Surgery",
+   "version": "2024",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/39316661/",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "ang-lee-2001",
+   "tier": 4,
+   "org": "JAMA",
+   "title": "Ang-Lee MK, Moss J, Yuan CS. Herbal medicines and perioperative care",
+   "version": "2001;286(2):208-16",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/11448284/",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 60
+  },
+  {
+   "id": "apls-weight",
+   "tier": 4,
+   "org": "Advanced Paediatric Life Support (2011 formulas)",
+   "title": "Age-based weight estimation formulas, with validation studies",
+   "version": "APLS 2011; validation: Seddon 2012, Luscombe 2011",
+   "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3463167/",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 60
+  },
+  {
+   "id": "apsf-hypotension",
+   "tier": 1,
+   "org": "APSF 2021",
+   "title": "Sessler DI. Perioperative Hypotension. APSF Newsletter, October 2021",
+   "url": "https://www.apsf.org/article/perioperative-hypotension/",
+   "lastChecked": "2026-12-20"
+  },
+  {
+   "id": "asa-difficult-airway",
+   "tier": 1,
+   "org": "ASA",
+   "title": "Practice Guidelines for Management of the Difficult Airway",
+   "version": "2022 (Anesthesiology 136:31-81)",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/34762729/",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "asa-fasting",
+   "tier": 1,
+   "org": "ASA",
+   "title": "Practice Guidelines for Preoperative Fasting",
+   "version": "2017, with 2023 modular update",
+   "url": "https://www.pubmed.gov/36629465/",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "asa-monitoring",
+   "tier": 1,
+   "org": "ASA",
+   "title": "Standards for Basic Anesthetic Monitoring",
+   "version": "Last amended Oct 15, 2025",
+   "url": "https://www.asahq.org/standards-and-practice-parameters/standards-for-basic-anesthetic-monitoring",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "asa-neuropathy",
+   "tier": 1,
+   "org": "American Society of Anesthesiologists",
+   "title": "Practice Advisory for the Prevention of Perioperative Peripheral Neuropathies",
+   "version": "Anesthesiology 2011;114:741; advisory updated 2018, reviewed 2022",
+   "url": "https://asa2.silverchair.com/anesthesiology/article/114/4/741/10482/Practice-Advisory-for-the-Prevention-of",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 24
+  },
+  {
+   "id": "asa-nmb",
+   "tier": 1,
+   "org": "ASA",
+   "title": "Practice Guidelines for Monitoring and Antagonism of Neuromuscular Blockade",
+   "version": "2023 (Anesthesiology 138:13-41)",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/36520073/",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
    "id": "asa-ob",
    "tier": 1,
    "org": "ASA and SOAP",
@@ -1140,6 +226,96 @@
    "url": "https://pubmed.ncbi.nlm.nih.gov/26580836/",
    "lastChecked": "2026-12-20",
    "reviewEveryMonths": 12
+  },
+  {
+   "id": "asa-osa",
+   "tier": 1,
+   "org": "ASA",
+   "title": "Practice Guidelines for the Perioperative Management of Patients with Obstructive Sleep Apnea",
+   "version": "2014",
+   "url": "https://guidelinecentral.com/guideline/8780",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "asa-ps",
+   "tier": 1,
+   "org": "ASA",
+   "title": "ASA Physical Status Classification System",
+   "version": "Last amended Dec 13, 2020",
+   "url": "https://asahq.org/resources/clinical-information/asa-physical-status-classification-system",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "ashp-prophylaxis",
+   "tier": 1,
+   "org": "ASHP, IDSA, SIS and SHEA",
+   "title": "Bratzler DW, Dellinger EP, Olsen KM, et al. Clinical practice guidelines for antimicrobial prophylaxis in surgery",
+   "version": "Am J Health Syst Pharm 2013;70:195-283",
+   "url": "https://www.unmc.edu/intmed/_documents/id/asp/surgical-ashp-surgical-prophylaxis-guidelines.pdf",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 24
+  },
+  {
+   "id": "asra-anticoag",
+   "tier": 1,
+   "org": "ASRA",
+   "title": "Regional Anesthesia in the Patient Receiving Antithrombotic or Thrombolytic Therapy",
+   "version": "Fifth edition, 2025",
+   "url": "https://asra.com/news-publications/asra-updates/blog-landing/guidelines/2025/01/31/regional-anesthesia-in-the-patient-receiving-antithrombotic-or-thrombolytic-therapy-american-society-of-regional-anesthesia-and-pain-medicine-evidence-based-guidelines-(fifth-edition)",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "asra-buprenorphine",
+   "tier": 1,
+   "org": "ASRA Pain Medicine, ASA, AAPM, ASAM, ASHP",
+   "title": "Buprenorphine management in the perioperative period: multisociety expert panel recommendations",
+   "version": "Reg Anesth Pain Med 2021;46(10):840-59 (panel said it would be reviewed again in 2026)",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/34385292/",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "asra-esra-peds",
+   "tier": 1,
+   "org": "ASRA and ESRA",
+   "title": "Recommendations for single injection local anesthetic dose for neuraxial and peripheral nerve blocks in children",
+   "version": "Reproduced in BJA Education 2019;20(1):32 (erratum to 'General principles of regional anaesthesia in children')",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7807992",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 36
+  },
+  {
+   "id": "asra-ketamine",
+   "tier": 1,
+   "org": "ASRA, AAPM, ASA",
+   "title": "Consensus Guidelines on the Use of Intravenous Ketamine Infusions for Acute Pain Management",
+   "version": "2018 (Reg Anesth Pain Med 43:456-66)",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6023582",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "asra-last",
+   "tier": 1,
+   "org": "ASRA",
+   "title": "Checklist for Treatment of Local Anesthetic Systemic Toxicity",
+   "version": "2020; ASRA says an update is expected early 2027",
+   "url": "https://asra.com/advisory-guidelines/article/3/local-anesthetic-systemic-toxicity",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "barash-obesity",
+   "tier": 3,
+   "org": "Barash, Clinical Anesthesia",
+   "title": "Obesity chapter, drug dosing table (dosing weight and pharmacologic rationale by drug)",
+   "version": "From the copy indexed in this site's source library",
+   "url": null,
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 24
   },
   {
    "id": "beers",
@@ -1152,6 +328,44 @@
    "reviewEveryMonths": 12
   },
   {
+   "id": "bloor-1992",
+   "tier": 4,
+   "org": "Anesthesiology",
+   "title": "Bloor BC et al. Effects of intravenous dexmedetomidine in humans. II. Hemodynamic changes",
+   "version": "1992;77(6):1134-42",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/1361311",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 60
+  },
+  {
+   "id": "bockbrader-2010",
+   "tier": 4,
+   "org": "Bockbrader et al., Clinical Pharmacokinetics 2010",
+   "title": "A comparison of the pharmacokinetics and pharmacodynamics of pregabalin and gabapentin",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/20818832/",
+   "lastChecked": "2026-12-20"
+  },
+  {
+   "id": "book-barash",
+   "tier": 3,
+   "org": "Barash, Clinical Anesthesia",
+   "title": "Barash Clinical Anesthesia",
+   "version": "Copy indexed in this site's source library; page numbers are that copy's pages",
+   "url": null,
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 24
+  },
+  {
+   "id": "book-cote",
+   "tier": 3,
+   "org": "Coté and Lerman, A Practice of Anesthesia for Infants and Children",
+   "title": "A Practice of Anesthesia for Infants and Children",
+   "version": "Copy indexed in this site's source library; page numbers are that copy's pages",
+   "url": null,
+   "lastChecked": "2026-12-25",
+   "reviewEveryMonths": 24
+  },
+  {
    "id": "book-ehrenwerth",
    "tier": 3,
    "org": "Ehrenwerth, Eisenkraft & Berry, Anesthesia Equipment",
@@ -1161,12 +375,160 @@
    "reviewEveryMonths": 12
   },
   {
-   "id": "kopman-2000",
+   "id": "book-flood",
+   "tier": 3,
+   "org": "Flood, Rathmell & Urman, Stoelting's Pharmacology and Physiology in Anesthetic Practice",
+   "title": "Pharmacology and Physiology in Anesthetic Practice",
+   "version": "Copy indexed in this site's source library; page numbers are that copy's pages",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "book-jaffe",
+   "tier": 3,
+   "org": "Jaffe, Anesthesiologist's Manual of Surgical Procedures",
+   "title": "Anesthesiologist's Manual of Surgical Procedures",
+   "version": "Copy indexed in this site's source library; page numbers are that copy's pages",
+   "url": null,
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 24
+  },
+  {
+   "id": "book-miller",
+   "tier": 3,
+   "org": "Miller's Anesthesia (Gropper)",
+   "title": "Miller's Anesthesia",
+   "version": "Copy indexed in this site's source library; page numbers are that copy's pages",
+   "url": null,
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 24
+  },
+  {
+   "id": "book-nagelhout",
+   "tier": 3,
+   "org": "Nagelhout & Elisha, Nurse Anesthesia",
+   "title": "Nagelhout Nurse Anesthesia",
+   "version": "Copy indexed in this site's source library; page numbers are that copy's pages",
+   "url": null,
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 24
+  },
+  {
+   "id": "book-orguide",
+   "tier": 3,
+   "org": "The Anesthesiologist's Guide to the OR",
+   "title": "The Anesthesiologist's Guide to the OR",
+   "version": "Copy indexed in this site's source library; page numbers are that copy's pages",
+   "url": null,
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 24
+  },
+  {
+   "id": "book-stoelting",
+   "tier": 3,
+   "org": "Hines & Marschall, Stoelting's Anesthesia and Co-Existing Disease",
+   "title": "Stoelting's Anesthesia and Co-Existing Disease",
+   "version": "Copy indexed in this site's source library; page numbers are that copy's pages",
+   "url": null,
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 24
+  },
+  {
+   "id": "caudal-bja-2019",
    "tier": 4,
-   "org": "Kopman et al., Anesthesiology 2000 (via Miller Fig. 24.8)",
-   "title": "Dose-response and onset/offset characteristics of rapacuronium; and molar potency as a predictor of onset speed",
-   "url": "https://pubmed.ncbi.nlm.nih.gov/11020757/",
+   "org": "British Journal of Anaesthesia",
+   "title": "Wiegele M, Marhofer P, Lonnqvist PA. Caudal epidural blocks in paediatric patients: a review and practical considerations",
+   "version": "2019;122(4):509-17",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6435837",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 60
+  },
+  {
+   "id": "cmaj-ketamine-2021",
+   "tier": 4,
+   "org": "CMAJ 2021",
+   "title": "Ketamine for the treatment of acute pain (CMAJ 2021;193:E1663)",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8565968",
    "lastChecked": "2026-12-20"
+  },
+  {
+   "id": "core-texts",
+   "tier": 3,
+   "org": "Core anesthesia texts",
+   "title": "Nagelhout & Elisha; Barash Clinical Anesthesia; Miller's Anesthesia (Gropper); Stoelting's Anesthesia and Co-Existing Disease (Hines); Flood Pharmacology and Physiology in Anesthetic Practice",
+   "version": "The copies indexed in this site's source library. The claim is standard teaching from these texts; a page-level citation has not been verified for this line.",
+   "url": "",
+   "lastChecked": "2026-12-20",
+   "reviewEveryMonths": 12,
+   "pagePending": true
+  },
+  {
+   "id": "cruz-2023-pe",
+   "tier": 4,
+   "org": "BMC Anesthesiology",
+   "title": "Cruz G et al. Intraoperative circulatory arrest secondary to high-risk pulmonary embolism: case series and updated literature review",
+   "version": "2023;23:413",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10726619/",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 60
+  },
+  {
+   "id": "dex-ponv-review",
+   "tier": 4,
+   "org": "Henzi, Walder & Tramer, Anesth Analg",
+   "title": "Dexamethasone for the prevention of PONV: a quantitative systematic review",
+   "version": "Anesth Analg 2000;90(1):186-94",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/10625002/",
+   "lastChecked": "2026-12-20",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "duracher-2008",
+   "tier": 4,
+   "org": "Pediatric Anesthesia",
+   "title": "Duracher C et al. Evaluation of cuffed tracheal tube size predicted using the Khine formula in children",
+   "version": "2008;18(2):113-18",
+   "url": "https://doi.org/10.1111/j.1460-9592.2007.02382.x",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 60
+  },
+  {
+   "id": "eberhart-povoc",
+   "tier": 4,
+   "org": "Eberhart, Anesth Analg 2004",
+   "title": "Eberhart LHJ, Geldner G, Kranke P, et al. The development and validation of a risk score to predict the probability of postoperative vomiting in pediatric patients. Anesth Analg 2004;99(6):1630-1637 (POVOC score)",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/15562045/",
+   "lastChecked": "2026-12-20"
+  },
+  {
+   "id": "ed-bja-2020",
+   "tier": 4,
+   "org": "BJA Education",
+   "title": "Emergence delirium in children",
+   "version": "2020;20(1)",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7808066",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 60
+  },
+  {
+   "id": "ed-paeddrugs-2016",
+   "tier": 4,
+   "org": "Pediatric Drugs",
+   "title": "Emergence delirium in children: prevention and treatment review",
+   "version": "2016",
+   "url": "https://link.springer.com/article/10.1007/s40272-016-0201-5",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 60
+  },
+  {
+   "id": "ehrenwerth-modes",
+   "tier": 3,
+   "org": "Ehrenwerth, Anesthesia Equipment (3rd ed.)",
+   "title": "Ventilator modes and waveforms: volume control square flow pattern, decelerating ramp in pressure control and pressure support",
+   "version": "Copy indexed in this site's source library",
+   "url": null,
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 24
   },
   {
    "id": "emc-sugammadex",
@@ -1178,12 +540,167 @@
    "reviewEveryMonths": 12
   },
   {
-   "id": "bockbrader-2010",
+   "id": "fda-codeine-tramadol",
+   "tier": 2,
+   "org": "FDA",
+   "title": "FDA Drug Safety Communication (April 2017) and codeine/tramadol boxed warnings: contraindicated under 12 years, and under 18 after tonsillectomy and/or adenoidectomy",
+   "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2017/021692s015lbl.pdf",
+   "lastChecked": "2026-12-21",
+   "reviewEveryMonths": 24
+  },
+  {
+   "id": "fda-sglt2",
+   "tier": 2,
+   "org": "FDA",
+   "title": "SGLT2 inhibitor labeling change: stop before scheduled surgery",
+   "version": "2020, page revised 2022",
+   "url": "https://www.fda.gov/drugs/drug-safety-and-availability/fda-revises-labels-sglt2-inhibitors-diabetes-include-warnings-about-too-much-acid-blood-and-serious",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "gavel-2014",
    "tier": 4,
-   "org": "Bockbrader et al., Clinical Pharmacokinetics 2010",
-   "title": "A comparison of the pharmacokinetics and pharmacodynamics of pregabalin and gabapentin",
-   "url": "https://pubmed.ncbi.nlm.nih.gov/20818832/",
+   "org": "BJA Education",
+   "title": "Gavel G, Walker RWM. Laryngospasm in anaesthesia",
+   "version": "CEACCP 2014;14(2):47-51",
+   "url": "https://doi.org/10.1093/bjaceaccp/mkt031",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 60
+  },
+  {
+   "id": "glp1-multisociety",
+   "tier": 1,
+   "org": "ASA, AGA, ASMBS, ISPCOP, SAGES",
+   "title": "Multisociety Clinical Practice Guidance for the Safe Use of GLP-1 Receptor Agonists in the Perioperative Period",
+   "version": "Oct 29, 2024",
+   "url": "https://guidelinecentral.com/guideline/4050576",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 6
+  },
+  {
+   "id": "herbal-2024",
+   "tier": 4,
+   "org": "Journal of Clinical Anesthesia (review)",
+   "title": "Use of herbal medication in the perioperative period: potential adverse drug interactions",
+   "version": "2024",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/38613937/",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 36
+  },
+  {
+   "id": "hormones-vte",
+   "tier": 4,
+   "org": "Thrombosis Research / expert consensus",
+   "title": "Use of hormones and contraception: what are the risks of VTE?",
+   "version": "2024 review and recommendations",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11075397",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 36
+  },
+  {
+   "id": "icaros-2019",
+   "tier": 1,
+   "org": "ICAROS consensus (BJA 2019)",
+   "title": "Memtsoudis SG, Cozowicz C, Bekeris J, et al. Anaesthetic care of patients undergoing primary hip and knee arthroplasty: consensus recommendations from the International Consensus on Anaesthesia-Related Outcomes after Surgery group (ICAROS). Br J Anaesth 2019;123(3):269-287",
+   "url": "https://doi.org/10.1016/j.bja.2019.05.042",
    "lastChecked": "2026-12-20"
+  },
+  {
+   "id": "ingrande-2010",
+   "tier": 4,
+   "org": "British Journal of Anaesthesia",
+   "title": "Ingrande J, Lemmens HJM. Dose adjustment of anaesthetics in the morbidly obese",
+   "version": "2010;105 Suppl 1:i16-23",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/21148651/",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 60
+  },
+  {
+   "id": "johnson-2016",
+   "tier": 4,
+   "org": "Johnson, BJA 2016",
+   "title": "Johnson RL, Kopp SL, Burkle CM, et al. Neuraxial vs general anaesthesia for total hip and total knee arthroplasty: a systematic review of comparative-effectiveness research. Br J Anaesth 2016;116(2):163-176",
+   "url": "https://doi.org/10.1093/bja/aev455",
+   "lastChecked": "2026-12-20"
+  },
+  {
+   "id": "kopman-2000",
+   "tier": 4,
+   "org": "Kopman et al., Anesthesiology 2000 (via Miller Fig. 24.8)",
+   "title": "Dose-response and onset/offset characteristics of rapacuronium; and molar potency as a predictor of onset speed",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/11020757/",
+   "lastChecked": "2026-12-20"
+  },
+  {
+   "id": "label-acetaminophen",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Acetaminophen injection, prescribing information (current label, incl. neonate and infant dosing tables)",
+   "version": "FDA label",
+   "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2021/206610s000lbl.pdf",
+   "lastChecked": "2026-12-21",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-albuterol",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Albuterol sulfate inhalation aerosol",
+   "version": "DailyMed current",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=99782bc8-56d9-41f8-935e-0d0de27f0c34",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-amisulpride",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Barhemsys (amisulpride) injection",
+   "version": "2020 approval label",
+   "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2020/209510s000lbl.pdf",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-aprepitant",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Emend (aprepitant) capsules",
+   "version": "Merck current",
+   "url": "https://www.merck.com/product/usa/pi_circulars/e/emend/emend_pi.pdf",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-atropine",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Atropine sulfate injection (Hospira). FDA label via DailyMed",
+   "version": "Revised 7/2026",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ad8916e7-206e-409e-2582-30d072845dd4",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-bupivacaine",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Marcaine (bupivacaine) injection",
+   "version": "Pfizer current",
+   "url": "https://www.pfizermedicalinformation.com/marcaine/dosage-admin",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-calcium-chloride",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Calcium chloride 10% injection",
+   "version": "Pfizer/Hospira current",
+   "url": "https://www.pfizermedicalinformation.com/calcium-chloride-0",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
   },
   {
    "id": "label-celecoxib",
@@ -1195,60 +712,294 @@
    "reviewEveryMonths": 12
   },
   {
-   "id": "cmaj-ketamine-2021",
-   "tier": 4,
-   "org": "CMAJ 2021",
-   "title": "Ketamine for the treatment of acute pain (CMAJ 2021;193:E1663)",
-   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8565968",
-   "lastChecked": "2026-12-20"
+   "id": "label-cisatracurium",
+   "tier": 2,
+   "org": "US Food and Drug Administration",
+   "title": "Cisatracurium besylate injection, Hospira. FDA label via DailyMed (the Nimbex brand label is no longer current; this is a major manufacturer's generic)",
+   "version": "Current SPL",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=67908e20-044d-454d-9c51-bf106e817bd0",
+   "lastChecked": "2026-12-24",
+   "reviewEveryMonths": 12
   },
   {
-   "id": "icaros-2019",
-   "tier": 1,
-   "org": "ICAROS consensus (BJA 2019)",
-   "title": "Memtsoudis SG, Cozowicz C, Bekeris J, et al. Anaesthetic care of patients undergoing primary hip and knee arthroplasty: consensus recommendations from the International Consensus on Anaesthesia-Related Outcomes after Surgery group (ICAROS). Br J Anaesth 2019;123(3):269-287",
-   "url": "https://doi.org/10.1016/j.bja.2019.05.042",
-   "lastChecked": "2026-12-20"
+   "id": "label-dexamethasone",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Dexamethasone sodium phosphate injection (Fresenius Kabi). FDA label via DailyMed",
+   "version": "Label text",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4fedef4f-ec96-4f36-b2f0-01e243e3b89e",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
   },
   {
-   "id": "johnson-2016",
-   "tier": 4,
-   "org": "Johnson, BJA 2016",
-   "title": "Johnson RL, Kopp SL, Burkle CM, et al. Neuraxial vs general anaesthesia for total hip and total knee arthroplasty: a systematic review of comparative-effectiveness research. Br J Anaesth 2016;116(2):163-176",
-   "url": "https://doi.org/10.1093/bja/aev455",
-   "lastChecked": "2026-12-20"
+   "id": "label-dexmedetomidine",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Precedex (dexmedetomidine) injection",
+   "version": "DailyMed, updated Jun 2026",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4419162d-81d4-49bd-96de-1729440bdb74",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
   },
   {
-   "id": "salmasi-2017",
-   "tier": 4,
-   "org": "Salmasi, Anesthesiology 2017",
-   "title": "Salmasi V, Maheshwari K, Yang D, et al. Relationship between intraoperative hypotension, defined by either reduction from baseline or absolute thresholds, and acute kidney and myocardial injury after noncardiac surgery. Anesthesiology 2017;126(1):47-65",
-   "url": "https://doi.org/10.1097/ALN.0000000000001432",
-   "lastChecked": "2026-12-20"
+   "id": "label-droperidol",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Droperidol injection (American Regent). FDA label via DailyMed",
+   "version": "Current",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=147e033d-d997-4ef6-8bb5-a9ba372590b2",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
   },
   {
-   "id": "apsf-hypotension",
-   "tier": 1,
-   "org": "APSF 2021",
-   "title": "Sessler DI. Perioperative Hypotension. APSF Newsletter, October 2021",
-   "url": "https://www.apsf.org/article/perioperative-hypotension/",
-   "lastChecked": "2026-12-20"
+   "id": "label-ephedrine",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Ephedrine sulfate injection",
+   "version": "DailyMed current",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c021fe1b-3ac3-4577-b780-f6a3070908a1",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
   },
   {
-   "id": "eberhart-povoc",
-   "tier": 4,
-   "org": "Eberhart, Anesth Analg 2004",
-   "title": "Eberhart LHJ, Geldner G, Kranke P, et al. The development and validation of a risk score to predict the probability of postoperative vomiting in pediatric patients. Anesth Analg 2004;99(6):1630-1637 (POVOC score)",
-   "url": "https://pubmed.ncbi.nlm.nih.gov/15562045/",
-   "lastChecked": "2026-12-20"
+   "id": "label-epinephrine",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Adrenalin (epinephrine) injection 1 mg/mL",
+   "version": "FDA label 2026",
+   "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/204640Orig1s022lbl.pdf",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
   },
   {
-   "id": "aabb-pbm-peds",
-   "tier": 1,
-   "org": "AABB",
-   "title": "AABB. Patient Blood Management in Pediatrics",
-   "url": "https://www.aabb.org/docs/default-source/default-document-library/resources/patient-blood-management-in-pediatrics.pdf",
-   "lastChecked": "2026-12-20"
+   "id": "label-esmolol",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Brevibloc (esmolol) injection (Baxter, Brevibloc). FDA label via DailyMed",
+   "version": "Current",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=220a07b8-5c68-41a3-8705-fd91f14c50b4",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-etomidate",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Etomidate injection",
+   "version": "DailyMed current",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d07efb9e-5264-461d-96d8-e11fa71c5751",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-fentanyl",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Fentanyl citrate injection",
+   "version": "FDA label",
+   "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2019/016619s043lbl.pdf",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-flumazenil",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Flumazenil injection",
+   "version": "DailyMed current",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2190e8d0-d7ca-4f53-b243-0d2c31979aa8",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-glycopyrrolate",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Glycopyrrolate injection",
+   "version": "DailyMed current",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=83d70378-011b-4ce3-e053-2991aa0a22be",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-haloperidol",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Haloperidol (HALDOL) injection, for immediate release",
+   "version": "Label states the injection is not approved for intravenous administration",
+   "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2019/015923s095,018701s073lbl.pdf",
+   "lastChecked": "2026-12-20",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-hydralazine",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Hydralazine hydrochloride injection",
+   "version": "DailyMed current",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f3c806a4-b971-421c-bcb9-9979c6d7aaec",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-hydromorphone",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Hydromorphone hydrochloride injection",
+   "version": "Current",
+   "url": "https://www.pfizermedicalinformation.com/hydromorphone-1",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-ketamine",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Ketamine hydrochloride injection",
+   "version": "Ketalar 2026",
+   "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/016812s057lbl.pdf",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-ketorolac",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Ketorolac tromethamine injection",
+   "version": "DailyMed current",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8accbb78-fc64-45d5-69b0-35c23a1d2a2e",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-labetalol",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Labetalol hydrochloride injection",
+   "version": "FDA label 2024",
+   "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/213330s006lbl.pdf",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-lidocaine",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Lidocaine hydrochloride injection (Xylocaine)",
+   "version": "Pfizer current",
+   "url": "https://pfizermedicalinformation.com/lidocaine/dosage-admin",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-magnesium",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Magnesium sulfate injection 50%",
+   "version": "Pfizer/Hospira current",
+   "url": "https://pfizermedicalinformation.com/magnesium-sulfate-injection-usp-vial/dosage-admin",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-metoclopramide",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Metoclopramide injection",
+   "version": "Pfizer current",
+   "url": "https://www.pfizermedical.com/metoclopramide",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-metoprolol",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Metoprolol tartrate injection",
+   "version": "Revised 5/2024",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c7ec36bb-bc6f-42de-9974-a50ac13e9410",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-midazolam",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Midazolam injection",
+   "version": "Hospira current",
+   "url": "https://labeling.pfizer.com/ShowLabeling.aspx?id=4530",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-midazolam-dose",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Midazolam injection dosage and administration",
+   "version": "Pfizer/Hospira current",
+   "url": "https://www.pfizermedical.com/midazolam/dosage-admin",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-morphine",
+   "tier": 2,
+   "org": "US Food and Drug Administration",
+   "title": "Morphine sulfate injection, Fresenius Kabi. FDA label via DailyMed",
+   "version": "Current SPL",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1f53de80-efc8-4930-b3e3-fba0d026af05",
+   "lastChecked": "2026-12-24",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-naloxone",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Naloxone hydrochloride injection",
+   "version": "Pfizer/Hospira current",
+   "url": "https://www.pfizermedicalinformation.com/naloxone",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-neostigmine",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Neostigmine methylsulfate injection",
+   "version": "Updated Jun 2024",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=856c3775-8925-4bd5-a93d-604829e73440",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-nicardipine",
+   "tier": 2,
+   "org": "US Food and Drug Administration",
+   "title": "Nicardipine hydrochloride injection, American Regent. FDA label via DailyMed",
+   "version": "Current SPL",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=76fcb7e0-9034-4fcd-be14-ce7e9ccaee2a",
+   "lastChecked": "2026-12-24",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-ondansetron",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Ondansetron injection",
+   "version": "Revised 8/2025",
+   "url": "https://labeling.pfizer.com/ShowLabeling.aspx?id=21254",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-phenylephrine",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Phenylephrine hydrochloride injection",
+   "version": "Current",
+   "url": "https://xellia.com/us/-/media/xellia/products/phenylephrine-hcl-injection/package-inserts/phenylephrine-hcl-pi.ashx",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
   },
   {
    "id": "label-promethazine",
@@ -1259,28 +1010,144 @@
    "lastChecked": "2026-12-21"
   },
   {
-   "id": "peds-dose-chart",
-   "tier": 3,
-   "org": "Queen's Anesthesiology pediatric drug chart",
-   "title": "Pediatric Drug Dose Chart, Department of Anesthesiology and Perioperative Medicine, Queen's University (2021)",
-   "url": "https://anesthesiology.queensu.ca/sites/anesthesiology/files/inline-files/Pediatric%20Drug%20Dose%20Chart%20(2021_04_30).pdf",
-   "lastChecked": "2026-12-21"
+   "id": "label-propofol",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Propofol injectable emulsion",
+   "version": "Revised 10/2025",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3acf8e6c-827d-11e2-9e96-0800200c9a66",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
   },
   {
-   "id": "peds-anesth-doses",
-   "tier": 3,
-   "org": "Drug Dosages for Pediatric Anesthesia",
-   "title": "Drug Dosages for Pediatric Anesthesia (AccessAnesthesiology, Chapter 167)",
-   "url": "https://accessanesthesiology.mhmedical.com/content.aspx?bookid=572&sectionid=42543758",
-   "lastChecked": "2026-12-21"
+   "id": "label-quelicin",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Quelicin (succinylcholine) dosing",
+   "version": "Current",
+   "url": "https://www.pfizermedical.com/quelicin/dosage-admin",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
   },
   {
-   "id": "szostek-ephedrine",
+   "id": "label-rocuronium",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Rocuronium bromide injection",
+   "version": "DailyMed current",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=818f7cc6-2c3f-1788-e053-2991aa0a4c6a",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-ropivacaine",
+   "tier": 2,
+   "org": "US Food and Drug Administration",
+   "title": "Naropin (ropivacaine hydrochloride) injection, Fresenius Kabi. FDA label via DailyMed",
+   "version": "Current SPL",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=cb6583ff-cde4-4280-aa5b-0bea2b844792",
+   "lastChecked": "2026-12-24",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-ryanodex",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Ryanodex (dantrolene sodium) injectable suspension (Eagle Pharmaceuticals). FDA label via DailyMed",
+   "version": "Current",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8f7b3ac0-604d-4c78-b545-5e0f8ea3d698",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-scopolamine",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Transderm Scop (scopolamine) transdermal system",
+   "version": "FDA label 2024",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b877a694-a1d0-4280-937a-a06820b12a88",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-succinylcholine",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Succinylcholine chloride injection",
+   "version": "Updated Oct 2025",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b94ff0a2-a770-47a6-e053-2995a90a7fbc",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-sugammadex",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Bridion (sugammadex)",
+   "version": "Merck current",
+   "url": "https://www.merck.com/product/usa/pi_circulars/b/bridion/bridion_pi.pdf",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-tranexamic",
+   "tier": 2,
+   "org": "US Food and Drug Administration",
+   "title": "Cyklokapron (tranexamic acid) injection, Pfizer. FDA label via DailyMed",
+   "version": "Current SPL",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6e89a7d9-4da4-42aa-b7f8-c602c24eefe5",
+   "lastChecked": "2026-12-24",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-vasopressin",
+   "tier": 2,
+   "org": "FDA label",
+   "title": "Vasostrict (vasopressin) injection",
+   "version": "FDA label",
+   "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2014/204485s000lbl.pdf",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-vecuronium",
+   "tier": 2,
+   "org": "US Food and Drug Administration",
+   "title": "Vecuronium bromide for injection, Sun Pharmaceutical. FDA label via DailyMed",
+   "version": "Current SPL",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a14da3ee-a731-4282-be9d-407473517470",
+   "lastChecked": "2026-12-24",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "lemmens-2006-sux",
    "tier": 4,
-   "org": "Szostek, Br J Anaesth",
-   "title": "Szostek AS, Saunier C, Elsensohn MH, et al. Effective dose of ephedrine for treatment of hypotension after induction of general anaesthesia in neonates and infants less than 6 months of age: a multicentre randomised, controlled, open label, dose escalation trial. Br J Anaesth 2023;130(5):603-610. doi:10.1016/j.bja.2022.12.006",
-   "url": "https://pubmed.ncbi.nlm.nih.gov/36639328/",
-   "lastChecked": "2026-12-21"
+   "org": "Anesthesia & Analgesia",
+   "title": "Lemmens HJM, Brodsky JB. The dose of succinylcholine in morbid obesity",
+   "version": "2006;102(2):438-42",
+   "url": "https://doi.org/10.1213/01.ane.0000194876.00551.0e",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 60
+  },
+  {
+   "id": "mag-asthma",
+   "tier": 4,
+   "org": "FPIN clinical inquiry, Am Fam Physician",
+   "title": "Intravenous magnesium sulfate for acute asthma exacerbations",
+   "version": "Am Fam Physician 2019;99(2):127-128",
+   "url": "https://www.aafp.org/pubs/afp/issues/2019/0115/p127.html",
+   "lastChecked": "2026-12-20",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "mhaus-crisis",
+   "tier": 1,
+   "org": "MHAUS",
+   "title": "Managing an MH crisis: emergency therapy for malignant hyperthermia",
+   "version": "Web page, checked Dec 2026",
+   "url": "https://www.mhaus.org/healthcare-professionals/managing-a-crisis/",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
   },
   {
    "id": "mhra-metoclopramide",
@@ -1292,35 +1159,14 @@
    "reviewEveryMonths": 24
   },
   {
-   "id": "fda-codeine-tramadol",
-   "tier": 2,
-   "org": "FDA",
-   "title": "FDA Drug Safety Communication (April 2017) and codeine/tramadol boxed warnings: contraindicated under 12 years, and under 18 after tonsillectomy and/or adenoidectomy",
-   "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2017/021692s015lbl.pdf",
-   "lastChecked": "2026-12-21",
-   "reviewEveryMonths": 24
-  },
-  {
-   "id": "usuhs-peds-regional",
+   "id": "miller-naloxone",
    "tier": 3,
-   "org": "USU Defense & Veterans CIPM",
-   "title": "Basic Pediatric Regional Anesthesia (Chapter 30), Defense & Veterans Center for Integrative Pain Management",
-   "url": "https://dvcipm.usuhs.edu/sites/default/files/2025-04/chapt30.pdf",
-   "lastChecked": "2026-12-24",
-   "reviewEveryMonths": 24
-  },
-  {
-   "id": "nagelhout-asthma",
-   "tier": 3,
-   "title": "Nagelhout & Elisha, Table 29.14 FDA-Approved Drugs for Asthma (nebulized albuterol by age band)",
-   "pages": {
-    "book-nagelhout": 761
-   },
-   "lastChecked": "2026-12-24",
-   "reviewEveryMonths": 24,
-   "org": "Nagelhout & Elisha, Nurse Anesthesia",
+   "org": "Miller's Anesthesia (Gropper)",
+   "title": "Naloxone onset and duration of effect",
    "version": "Copy indexed in this site's source library",
-   "url": null
+   "url": null,
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 24
   },
   {
    "id": "miller-ped-asthma",
@@ -1336,27 +1182,14 @@
    }
   },
   {
-   "id": "label-cisatracurium",
-   "tier": 2,
-   "org": "US Food and Drug Administration",
-   "title": "Cisatracurium besylate injection, Hospira. FDA label via DailyMed (the Nimbex brand label is no longer current; this is a major manufacturer's generic)",
-   "version": "Current SPL",
-   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=67908e20-044d-454d-9c51-bf106e817bd0",
-   "lastChecked": "2026-12-24",
-   "reviewEveryMonths": 12
-  },
-  {
-   "id": "nagelhout-nmb-properties",
-   "tier": 3,
-   "org": "Nagelhout & Elisha, Nurse Anesthesia",
-   "title": "Nagelhout & Elisha, Table 12.10 Summary of Select Properties of Neuromuscular Blocking Agents (metabolism, organ elimination, histamine, cardiac effects)",
-   "version": "Copy indexed in this site's source library",
-   "url": null,
-   "lastChecked": "2026-12-24",
-   "reviewEveryMonths": 24,
-   "pages": {
-    "book-nagelhout": 209
-   }
+   "id": "mirski-2007",
+   "tier": 4,
+   "org": "Anesthesiology",
+   "title": "Mirski MA et al. Diagnosis and treatment of vascular air embolism",
+   "version": "2007;106(1):164-77",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/17197859/",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 60
   },
   {
    "id": "nagelhout-antihypertensive",
@@ -1372,54 +1205,231 @@
    }
   },
   {
-   "id": "label-nicardipine",
-   "tier": 2,
-   "org": "US Food and Drug Administration",
-   "title": "Nicardipine hydrochloride injection, American Regent. FDA label via DailyMed",
-   "version": "Current SPL",
-   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=76fcb7e0-9034-4fcd-be14-ce7e9ccaee2a",
+   "id": "nagelhout-asthma",
+   "tier": 3,
+   "title": "Nagelhout & Elisha, Table 29.14 FDA-Approved Drugs for Asthma (nebulized albuterol by age band)",
+   "pages": {
+    "book-nagelhout": 761
+   },
+   "lastChecked": "2026-12-24",
+   "reviewEveryMonths": 24,
+   "org": "Nagelhout & Elisha, Nurse Anesthesia",
+   "version": "Copy indexed in this site's source library",
+   "url": null
+  },
+  {
+   "id": "nagelhout-modes",
+   "tier": 3,
+   "org": "Nagelhout & Elisha, Nurse Anesthesia",
+   "title": "Anesthesia machine ventilator mode availability (VCV, PCV, PCV-VG, SIMV, PSV, CPAP, APRV, PC-BiPAP)",
+   "version": "Copy indexed in this site's source library",
+   "url": null,
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 24
+  },
+  {
+   "id": "nagelhout-nmb",
+   "tier": 3,
+   "org": "Nagelhout & Elisha, Nurse Anesthesia",
+   "title": "Nagelhout & Elisha, Table 12.4 Neuromuscular Blocking Agents: Dose, Onset, and Duration (adults without significant disease)",
+   "version": "Copy indexed in this site's source library",
+   "url": null,
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 24
+  },
+  {
+   "id": "nagelhout-nmb-properties",
+   "tier": 3,
+   "org": "Nagelhout & Elisha, Nurse Anesthesia",
+   "title": "Nagelhout & Elisha, Table 12.10 Summary of Select Properties of Neuromuscular Blocking Agents (metabolism, organ elimination, histamine, cardiac effects)",
+   "version": "Copy indexed in this site's source library",
+   "url": null,
+   "lastChecked": "2026-12-24",
+   "reviewEveryMonths": 24,
+   "pages": {
+    "book-nagelhout": 209
+   }
+  },
+  {
+   "id": "nagelhout-reversal",
+   "tier": 3,
+   "org": "Nagelhout & Elisha, Nurse Anesthesia",
+   "title": "Table 12.11 Commonly Used Anticholinesterase, Anticholinergic, and Select Relaxant Binding Agents (dose, onset, duration)",
+   "version": "Copy indexed in this site's source library",
+   "url": null,
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 24
+  },
+  {
+   "id": "nagelhout-vasoactive",
+   "tier": 3,
+   "org": "Nagelhout & Elisha, Nurse Anesthesia",
+   "title": "Nagelhout & Elisha, Doses of Select Vasoactive Drugs (onset, peak effect, duration)",
+   "version": "Copy indexed in this site's source library",
+   "url": null,
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 24
+  },
+  {
+   "id": "nhs-ponv-peds",
+   "tier": 3,
+   "org": "NHS Highland paediatric therapeutic guidelines",
+   "title": "Prevention and treatment of post-operative vomiting in children",
+   "version": "v2.1, reviewed Aug 2024",
+   "url": "https://rightdecisions.scot.nhs.uk/tam-treatments-and-medicines-nhs-highland/therapeutic-guidelines/paediatrics/prevention-and-treatment-of-post-operative-vomiting-in-children-guidelines",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "pals-2020",
+   "tier": 1,
+   "org": "American Heart Association",
+   "title": "Topjian AA, Raymond TT, Atkins D, et al. Part 4: Pediatric Basic and Advanced Life Support: 2020 American Heart Association Guidelines for Cardiopulmonary Resuscitation and Emergency Cardiovascular Care. Circulation 2020;142(suppl 2):S469-S523. Bradycardia algorithm PDF",
+   "version": "2020 guidelines (doi:10.1161/CIR.0000000000000901); verify against the current PALS card",
+   "url": "https://cpr.heart.org/-/media/cpr-files/cpr-guidelines-files/algorithms/algorithmpals_bradycardia_200707.pdf",
    "lastChecked": "2026-12-24",
    "reviewEveryMonths": 12
   },
   {
-   "id": "label-ropivacaine",
-   "tier": 2,
-   "org": "US Food and Drug Administration",
-   "title": "Naropin (ropivacaine hydrochloride) injection, Fresenius Kabi. FDA label via DailyMed",
-   "version": "Current SPL",
-   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=cb6583ff-cde4-4280-aa5b-0bea2b844792",
-   "lastChecked": "2026-12-24",
+   "id": "pals-vitals",
+   "tier": 1,
+   "org": "American Heart Association PALS",
+   "title": "Normal pediatric vital signs by age (PALS reference ranges)",
+   "version": "PALS 2020, as reproduced by San Francisco EMS Agency protocol 14.1",
+   "url": "https://media.api.sf.gov/documents/EMSA-Protocol-14.1-Pediatric-Vital-Signs-Final-10.1.25.pdf",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 24
+  },
+  {
+   "id": "ped-fasting",
+   "tier": 1,
+   "org": "APAGBI, European Society for Paediatric Anaesthesiology, ADARPEF",
+   "title": "Consensus statement on clear fluids fasting for elective pediatric general anesthesia",
+   "version": "Paediatr Anaesth 2018;28(5):411-14",
+   "url": "https://doi.org/10.1111/pan.13370",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 24
+  },
+  {
+   "id": "peds-anesth-doses",
+   "tier": 3,
+   "org": "Drug Dosages for Pediatric Anesthesia",
+   "title": "Drug Dosages for Pediatric Anesthesia (AccessAnesthesiology, Chapter 167)",
+   "url": "https://accessanesthesiology.mhmedical.com/content.aspx?bookid=572&sectionid=42543758",
+   "lastChecked": "2026-12-21"
+  },
+  {
+   "id": "peds-dose-chart",
+   "tier": 3,
+   "org": "Queen's Anesthesiology pediatric drug chart",
+   "title": "Pediatric Drug Dose Chart, Department of Anesthesiology and Perioperative Medicine, Queen's University (2021)",
+   "url": "https://anesthesiology.queensu.ca/sites/anesthesiology/files/inline-files/Pediatric%20Drug%20Dose%20Chart%20(2021_04_30).pdf",
+   "lastChecked": "2026-12-21"
+  },
+  {
+   "id": "ponv-5",
+   "tier": 1,
+   "org": "ASER/SAMBA panel",
+   "title": "Gan TJ, Jin Z, Ayad S, Belani KG, Habib AS, Meyer TA, et al. Fifth Consensus Guidelines for the Management of Postoperative Nausea and Vomiting",
+   "version": "Anesth Analg, published online 14 Nov 2025; doi:10.1213/ANE.0000000000007816",
+   "url": "https://doi.org/10.1213/ANE.0000000000007816",
+   "lastChecked": "2026-12-19",
    "reviewEveryMonths": 12
   },
   {
-   "id": "label-tranexamic",
-   "tier": 2,
-   "org": "US Food and Drug Administration",
-   "title": "Cyklokapron (tranexamic acid) injection, Pfizer. FDA label via DailyMed",
-   "version": "Current SPL",
-   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6e89a7d9-4da4-42aa-b7f8-c602c24eefe5",
-   "lastChecked": "2026-12-24",
+   "id": "poqi-multimodal",
+   "tier": 4,
+   "org": "Perioperative Quality Initiative / ERAS reviews",
+   "title": "Multimodal analgesia components and perioperative dosing (acetaminophen, NSAIDs and COX-2, gabapentinoids, IV lidocaine, ketamine, magnesium, dexamethasone)",
+   "version": "POQI table and ERAS protocol summaries",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8635081/table/T2",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 36
+  },
+  {
+   "id": "psychotropics-2021",
+   "tier": 4,
+   "org": "Medicina (review)",
+   "title": "Perioperative management of psychotropic medications",
+   "version": "2021",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8708655/",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 36
+  },
+  {
+   "id": "rch-ponv-peds",
+   "tier": 3,
+   "org": "Royal Children's Hospital Melbourne",
+   "title": "Postoperative nausea and vomiting: pediatric anesthesia guideline",
+   "version": "Institutional guideline; confirm against your own facility protocol",
+   "url": "https://www.rch.org.au/anaes/pain_management/Postoperative_Nausea_Vomiting_PONV",
+   "lastChecked": "2026-12-19",
    "reviewEveryMonths": 12
   },
   {
-   "id": "label-morphine",
-   "tier": 2,
-   "org": "US Food and Drug Administration",
-   "title": "Morphine sulfate injection, Fresenius Kabi. FDA label via DailyMed",
-   "version": "Current SPL",
-   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1f53de80-efc8-4930-b3e3-fba0d026af05",
-   "lastChecked": "2026-12-24",
+   "id": "rcuk-anaphylaxis",
+   "tier": 1,
+   "org": "Resuscitation Council UK and Association of Anaesthetists",
+   "title": "Peri-operative anaphylaxis: for anaesthetists and intensivists",
+   "version": "Card, Jan 2024",
+   "url": "https://www.resus.org.uk/sites/default/files/2024-01/2526%20AAP%20RCUK%20periop%20anaphylaxis-8C.pdf",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 24
+  },
+  {
+   "id": "salmasi-2017",
+   "tier": 4,
+   "org": "Salmasi, Anesthesiology 2017",
+   "title": "Salmasi V, Maheshwari K, Yang D, et al. Relationship between intraoperative hypotension, defined by either reduction from baseline or absolute thresholds, and acute kidney and myocardial injury after noncardiac surgery. Anesthesiology 2017;126(1):47-65",
+   "url": "https://doi.org/10.1097/ALN.0000000000001432",
+   "lastChecked": "2026-12-20"
+  },
+  {
+   "id": "stoelting-obesity",
+   "tier": 3,
+   "org": "Hines & Marschall, Stoelting's Anesthesia and Co-Existing Disease",
+   "title": "Chapter 19, Nutritional Diseases: Obesity and Malnutrition, Table 19.7 Recommended Weights for Dosing of Common Anesthetic Drugs",
+   "version": "From the copy indexed in this site's source library",
+   "url": null,
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 24
+  },
+  {
+   "id": "szostek-ephedrine",
+   "tier": 4,
+   "org": "Szostek, Br J Anaesth",
+   "title": "Szostek AS, Saunier C, Elsensohn MH, et al. Effective dose of ephedrine for treatment of hypotension after induction of general anaesthesia in neonates and infants less than 6 months of age: a multicentre randomised, controlled, open label, dose escalation trial. Br J Anaesth 2023;130(5):603-610. doi:10.1016/j.bja.2022.12.006",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/36639328/",
+   "lastChecked": "2026-12-21"
+  },
+  {
+   "id": "tool-cutoff",
+   "tier": 0,
+   "org": "This tool",
+   "title": "Teaching cutoff chosen by this tool, not taken from a guideline",
+   "version": "Review with preceptor",
+   "url": "",
+   "lastChecked": "2026-12-19",
    "reviewEveryMonths": 12
   },
   {
-   "id": "label-vecuronium",
-   "tier": 2,
-   "org": "US Food and Drug Administration",
-   "title": "Vecuronium bromide for injection, Sun Pharmaceutical. FDA label via DailyMed",
-   "version": "Current SPL",
-   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a14da3ee-a731-4282-be9d-407473517470",
+   "id": "usuhs-peds-regional",
+   "tier": 3,
+   "org": "USU Defense & Veterans CIPM",
+   "title": "Basic Pediatric Regional Anesthesia (Chapter 30), Defense & Veterans Center for Integrative Pain Management",
+   "url": "https://dvcipm.usuhs.edu/sites/default/files/2025-04/chapt30.pdf",
    "lastChecked": "2026-12-24",
-   "reviewEveryMonths": 12
+   "reviewEveryMonths": 24
+  },
+  {
+   "id": "young-2019-lpv",
+   "tier": 1,
+   "org": "International expert panel (Br J Anaesth)",
+   "title": "Young CC, Harris EM, Vacchiano C, et al. Lung-protective ventilation for the surgical patient: international expert panel-based consensus recommendations",
+   "version": "Br J Anaesth 2019; doi:10.1016/j.bja.2019.08.017",
+   "url": "https://doi.org/10.1016/j.bja.2019.08.017",
+   "lastChecked": "2026-12-19",
+   "reviewEveryMonths": 24
   }
  ]
 }
