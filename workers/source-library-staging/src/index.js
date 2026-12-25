@@ -33,6 +33,17 @@ async function identity(request,env){
 // read route and the approval route: an approval must be checked against the
 // same attested queue the reviewer was shown, never against a page number the
 // browser supplies on its own.
+// S3 and R2 disagree about quoting. boto3 returns ETag as the HTTP header value,
+// quotes included, and that is what the publisher stores. The Workers R2 binding
+// exposes .etag already unquoted (.httpEtag keeps them). Comparing the two raw
+// could never match, so every attestation ever written failed this check and the
+// flagged-page queue has never loaded for any book. Normalise both sides instead
+// of rewriting the stored attestations, which keeps the eight already in R2 valid.
+function sameEtag(a,b){
+  const strip=v=>typeof v==='string'?v.trim().replace(/^W\//,'').replace(/^"(.*)"$/,'$1'):'';
+  const x=strip(a),y=strip(b);
+  return x!==''&&x===y;
+}
 async function verifiedQueue(env,uid,key,h,json){
   if(!validKey(key,uid)||!key.toLowerCase().endsWith('.pdf'))return {error:json({error:'Invalid owner-scoped PDF path'},400,h)};
   const pdf=await env.TEXTBOOKS.head(key);
@@ -47,7 +58,7 @@ async function verifiedQueue(env,uid,key,h,json){
   if(attestation?.schema_version!==1||attestation?.r2_key!==key||
      typeof digest!=='string'||!/^[0-9a-f]{64}$/.test(digest)||
      attestation?.size_bytes!==pdf.size||
-     !attestation.source_etag||attestation.source_etag!==pdf.etag||
+     !attestation.source_etag||!sameEtag(attestation.source_etag,pdf.etag)||
      typeof attestation.queue_sha256!=='string'||!/^[0-9a-f]{64}$/.test(attestation.queue_sha256))
     return {error:json({error:'Review queue source attestation mismatch'},409,h)};
   const stored=await env.TEXTBOOKS.get(queueKey);
