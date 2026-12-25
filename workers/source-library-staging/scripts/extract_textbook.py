@@ -6,6 +6,22 @@ import argparse, hashlib, json, os, re
 from pathlib import Path
 import fitz
 
+class EncryptedPdfError(ValueError):
+    """PDF is password protected; extraction cannot proceed. Carries no file text."""
+
+    def __init__(self, message, diagnostics=None):
+        super().__init__(message)
+        self.diagnostics = diagnostics or {}
+
+
+class NoSearchablePassagesError(ValueError):
+    """Extraction produced no passages. Diagnostics report how far it got."""
+
+    def __init__(self, message, diagnostics=None):
+        super().__init__(message)
+        self.diagnostics = diagnostics or {}
+
+
 MAX_BYTES=300*1024*1024
 UUID=re.compile(r'^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',re.I)
 
@@ -100,7 +116,35 @@ def extract(pdf,out,owner_uid,r2_key,ocr=False,review_images=False,reading_order
     total=0;low_text=[];image_pages=[];ocr_pages=[];ocr_failures=[];ocr_error_types=[];ocr_review_pages=[];blank_candidates=[]
     sections=[];low_text_details=[];review_pages=[];image_inventory=[];image_assets=[];passage_image_links=[]
     with fitz.open(pdf) as doc,(out/'pages.jsonl').open('w',encoding='utf-8') as pages,(out/'passages.jsonl').open('w',encoding='utf-8') as passages:
+        # A purchased PDF often carries an owner password with restricted
+        # permissions. PyMuPDF opens such a file without raising, but reports zero
+        # pages until it is authenticated, so the only previous symptom was the
+        # generic "No searchable passages" far downstream. Try the empty user
+        # password, then fail with a reason that names the cause and no file text.
+        # is_encrypted flips to False once PyMuPDF opens the file with an empty
+        # password, so it only ever reports the still-locked case. The metadata
+        # algorithm survives authentication, so record that as the honest signal.
+        encrypted = bool(getattr(doc, 'is_encrypted', False))
+        try:
+            scheme = (doc.metadata or {}).get('encryption')
+        except (AttributeError, RuntimeError):
+            scheme = None
+        encryption_scheme = scheme if (isinstance(scheme, str)
+            and re.fullmatch(r'[A-Za-z0-9 .\-]{1,64}', scheme)) else None
+        if encrypted and bool(getattr(doc, 'needs_pass', False)):
+            try:
+                opened = bool(doc.authenticate(''))
+            except (ValueError, RuntimeError):
+                opened = False
+            if not opened:
+                raise EncryptedPdfError(
+                    'PDF is password protected and cannot be extracted',
+                    {'encrypted': True, 'authenticated': False, 'pdf_pages': 0})
         page_count=len(doc)
+        if encrypted and page_count < 1:
+            raise EncryptedPdfError(
+                'Encrypted PDF exposed no pages after authentication',
+                {'encrypted': True, 'authenticated': True, 'pdf_pages': 0})
         # Use explicit PDF bookmarks where available; never infer chapter titles
         # from arbitrary text and present them as verified metadata.
         for level, heading, page in doc.get_toc(simple=True):
@@ -262,6 +306,7 @@ def extract(pdf,out,owner_uid,r2_key,ocr=False,review_images=False,reading_order
         'passage_count':total,'section_count':len(sections),'section_source':'pdf_bookmarks',
         'low_text_pages':low_text,'ocr_review_pages':ocr_review_pages,'low_text_details':low_text_details,'image_pages':image_pages,'ocr_pages':ocr_pages,'ocr_failed_pages':ocr_failures,
         'ocr_attempted':bool(ocr),'ocr_error_types':ocr_error_types,
+        'encrypted':encrypted,'encryption_scheme':encryption_scheme,
         'visual_blank_candidates':blank_candidates,
         'visual_blank_candidates_verified':False,'requires_ocr_review':bool(low_text),
         'blank_candidate_passages_excluded':True,

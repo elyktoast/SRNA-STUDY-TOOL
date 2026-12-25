@@ -12,6 +12,7 @@ import re
 from pathlib import PurePosixPath
 from process_r2_textbook import BUCKET, run
 from process_textbook import ReviewRequiredError
+from extract_textbook import EncryptedPdfError, NoSearchablePassagesError
 
 OWNER_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$", re.I)
 
@@ -27,6 +28,26 @@ def safe_error_details(exc):
             value = getattr(diag, field, None)
             if isinstance(value, str) and re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]{0,127}", value):
                 details[field] = value
+    # Structured extraction diagnostics ride on the exception. Admit only
+    # whitelisted numbers, booleans and exception class names, so a failing book
+    # can be diagnosed without any of its text travelling with the error.
+    diagnostics = getattr(exc, "diagnostics", None)
+    if isinstance(diagnostics, dict):
+        safe = {}
+        for field in ("pdf_pages", "passages", "encrypted", "authenticated",
+                      "section_count", "ocr_attempted", "ocr_pages_count",
+                      "ocr_failed_pages_count", "low_text_pages_count"):
+            value = diagnostics.get(field)
+            if isinstance(value, bool) or (type(value) is int and 0 <= value <= 10_000_000):
+                safe[field] = value
+        names = diagnostics.get("ocr_error_types")
+        if isinstance(names, list):
+            clean = [n for n in names if isinstance(n, str)
+                     and re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]{0,63}", n)]
+            if clean:
+                safe["ocr_error_types"] = clean[:8]
+        if safe:
+            details["diagnostics"] = safe
     return details
 
 

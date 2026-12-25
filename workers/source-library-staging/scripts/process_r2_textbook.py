@@ -16,6 +16,7 @@ import tempfile
 from pathlib import Path
 
 from process_textbook import process
+from extract_textbook import EncryptedPdfError, NoSearchablePassagesError
 from source_review_r2_publish_v2 import publish_verified_queue
 from source_review_publication_lock_v2 import exclusive_publication_lock
 
@@ -100,7 +101,19 @@ def run(owner_uid, key, apply=False, client=None, ocr=False, review_queue_mode='
         result = process(source, root / "index", owner_uid, key, apply=apply,
                          expected_sha256=expected["sha256"], ocr=ocr)
         if result["passages"] < 1:
-            raise ValueError("No searchable passages")
+            # Report how far extraction got. Counts and page numbers only: never
+            # page text, so a failing book can be diagnosed without leaking it.
+            raise NoSearchablePassagesError("No searchable passages", {
+                "pdf_pages": result.get("pdf_pages"),
+                "passages": result.get("passages"),
+                "encrypted": result.get("encrypted"),
+                "section_count": result.get("section_count"),
+                "ocr_attempted": result.get("ocr_attempted"),
+                "ocr_pages_count": len(result.get("ocr_pages") or []),
+                "ocr_failed_pages_count": len(result.get("ocr_failed_pages") or []),
+                "low_text_pages_count": len(result.get("low_text_pages") or []),
+                "ocr_error_types": sorted(set(result.get("ocr_error_types") or []))[:8],
+            })
         result.update({"r2_key": key, "r2_sha256": expected["sha256"],
                        "original_filename": expected.get("original_name") or source.name})
         if review_queue_mode == 'apply':

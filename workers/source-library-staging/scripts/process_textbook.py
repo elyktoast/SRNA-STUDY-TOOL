@@ -77,6 +77,8 @@ def process(pdf, out, owner_uid, r2_key, apply=False, expected_sha256=None, ocr=
         "ocr_review_pages": validated.get("ocr_review_pages", []),
         "low_text_details": validated.get("low_text_details", []),
         "ocr_attempted": validated.get("ocr_attempted", False),
+        "encrypted": validated.get("encrypted", False),
+        "ocr_error_types": validated.get("ocr_error_types", []),
         "ocr_pages": validated.get("ocr_pages", []),
         "ocr_failed_pages": validated.get("ocr_failed_pages", []),
         "source_sha256": validated["sha256"],
