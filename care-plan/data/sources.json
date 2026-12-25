@@ -1370,6 +1370,36 @@
    "pages": {
     "book-nagelhout": 235
    }
+  },
+  {
+   "id": "label-nicardipine",
+   "tier": 2,
+   "org": "US Food and Drug Administration",
+   "title": "Nicardipine hydrochloride injection, American Regent. FDA label via DailyMed",
+   "version": "Current SPL",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=76fcb7e0-9034-4fcd-be14-ce7e9ccaee2a",
+   "lastChecked": "2026-12-24",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-ropivacaine",
+   "tier": 2,
+   "org": "US Food and Drug Administration",
+   "title": "Naropin (ropivacaine hydrochloride) injection, Fresenius Kabi. FDA label via DailyMed",
+   "version": "Current SPL",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=cb6583ff-cde4-4280-aa5b-0bea2b844792",
+   "lastChecked": "2026-12-24",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-tranexamic",
+   "tier": 2,
+   "org": "US Food and Drug Administration",
+   "title": "Cyklokapron (tranexamic acid) injection, Pfizer. FDA label via DailyMed",
+   "version": "Current SPL",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6e89a7d9-4da4-42aa-b7f8-c602c24eefe5",
+   "lastChecked": "2026-12-24",
+   "reviewEveryMonths": 12
   }
  ]
 }
