@@ -2,7 +2,11 @@
 // compare against what the page actually renders. Anything present in the data
 // and absent from the screen is computed-then-discarded: the bug class that has
 // now bitten three times (kinetics peaks, rule pages, alternative reasoning).
-import puppeteer from '/home/claude/node_modules/puppeteer-core/lib/cjs/puppeteer/puppeteer-core.js';
+// Playwright rather than puppeteer-core: this script used to import puppeteer by absolute
+// path from one particular workspace and launch /usr/bin/google-chrome, so it could not run
+// in CI or on anyone else's machine, which is most of why it never made it into a workflow.
+// The repo already depends on @playwright/test and CI already installs chromium for e2e.
+import { chromium } from '@playwright/test';
 import { createRequire } from 'module';
 const require = createRequire(import.meta.url);
 const E = require(new URL('../care-plan/assets/care-plan-engine.js', import.meta.url).pathname);
@@ -56,10 +60,30 @@ try {
   process.exit(2);
 }
 
-const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox'] });
+// Prefer Playwright's own browser, which CI installs for the e2e shard. Fall back to a
+// system Chrome so the script also runs on a machine that has not downloaded one; set
+// CHROME_PATH to point at a specific binary. Without a fallback this exits 2 as a harness
+// failure, which is the distinction that keeps "server or browser missing" from being
+// reported as "a value went missing from the page".
+async function launch() {
+  const tried = [];
+  try { return await chromium.launch({ args: ['--no-sandbox'] }); }
+  catch (e) { tried.push('bundled chromium: ' + e.message.split('\n')[0]); }
+  const candidates = [process.env.CHROME_PATH, '/usr/bin/google-chrome',
+    '/usr/bin/chromium', '/usr/bin/chromium-browser'].filter(Boolean);
+  for (const executablePath of candidates) {
+    try { return await chromium.launch({ executablePath, args: ['--no-sandbox'] }); }
+    catch (e) { tried.push(executablePath + ': ' + e.message.split('\n')[0]); }
+  }
+  console.error('CANNOT LAUNCH a browser. Tried:\n  ' + tried.join('\n  '));
+  console.error('Install one with:  npx playwright install chromium');
+  console.error('or point CHROME_PATH at an existing Chrome.');
+  process.exit(2);
+}
+const b = await launch();
 const pg = await b.newPage();
-await pg.setViewport({ width: 1280, height: 1200 });
-await pg.goto('http://127.0.0.1:8765/care-plan/index.html', { waitUntil: 'networkidle0' });
+await pg.setViewportSize({ width: 1280, height: 1200 });
+await pg.goto('http://127.0.0.1:8765/care-plan/index.html', { waitUntil: 'networkidle' });
 await new Promise(r => setTimeout(r, 1000));
 await pg.evaluate(() => { document.documentElement.removeAttribute('data-mbu-boot'); document.getElementById('srna-legal-gate')?.remove(); });
 

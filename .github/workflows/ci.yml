@@ -3,6 +3,10 @@ name: Quality gates
 on:
   push:
     branches: [main]
+  # Without this the workflow only ran after a merge, so no pull request was ever gated by
+  # it: a care-plan regression could go green on the PR and only fail once it was on main.
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 concurrency:
@@ -158,3 +162,37 @@ jobs:
       - name: Deploy GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+  care-plan:
+    name: Care plan engine gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Install chromium for the render check
+        run: npx playwright install --with-deps chromium
+      # The care-plan suite, both detectors and the fuzzer were in package.json under
+      # "quality" but no workflow ever invoked that script, so none of them had been running
+      # in CI at all. Every assertion they make was manual-only until this job existed.
+      - name: Care plan unit and data tests
+        run: node scripts/test-care-plan.mjs
+      - name: Adult content reaching pediatric plans
+        run: node scripts/check-ped-leakage.mjs
+      - name: Serve the site for the render check
+        run: |
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          for i in $(seq 1 30); do
+            curl -fsS -o /dev/null "http://127.0.0.1:8765/care-plan/index.html" && break
+            sleep 1
+          done
+      # Exits 2 if the server or the browser is missing, which keeps a dead harness from
+      # being reported as a value that went missing from the page.
+      - name: Values computed but never rendered
+        run: node scripts/check-plan-rendered.mjs
+      - name: Fuzz the plan builder
+        run: node scripts/fuzz-care-plan.mjs --cases=6000
