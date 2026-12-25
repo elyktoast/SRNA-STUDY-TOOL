@@ -3787,11 +3787,16 @@
      "duration": "1 to 2 hours",
      "why": "Bradycardia from vagal stimulation, or secretions",
      "src": [
+      "book-miller",
       "label-atropine"
      ],
      "onset": "1 to 2 minutes",
      "peak": "The label puts maximum heart rate and minimum saliva flow 7 to 8 minutes after the dose, which is later than most people expect. Worth knowing before you reach for a second dose. The label also notes small doses can slow the rate first, a transient stimulation phase, before the tachycardia you were after appears",
-     "kineticSrc": "label-atropine"
+     "kineticSrc": "label-atropine",
+     "pages": {
+      "book-miller": 12103
+     },
+     "note": "Miller's explains why the bottom of this range is where it is: a dose under 0.5 mg can cause paradoxical bradycardia, so 0.5 mg is a floor rather than a gentle starting point. If you want a small dose, that is an argument for glycopyrrolate instead, which Barash prefers for routine use in anaesthesia because it does not cross into the central nervous system and lasts longer."
     },
     {
      "use": "arrest",
@@ -3804,11 +3809,16 @@
      "weight": "fixed",
      "duration": "1 to 2 hours",
      "src": [
+      "book-miller",
       "label-atropine"
      ],
      "onset": "1 to 2 minutes",
      "peak": "Maximum heart rate comes 7 to 8 minutes after the dose per the label, so in an arrest or peri-arrest you are following the ACLS repeat interval rather than waiting on peak effect",
-     "kineticSrc": "label-atropine"
+     "kineticSrc": "label-atropine",
+     "pages": {
+      "book-miller": 12103
+     },
+     "note": "Miller's corroborates 1 mg independently and gives the two limits this card lacked: repeat every 3 to 5 minutes to a maximum total of 3 mg. Two things from the same page are worth carrying to clinical. Atropine is unlikely to work in a transplanted heart, which has no vagal innervation to block, so plan for pacing or a beta agonist there instead. And it remains first line for acute symptomatic bradycardia, meaning bradycardia with altered mental status, ischaemic chest pain, acute heart failure, hypotension or other signs of shock, rather than for a low number on its own."
     }
    ],
    "sideEffects": [
@@ -4991,14 +5001,20 @@
      "unit": "mg",
      "weight": "fixed",
      "why": "Hypocalcemia; also used for hyperkalemia, magnesium toxicity and after large transfusions",
-     "note": "Label: 500 mg to 1 g (5 to 10 mL) slowly, not over 1 mL/min, into a central or deep vein. In hyperkalemic ECG changes, titrate by watching the ECG.",
+     "note": "Label: 500 mg to 1 g (5 to 10 mL) slowly, not over 1 mL/min, into a central or deep vein. In hyperkalemic ECG changes, titrate by watching the ECG. Two texts corroborate this independently. Nagelhout's vasoactive drug table gives 500 to 1000 mg of the chloride salt, the same range shown, with onset and peak both under a minute but a duration of only 10 to 20 minutes, so the effect is brief and may need repeating. Barash's hyperkalaemia protocol uses 10 mL of 10 percent calcium chloride, which is 1 g, over 10 minutes to stabilise the cardiac membrane. Note that calcium gluconate is not interchangeable by volume: Nagelhout gives 500 to 2000 mg for the gluconate, because it carries about a third of the elemental calcium.",
      "src": [
+      "book-barash",
+      "book-nagelhout",
       "label-calcium-chloride"
      ],
      "onset": "Under 1 minute",
      "peak": "Under 1 minute",
      "duration": "10 to 20 minutes",
-     "kineticSrc": "nagelhout-vasoactive"
+     "kineticSrc": "nagelhout-vasoactive",
+     "pages": {
+      "book-nagelhout": 227,
+      "book-barash": 1221
+     }
     }
    ],
    "sideEffects": [
@@ -5408,8 +5424,10 @@
      "unit": "mg",
      "weight": "fixed",
      "why": "PONV where gastric emptying also matters",
-     "note": "Label: usual adult dose 10 mg IM near the end of surgery; doses of 20 mg may be used.",
+     "note": "Label: usual adult dose 10 mg IM near the end of surgery; doses of 20 mg may be used. Miller's corroborates 10 mg but is blunt about how little it does: at this dose there was little evidence of benefit for PONV, and current guidelines still do not list metoclopramide as first line. Higher doses of 20 to 25 mg work better but bring more akathisia, and Stoelting's Pharmacology notes that akathisia after an intravenous dose is sometimes severe enough to cancel surgery or to surface in recovery. Miller's also says to avoid it if there is any possibility of bowel obstruction. Treat this as a weak agent chosen for gastric emptying rather than a reliable antiemetic.",
      "src": [
+      "book-flood",
+      "book-miller",
       "label-metoclopramide"
      ],
      "onset": "Weak as an antiemetic; little effect below about 20 mg",
@@ -5417,7 +5435,11 @@
      "duration": "Short half-life of 30 to 45 minutes, which is why it often does nothing when given at the start of a case; give it late if you give it",
      "kineticSrc": "book-nagelhout",
      "kineticPage": 260,
-     "peakNA": "not applicable, dosed by timing relative to surgery rather than titrated to a peak; the timing is on the onset line"
+     "peakNA": "not applicable, dosed by timing relative to surgery rather than titrated to a peak; the timing is on the onset line",
+     "pages": {
+      "book-miller": 9970,
+      "book-flood": 2189
+     }
     }
    ],
    "sideEffects": [
@@ -5515,8 +5537,10 @@
      "unit": "patch",
      "weight": "fixed",
      "why": "PONV prophylaxis, useful with a motion-sickness history",
-     "note": "Label: apply one system behind the ear the evening before surgery and remove 24 hours after surgery. Wash hands after applying.",
+     "note": "Label: apply one system behind the ear the evening before surgery and remove 24 hours after surgery. Wash hands after applying. Miller's corroborates this and adds the handling detail that decides whether it works: apply the patch to hairless skin behind the ear before surgery and remove it 24 hours afterwards. Stoelting's Pharmacology explains why it has to go there, that the postauricular area is the only skin permeable enough for predictable sustained absorption. The patch holds 1.5 mg and delivers about the 1 mg shown here over three days. Expect dry mouth and blurred vision, and note contact dermatitis is common enough to limit how long a patch stays on.",
      "src": [
+      "book-flood",
+      "book-miller",
       "label-scopolamine"
      ],
      "onset": "Onset about 4 hours, so it goes on the evening before surgery; the label says apply at least 4 hours before the effect is needed",
@@ -5524,7 +5548,11 @@
      "duration": "At least 24 hours (Nagelhout p. 260); the system delivers about 1 mg over 3 days and a separate passage puts the antiemetic effect at 48 hours or more (p. 1385)",
      "kineticSrc": "book-nagelhout",
      "kineticPage": 260,
-     "peakNA": "not applicable, dosed by timing relative to surgery rather than titrated to a peak; the timing is on the onset line"
+     "peakNA": "not applicable, dosed by timing relative to surgery rather than titrated to a peak; the timing is on the onset line",
+     "pages": {
+      "book-miller": 11517,
+      "book-flood": 176
+     }
     }
    ],
    "sideEffects": [
@@ -5603,8 +5631,9 @@
      "unit": "mg",
      "weight": "fixed",
      "why": "High PONV risk, in combination with other classes",
-     "note": "Label: 40 mg capsule within 3 hours before induction of anesthesia.",
+     "note": "Label: 40 mg capsule within 3 hours before induction of anesthesia. Miller's corroborates 40 mg exactly and gives the timing this card needs: by mouth within 3 hours before anaesthesia, so it is a holding-area decision rather than something to add in the room.",
      "src": [
+      "book-miller",
       "label-aprepitant"
      ],
      "onset": "Oral before surgery, or the IV form at induction",
@@ -5612,7 +5641,10 @@
      "duration": "Half-life about 40 hours",
      "kineticSrc": "book-nagelhout",
      "kineticPage": 1491,
-     "peakNA": "not applicable, dosed by timing relative to surgery rather than titrated to a peak; the timing is on the onset line"
+     "peakNA": "not applicable, dosed by timing relative to surgery rather than titrated to a peak; the timing is on the onset line",
+     "pages": {
+      "book-miller": 11517
+     }
     }
    ],
    "sideEffects": [
@@ -5801,11 +5833,15 @@
      "duration": "Monitor the ECG if it is given IV; the QT concern is the same family of worry as droperidol's",
      "kineticSrc": "label-haloperidol",
      "why": "Effective antiemetic; the consensus lists ondansetron plus haloperidol as a supported combination",
-     "note": "IV or IM; optimal timing not established. Same QT caution as droperidol.",
+     "note": "IV or IM; optimal timing not established. Same QT caution as droperidol. Miller's corroborates this independently at 0.5 to under 2 mg intramuscularly or intravenously, which matches the range shown. It sits in the same butyrophenone class as droperidol, so the QT caution applies here too even though haloperidol escaped the boxed warning droperidol received.",
      "src": [
+      "book-miller",
       "ponv-5"
      ],
-     "peakNA": "not applicable, dosed by timing relative to surgery rather than titrated to a peak; the timing is on the onset line"
+     "peakNA": "not applicable, dosed by timing relative to surgery rather than titrated to a peak; the timing is on the onset line",
+     "pages": {
+      "book-miller": 11517
+     }
     }
    ],
    "sideEffects": [
@@ -6332,11 +6368,15 @@
      "kineticSrc": "book-nagelhout",
      "kineticPage": 1491,
      "why": "Antihistamine rescue option from a class not used for prophylaxis",
-     "note": "Route is the safety issue here, not the dose.",
+     "note": "Route is the safety issue here, not the dose. Miller's corroborates the small 6.25 mg dose as a second-line option after first-line management fails, and lists 12.5 to 25 mg intramuscularly elsewhere. One rule from the same page is worth more than the dose: there is no value in giving an antiemetic the patient has already had within the previous 6 hours, so rescue means reaching for a different class, not repeating what did not work.",
      "src": [
+      "book-miller",
       "book-nagelhout"
      ],
-     "peakNA": "not applicable, dosed by timing relative to surgery rather than titrated to a peak; the timing is on the onset line"
+     "peakNA": "not applicable, dosed by timing relative to surgery rather than titrated to a peak; the timing is on the onset line",
+     "pages": {
+      "book-miller": 9974
+     }
     }
    ],
    "sideEffects": [
