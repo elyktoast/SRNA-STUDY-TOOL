@@ -32,6 +32,11 @@ on:
         required: true
         default: false
         type: boolean
+      retire_review_queue:
+        description: 'Withdraw an already-published review queue so a corrected one can be published (requires exact r2_key; deletes the queue, its attestation and page images; recorded page approvals are kept)'
+        required: true
+        default: false
+        type: boolean
       review_queue_dry_run:
         description: 'Check source-bound private page review queue readiness; no R2 or DB writes (requires exact r2_key)'
         required: true
@@ -103,6 +108,7 @@ jobs:
           DISCOVER_ONLY: ${{ inputs.discover_only }}
           REVIEW_QUEUE_DRY_RUN: ${{ inputs.review_queue_dry_run }}
           PUBLISH_REVIEW_QUEUE: ${{ inputs.publish_review_queue }}
+          RETIRE_REVIEW_QUEUE: ${{ inputs.retire_review_queue }}
           VERIFY_PUBLISHED_QUEUE: ${{ inputs.verify_published_queue }}
           APPLY: ${{ inputs.apply }}
           OCR: ${{ inputs.ocr }}
@@ -142,6 +148,19 @@ jobs:
           fi
           if [[ "$PUBLISH_REVIEW_QUEUE" == "true" && "$REVIEW_QUEUE_DRY_RUN" == "true" ]]; then
             echo "Choose either publish_review_queue or review_queue_dry_run"; exit 1
+          fi
+          if [[ "$RETIRE_REVIEW_QUEUE" == "true" ]]; then
+            # Retiring needs no extraction: it is three R2 deletes. Refuse to combine it
+            # with any other mode so a withdraw can never ride along with an import.
+            if [[ "$APPLY" == "true" || "$DISCOVER_ONLY" == "true" || "$PUBLISH_REVIEW_QUEUE" == "true" \
+               || "$REVIEW_QUEUE_DRY_RUN" == "true" || "$VERIFY_PUBLISHED_QUEUE" == "true" \
+               || -z "$R2_KEY" || -z "$DATABASE_URL" ]]; then
+              echo "Retiring requires exact r2_key and the staging database lock secret, with every other mode false"; exit 1
+            fi
+            export PYTHONPATH=workers/source-library-staging/scripts
+            python workers/source-library-staging/scripts/retire_review_queue.py \
+              --owner-uid "$OWNER_UID" --r2-key "$R2_KEY" --apply
+            exit 0
           fi
           if [[ "$PUBLISH_REVIEW_QUEUE" == "true" ]]; then
             if [[ "$APPLY" == "true" || "$DISCOVER_ONLY" == "true" || "$FORCE_REINDEX" == "true" || -z "$R2_KEY" || -z "$DATABASE_URL" ]]; then
