@@ -394,6 +394,16 @@
    "reviewEveryMonths": 24
   },
   {
+   "id": "book-lexicomp",
+   "tier": 3,
+   "org": "Taketomo, Hodding & Kraus, Lexicomp Pediatric and Neonatal Dosage Handbook",
+   "title": "Pediatric and Neonatal Dosage Handbook",
+   "version": "Copy indexed in this site's source library; page numbers are that copy's pages",
+   "url": null,
+   "lastChecked": "2026-12-25",
+   "reviewEveryMonths": 12
+  },
+  {
    "id": "book-miller",
    "tier": 3,
    "org": "Miller's Anesthesia (Gropper)",
