@@ -1740,3 +1740,31 @@ console.log('Care plan surgeries and blocks test passed');
   assert(!card(plan(38, 'tonsillectomy_adult')), 'adult tonsillectomy should not carry a pediatric warning');
   console.log('Care plan codeine-tramadol test passed (contraindication on every pediatric plan, in the T&A form where it applies)');
 }
+
+// asa-class test. heart_transplant declared asaMin as the string "IV", which made
+// Math.max return NaN: the plan printed "ASA undefined" and asa.asa >= 3 evaluated false,
+// so the patient the table calls ASA IV received a full propofol induction dose. Fuzzing
+// found it; neither the suite nor the render check did.
+{
+  const offenders = [];
+  for (const c of data.conditions)
+    for (const k of ['asaMin', 'asaMinPed']) {
+      const v = c[k];
+      if (v === undefined || v === null) continue;
+      if (!Number.isInteger(v) || v < 1 || v > 6) offenders.push(c.id + '.' + k + ' = ' + JSON.stringify(v));
+    }
+  assert.deepEqual(offenders, [],
+    'ASA minimums must be integers 1 to 6, not strings or numerals: ' + offenders.join(', '));
+
+  // And the computed class must always be one, whatever conditions are selected.
+  const ids = data.conditions.map(c => c.id);
+  const bad = [];
+  for (let i = 0; i < ids.length; i++) {
+    const plan = E.buildPlan({ age: '58', ageUnit: 'years', sex: 'male', height: '175',
+      weight: '80', surgeryId: 'ex_lap', conditions: [ids[i]], meds: [], airway: {} }, data);
+    if (!Number.isInteger(plan.asa.asa) || plan.asa.asa < 1 || plan.asa.asa > 6 || /undefined|NaN/.test(plan.asa.label))
+      bad.push(ids[i] + ' -> ' + plan.asa.label + ' (asa=' + plan.asa.asa + ')');
+  }
+  assert.deepEqual(bad, [], 'conditions producing a non-class ASA: ' + bad.join('; '));
+  console.log('Care plan asa-class test passed (' + ids.length + ' conditions each yield an integer ASA class)');
+}

@@ -58,6 +58,19 @@
       if (ef < 30) reasons.push({ asa: 4, why: 'Severe reduction of EF (tool uses EF under 30%)', src: 'tool-cutoff' });
       else if (ef < 50) reasons.push({ asa: 3, why: 'Moderate reduction of EF (tool uses EF 30 to 49%)', src: 'tool-cutoff' });
     }
+    // A single roman numeral in the condition table (heart_transplant carried "IV") made
+    // Math.max return NaN, which printed "ASA undefined" and, worse, made asa.asa >= 3 false,
+    // so a genuinely ASA IV patient got a full induction dose. Normalize, and drop anything
+    // that still is not a class, rather than letting one bad value poison the whole plan.
+    const asaNum = v => {
+      if (typeof v === 'number') return Number.isFinite(v) ? v : null;
+      const r = { I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6 }[String(v).toUpperCase()];
+      if (r) return r;
+      const n = parseInt(v, 10);
+      return Number.isFinite(n) && n >= 1 && n <= 6 ? n : null;
+    };
+    for (const x of reasons) x.asa = asaNum(x.asa);
+    for (let i = reasons.length - 1; i >= 0; i--) if (reasons[i].asa == null) reasons.splice(i, 1);
     const asa = reasons.reduce((m, x) => Math.max(m, x.asa), 1);
     reasons.sort((a, b) => b.asa - a.asa);
     return { asa, emergency: !!input.emergency, label: 'ASA ' + ['', 'I', 'II', 'III', 'IV', 'V', 'VI'][asa] + (input.emergency ? 'E' : ''), reasons, notes, ped };
