@@ -294,6 +294,9 @@
       const rem = add('Opioid', 'remifentanil', 'infusion');
       if (rem) rem.recommended = f.has('cond:raised_icp') || !!ctx.neuroCase;
       add('Opioid', 'remifentanil', 'bolus');
+      // Morphine is the long-acting cover given before emergence; not recommended by default
+      // because fentanyl is the intraoperative first line, and its renal flag is an avoid.
+      add('Opioid', 'morphine', 'analgesia');
       if (tech.chosen.id === 'ett_rsi') {
         const sAvoid = avoid('succinylcholine');
         const s = add('Muscle relaxant', 'succinylcholine', 'intubation'); if (s) s.recommended = !sAvoid;
@@ -315,6 +318,11 @@
         const ci = add('Muscle relaxant', 'cisatracurium', 'intubation');
         if (ci) ci.recommended = organIndependent && !avoid('cisatracurium');
         add('Muscle relaxant', 'cisatracurium', 'maintenance');
+        // Vecuronium sits between the two: reversible by sugammadex like rocuronium, but
+        // cleared by liver and kidney like neither benzylisoquinolinium, so it is an option
+        // rather than a recommendation and the flags say where it does not belong.
+        add('Muscle relaxant', 'vecuronium', 'intubation');
+        add('Muscle relaxant', 'vecuronium', 'maintenance');
         add('Muscle relaxant', 'cisatracurium', 'infusion');
       }
       if (ett) {

@@ -1048,6 +1048,102 @@
    "moaPage": 2701
   },
   {
+   "id": "morphine",
+   "name": "Morphine",
+   "class": "Mu opioid agonist",
+   "group": "opioid",
+   "moa": "Mu receptor agonist, glucuronidated in the liver to morphine-6-glucuronide, which is more potent than morphine itself and is cleared by the kidney",
+   "moaSrc": "book-stoelting",
+   "sourceIds": [
+    "label-morphine",
+    "book-stoelting",
+    "book-jaffe"
+   ],
+   "uses": [
+    {
+     "use": "analgesia",
+     "label": "Analgesia",
+     "perKg": [
+      0.1,
+      0.2
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "label-morphine",
+     "singleMax": 10,
+     "why": "Longer-acting opioid analgesia, given before emergence so the patient does not wake in pain",
+     "note": "The label's figure is 0.1 to 0.2 mg/kg every 4 hours as needed, which is a scheduled analgesia dose rather than a recovery-room increment: at 80 kg it comes to 8 to 16 mg, far more than anyone titrates in one go after anesthesia. Capped at 10 mg here for that reason, and the cap is this tool's own, not the label's. In practice it is given in small increments, watching respiratory rate and sedation between them, and the label itself says to use the lowest dose that gives adequate analgesia and to inject slowly.",
+     "src": [
+      "label-morphine",
+      "tool-cutoff"
+     ],
+     "onset": "Slow for an intravenous opioid, 15 to 30 minutes to peak effect, because it is relatively lipid-insoluble",
+     "peak": "15 to 30 minutes, which is why titrating it quickly leads to stacking",
+     "duration": "3 to 4 hours, longer in renal impairment as the active metabolite accumulates",
+     "kineticSrc": "label-morphine"
+    }
+   ],
+   "pedUses": [
+    {
+     "use": "analgesia",
+     "label": "Morphine in children",
+     "pedBlocked": true,
+     "note": "The label states that safety and effectiveness have not been established below 18 years. Morphine is used in children, but the figure should come from a pediatric source, and the metabolite problem below applies there too.",
+     "src": [
+      "label-morphine"
+     ]
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Boxed warning: addiction, abuse and misuse; life-threatening respiratory depression; danger with benzodiazepines or other central nervous system depressants; neonatal opioid withdrawal syndrome",
+     "treat": "Lowest effective dose, monitor sedation and respiratory rate, and be careful what else is on board"
+    },
+    {
+     "effect": "Morphine-6-glucuronide accumulation in renal impairment, more potent than morphine itself, causing profound and prolonged respiratory depression",
+     "treat": "Use fentanyl or remifentanil instead where the kidneys are failing"
+    },
+    {
+     "effect": "Histamine release causing hypotension and itch",
+     "treat": "Give it slowly; antihistamine for the itch"
+    },
+    {
+     "effect": "Slow onset leading to dose stacking",
+     "treat": "Allow 15 to 30 minutes between increments"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "cond:esrd_dialysis",
+       "cond:esrd_no_dialysis",
+       "cond:ckd"
+      ]
+     },
+     "level": "avoid",
+     "text": "Renal impairment with morphine: morphine-6-glucuronide is more potent than morphine and depends on the kidney for clearance, so it accumulates and causes profound, prolonged respiratory depression. Stoelting and Jaffe both name this; Jaffe reduces analgesic doses by half in renal failure and points to fentanyl or remifentanil instead, which clear by redistribution rather than renal excretion. Hydromorphone has the same problem through its own 3-glucuronide, so it is not the way round it.",
+     "src": [
+      "book-stoelting",
+      "book-jaffe"
+     ],
+     "page": 439
+    },
+    {
+     "when": {
+      "any": [
+       "cond:cirrhosis"
+      ]
+     },
+     "level": "caution",
+     "text": "Hepatic impairment with morphine: the label says the pharmacokinetics are significantly altered in cirrhosis and to start below the usual dose and titrate slowly, watching for respiratory depression, sedation and hypotension.",
+     "src": [
+      "label-morphine"
+     ]
+    }
+   ]
+  },
+  {
    "id": "succinylcholine",
    "name": "Succinylcholine",
    "class": "Depolarizing neuromuscular blocker",
@@ -1389,6 +1485,224 @@
      "note": "Lower than the adult 0.1 to 0.2 mg/kg. Watch the twitch rather than the clock: duration is more variable in infants.",
      "src": [
       "label-rocuronium"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vecuronium",
+   "name": "Vecuronium",
+   "class": "Nondepolarizing neuromuscular blocker, aminosteroid",
+   "group": "nmb",
+   "moa": "Competitive antagonist at the postjunctional nicotinic receptor. Cleared by the liver and the kidney, unlike the benzylisoquinoliniums, which is what decides where it does and does not belong",
+   "moaSrc": "nagelhout-nmb-properties",
+   "sourceIds": [
+    "label-vecuronium",
+    "nagelhout-nmb",
+    "nagelhout-nmb-properties",
+    "book-miller",
+    "book-stoelting",
+    "book-jaffe"
+   ],
+   "uses": [
+    {
+     "use": "intubation",
+     "label": "Intubation",
+     "perKg": [
+      0.08,
+      0.1
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "nagelhout-nmb",
+     "why": "Intermediate-acting relaxation with no histamine release and no cardiac effect",
+     "note": "The label gives 0.08 to 0.1 mg/kg as the initial dose. Nagelhout's tables give 0.1 mg/kg, twice the ED95 of 0.05, which sits at the top of the label's range, and Jaffe goes to 0.15 mg/kg where deeper relaxation is wanted. Onset is 2 to 4 minutes, slower than rocuronium. Like rocuronium and cisatracurium it releases no histamine and has no direct cardiac effect, which is why Stoelting groups all three as attractive in ischemic heart disease. Reversible by sugammadex, unlike cisatracurium, which is the main reason to pick it over one.",
+     "src": [
+      "label-vecuronium",
+      "nagelhout-nmb",
+      "nagelhout-nmb-properties",
+      "book-jaffe"
+     ],
+     "pages": {
+      "book-nagelhout": 198,
+      "book-jaffe": 99
+     },
+     "onset": "2 to 4 minutes",
+     "peak": "Around 3 minutes at twice the ED95",
+     "duration": "Intermediate, 30 to 60 minutes with normal organ function, but markedly longer in renal failure: Miller's cites 99 minutes against 54",
+     "kineticSrc": "nagelhout-nmb",
+     "kineticPage": 198
+    },
+    {
+     "use": "maintenance",
+     "label": "Maintenance",
+     "perKg": [
+      0.01,
+      0.015
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "book-jaffe",
+     "why": "Top-up for a longer case",
+     "note": "The label gives 0.01 to 0.015 mg/kg for maintenance during prolonged procedures. Jaffe's relaxant table uses a larger, less frequent 0.025 mg/kg roughly every 30 minutes, or a 1 to 2 mcg/kg/min infusion; both patterns are in use and the label's is the smaller increment. Titrate to train-of-four rather than to the clock, especially where the liver or kidney is impaired.",
+     "src": [
+      "label-vecuronium",
+      "book-jaffe"
+     ],
+     "pages": {
+      "book-jaffe": 3202
+     },
+     "onset": "As for the first dose",
+     "peakNA": "not applicable, a top-up titrated to train-of-four",
+     "duration": "Around 30 minutes per top-up with normal organ function",
+     "kineticSrc": "book-jaffe",
+     "kineticPage": 3202
+    }
+   ],
+   "pedUses": [
+    {
+     "use": "intubation",
+     "label": "Intubation, 10 to 16 years",
+     "ageMin": 10,
+     "ageMax": 16,
+     "perKg": [
+      0.08,
+      0.1
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "label-vecuronium",
+     "note": "The label states that patients 10 to 16 years of age have approximately the same per-kilogram requirement as adults.",
+     "src": [
+      "label-vecuronium"
+     ]
+    },
+    {
+     "use": "intubation",
+     "label": "Intubation, 1 to 10 years",
+     "ageMin": 1,
+     "ageMax": 10,
+     "perKg": [
+      0.08,
+      0.1
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "label-vecuronium",
+     "note": "The adult per-kilogram range. The label says younger patients from 1 to 10 years may need a slightly higher initial dose but does not quantify how much higher, so the figure here is the adult one and the twitch monitor settles the rest.",
+     "src": [
+      "label-vecuronium"
+     ]
+    },
+    {
+     "use": "intubation",
+     "label": "Intubation, 7 weeks to 1 year",
+     "ageMin": 0.134,
+     "ageMax": 1,
+     "perKg": [
+      0.08,
+      0.1
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "label-vecuronium",
+     "note": "The label's pediatric guidance starts at 7 weeks. Miller's adds that vecuronium's duration is prolonged in newborns, so monitor train-of-four rather than redosing by the clock at this age.",
+     "src": [
+      "label-vecuronium",
+      "book-miller"
+     ],
+     "pages": {
+      "book-miller": 10513
+     }
+    },
+    {
+     "use": "intubation",
+     "label": "Vecuronium under 7 weeks",
+     "ageMax": 0.134,
+     "pedBlocked": true,
+     "note": "The label states that information presently available does not permit a recommendation on use below 7 weeks of age.",
+     "src": [
+      "label-vecuronium"
+     ]
+    },
+    {
+     "use": "intubation",
+     "label": "Adult dosing resumes",
+     "ageMin": 16,
+     "useAdult": true,
+     "weight": "TBW",
+     "weightSrc": "label-vecuronium",
+     "note": "The label's pediatric bands end at 16 years.",
+     "src": [
+      "label-vecuronium"
+     ]
+    },
+    {
+     "use": "maintenance",
+     "label": "Maintenance, child",
+     "ageMin": 1,
+     "useAdult": true,
+     "weight": "TBW",
+     "weightSrc": "label-vecuronium",
+     "note": "The adult maintenance figure, titrated to train-of-four. The label notes separately that there are insufficient data on continuous infusion of vecuronium in children, so run top-ups rather than an infusion.",
+     "src": [
+      "label-vecuronium"
+     ]
+    },
+    {
+     "use": "maintenance",
+     "label": "Vecuronium top-up under 1 year",
+     "ageMax": 1,
+     "pedBlocked": true,
+     "note": "No separate maintenance figure below a year. Give the initial dose and titrate by train-of-four; the label also reports insufficient data on continuous infusion in children.",
+     "src": [
+      "label-vecuronium"
+     ]
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "Prolonged block in renal failure",
+     "treat": "Monitor train-of-four; Miller's cites a duration of 99 minutes against 54 with normal renal function, from a longer half-life and lower clearance"
+    },
+    {
+     "effect": "Prolonged block in hepatic impairment, since the liver clears most of it",
+     "treat": "Consider cisatracurium instead; monitor the block"
+    },
+    {
+     "effect": "No histamine release and no direct cardiac effect",
+     "treat": "None needed; this is why it suits ischemic heart disease"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "cond:esrd_dialysis",
+       "cond:esrd_no_dialysis",
+       "cond:ckd"
+      ]
+     },
+     "level": "consider",
+     "text": "Renal impairment with vecuronium: the picture depends on dialysis. The label reports it is well tolerated without clinically significant prolongation in patients optimally prepared by dialysis, but that an anephric patient coming for non-elective surgery who could not be prepared may show some prolongation, so a lower initial dose should be considered. The textbooks are blunter: Stoelting says renal disease slows its excretion where cisatracurium's clearance does not depend on the kidney, and Miller's cites a block lasting 99 minutes against 54. Cisatracurium remains the cleaner choice; with vecuronium, monitor train-of-four and do not redose by the clock.",
+     "src": [
+      "label-vecuronium",
+      "book-stoelting",
+      "book-miller",
+      "nagelhout-nmb-properties"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "cond:cirrhosis"
+      ]
+     },
+     "level": "caution",
+     "text": "Hepatic impairment with vecuronium: the label reports prolonged recovery in cirrhosis and cholestasis and states outright that available data do not permit a dosage recommendation in impaired liver function. Stoelting lists it by name among the relaxants whose block is prolonged in hepatic insufficiency, with acidosis and hypermagnesemia adding to it. Cisatracurium avoids the problem entirely.",
+     "src": [
+      "label-vecuronium",
+      "book-stoelting"
      ]
     }
    ]

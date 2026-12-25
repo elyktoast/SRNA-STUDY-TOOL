@@ -1400,6 +1400,26 @@
    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6e89a7d9-4da4-42aa-b7f8-c602c24eefe5",
    "lastChecked": "2026-12-24",
    "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-morphine",
+   "tier": 2,
+   "org": "US Food and Drug Administration",
+   "title": "Morphine sulfate injection, Fresenius Kabi. FDA label via DailyMed",
+   "version": "Current SPL",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1f53de80-efc8-4930-b3e3-fba0d026af05",
+   "lastChecked": "2026-12-24",
+   "reviewEveryMonths": 12
+  },
+  {
+   "id": "label-vecuronium",
+   "tier": 2,
+   "org": "US Food and Drug Administration",
+   "title": "Vecuronium bromide for injection, Sun Pharmaceutical. FDA label via DailyMed",
+   "version": "Current SPL",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a14da3ee-a731-4282-be9d-407473517470",
+   "lastChecked": "2026-12-24",
+   "reviewEveryMonths": 12
   }
  ]
 }
