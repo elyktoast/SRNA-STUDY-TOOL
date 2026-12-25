@@ -127,8 +127,13 @@ jobs:
       - name: Live Cloudflare staging Worker smoke test (read-only)
         if: (github.event_name == 'workflow_dispatch' && inputs.run_live_smoke == true) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[phase3b-live-smoke]'))
         env:
-          # Same dead *.workers.dev hostname as the deploy workflow had: this
-          # smoke test only runs on explicit dispatch, so it had not surfaced.
+          # The *.workers.dev hostname this used does not resolve: workers_dev is
+          # false for this worker. The custom domain below is correct, but note
+          # that it sits behind a Cloudflare managed challenge, so a plain HTTP
+          # client from CI is served an interstitial and a 403. This job is
+          # dispatch-only and has never run; if you turn it on, expect to need a
+          # WAF skip rule for the runner rather than a change here. The deploy
+          # workflow verifies through the authenticated API for that reason.
           SRNA_STAGING_WORKER_TEST_URL: https://source-library-staging.srnastudytool.com
         run: node scripts/test-source-library-staging-live.mjs
 
