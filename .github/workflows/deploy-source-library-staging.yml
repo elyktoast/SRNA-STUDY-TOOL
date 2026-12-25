@@ -47,22 +47,27 @@ jobs:
         # the worker are left alone by a deploy, so the four secret bindings
         # survive; this never writes secret values.
         run: npx --yes wrangler@latest deploy
-      - name: Confirm the new endpoints are live
+      - name: Confirm the deployed script carries the new routes
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        # Not an HTTP probe. The custom domain sits behind a Cloudflare managed
+        # challenge, so curl from CI is served "Just a moment..." and a 403 no
+        # matter what the worker does. That challenge is doing its job; working
+        # around it would be worse than not checking. Reading the deployed script
+        # back through the authenticated API is also better evidence: it proves
+        # what Cloudflare is actually running, not merely that something answered.
         run: |
           set -euo pipefail
-          # workers_dev is false for this worker, so the *.workers.dev hostname
-          # does not resolve and returns Cloudflare error 1042. The worker is
-          # reachable only on its custom domain.
-          url=https://source-library-staging.srnastudytool.com
-          # /health sits behind the origin check, so send the allowed origin.
-          code=$(curl -s -o /tmp/health.json -w '%{http_code}' \
-            -H 'origin: https://staging.srnastudytool.com' "$url/health")
-          echo "health: $code $(cat /tmp/health.json)"
-          test "$code" = "200" || { echo "::error::Worker health check failed"; exit 1; }
-          # Unauthenticated, so 403 is the expected answer. A 404 would mean the
-          # route is missing, which is the failure this step exists to catch.
-          decisions=$(curl -s -o /dev/null -w '%{http_code}' \
-            -H 'origin: https://staging.srnastudytool.com' \
-            "$url/materials/review-decisions?path=x")
-          echo "review-decisions route: $decisions"
-          test "$decisions" != "404" || { echo "::error::review-decisions route not deployed"; exit 1; }
+          api=https://api.cloudflare.com/client/v4
+          script=$(curl -sS -f \
+            -H "authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "$api/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/srna-source-library-staging")
+          for route in "/materials/review-decisions" "/materials/review-page" "function sameEtag"; do
+            if printf '%s' "$script" | grep -qF -- "$route"; then
+              echo "present: $route"
+            else
+              echo "::error::deployed worker is missing: $route"; exit 1
+            fi
+          done
+          echo "deployed script is $(printf '%s' "$script" | wc -c) bytes and carries every expected route"
