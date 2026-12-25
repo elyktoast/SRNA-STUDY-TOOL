@@ -2603,8 +2603,9 @@
      "unit": "mg",
      "weight": "fixed",
      "why": "PONV prophylaxis",
-     "note": "Label timing: immediately before induction, or postoperatively for nausea within 2 h. Give IV over at least 30 s, preferably 2 to 5 min. Many consensus protocols give it at the end of surgery.",
+     "note": "Label timing: immediately before induction, or postoperatively for nausea within 2 h. Give IV over at least 30 s, preferably 2 to 5 min. Many consensus protocols give it at the end of surgery. Miller's corroborates 4 mg independently, citing the IMPACT trial, which found ondansetron 4 mg, droperidol 1.25 mg and dexamethasone 4 mg equally effective at reducing PONV risk. The practical point from the same page is that these are interchangeable in effect, so the choice between them turns on side effects, and combining agents from different classes beats increasing the dose of any one.",
      "src": [
+      "book-miller",
       "label-ondansetron"
      ],
      "onset": "Prophylaxis works better given toward the end of surgery",
@@ -2612,7 +2613,10 @@
      "duration": "Give at the end of surgery for prophylaxis; a second dose within about 6 hours of the first adds little",
      "kineticSrc": "book-nagelhout",
      "kineticPage": 1491,
-     "peakNA": "not applicable, dosed by timing relative to surgery rather than titrated to a peak; the timing is on the onset line"
+     "peakNA": "not applicable, dosed by timing relative to surgery rather than titrated to a peak; the timing is on the onset line",
+     "pages": {
+      "book-miller": 9968
+     }
     }
    ],
    "sideEffects": [
@@ -2823,8 +2827,9 @@
      "unit": "mg",
      "weight": "fixed",
      "why": "PONV prophylaxis; longer-acting than ondansetron",
-     "note": "Fifth Consensus Guidelines: 4 to 8 mg IV at induction. PONV is not an FDA-labeled use.",
+     "note": "Fifth Consensus Guidelines: 4 to 8 mg IV at induction. PONV is not an FDA-labeled use. Miller's corroborates this independently and explains the timing in the label of this card: because dexamethasone has a delayed onset, it should be given as early as possible after induction rather than at the end of the case. Miller's puts the PONV dose at 4 mg, with the higher 8 mg end used where the aim also includes reducing postoperative pain and improving quality of recovery. On the worry that comes up at clinical, a meta-analysis found a single dose raised blood glucose but did not increase wound infection or delay healing.",
      "src": [
+      "book-miller",
       "ponv-5"
      ],
      "onset": "About 1 hour, which is why it works best given before induction rather than at the end",
@@ -2832,7 +2837,10 @@
      "duration": "About 72 hours, so it covers the period after discharge and complements ondansetron's much shorter duration",
      "kineticSrc": "book-nagelhout",
      "kineticPage": 258,
-     "peakNA": "not applicable, dosed by timing relative to surgery rather than titrated to a peak; its roughly one-hour onset is why it goes in before induction, see the onset line"
+     "peakNA": "not applicable, dosed by timing relative to surgery rather than titrated to a peak; its roughly one-hour onset is why it goes in before induction, see the onset line",
+     "pages": {
+      "book-miller": 9973
+     }
     }
    ],
    "sideEffects": [
@@ -2912,13 +2920,17 @@
      "onset": "About 30 minutes",
      "duration": "4 to 6 hours",
      "why": "Opioid-sparing analgesia",
-     "note": "15 mg if 65 or older, renally impaired, or under 50 kg. Daily max 120 mg (60 mg in those groups). Label contraindicates it as a prophylactic analgesic before major surgery, so give it near the end of the case.",
+     "note": "15 mg if 65 or older, renally impaired, or under 50 kg. Daily max 120 mg (60 mg in those groups). Label contraindicates it as a prophylactic analgesic before major surgery, so give it near the end of the case. Miller's corroborates 30 mg as the studied intravenous dose, in a trial where it was compared against 0.1 mg/kg of morphine and came out less effective alone, but useful added to it. That is the way to think about it on a plan: an opioid-sparing adjunct rather than a substitute.",
      "src": [
+      "book-miller",
       "label-ketorolac"
      ],
      "peak": "1 to 2 hours",
      "kineticSrc": "book-nagelhout",
-     "kineticPage": 187
+     "kineticPage": 187,
+     "pages": {
+      "book-miller": 2887
+     }
     }
    ],
    "sideEffects": [
@@ -4023,14 +4035,18 @@
      "singleMax": 20,
      "onset": "1 to 5 minutes after a bolus",
      "why": "Hypertension, for example on emergence",
-     "note": "0.25 mg/kg up to 20 mg over 2 minutes, then 40 or 80 mg at 10-minute intervals, to a total of 300 mg.",
+     "note": "0.25 mg/kg up to 20 mg over 2 minutes, then 40 or 80 mg at 10-minute intervals, to a total of 300 mg. Stoelting's Pharmacology corroborates this independently, listing labetalol among perioperative intravenous antihypertensives at a 5 to 20 mg bolus, which brackets the 0.25 mg/kg here, with an infusion option of 0.5 to 2 mg per minute, onset in 1 to 5 minutes and a clinical effect lasting 1 to 4 hours. That duration is the thing to plan around, because the effect outlasts most of the stimuli you gave it for. Stoelting's also warns that a large bolus, around 2 mg/kg, can drop the pressure excessively, while intermittent 10 mg injections did not raise heart rate, shunt or cardiac output. Bronchospasm is possible, so weigh it in asthma.",
      "src": [
+      "book-flood",
       "label-labetalol"
      ],
      "peak": "Maximal effect of each dose within 5 minutes",
      "duration": "Clinical effect 1 to 4 hours; plasma half-life about 6 hours",
      "kineticSrc": "book-flood",
-     "kineticPage": 1569
+     "kineticPage": 1569,
+     "pages": {
+      "book-flood": 1569
+     }
     }
    ],
    "sideEffects": [
@@ -4125,14 +4141,18 @@
      "weightSrc": "label-esmolol",
      "onset": "1 to 2 minutes",
      "why": "Short-acting rate and pressure control, including in asthma where labetalol is contraindicated",
-     "note": "Loading 500 mcg/kg over 1 min, then infusion 50 mcg/kg/min, titrated at 4-minute intervals to a maximum of 200 mcg/kg/min for SVT. Immediate-control option: 1 mg/kg over 30 seconds.",
+     "note": "Loading 500 mcg/kg over 1 min, then infusion 50 mcg/kg/min, titrated at 4-minute intervals to a maximum of 200 mcg/kg/min for SVT. Immediate-control option: 1 mg/kg over 30 seconds. Miller's corroborates the 0.5 mg/kg load independently, followed by 0.05 to 30 mcg/kg/min. A meta-analysis it cites found intraoperative esmolol reduced both intraoperative and postoperative opioid use without changing pain scores, so it does more on a plan than control heart rate.",
      "src": [
+      "book-miller",
       "label-esmolol"
      ],
      "peak": "Elimination half-time about 9 minutes",
      "duration": "Heart rate back to pre-drug levels within 15 minutes of stopping; drug usually undetectable by then",
      "kineticSrc": "book-flood",
-     "kineticPage": 1518
+     "kineticPage": 1518,
+     "pages": {
+      "book-miller": 2891
+     }
     }
    ],
    "sideEffects": [
@@ -4227,14 +4247,18 @@
      "weight": "fixed",
      "duration": "Clinical effect 1 to 4 hours; plasma half-life 3 to 7 hours",
      "why": "Longer-acting rate control than esmolol",
-     "note": "Monitor blood pressure, heart rate and ECG during administration. The label's indication is early treatment in myocardial infarction.",
+     "note": "Monitor blood pressure, heart rate and ECG during administration. The label's indication is early treatment in myocardial infarction. Stoelting's Pharmacology corroborates this independently and gives a range the card does not: 1 to 5 mg as a perioperative intravenous bolus, onset 1 to 5 minutes. The 5 mg here is the top of that range, so there is room to start at 1 or 2 mg and repeat. Note the mismatch between a 3 to 7 hour half-life and a 1 to 4 hour clinical effect, and that unlike labetalol there is no infusion option.",
      "src": [
+      "book-flood",
       "label-metoprolol"
      ],
      "onset": "1 to 5 minutes after a bolus",
      "peak": "Maximum beta-blockade at about 20 minutes, measured after a 10-minute infusion. That is a long way behind the 2-minute bolus intervals the MI protocol uses, so doses stack by design: watch the rate and pressure rather than waiting to see each one work. Oral and IV reach equivalent maximal blockade at about a 2.5 to 1 dose ratio",
      "kineticSrc": "label-metoprolol",
-     "kineticPage": 1569
+     "kineticPage": 1569,
+     "pages": {
+      "book-flood": 1569
+     }
     }
    ],
    "sideEffects": [
@@ -4699,12 +4723,16 @@
      "onset": "Mean time to a 12% FEV1 rise about 7 minutes",
      "duration": "Mean 3 hours, up to 6 in some patients; repeat every 4 to 6 hours",
      "why": "Bronchospasm; through the circuit with an adapter during anesthesia",
-     "note": "Label dosing is for an outpatient inhaler. Many more puffs are needed through a circuit; ask your preceptor for the facility's method.",
+     "note": "Label dosing is for an outpatient inhaler. Many more puffs are needed through a circuit; ask your preceptor for the facility's method. Stoelting's Pharmacology corroborates the inhaler route and adds two things that change how you time it. First, the dose studied for blunting the airway response to intubation in asthmatic patients is four puffs, not the two shown here, so for a preoperative bronchospasm plan the evidence sits above this figure. Second, each puff delivers about 90 mcg, peak effect takes 30 to 60 minutes and the effect lasts about 4 hours, so a dose given at induction has not peaked by the time you instrument the airway. Give it in holding, not on the way to the room.",
      "src": [
+      "book-flood",
       "label-albuterol"
      ],
      "peak": "Mean time to peak effect 50 to 55 minutes, against a 6-minute onset measured as a 15% rise in FEV1. In a bronchospasm crisis that gap is the point: you get something early but the full effect is the best part of an hour away, so it is not the only thing you do. Mean duration 3 hours, up to 6 in some",
-     "kineticSrc": "label-albuterol"
+     "kineticSrc": "label-albuterol",
+     "pages": {
+      "book-flood": 1467
+     }
     }
    ],
    "sideEffects": [
