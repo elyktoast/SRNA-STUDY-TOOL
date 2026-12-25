@@ -63,6 +63,67 @@ def review_page_key(pdf_key, page):
     return owner + "/_review_pages/" + rest + "/" + str(int(page)) + ".png"
 
 
+def retire_verified_queue(client, bucket, pdf_key, *, apply=False, publication_lock=None):
+    """Withdraw a published review queue so a corrected one can be published.
+
+    publish_verified_queue refuses to overwrite, which is right: a routine retry
+    must never silently replace a publication a reviewer may already be working
+    from. But nothing could withdraw one either, so a queue published before a
+    fix could never be corrected. This is the maintenance path that refusal
+    assumes exists.
+
+    The attestation goes first. It is what the worker treats as proof the queue
+    is genuine, so removing it stops the queue being trusted immediately; if a
+    later delete fails, the result is an ignored orphan rather than a queue
+    serving content no attestation covers.
+
+    Recorded page approvals are untouched. They are keyed by source digest, page
+    and reviewer, so re-publishing the same PDF leaves earlier decisions valid
+    and the reviewer does not repeat work they have already done.
+    """
+    if apply and (not isinstance(publication_lock, PublicationLock)):
+        raise ValueError("A trusted exclusive publication lock is required for R2 writes")
+    if bucket != "srna-staging-textbooks":
+        raise ValueError("Staging bucket required")
+    owner, _, rest = pdf_key.partition("/")
+    if not rest or ".." in pdf_key or not pdf_key.lower().endswith(".pdf"):
+        raise ValueError("Invalid owner-scoped R2 PDF key")
+    queue_key = owner + "/_review_queues/" + rest + ".json"
+    attestation_key = queue_key + ".source.json"
+
+    present, removed = [], []
+    for key in (attestation_key, queue_key):
+        try:
+            client.head_object(Bucket=bucket, Key=key)
+        except Exception as exc:
+            code = getattr(exc, "response", {}).get("Error", {}).get("Code")
+            if str(code) not in ("404", "NoSuchKey", "NotFound"):
+                raise
+        else:
+            present.append(key)
+    images = []
+    paginator = getattr(client, "get_paginator", None)
+    prefix = owner + "/_review_pages/" + rest + "/"
+    try:
+        if paginator:
+            for page in client.get_paginator("list_objects_v2").paginate(Bucket=bucket, Prefix=prefix):
+                images.extend(item["Key"] for item in page.get("Contents", []) or [])
+        else:
+            listed = client.list_objects_v2(Bucket=bucket, Prefix=prefix)
+            images.extend(item["Key"] for item in listed.get("Contents", []) or [])
+    except Exception:
+        images = []
+
+    if apply:
+        for key in present + images:
+            publication_lock.assert_held(pdf_key)
+            client.delete_object(Bucket=bucket, Key=key)
+            removed.append(key)
+    return {"queue_r2_key": queue_key, "attestation_r2_key": attestation_key,
+            "found": present, "page_images_found": len(images),
+            "removed": removed, "retired": bool(apply)}
+
+
 def publish_verified_queue(client, bucket, pdf_key, extraction_dir, *, apply=False, publication_lock=None):
     if apply and (not isinstance(publication_lock, PublicationLock)):
         raise ValueError("A trusted exclusive publication lock is required for R2 writes")
