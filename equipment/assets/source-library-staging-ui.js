@@ -768,9 +768,10 @@ function jumpToPage(page){if(!previewUrl||!currentFrame||!currentPageInput)throw
 async function showVerifiedQueue(path){
  if(typeof storage.reviewQueue!=='function')throw Error('Verified review queue adapter unavailable');
  const queue=await storage.reviewQueue(path);
- // approval_enabled is now true: the worker records decisions through a
- // security-definer function that re-checks admin status in the database.
- if(queue.verified_source_binding!==true||queue.r2_key!==path||
+ // approval_enabled stays false, and must: it describes the stored queue
+ // artifact, which authorizes nothing by itself. Decisions are recorded through
+ // a separate endpoint that re-checks admin status in the database.
+ if(queue.verified_source_binding!==true||queue.approval_enabled!==false||queue.r2_key!==path||
     !Array.isArray(queue.pages)||!Number.isSafeInteger(queue.pdf_page_count)||queue.pdf_page_count<1||
     !/^[0-9a-f]{64}$/.test(queue.source_sha256))throw Error('Unverified review queue rejected');
  const seen=new Set();

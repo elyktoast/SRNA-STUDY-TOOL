@@ -94,7 +94,7 @@ export default {async fetch(request,env){
    return json({source_sha256:v.digest,r2_key:key,pdf_page_count:v.queue.pdf_page_count,
      pages:v.queue.pages.map(p=>({pdf_page:p.pdf_page,review_category:p.review_category,
        characters:p.characters,ocr_failed:p.ocr_failed===true,has_images:p.has_images===true})),
-     approval_enabled:true,verified_source_binding:true},200,h);
+     approval_enabled:false,verified_source_binding:true},200,h);
  }
  // Record or read back a reviewer's decision on a flagged page.
  // The page must appear in the attested queue, so a browser cannot invent one.
