@@ -981,6 +981,11 @@ add('Hypotension', 'norepinephrine', 'infusion');
       npoNotMet: npo.met === false, glp1HighRisk, aspirationRisk: aspirationWhy.length > 0, aspirationWhy,
       stopBangHigh: sb.risk === 'high', kHigh: C.num(input.labK) != null && C.num(input.labK) > 5.5
     };
+    // Adult-only on purpose. The flags that hang off this talk about dosing on lean weight,
+    // and the engine collapses lean and ideal weight onto actual weight for anyone it counts
+    // as pediatric, so firing it on a child's plan would advise a weight basis the plan does
+    // not use. check-ped-leakage catches exactly that, and did.
+    ctx.obese = b != null && b >= 30 && !(age != null && age < 18);
     ctx.ageOver60 = age != null && age > 60;
     ctx.ageOver65 = age != null && age >= 65;
     ctx.obstetric = !!surgery?.tags?.includes('obstetric');
@@ -1009,6 +1014,7 @@ add('Hypotension', 'norepinephrine', 'infusion');
     ctx.septicRisk = conds.has('sepsis');
     ctx.propofolReduced = (age != null && age >= 65) || asa.asa >= 3;
     ctx.ketorolacReduced = (age != null && age >= 65) || (m.weightKg != null && m.weightKg < 50) || conds.has('ckd') || conds.has('esrd_dialysis') || conds.has('esrd_no_dialysis');
+    ctx.neuraxialTechnique = ['regional', 'neuraxial_ob'].includes(tech.chosen.id);
     const f = facts(input, data, ctx);
     const srcById = Object.fromEntries(data.sources.map(s => [s.id, s]));
     const flags = data.rules.filter(rule => test(rule.when, f)).map(rule => ({

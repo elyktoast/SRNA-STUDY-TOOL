@@ -4974,7 +4974,7 @@
     {
      "when": {
       "any": [
-       "fact:glaucoma"
+       "cond:glaucoma"
       ]
      },
      "level": "avoid",
@@ -5986,8 +5986,7 @@
     {
      "when": {
       "any": [
-       "fact:neuraxialPlanned",
-       "fact:regional"
+       "fact:neuraxialTechnique"
       ]
      },
      "level": "caution",
