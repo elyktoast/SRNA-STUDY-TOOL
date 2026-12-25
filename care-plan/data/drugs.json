@@ -4684,6 +4684,7 @@
      "weight": "fixed",
      "why": "Vasoplegia not responding to catecholamines, including after ACE inhibitors",
      "src": [
+      "book-barash",
       "label-vasopressin"
      ],
      "onset": "Vasoconstriction through V1 receptors, independent of adrenergic receptors",
@@ -4691,7 +4692,11 @@
      "duration": "Half-life in an intact circulation 10 to 20 minutes, considerably longer than epinephrine during CPR",
      "kineticSrc": "book-barash",
      "kineticPage": 4919,
-     "peakNA": "infusion titrated to blood pressure"
+     "peakNA": "infusion titrated to blood pressure",
+     "pages": {
+      "book-barash": 634
+     },
+     "note": "Barash corroborates the bottom of this range independently, suggesting 0.01 units per minute as the starting infusion, and describes vasopressin as widely used for the vasoplegia that follows mediator-induced septic shock, where multiple vasodilator pathways are active at once and alpha adrenergic agents cannot compensate. Barash also advises echocardiography in refractory hypotension, to separate a failing heart or hypovolaemia from true vasoplegia before chasing it with more vasopressor."
     }
    ],
    "sideEffects": [
@@ -4831,7 +4836,7 @@
      "weight": "TBW",
      "weightSrc": "book-barash",
      "why": "Opioid-sparing NMDA antagonist adjuvant",
-     "note": "30 to 50 mg/kg as a loading dose, followed by an infusion of 6 to 20 mg/kg/hr, from Barash's table of perioperative magnesium indications. This is the opioid-sparing use; it is off-label, as the note on the obstetric dose already said. Barash gives the figure as mg/kg without naming a dosing weight, so total body weight is used here and is worth checking yourself in an obese patient. Watch for weakness, loss of deep tendon reflexes and potentiation of neuromuscular blockade.",
+     "note": "30 to 50 mg/kg as a loading dose, followed by an infusion of 6 to 20 mg/kg/hr, from Barash's table of perioperative magnesium indications. This is the opioid-sparing use; it is off-label, as the note on the obstetric dose already said. Barash gives the figure as mg/kg without naming a dosing weight, so total body weight is used here and is worth checking yourself in an obese patient. Watch for weakness, loss of deep tendon reflexes and potentiation of neuromuscular blockade. Barash's perioperative magnesium table gives the infusion this card stops short of: a 30 to 50 mg/kg load, the range shown, followed by 6 to 20 mg/kg per hour. The same table gives 150 to 600 mg as a perineural adjuvant alongside the primary local anaesthetic, which is a different use from this one and a much smaller dose, so do not carry the per-kilogram figure into a block.",
      "src": [
       "book-barash"
      ],
@@ -4854,8 +4859,10 @@
      "unit": "g",
      "weight": "fixed",
      "why": "Seizure prevention and treatment in preeclampsia and eclampsia",
-     "note": "Label: 4 to 5 g IV in 250 mL as part of a 10 to 14 g total initial dose. The opioid-sparing analgesia dose is given separately on the multimodal analgesia card.",
+     "note": "Label: 4 to 5 g IV in 250 mL as part of a 10 to 14 g total initial dose. The opioid-sparing analgesia dose is given separately on the multimodal analgesia card. Two texts corroborate this independently and both give the piece this card is missing, the maintenance infusion that follows the load. Barash gives a 4 to 6 g intravenous load over 20 to 30 minutes, then 1 to 2 g per hour, aiming at blood levels of 4 to 8 mEq/L. Its top figure is 6 g where this card stops at 5. Nagelhout reports that ACOG considers ideal dosing inconsistent in the literature and gives a therapeutic range of 5 to 9 mg/dL for preventing eclampsia. Barash also notes magnesium crosses the placenta readily and can leave the neonate hypermagnesaemic, so the paediatric team should know it ran.",
      "src": [
+      "book-barash",
+      "book-nagelhout",
       "label-magnesium"
      ],
      "onset": "Loading dose of 4 to 6 g IV over 20 to 30 minutes",
@@ -4863,7 +4870,11 @@
      "duration": "Therapeutic level of 4 to 8 mEq/L is then held with a continuous infusion of 1 to 2 g/h; it crosses the placenta readily",
      "kineticSrc": "book-barash",
      "kineticPage": 3513,
-     "peakNA": "not applicable, a loading infusion over 10 to 15 minutes followed by a maintenance infusion, titrated to plasma level and clinical signs rather than to a peak. Watch for the toxicity endpoints: fading deep tendon reflexes first, then QRS widening, narcosis, respiratory depression from paralysed ventilatory muscles, heart block. Treat with calcium gluconate 10 to 15 mg/kg IV"
+     "peakNA": "not applicable, a loading infusion over 10 to 15 minutes followed by a maintenance infusion, titrated to plasma level and clinical signs rather than to a peak. Watch for the toxicity endpoints: fading deep tendon reflexes first, then QRS widening, narcosis, respiratory depression from paralysed ventilatory muscles, heart block. Treat with calcium gluconate 10 to 15 mg/kg IV",
+     "pages": {
+      "book-barash": 3513,
+      "book-nagelhout": 1390
+     }
     },
     {
      "use": "bronchospasm",
