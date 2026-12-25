@@ -3150,6 +3150,7 @@
    "moa": "Blocks the voltage-gated sodium channel from inside the axon. Supplied as the single S-enantiomer rather than a racemic mixture, which is how it was developed as a less cardiotoxic alternative to bupivacaine",
    "moaSrc": "book-barash",
    "sourceIds": [
+    "label-ropivacaine",
     "book-miller",
     "book-jaffe",
     "book-barash"
@@ -3166,23 +3167,24 @@
      "weight": "TBW",
      "weightSrc": "book-miller",
      "why": "Peripheral nerve and fascial plane blocks, where it is often preferred over bupivacaine",
-     "note": "3 mg/kg as a single-dose ceiling, which Miller's gives twice in two different block chapters, alongside the practical rule of 0.5 mL/kg of 0.2% per side and under 20 mL. Jaffe prefers it for peripheral nerve block for its lower cardiotoxicity; typical volumes there are 20 mL of 0.5% for an interscalene block, and 6 to 8 mL/h of 0.2% through a catheter afterwards. Worth knowing precisely what the lower cardiotoxicity means: Barash's table puts ropivacaine's relative potency for central nervous system toxicity at 2.9 against bupivacaine's 4.0, so less drug effect per milligram, but the ratio of cardiovascular to central nervous system toxic dose is 2.0 for both. The warning margin before the heart is involved is no wider, so the same vigilance and the same lipid emulsion apply. Capped at 225 mg here, which is this tool's own conservative ceiling and not a figure from a label: DailyMed could not be read when this was written, so no fixed adult maximum was confirmed. Without a cap, 3 mg/kg gives 330 mg at 110 kg, well above the volume any single block actually delivers - Miller's constraint is 3 mg/kg AND under 20 mL, and the volume usually binds first. Treat the per-kilogram number as a ceiling rather than a target, and check the label before going near it.",
+     "note": "The label gives no single absolute maximum: it states a maximum recommended human dose of 250 mg for nerve block and 770 mg over 24 hours for epidural use, which is the ceiling used here. Its own single-injection table goes higher for some blocks, up to 300 mg of 7.5 mg/mL for a brachial plexus block, and the label attaches an explicit caution to that 300 mg figure. Miller's gives 3 mg/kg as the per-kilogram ceiling, twice, in two separate block chapters, with the practical rule of 0.5 mL/kg of 0.2% per side and under 20 mL; at 110 kg that would be 330 mg, above the nerve-block maximum, which is why the cap is here. Jaffe prefers it for peripheral nerve block for its lower cardiotoxicity: 20 mL of 0.5% for an interscalene block, then 6 to 8 mL/h of 0.2% by catheter, against the label's 12 to 28 mg/h for a continuous epidural. Worth knowing exactly what the lower cardiotoxicity means: Barash's table puts ropivacaine's relative potency for central nervous system toxicity at 2.9 against bupivacaine's 4.0, so less effect per milligram, but the ratio of cardiovascular to central nervous system toxic dose is 2.0 for both. The margin before the heart is involved is no wider, so the same vigilance and the same lipid emulsion apply.",
      "src": [
-      "book-barash",
-      "book-jaffe",
+      "label-ropivacaine",
       "book-miller",
-      "tool-cutoff"
+      "book-jaffe",
+      "book-barash"
      ],
      "pages": {
       "book-miller": 10969,
-      "book-barash": 1703
+      "book-barash": 1703,
+      "book-jaffe": 1950
      },
      "onset": "Similar to bupivacaine, slower than lidocaine",
      "duration": "Long-acting; Jaffe puts shoulder blocks with long-acting agents at up to 10 to 12 hours",
      "peakNA": "a maximum dose ceiling, not a bolus with a peak: the figure is the limit, and the dose actually given is set by the block and the volume",
      "kineticSrc": "book-jaffe",
      "kineticPage": 1950,
-     "singleMax": 225
+     "singleMax": 250
     }
    ],
    "pedUses": [
@@ -3196,17 +3198,18 @@
      "unit": "mg",
      "weight": "TBW",
      "weightSrc": "book-miller",
-     "note": "The same 3 mg/kg ceiling; Miller's gives it in the context of pediatric plane blocks, where the dose is calculated as 0.5 mL/kg of 0.2% per side. Ropivacaine is often chosen over racemic bupivacaine in young infants: Miller's notes that under about four months, and occasionally up to nine, racemic bupivacaine can cause systemic toxicity even at nominally safe infusion rates because no steady-state concentration is reached, and recommends ropivacaine or levobupivacaine instead. Newborns eliminate all three slowly, so continuous infusions need the most caution. For epidural infusions Jaffe caps ropivacaine at 0.3 mg/kg/h up to 6 months and 0.5 mg/kg/h above that, while Miller's puts an adolescent rate at about 0.4 mg/kg/h. Capped at 225 mg here, which is this tool's own conservative ceiling and not a figure from a label: DailyMed could not be read when this was written, so no fixed adult maximum was confirmed. Without a cap, 3 mg/kg gives 330 mg at 110 kg, well above the volume any single block actually delivers - Miller's constraint is 3 mg/kg AND under 20 mL, and the volume usually binds first. Treat the per-kilogram number as a ceiling rather than a target, and check the label before going near it.",
+     "note": "The label states that safety and efficacy in pediatric patients have not been established and limits its indications to adults, so this figure is off-label, resting on pediatric practice references. Miller's gives 3 mg/kg in the context of pediatric plane blocks, calculated as 0.5 mL/kg of 0.2% per side. Ropivacaine is often chosen over racemic bupivacaine in young infants: Miller's notes that under about four months, occasionally to nine, racemic bupivacaine can cause systemic toxicity even at nominally safe infusion rates because no steady state is reached, and recommends ropivacaine or levobupivacaine instead. Newborns eliminate all three slowly, so infusions need the most caution. For epidural infusions Jaffe caps ropivacaine at 0.3 mg/kg/h up to 6 months and 0.5 mg/kg/h above, while Miller's puts an adolescent rate at about 0.4 mg/kg/h.",
      "src": [
-      "book-jaffe",
+      "label-ropivacaine",
       "book-miller",
-      "tool-cutoff"
+      "book-jaffe"
      ],
      "pages": {
       "book-miller": 10893,
       "book-jaffe": 3246
      },
-     "singleMax": 225
+     "singleMax": 250,
+     "offLabelPed": true
     }
    ],
    "sideEffects": [
@@ -3944,6 +3947,7 @@
    "moa": "Blocks L-type calcium channels in vascular smooth muscle, dilating arterioles with little direct effect on the heart, so it lowers afterload without depressing contractility",
    "moaSrc": "nagelhout-antihypertensive",
    "sourceIds": [
+    "label-nicardipine",
     "nagelhout-antihypertensive"
    ],
    "uses": [
@@ -3952,10 +3956,11 @@
      "label": "Infusion",
      "unit": "mg",
      "weight": "fixed",
-     "rate": "5 mg/h, increased by 2.5 mg/h every 15 minutes to a maximum of 15 mg/h",
+     "rate": "5 mg/h to start, increased by 2.5 mg/h to a maximum of 15 mg/h; every 15 minutes for gradual reduction, or every 5 minutes if it needs to come down fast",
      "why": "Blood pressure control where afterload reduction is wanted without negative inotropy",
-     "note": "This rests on a single source, Nagelhout's intravenous antihypertensive table, and has not yet been corroborated against a second independent publisher or the label, unlike the other drugs added alongside it. The figure is standard and widely used, but treat it as less well supported here until a second source is added. Reflex tachycardia is the expected side effect, and the 3 to 6 hour duration is far longer than nitroglycerin's, so it is harder to back out of.",
+     "note": "The label and Nagelhout's table agree on 5 mg/h to start, 2.5 mg/h steps and a 15 mg/h ceiling. The label adds what the table leaves out: the step interval is every 5 minutes when the pressure needs to come down quickly and every 15 when it does not, and once the target is reached after rapid titration the rate comes back to 3 mg/h. If hypotension or tachycardia appears, stop the infusion and restart at 3 to 5 mg/h once things settle. Reflex tachycardia is the expected side effect, and the 3 to 6 hour duration is far longer than nitroglycerin's, so overshoot takes a while to resolve.",
      "src": [
+      "label-nicardipine",
       "nagelhout-antihypertensive"
      ],
      "pages": {
@@ -3963,7 +3968,7 @@
      },
      "onset": "1 to 5 minutes",
      "peakNA": "not applicable, an infusion titrated to blood pressure in steps every 15 minutes",
-     "duration": "3 to 6 hours, much longer than nitroglycerin, so overshoot takes a while to resolve",
+     "duration": "3 to 6 hours, much longer than nitroglycerin, so overshoot is slow to correct",
      "kineticSrc": "nagelhout-antihypertensive",
      "kineticPage": 235
     }
@@ -3973,9 +3978,9 @@
      "use": "infusion",
      "label": "Nicardipine infusion in children",
      "pedBlocked": true,
-     "note": "No pediatric rate in the references indexed here, though Jaffe does mention starting a nicardipine infusion in young infants after coarctation repair without giving a figure. Look the rate up in a pediatric source.",
+     "note": "The label states that safety and effectiveness have not been established in pediatric patients. Jaffe mentions starting a nicardipine infusion in young infants after coarctation repair but gives no figure, so look the rate up in a pediatric source rather than scaling the adult one.",
      "src": [
-      "nagelhout-antihypertensive",
+      "label-nicardipine",
       "book-jaffe"
      ]
     }
@@ -3988,6 +3993,10 @@
     {
      "effect": "Long offset compared with nitroglycerin",
      "treat": "Titrate up slowly; overshoot is slow to correct"
+    },
+    {
+     "effect": "Hypotension or tachycardia during titration",
+     "treat": "Stop the infusion; restart at 3 to 5 mg/h once blood pressure and heart rate settle"
     }
    ],
    "flags": []
@@ -4965,7 +4974,7 @@
     {
      "when": {
       "any": [
-       "fact:glaucoma"
+       "cond:glaucoma"
       ]
      },
      "level": "avoid",
@@ -5811,6 +5820,7 @@
    "moa": "Blocks the lysine binding sites on plasminogen so it cannot attach to fibrin, slowing clot breakdown rather than promoting clot formation",
    "moaSrc": "book-barash",
    "sourceIds": [
+    "label-tranexamic",
     "book-jaffe",
     "book-stoelting",
     "book-barash"
@@ -5827,19 +5837,22 @@
      "weight": "TBW",
      "weightSrc": "book-jaffe",
      "why": "Reducing blood loss and transfusion in surgery where bleeding is expected",
-     "note": "10 mg/kg as a loading dose, which Jaffe and Stoelting agree on independently. They then differ on the infusion: Jaffe gives 1 mg/kg/h, both for complex surgery and in its cardiac bleeding table, while Stoelting's spine figure is 2 mg/kg/h. Stoelting notes outright that a variety of dosing strategies appear in the literature, so treat the infusion rate as a range and follow your institution's protocol. Jaffe suggests considering it for major surgery and recommends it strongly for complex surgery.",
+     "note": "10 mg/kg on actual body weight, which the label, Jaffe and Stoelting all give independently. The labeled indication is narrow, though: short-term use in hemophilia to prevent bleeding around tooth extraction. Using it for perioperative blood conservation is off-label and rests on the practice references, which is worth knowing before quoting a label at anyone. Jaffe suggests considering it for major surgery and recommends it strongly for complex surgery. The sources then differ on the infusion: 1 mg/kg/h in Jaffe, both for complex surgery and in its cardiac bleeding table, against 2 mg/kg/h in Stoelting's spine chapter, and Stoelting notes outright that a variety of strategies appear in the literature. Give the undiluted solution no faster than 1 mL/min, or it drops the blood pressure.",
      "src": [
+      "label-tranexamic",
       "book-jaffe",
       "book-stoelting"
      ],
      "pages": {
-      "book-jaffe": 249
+      "book-jaffe": 249,
+      "book-stoelting": 326
      },
      "onset": "Minutes; give it before or at the start of the bleeding rather than after",
      "peakNA": "not applicable, a loading dose followed by an infusion, dosed to the surgical plan rather than titrated to a peak",
      "duration": "Hours, with the infusion maintaining the effect through the case",
      "kineticSrc": "book-jaffe",
-     "kineticPage": 249
+     "kineticPage": 249,
+     "offLabel": true
     },
     {
      "use": "infusion",
@@ -5849,19 +5862,22 @@
      "weightSrc": "book-jaffe",
      "rate": "1 to 2 mg/kg/h through the procedure, after the loading dose",
      "why": "Holding the antifibrinolytic effect for the length of the case",
-     "note": "The range spans the two sources rather than splitting them: 1 mg/kg/h in Jaffe, 2 mg/kg/h in Stoelting's spine chapter. Dose reduction is needed in renal impairment, since it is cleared renally.",
+     "note": "The range spans the two sources rather than splitting them: 1 mg/kg/h in Jaffe, 2 mg/kg/h in Stoelting's spine chapter. Off-label for this purpose, as above. Reduce in renal impairment by the label's creatinine bands rather than by feel.",
      "src": [
+      "label-tranexamic",
       "book-jaffe",
       "book-stoelting"
      ],
      "pages": {
+      "book-jaffe": 249,
       "book-stoelting": 326
      },
      "onset": "Continues the loading dose",
      "peakNA": "not applicable, a maintenance infusion",
      "duration": "Stopped at the end of surgery in most protocols",
      "kineticSrc": "book-jaffe",
-     "kineticPage": 249
+     "kineticPage": 249,
+     "offLabel": true
     }
    ],
    "pedUses": [
@@ -5872,8 +5888,9 @@
      "useAdult": true,
      "weight": "TBW",
      "weightSrc": "book-jaffe",
-     "note": "No pediatric figure for this is established in the references indexed here, which is why it is withheld below this age. A 17-year-old of adult size is who the adult regimen was written for, and leaving the card blank there makes the tool unusable for the patient rather than safer.",
+     "note": "No pediatric figure for perioperative blood conservation in the references indexed here. The label reports only limited pediatric data, in hemophilia patients having teeth out, where the pharmacokinetics appear no different from adults. It is used in pediatric cardiac and scoliosis surgery, but the dose should come from a pediatric source rather than by carrying the adult 10 mg/kg across unchecked.",
      "src": [
+      "label-tranexamic",
       "book-jaffe"
      ]
     },
@@ -5884,8 +5901,9 @@
      "useAdult": true,
      "weight": "TBW",
      "weightSrc": "book-jaffe",
-     "note": "No pediatric figure for this is established in the references indexed here, which is why it is withheld below this age. A 17-year-old of adult size is who the adult regimen was written for, and leaving the card blank there makes the tool unusable for the patient rather than safer.",
+     "note": "No pediatric figure for perioperative blood conservation in the references indexed here. The label reports only limited pediatric data, in hemophilia patients having teeth out, where the pharmacokinetics appear no different from adults. It is used in pediatric cardiac and scoliosis surgery, but the dose should come from a pediatric source rather than by carrying the adult 10 mg/kg across unchecked.",
      "src": [
+      "label-tranexamic",
       "book-jaffe"
      ]
     },
@@ -5893,8 +5911,9 @@
      "use": "bolus",
      "label": "Tranexamic acid in children",
      "pedBlocked": true,
-     "note": "No pediatric figure in the references indexed here. It is used in pediatric cardiac and scoliosis surgery, but the dose should come from a pediatric source rather than by carrying the adult 10 mg/kg across without checking.",
+     "note": "No pediatric figure for perioperative blood conservation in the references indexed here. The label reports only limited pediatric data, in hemophilia patients having teeth out, where the pharmacokinetics appear no different from adults. It is used in pediatric cardiac and scoliosis surgery, but the dose should come from a pediatric source rather than by carrying the adult 10 mg/kg across unchecked.",
      "src": [
+      "label-tranexamic",
       "book-jaffe"
      ],
      "ageMax": 17
@@ -5903,8 +5922,9 @@
      "use": "infusion",
      "label": "Tranexamic acid infusion in children",
      "pedBlocked": true,
-     "note": "No pediatric infusion rate in the references indexed here.",
+     "note": "No pediatric figure for perioperative blood conservation in the references indexed here. The label reports only limited pediatric data, in hemophilia patients having teeth out, where the pharmacokinetics appear no different from adults. It is used in pediatric cardiac and scoliosis surgery, but the dose should come from a pediatric source rather than by carrying the adult 10 mg/kg across unchecked.",
      "src": [
+      "label-tranexamic",
       "book-jaffe"
      ],
      "ageMax": 17
@@ -5912,16 +5932,24 @@
    ],
    "sideEffects": [
     {
+     "effect": "Seizures, focal or generalized",
+     "treat": "Stop the drug. The label notes most reported cases were in cardiovascular surgery at doses up to tenfold higher, or after inadvertent neuraxial administration"
+    },
+    {
+     "effect": "Neuraxial administration is contraindicated and has caused seizures",
+     "treat": "Never give it intrathecally or epidurally; label and syringe carefully in any case where a neuraxial is also being done"
+    },
+    {
+     "effect": "Hypotension if infused faster than 1 mL/min undiluted",
+     "treat": "Slow the infusion"
+    },
+    {
      "effect": "Thrombosis risk, especially with a thromboembolic history or malignancy",
      "treat": "Weigh against the bleeding risk; Jaffe advises caution in both groups"
     },
     {
-     "effect": "Seizures at high doses, particularly after cardiac surgery",
-     "treat": "Keep to protocol doses; reduce in renal impairment"
-    },
-    {
      "effect": "Accumulation in renal impairment",
-     "treat": "Reduce the dose; it is renally cleared"
+     "treat": "Reduce by the label's creatinine bands"
     }
    ],
    "flags": [
@@ -5950,9 +5978,21 @@
       ]
      },
      "level": "caution",
-     "text": "Renal impairment: tranexamic acid is cleared renally and accumulates, and the seizure risk is dose-related. Reduce the dose.",
+     "text": "Renal impairment: the label reduces the dose by serum creatinine rather than leaving it to judgement. At 1.36 to 2.83 mg/dL give 10 mg/kg twice daily; at 2.83 to 5.66 mg/dL once daily; above 5.66 mg/dL either 10 mg/kg every 48 hours or 5 mg/kg every 24. The seizure risk is dose-related, which is why this matters.",
      "src": [
-      "book-jaffe"
+      "label-tranexamic"
+     ]
+    },
+    {
+     "when": {
+      "any": [
+       "fact:neuraxialTechnique"
+      ]
+     },
+     "level": "caution",
+     "text": "Neuraxial technique alongside tranexamic acid: neuraxial administration of tranexamic acid is contraindicated and has caused seizures after inadvertent injection. Where both are in the room, keep the syringes and labelling unambiguous.",
+     "src": [
+      "label-tranexamic"
      ]
     }
    ]

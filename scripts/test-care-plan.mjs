@@ -1928,3 +1928,40 @@ console.log('Care plan surgeries and blocks test passed');
     'cards recommended while their dose is withheld: ' + [...offenders].join('; '));
   console.log('Care plan recommended-vs-withheld test passed (no card is recommended while its dose is blocked)');
 }
+
+// live-fact test. A `when` clause naming a fact the engine never sets can never match, so
+// the flag or rule hanging off it is dead and nobody ever sees it. Four were: fact:glaucoma
+// on scopolamine, which meant the label's angle-closure contraindication had never been
+// shown to anyone, plus three added with the newer drugs. The engine can set a fact three
+// ways - a key in the ctx object literal, a later ctx.x assignment, or an explicit
+// f.add('fact:x') - so all three are collected before comparing.
+{
+  const engine = fs.readFileSync(new URL('../care-plan/assets/care-plan-engine.js', import.meta.url).pathname, 'utf8');
+  const settable = new Set();
+  for (const m of engine.matchAll(/ctx\.([A-Za-z_][A-Za-z0-9_]*)\s*=/g)) settable.add(m[1]);
+  for (const m of engine.matchAll(/f\.add\('fact:([A-Za-z0-9_]+)'\)/g)) settable.add(m[1]);
+  const litStart = engine.indexOf('const ctx = {');
+  assert.ok(litStart > 0, 'could not find the ctx object literal; this test needs updating');
+  const lit = engine.slice(litStart, engine.indexOf('};', litStart));
+  for (const m of lit.matchAll(/([A-Za-z_][A-Za-z0-9_]*)\s*:/g)) settable.add(m[1]);
+  for (const m of lit.matchAll(/[{,]\s*([A-Za-z_][A-Za-z0-9_]*)\s*[,}]/g)) settable.add(m[1]);
+
+  const referenced = new Map();
+  const walk = (node, where) => {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) return node.forEach(x => walk(x, where));
+    for (const [k, v] of Object.entries(node)) {
+      if (['all', 'any', 'not'].includes(k) && Array.isArray(v)) {
+        for (const t of v) if (String(t).startsWith('fact:')) referenced.set(String(t).slice(5), where);
+      } else walk(v, where);
+    }
+  };
+  for (const d of data.drugs) for (const fl of d.flags || []) walk(fl.when, 'drug ' + d.id);
+  for (const r of data.rules) walk(r.when, 'rule ' + (r.id || '?'));
+
+  const dead = [...referenced].filter(([name]) => !settable.has(name))
+    .map(([name, where]) => 'fact:' + name + ' (' + where + ')');
+  assert.deepEqual(dead, [],
+    'when clauses naming facts the engine never sets, so they can never fire: ' + dead.join('; '));
+  console.log('Care plan live-fact test passed (' + referenced.size + ' fact references, all settable by the engine)');
+}
