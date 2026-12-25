@@ -1278,7 +1278,7 @@
      "unit": "mg",
      "weight": "TBW",
      "weightSrc": "label-quelicin",
-     "note": "Boxed warning: in children reserve succinylcholine for emergency intubation or when a vein is not accessible. The label also warns that IV bolus doses in children, infants included, can cause profound bradycardia and rarely asystole, more often after a second dose; anticholinergics such as atropine may reduce it.",
+     "note": "Boxed warning: in children reserve succinylcholine for emergency intubation or when a vein is not accessible. The label also warns that IV bolus doses in children, infants included, can cause profound bradycardia and rarely asystole, more often after a second dose; anticholinergics such as atropine may reduce it. Jaffe gives 2 to 4 mg/kg intramuscularly and 0.5 to 1 mg/kg intravenously for breaking laryngospasm, a lower intravenous figure than the 2 mg/kg here. That is a different indication, a sub-paralytic dose to relieve spasm rather than a full intubating dose, so it neither corroborates nor contradicts this entry.",
      "src": [
       "label-quelicin"
      ]
@@ -1294,10 +1294,14 @@
      "unit": "mg",
      "weight": "TBW",
      "weightSrc": "label-quelicin",
-     "note": "Boxed warning: in children reserve succinylcholine for emergency intubation or when a vein is not accessible. The label also warns that IV bolus doses in children, infants included, can cause profound bradycardia and rarely asystole, more often after a second dose; anticholinergics such as atropine may reduce it.",
+     "note": "Boxed warning: in children reserve succinylcholine for emergency intubation or when a vein is not accessible. The label also warns that IV bolus doses in children, infants included, can cause profound bradycardia and rarely asystole, more often after a second dose; anticholinergics such as atropine may reduce it. Miller's corroborates independently, describing 0.9 to 1.2 mg/kg as the intravenous intubating dose, which brackets the 1 mg/kg used here.",
      "src": [
+      "book-miller",
       "label-quelicin"
-     ]
+     ],
+     "pages": {
+      "book-miller": 8817
+     }
     }
    ],
    "moaPage": 1603
@@ -1452,12 +1456,14 @@
      "unit": "mg",
      "weight": "TBW",
      "weightSrc": "book-barash",
-     "note": "1.2 mg/kg, the top of the 0.9 to 1.2 mg/kg band Barash gives for pediatric rapid sequence induction, where it yields intubating conditions comparable to succinylcholine within 60 seconds. The label does not recommend rocuronium for rapid sequence intubation in children, so this rests on pediatric practice references: off-label, but standard. It is the non-depolarizing choice when succinylcholine is the wrong drug, which in a child includes any suspicion of an undiagnosed myopathy. Expect a long block at this dose and confirm sugammadex is to hand before giving it.",
+     "note": "1.2 mg/kg, the top of the 0.9 to 1.2 mg/kg band Barash gives for pediatric rapid sequence induction, where it yields intubating conditions comparable to succinylcholine within 60 seconds. The label does not recommend rocuronium for rapid sequence intubation in children, so this rests on pediatric practice references: off-label, but standard. It is the non-depolarizing choice when succinylcholine is the wrong drug, which in a child includes any suspicion of an undiagnosed myopathy. Expect a long block at this dose and confirm sugammadex is to hand before giving it. Miller's corroborates independently, giving 1.2 to 1.5 mg/kg when onset has to be fast and succinylcholine is contraindicated, so 1.2 mg/kg sits at the bottom of that range rather than above it.",
      "src": [
-      "book-barash"
+      "book-barash",
+      "book-miller"
      ],
      "pages": {
-      "book-barash": 3749
+      "book-barash": 3749,
+      "book-miller": 12264
      },
      "offLabelPed": true
     },
@@ -1576,7 +1582,7 @@
      "unit": "mg",
      "weight": "TBW",
      "weightSrc": "label-vecuronium",
-     "note": "The label states that patients 10 to 16 years of age have approximately the same per-kilogram requirement as adults.",
+     "note": "The label states that patients 10 to 16 years of age have approximately the same per-kilogram requirement as adults. Barash gives 0.1 to 0.15 mg/kg, but states it for the neonate, where hepatic metabolism yields active metabolites cleared by the kidney, so it is context for the younger patient rather than a second voice on this age band.",
      "src": [
       "label-vecuronium"
      ]
@@ -1593,7 +1599,7 @@
      "unit": "mg",
      "weight": "TBW",
      "weightSrc": "label-vecuronium",
-     "note": "The adult per-kilogram range. The label says younger patients from 1 to 10 years may need a slightly higher initial dose but does not quantify how much higher, so the figure here is the adult one and the twitch monitor settles the rest.",
+     "note": "The adult per-kilogram range. The label says younger patients from 1 to 10 years may need a slightly higher initial dose but does not quantify how much higher, so the figure here is the adult one and the twitch monitor settles the rest. Barash gives 0.1 to 0.15 mg/kg, but states it for the neonate, where hepatic metabolism yields active metabolites cleared by the kidney, so it is context for the younger patient rather than a second voice on this age band.",
      "src": [
       "label-vecuronium"
      ]
@@ -2076,10 +2082,14 @@
      "unit": "mg",
      "weight": "TBW",
      "weightSrc": "label-sugammadex",
-     "note": "Established from birth and older.",
+     "note": "Established from birth and older. Jaffe corroborates independently, giving 2 to 4 mg/kg across both reversal depths, the lower end of which matches the 2 mg/kg used here for reappearance of T2.",
      "src": [
+      "book-jaffe",
       "label-sugammadex"
-     ]
+     ],
+     "pages": {
+      "book-jaffe": 2541
+     }
     },
     {
      "use": "ptc",
@@ -2092,8 +2102,13 @@
      "weight": "TBW",
      "weightSrc": "label-sugammadex",
      "src": [
+      "book-jaffe",
       "label-sugammadex"
-     ]
+     ],
+     "pages": {
+      "book-jaffe": 2541
+     },
+     "note": "Jaffe corroborates independently, giving 2 to 4 mg/kg across both reversal depths, the upper end of which matches the 4 mg/kg used here for 1 to 2 post-tetanic counts."
     },
     {
      "use": "immediate",
@@ -2105,11 +2120,15 @@
      "unit": "mg",
      "weight": "TBW",
      "weightSrc": "peds-dose-chart",
-     "note": "16 mg/kg for immediate rescue reversal, the same per-kilogram dose as an adult. Immediate reversal has not been studied in children and is not an approved pediatric indication, but pediatric references carry the figure, and a cannot-intubate-cannot-ventilate situation after rocuronium is when it is needed.",
+     "note": "16 mg/kg for immediate rescue reversal, the same per-kilogram dose as an adult. Immediate reversal has not been studied in children and is not an approved pediatric indication, but pediatric references carry the figure, and a cannot-intubate-cannot-ventilate situation after rocuronium is when it is needed. Miller's corroborates independently, giving 12 to 16 mg/kg as the large intravenous dose that reverses a 0.9 to 1.2 mg/kg rocuronium intubating dose faster than an equipotent dose of succinylcholine wears off.",
      "src": [
+      "book-miller",
       "peds-dose-chart"
      ],
-     "offLabelPed": true
+     "offLabelPed": true,
+     "pages": {
+      "book-miller": 8817
+     }
     }
    ]
   },
