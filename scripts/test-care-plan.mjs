@@ -228,7 +228,13 @@ t('Crisis: cemented hemiarthroplasty flags embolism; AHA atropine dose is 1 mg',
 t('Crisis: laryngospasm propofol and IM succinylcholine dosed by weight; procainamide max', () => {
   const p = E.buildPlan({ ...base, weight: 80, conditions: ['afib'], meds: [] }, data);
   const l = p.crises.find(c => c.id === 'laryngospasm');
-  assert.ok(l.steps.some(s => /20 to 40 mg/.test(s)) && l.steps.some(s => /320 mg/.test(s)));
+  // This asserted 320 mg of IM succinylcholine (4 mg/kg x 80 kg). The label caps the IM
+  // dose at 150 mg total, for adults as well as children, so the old figure was the bug
+  // and not the guard. Found by an independent review of the crisis cards.
+  assert.ok(l.steps.some(s => /20 to 40 mg/.test(s)), 'propofol laryngospasm dose missing');
+  assert.ok(l.steps.some(s => /150 mg \(4 mg\/kg, capped at 150\)/.test(s)),
+    'IM succinylcholine must be capped at the label maximum of 150 mg');
+  assert.ok(!l.steps.some(s => /320 mg/.test(s)), 'uncapped IM succinylcholine is back');
   const tc = p.crises.find(c => c.id === 'tachycardia');
   assert.ok(tc.relevant && tc.steps.some(s => /1360 mg/.test(s)));
 });
@@ -424,7 +430,31 @@ t('Peds doses: second batch follows the labels and their floors', () => {
 t('Crisis cards switch to pediatric doses', () => {
   const p = pedPlan(4, 16), c = id => p.crises.find(x => x.id === id);
   assert.ok(c('anaphylaxis').steps.some(s => /1 mcg\/kg IV = 16 mcg/.test(s)));
-  assert.ok(c('bradycardia').steps.some(s => /hypoxia until proven otherwise/.test(s) && /0\.02 mg\/kg = 0\.32 mg/.test(s)));
+  // Rendering changed when atropine and epinephrine were routed through per(), which
+  // applies the PALS ceilings: "0.32 mg (0.02 mg/kg)" rather than "0.02 mg/kg = 0.32 mg".
+  // The value is unchanged at 16 kg; only the format moved.
+  assert.ok(c('bradycardia').steps.some(s => /hypoxia until proven otherwise/.test(s) && /0\.32 mg \(0\.02 mg\/kg\)/.test(s)));
+  // And the ceilings must actually bite at adolescent weight, where this card used to
+  // print 2.2 mg of atropine and 1.1 mg of epinephrine while tagging the step (PALS).
+  {
+    const big = pedPlan(17, 110), bc = big.crises.find(x => x.id === 'bradycardia');
+    assert.ok(bc.steps.some(s => /atropine 0\.5 mg \(0\.02 mg\/kg, capped at 0\.5\)/.test(s)),
+      'atropine not capped at 0.5 mg on the bradycardia card');
+    assert.ok(bc.steps.some(s => /epinephrine 1 mg \(0\.01 mg\/kg, capped at 1\)/.test(s)),
+      'epinephrine not capped at 1 mg on the bradycardia card');
+    assert.ok(!bc.steps.some(s => /2\.2 mg|1\.1 mg/.test(s)), 'uncapped crisis doses are back');
+    // The dopamine infusion range belongs to the adult branch only. It used to be
+    // appended to both, so a child's card read "Atropine may be repeated once
+    // (550 to 2200 mcg/min)" - a dopamine rate presented as an atropine dose.
+    assert.ok(!bc.steps.some(s => /repeated once \(/.test(s)),
+      'the dopamine infusion range is back on the pediatric atropine sentence');
+  }
+  // The neonatal floor belongs where it is acted on, not only in the drug drawer.
+  {
+    const neo = pedPlan(0.04, 3.5), bc = neo.crises.find(x => x.id === 'bradycardia');
+    assert.ok(bc.steps.some(s => /below the 0\.1 mg minimum/.test(s)),
+      'a neonate whose 0.02 mg/kg falls under 0.1 mg must be told so on the crisis card');
+  }
   assert.ok(c('tachycardia').steps.some(s => /adenosine 0\.1 mg\/kg = 1\.6 mg/.test(s) && /0\.5 to 1 J\/kg = 8 to 16 J/.test(s)));
   assert.ok(c('tachycardia').steps.some(s => /amiodarone 5 mg\/kg = 80 mg/.test(s)));
   assert.ok(c('mh').steps.some(s => /insulin 0\.1 units\/kg = 1\.6 units/.test(s)));
@@ -1693,7 +1723,11 @@ console.log('Care plan surgeries and blocks test passed');
 
   const teen = blanks(at(17, 70));
   // Only the deliberate restrictions may remain at 17.
-  assert.deepEqual([...teen].sort(), ['dexmedetomidine', 'metoclopramide', 'promethazine'],
+  // Scopolamine joined these after the label was read: it is not approved for pediatric use,
+  // children are particularly susceptible to its anticholinergic effects, and the patch has
+  // one strength, so there is nothing to scale down. The handover at 12 had rested on that
+  // single strength suiting an adolescent, which the label contradicts.
+  assert.deepEqual([...teen].sort(), ['dexmedetomidine', 'metoclopramide', 'promethazine', 'scopolamine'],
     'unexpected blanks for a 17-year-old: ' + teen.join(', '));
   // And those three are blocked for stated reasons, not for want of a figure.
   for (const id of teen) {
@@ -1706,8 +1740,20 @@ console.log('Care plan surgeries and blocks test passed');
   // Propofol induction must actually produce a dose for an adolescent.
   const prop = at(17, 70).drugs.find(d => d.drugId === 'propofol' && /Induction/i.test(d.use || ''));
   assert.match(prop.dose.text, /\d+ to \d+ mg/, 'propofol induction still blank at 17');
-  // Younger children must be unaffected: their blocks are real.
-  assert(blanks(at(4, 17)).length >= 20, 'a 4-year-old lost pediatric blocks it should keep');
+  // Younger children must be unaffected: their blocks are real. This was a count, which had
+  // to be edited downward every time a pediatric figure got sourced and would have let an
+  // unrelated block disappear unnoticed as long as the total held. The set is the actual
+  // intent: taking a drug off this list means a sourced pediatric figure was added for it,
+  // and losing a block some other way fails here.
+  assert.deepEqual([...new Set(blanks(at(4, 17)))].sort(),
+    ['amisulpride', 'aprepitant', 'dexmedetomidine', 'etomidate', 'fentanyl',
+     'haloperidol', 'ketorolac', 'lidocaine', 'magnesium', 'metoclopramide', 'metoprolol',
+     'midazolam', 'palonosetron', 'promethazine', 'scopolamine'],
+    'a 4-year-old lost pediatric blocks it should keep, or gained one');
+  // Celecoxib's own floor: the label has not studied it under 2 years or below 10 kg, so the
+  // per-kg pediatric dose must not reach an 18-month-old.
+  assert(blanks(at(1.5, 11)).includes('celecoxib'),
+    'celecoxib must stay blocked below the label floor of 2 years and 10 kg');
   // A 4-year-old sits inside propofol's 3-to-16 band and must be dosed; a 2-year-old is
   // under the label's floor and must not be. (My first version of this asserted the
   // opposite and was simply wrong about which side of the band a 4-year-old is on.)
@@ -1739,6 +1785,95 @@ console.log('Care plan surgeries and blocks test passed');
   // An adult does not need it.
   assert(!card(plan(38, 'tonsillectomy_adult')), 'adult tonsillectomy should not carry a pediatric warning');
   console.log('Care plan codeine-tramadol test passed (contraindication on every pediatric plan, in the T&A form where it applies)');
+}
+
+// pediatric-fixed-dose test. doseFor rejects any fixed dose for a pediatric patient, a
+// guard that exists to stop ADULT fixed doses leaking to children. It was also swallowing
+// pediatric ones: ondansetron's label gives a flat 4 mg over 40 kg, and a 10-year-old of
+// 45 kg was told "adult fixed dose, not for children. Look up the weight-based pediatric
+// dose" - most of the tonsillectomy population, refused a dose the label states plainly.
+{
+  const at = (age, kg) => E.buildPlan({ age: String(age), ageUnit: 'years', sex: 'male',
+    height: '150', weight: String(kg), surgeryId: 'tonsillectomy_ped', conditions: [], meds: [], airway: {} }, data);
+  const ond = p => (p.drugs.find(d => d.drugId === 'ondansetron') || {}).dose || {};
+
+  assert.equal(ond(at(8, 25)).text, '2.5 mg', '0.1 mg/kg band broken');
+  assert.equal(ond(at(10, 45)).text, '4 mg', 'child over 40 kg must get the label flat 4 mg');
+  assert.equal(ond(at(12, 45)).text, '4 mg', 'child over 40 kg must get the label flat 4 mg');
+  assert.equal(ond(at(14, 50)).text, '4 mg', '13-and-over band broken');
+
+  // The guard itself must still work: an adult fixed dose may never reach a child. Any
+  // pedUse declaring its own `fixed` is pediatric by construction; anything else is not.
+  for (const d of data.drugs) for (const u of d.pedUses || []) {
+    if (u.fixed === undefined || u.pedBlocked || u.useAdult) continue;
+    assert(u.src && u.src.length, d.id + ' declares a pediatric fixed dose with no source');
+  }
+  const child = at(4, 17);
+  assert.equal(child.drugs.filter(x => /adult fixed dose, not for children/.test(x.dose.text || '')).length, 0,
+    'an adult fixed dose is reaching a child');
+  console.log('Care plan pediatric-fixed-dose test passed (label flat doses render for children; adult fixed doses still blocked)');
+}
+
+// exceeds-adult test. A per-kg pediatric figure taken from a chart written for small
+// children has no ceiling of its own, so at adolescent weight it can print more than an
+// adult of the same weight would get. That happened to hydromorphone, ephedrine,
+// phenylephrine and naloxone. The principle is already written into hydromorphone's note;
+// this enforces it everywhere instead of drug by drug.
+{
+  const num = t => { const m = /(\d+(?:\.\d+)?)/.exec(String(t || '')); return m ? parseFloat(m[1]) : null; };
+  // Highest figure the adult card can show for a drug, from a fixed dose only. Per-kg adult
+  // uses scale with weight too, so they are not a fixed ceiling and are skipped.
+  // Must be matched on the SAME use: midazolam's adult fixed dose is for anxiolysis while
+  // its pediatric induction dose is per-kg, and comparing the two flagged a false positive
+  // on the first run of this test.
+  const adultTopFor = (d, useId) => {
+    const u = (d.uses || []).find(x => x.use === useId && x.fixed !== undefined && !x.perKg);
+    if (!u) return { cap: null, unit: null };
+    const hi = Array.isArray(u.fixed) ? u.fixed[1] : u.fixed;
+    return { cap: typeof hi === 'number' ? hi : null, unit: u.unit };
+  };
+  const over = [];
+  for (const kg of [60, 80, 110]) {
+    const plan = E.buildPlan({ age: '16', ageUnit: 'years', sex: 'male', height: '175',
+      weight: String(kg), surgeryId: 'ex_lap', conditions: [], meds: [], airway: {} }, data);
+    for (const card of plan.drugs) {
+      const d = data.drugs.find(x => x.id === card.drugId);
+      if (!d) continue;
+      const ped = (d.pedUses || []).find(u => u.perKg && !u.pedBlocked && !u.useAdult);
+      if (!ped) continue;
+      const { cap, unit: adultUnit } = adultTopFor(d, ped.use);
+      if (cap == null) continue;
+      // Compare like with like: only where the pediatric unit matches the adult card's.
+      if (adultUnit && ped.unit && adultUnit !== ped.unit) continue;
+      const shown = num(card.dose.text);
+      if (shown != null && shown > cap * 1.001)
+        over.push(d.id + ' at ' + kg + ' kg shows ' + card.dose.text + ' against an adult maximum of ' + cap);
+    }
+  }
+  assert.deepEqual(over, [],
+    'pediatric doses exceeding what an adult of the same weight would be given: ' + over.join('; '));
+  console.log('Care plan exceeds-adult test passed (no pediatric per-kg dose outruns its own adult card at 60, 80 or 110 kg)');
+}
+
+// asa-override test. The override set only the displayed label, so a plan could print
+// ASA III while propofolReduced and everything else reading asa.asa still computed from
+// the suggested class. The printed class and the class the doses are computed from have
+// to be the same number.
+{
+  const base = { age: '58', ageUnit: 'years', sex: 'male', height: '175', weight: '80',
+    surgeryId: 'ex_lap', conditions: [], meds: [], airway: {} };
+  const dose = o => {
+    const p = E.buildPlan({ ...base, asaOverride: o }, data);
+    return { label: p.asa.label, asa: p.asa.asa, propofol: p.drugs.find(d => d.drugId === 'propofol')?.dose.text };
+  };
+  const none = dose(null), three = dose('3'), roman = dose('III');
+  assert.equal(none.asa, 1, 'unoverridden plan should suggest ASA I for a healthy adult');
+  assert.equal(three.asa, 3, 'asaOverride 3 must reach asa.asa, not just the label');
+  assert.equal(three.label, 'ASA III', 'overridden label should use the same numeral style as the suggested one');
+  assert.equal(roman.asa, 3, 'asaOverride accepts the roman numeral too');
+  assert.notEqual(three.propofol, none.propofol,
+    'ASA III must actually reduce the propofol induction dose, not only relabel the plan');
+  console.log('Care plan asa-override test passed (override reaches the dose logic and prints as a numeral)');
 }
 
 // asa-class test. heart_transplant declared asaMin as the string "IV", which made

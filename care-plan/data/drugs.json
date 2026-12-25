@@ -524,6 +524,34 @@
    ],
    "pedUses": [
     {
+     "use": "induction",
+     "label": "Induction, 12 to 16 years",
+     "ageMin": 12,
+     "ageMax": 17,
+     "perKg": [
+      0.3,
+      0.35
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "label-midazolam",
+     "singleMax": 10,
+     "note": "The label doses 12-to-16-year-olds as adults, and notes some need more than the recommended adult dose, but it also says the total usually does not exceed 10 mg, so the adult per-kilogram band is capped at that here. Midazolam is rarely the induction agent on its own; at this dose expect a long emergence and have flumazenil accessible.",
+     "src": [
+      "label-midazolam"
+     ]
+    },
+    {
+     "use": "induction",
+     "label": "Adult dosing resumes",
+     "ageMin": 17,
+     "useAdult": true,
+     "note": "The label's pediatric band ends at 16, so a 17-year-old is dosed as an adult with no pediatric ceiling.",
+     "src": [
+      "label-midazolam"
+     ]
+    },
+    {
      "use": "sedation",
      "ageMin": 12,
      "label": "Sedation, 12 to 16 years",
@@ -533,17 +561,6 @@
       "label-midazolam-dose"
      ],
      "useAdult": true
-    },
-    {
-     "use": "induction",
-     "label": "Adult dosing resumes",
-     "ageMin": 12,
-     "useAdult": true,
-     "note": "The label gives no pediatric induction dose at any age; an adolescent is induced as an adult.",
-     "src": [
-      "label-midazolam-dose"
-     ],
-     "minWeightKg": 40
     },
     {
      "use": "sedation",
@@ -1161,6 +1178,25 @@
    ],
    "pedUses": [
     {
+     "use": "rsi",
+     "label": "Rapid sequence intubation, child",
+     "perKg": [
+      1.2,
+      1.2
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "book-barash",
+     "note": "1.2 mg/kg, the top of the 0.9 to 1.2 mg/kg band Barash gives for pediatric rapid sequence induction, where it yields intubating conditions comparable to succinylcholine within 60 seconds. The label does not recommend rocuronium for rapid sequence intubation in children, so this rests on pediatric practice references: off-label, but standard. It is the non-depolarizing choice when succinylcholine is the wrong drug, which in a child includes any suspicion of an undiagnosed myopathy. Expect a long block at this dose and confirm sugammadex is to hand before giving it.",
+     "src": [
+      "book-barash"
+     ],
+     "pages": {
+      "book-barash": 3749
+     },
+     "offLabelPed": true
+    },
+    {
      "use": "intubation",
      "label": "Intubation, child",
      "perKg": [
@@ -1170,15 +1206,6 @@
      "unit": "mg",
      "weight": "TBW",
      "weightSrc": "label-rocuronium",
-     "note": "The label does not recommend rocuronium for rapid sequence intubation in children.",
-     "src": [
-      "label-rocuronium"
-     ]
-    },
-    {
-     "use": "rsi",
-     "label": "Rapid sequence intubation, child",
-     "pedBlocked": true,
      "note": "The label does not recommend rocuronium for rapid sequence intubation in children.",
      "src": [
       "label-rocuronium"
@@ -1593,11 +1620,12 @@
      "unit": "mcg",
      "weight": "TBW",
      "weightSrc": "peds-dose-chart",
-     "note": "Per kilogram in a child, not the adult fixed 40 to 100 mcg. Two independent pediatric references give the same 1 to 2 mcg/kg.",
+     "note": "Per kilogram in a child, not the adult fixed 40 to 100 mcg. Two independent pediatric references give the same 1 to 2 mcg/kg. Capped at the top of this tool's own adult bolus, because the per-kilogram figure comes from a chart written for small children and carries no ceiling: without one, an adolescent is shown more than an adult of the same weight would get.",
      "src": [
       "peds-dose-chart",
       "peds-anesth-doses"
-     ]
+     ],
+     "singleMax": 100
     },
     {
      "use": "infusion",
@@ -1666,13 +1694,14 @@
      "unit": "mg",
      "weight": "TBW",
      "weightSrc": "peds-dose-chart",
-     "note": "Under 6 months, expect the usual dose to fail. A multicentre dose-escalation trial in neonates and infants under 6 months with hypotension after sevoflurane induction found the effective dose was about 1.2 mg/kg, roughly tenfold the usual starting dose, and even then succeeded in about two thirds of cases. Treat 0.1 to 0.3 mg/kg as a starting point in that age group rather than an adequate dose, have a plan for when it does not work, and consider epinephrine instead. The adult total ceiling of 50 mg carries over; the per-kilogram dose stays under it at any pediatric weight, so this only guards the edge.",
+     "note": "Under 6 months, expect the usual dose to fail. A multicentre dose-escalation trial in neonates and infants under 6 months with hypotension after sevoflurane induction found the effective dose was about 1.2 mg/kg, roughly tenfold the usual starting dose, and even then succeeded in about two thirds of cases. Treat 0.1 to 0.3 mg/kg as a starting point in that age group rather than an adequate dose, have a plan for when it does not work, and consider epinephrine instead. The adult total ceiling of 50 mg carries over; the per-kilogram dose stays under it at any pediatric weight, so this only guards the edge. Capped at the top of this tool's own adult bolus, because the per-kilogram figure comes from a chart written for small children and carries no ceiling: without one, an adolescent is shown more than an adult of the same weight would get. The existing 50 mg limit is cumulative and never binds on a single dose.",
      "src": [
       "peds-dose-chart",
       "peds-anesth-doses",
       "szostek-ephedrine"
      ],
-     "maxTotal": 50
+     "maxTotal": 50,
+     "singleMax": 10
     }
    ]
   },
@@ -1795,6 +1824,91 @@
       "label-ondansetron"
      ]
     }
+   ]
+  },
+  {
+   "id": "granisetron",
+   "name": "Granisetron",
+   "class": "5-HT3 antagonist",
+   "group": "ponv",
+   "moa": "Selective 5-HT3 receptor antagonist, more selective than ondansetron; not a dopamine antagonist",
+   "moaSrc": "book-flood",
+   "uses": [
+    {
+     "use": "ponv",
+     "label": "PONV prevention",
+     "fixed": [
+      1,
+      1
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "why": "PONV prophylaxis",
+     "note": "1 mg IV, given at the end of surgery as for the other first-generation 5-HT3 antagonists. Worth knowing that granisetron 1 mg IV has been reported ineffective at reducing intraoperative nausea and vomiting during elective cesarean delivery, so it is not the drug to reach for there. Being first generation it may prolong the QTc, as they all may; that is what took intravenous dolasetron off the market.",
+     "src": [
+      "book-nagelhout"
+     ],
+     "onset": "Given at the end of surgery for prophylaxis, as for ondansetron",
+     "peak": null,
+     "duration": "Elimination half-life across this class runs about 3.5 to 7.3 hours. Their pharmacokinetics are similar enough that they do not drive the choice between 5-HT3 antagonists when no other antiemetic is combined",
+     "kineticSrc": "book-flood",
+     "kineticPage": 2178,
+     "peakNA": "not applicable, dosed by timing relative to surgery rather than titrated to a peak; the timing is on the onset line"
+    }
+   ],
+   "pedUses": [
+    {
+     "use": "ponv",
+     "label": "PONV prevention, child",
+     "perKg": [
+      40,
+      40
+     ],
+     "unit": "mcg",
+     "weight": "TBW",
+     "weightSrc": "book-nagelhout",
+     "singleMax": 600,
+     "note": "40 mcg/kg up to 0.6 mg. This is one of only three drugs on Nagelhout's postoperative nausea table with a pediatric figure, the others being ondansetron and dexamethasone, and the same source advises a 5-HT3 antagonist plus a second drug for a child at moderate or high risk.",
+     "src": [
+      "book-nagelhout"
+     ],
+     "pages": {
+      "book-nagelhout": 261
+     }
+    }
+   ],
+   "sideEffects": [
+    {
+     "effect": "QT prolongation; all first-generation 5-HT3 antagonists may prolong the QTc",
+     "treat": "Avoid in congenital long QT; have magnesium available if it is used anyway"
+    },
+    {
+     "effect": "Serotonin syndrome with serotonergic drugs",
+     "treat": "Stop the drug; supportive care"
+    },
+    {
+     "effect": "Headache",
+     "treat": "Supportive"
+    }
+   ],
+   "flags": [
+    {
+     "when": {
+      "any": [
+       "med:ssri",
+       "med:maoi"
+      ]
+     },
+     "level": "caution",
+     "text": "Serotonergic home medication: watch for serotonin syndrome, reported with 5-HT3 antagonists given alongside SSRIs and SNRIs.",
+     "src": [
+      "book-nagelhout"
+     ]
+    }
+   ],
+   "sourceIds": [
+    "book-nagelhout",
+    "book-flood"
    ]
   },
   {
@@ -2404,24 +2518,21 @@
    "pedUses": [
     {
      "use": "bolus",
-     "label": "Adult dosing resumes",
-     "ageMin": 12,
-     "useAdult": true,
-     "note": "No separate pediatric figure is published for this drug, which is why younger ages are blocked. An adolescent of adult size is dosed as an adult in practice, so adult dosing resumes here.",
-     "src": [
-      "asra-ketamine"
+     "label": "Subanesthetic bolus, child",
+     "perKg": [
+      0.5,
+      0.5
      ],
-     "minWeightKg": 40
-    },
-    {
-     "use": "bolus",
-     "label": "Ketamine (analgesic dose) in children",
-     "pedBlocked": true,
-     "note": "Subanesthetic ketamine dosing in children is not covered by the consensus thresholds used here; use a pediatric reference.",
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "book-jaffe",
+     "note": "0.5 mg/kg at the beginning of the anesthetic, then 0.25 mg/kg every hour. This is higher per kilogram than the adult 0.35 mg/kg consensus threshold because it comes from pediatric practice guidance rather than from the adult consensus, which sets 0.35 mg/kg as the point above which a monitored setting is needed.",
      "src": [
-      "asra-ketamine"
+      "book-jaffe"
      ],
-     "ageMax": 12
+     "pages": {
+      "book-jaffe": 3315
+     }
     }
    ],
    "moaPage": 629
@@ -2491,10 +2602,11 @@
     {
      "use": "infusion",
      "label": "Adult dosing resumes",
-     "ageMin": 12,
+     "ageMin": 17,
      "useAdult": true,
-     "note": "No separate pediatric figure is published for this drug, which is why younger ages are blocked. An adolescent of adult size is dosed as an adult in practice, so adult dosing resumes here.",
+     "note": "No pediatric figure for an intravenous lidocaine analgesia infusion is established in the references indexed here, which is why it is withheld below this age rather than handed over at 12. A 17-year-old of adult size is who the adult regimen was written for, and leaving the card blank at that age makes the tool unusable for the patient rather than safer. Note that the adult regimen is dosed on ideal body weight, and for anyone the tool still counts as a child that collapses onto actual weight, so check it against a pediatric reference before running it.",
      "src": [
+      "book-barash",
       "label-lidocaine"
      ],
      "minWeightKg": 40
@@ -2530,12 +2642,16 @@
      "use": "infusion",
      "label": "Lidocaine infusion in children",
      "pedBlocked": true,
-     "note": "Infusion regimens here are adult; use a pediatric reference. Pediatric references do give 1 mg/kg as an IV bolus for arrhythmia or to blunt the intubation response, but that is a different indication from a multimodal analgesia infusion and is not a substitute for one.",
+     "note": "Infusion regimens here are adult; use a pediatric reference. Pediatric references do give 1 mg/kg as an IV bolus for arrhythmia or to blunt the intubation response, but that is a different indication from a multimodal analgesia infusion and is not a substitute for one. Newborns and young infants additionally have immature hepatic enzymes and eliminate lidocaine slowly, which matters most for a continuous infusion.",
      "src": [
-      "peds-dose-chart",
-      "peds-anesth-doses"
+      "book-miller",
+      "peds-anesth-doses",
+      "peds-dose-chart"
      ],
-     "ageMax": 12
+     "ageMax": 17,
+     "pages": {
+      "book-miller": 3591
+     }
     }
    ],
    "moaPage": 901
@@ -2597,24 +2713,20 @@
    "pedUses": [
     {
      "use": "max_plain",
-     "label": "Adult dosing resumes",
-     "ageMin": 12,
-     "useAdult": true,
-     "note": "The label's maximum-dose table is written for the average adult and fits an adolescent of adult size.",
-     "src": [
-      "label-bupivacaine"
+     "label": "Maximum single dose, child, without epinephrine",
+     "perKg": [
+      2,
+      2
      ],
-     "minWeightKg": 40
-    },
-    {
-     "use": "max_plain",
-     "label": "Bupivacaine maximum in children",
-     "pedBlocked": true,
-     "note": "The label's dosing table is for the average adult and gives no pediatric mg/kg cap. Use a pediatric reference or your facility limit before dosing a child.",
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "usuhs-peds-regional",
+     "singleMax": 175,
+     "note": "2 mg/kg without epinephrine, 2.5 mg/kg with it, capped at the adult 175 mg. This is a ceiling and not a target: a usual bolus is nearer 1.2 to 1.4 mg/kg of 0.25%. Children are more exposed to local anesthetic toxicity than adults because protein binding is lower and clearance slower, and neonates are more vulnerable to bupivacaine cardiotoxicity specifically, so use dilute concentrations and halve again in the very young. The adult card's flat 175 mg is about 2.5 mg/kg for a 70 kg adult and far more than that per kilogram for a child, which is why it is not handed over here.",
      "src": [
+      "usuhs-peds-regional",
       "label-bupivacaine"
-     ],
-     "ageMax": 12
+     ]
     }
    ],
    "moaPage": 901
@@ -2836,6 +2948,7 @@
      "weight": "TBW",
      "note": "Pediatric range. For arrest the bolus is 10 mcg/kg (0.1 mL/kg of 1:10,000) IV or IO; by tracheal tube it is tenfold that, 100 mcg/kg. The floor here is the pediatric chart's 0.01, not the adult label's 0.05.",
      "src": [
+      "pals-2020",
       "peds-dose-chart",
       "peds-anesth-doses"
      ]
@@ -3359,24 +3472,29 @@
    "pedUses": [
     {
      "use": "bronchospasm",
-     "label": "Adult dosing resumes",
-     "ageMin": 12,
+     "label": "Metered-dose inhaler, 4 years and over",
+     "ageMin": 4,
      "useAdult": true,
-     "note": "No separate pediatric figure is published for this drug, which is why younger ages are blocked. An adolescent of adult size is dosed as an adult in practice, so adult dosing resumes here.",
+     "note": "Nagelhout's asthma table gives 90 to 180 mcg every 4 to 6 hours as needed for ages 4 and over, the same figure as for an adult, so two actuations at 90 mcg each is not an adult-only dose. Delivery is the real pediatric problem rather than the dose: most of a metered dose is lost in a breathing circuit, so it takes far more actuations through an endotracheal tube than by mouth, and a spacer or a nebulizer may suit a small child better. For nebulized dosing the same table gives 0.63 to 2.5 mg under 5 years and 1.25 to 5 mg from 5 years.",
      "src": [
-      "label-albuterol"
+      "nagelhout-asthma"
      ],
-     "minWeightKg": 40
+     "pages": {
+      "book-nagelhout": 761
+     }
     },
     {
      "use": "bronchospasm",
-     "label": "Albuterol in children",
+     "label": "Albuterol inhaler under 4 years",
+     "ageMax": 4,
      "pedBlocked": true,
-     "note": "Inhaler and nebulizer dosing in children depends on the device and the circuit; follow your facility's method.",
+     "note": "Nagelhout's asthma table starts metered-dose albuterol at 4 years and gives no inhaler figure below that; a small child generally cannot use the device without a spacer. Nebulized dosing is given instead, 0.63 to 2.5 mg under 5 years, and appears on the bronchospasm crisis card.",
      "src": [
-      "label-albuterol"
+      "nagelhout-asthma"
      ],
-     "ageMax": 12
+     "pages": {
+      "book-nagelhout": 761
+     }
     }
    ],
    "moaPage": 3156
@@ -3390,6 +3508,30 @@
    "moaSrc": "book-flood",
    "uses": [
     {
+     "use": "analgesia",
+     "label": "Multimodal analgesia adjuvant",
+     "perKg": [
+      30,
+      50
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "book-barash",
+     "why": "Opioid-sparing NMDA antagonist adjuvant",
+     "note": "30 to 50 mg/kg as a loading dose, followed by an infusion of 6 to 20 mg/kg/hr, from Barash's table of perioperative magnesium indications. This is the opioid-sparing use; it is off-label, as the note on the obstetric dose already said. Barash gives the figure as mg/kg without naming a dosing weight, so total body weight is used here and is worth checking yourself in an obese patient. Watch for weakness, loss of deep tendon reflexes and potentiation of neuromuscular blockade.",
+     "src": [
+      "book-barash"
+     ],
+     "pages": {
+      "book-barash": 1238
+     },
+     "onset": "Loading dose of 30 to 50 mg/kg IV, then an infusion of 6 to 20 mg/kg/hr; Barash's table gives the doses without specifying a loading time",
+     "duration": "Run through the case for the opioid-sparing effect. Magnesium potentiates neuromuscular blockade, so monitor train-of-four and expect reversal to take longer than usual",
+     "peakNA": "not applicable, a loading infusion followed by a maintenance infusion, titrated to effect rather than to a peak. The same toxicity endpoints apply as for the obstetric dose: fading deep tendon reflexes first, then QRS widening, narcosis, respiratory depression, heart block. Treat with calcium gluconate 10 to 15 mg/kg IV",
+     "kineticSrc": "book-barash",
+     "kineticPage": 1238
+    },
+    {
      "use": "preeclampsia",
      "label": "Severe preeclampsia or eclampsia, IV loading",
      "fixed": [
@@ -3399,7 +3541,7 @@
      "unit": "g",
      "weight": "fixed",
      "why": "Seizure prevention and treatment in preeclampsia and eclampsia",
-     "note": "Label: 4 to 5 g IV in 250 mL as part of a 10 to 14 g total initial dose. Opioid-sparing and antiarrhythmic uses in anesthesia are off-label; dose pending a cited source.",
+     "note": "Label: 4 to 5 g IV in 250 mL as part of a 10 to 14 g total initial dose. The opioid-sparing analgesia dose is given separately on the multimodal analgesia card.",
      "src": [
       "label-magnesium"
      ],
@@ -3462,6 +3604,32 @@
     "aa-qrh-bronchospasm"
    ],
    "pedUses": [
+    {
+     "use": "analgesia",
+     "label": "Adult dosing resumes",
+     "ageMin": 17,
+     "useAdult": true,
+     "note": "Barash's perioperative magnesium table gives no pediatric column, so the figure is withheld for children. A 17-year-old of adult size is who the adult figure was written for, and leaving the card blank at that age makes the tool unusable for the patient rather than safer.",
+     "src": [
+      "book-barash"
+     ],
+     "pages": {
+      "book-barash": 1238
+     }
+    },
+    {
+     "use": "analgesia",
+     "label": "Magnesium analgesia in children",
+     "ageMax": 17,
+     "pedBlocked": true,
+     "note": "No pediatric figure for magnesium as an analgesia adjuvant is established in the references indexed here; Barash's perioperative magnesium table gives the 30 to 50 mg/kg loading dose without a pediatric column. The bronchospasm and torsades uses do have pediatric doses and appear on the crisis cards.",
+     "src": [
+      "book-barash"
+     ],
+     "pages": {
+      "book-barash": 1238
+     }
+    },
     {
      "use": "preeclampsia",
      "label": "Adult dosing resumes",
@@ -3636,11 +3804,12 @@
      "unit": "mcg",
      "weight": "TBW",
      "weightSrc": "peds-dose-chart",
-     "note": "Start at 2 mcg/kg and repeat every 2 minutes, up to about four further doses, to a total of 10 mcg/kg. Note what that total is: 10 mcg/kg is the same as 0.01 mg/kg, which is the label's dose for known or suspected opioid OVERDOSE. Giving it all at once to a patient who is simply oversedated after surgery is the error to avoid, since the label warns that excessive naloxone postoperatively reverses analgesia and causes agitation, and in an adolescent full reversal can bring on hypertension and negative-pressure pulmonary oedema. For a genuine overdose or arrest, 0.01 mg/kg is the starting dose and 0.1 mg/kg may follow if there is no response.",
+     "note": "Start at 2 mcg/kg and repeat every 2 minutes, up to about four further doses, to a total of 10 mcg/kg. Note what that total is: 10 mcg/kg is the same as 0.01 mg/kg, which is the label's dose for known or suspected opioid OVERDOSE. Giving it all at once to a patient who is simply oversedated after surgery is the error to avoid, since the label warns that excessive naloxone postoperatively reverses analgesia and causes agitation, and in an adolescent full reversal can bring on hypertension and negative-pressure pulmonary oedema. For a genuine overdose or arrest, 0.01 mg/kg is the starting dose and 0.1 mg/kg may follow if there is no response. Capped at the top of this tool's own adult bolus, because the per-kilogram figure comes from a chart written for small children and carries no ceiling: without one, an adolescent is shown more than an adult of the same weight would get. The 10 mcg/kg total still applies across the titration; this caps each increment.",
      "src": [
       "peds-dose-chart",
       "label-naloxone"
-     ]
+     ],
+     "singleMax": 200
     }
    ],
    "moaPage": 186
@@ -4087,24 +4256,16 @@
    "pedUses": [
     {
      "use": "ponv",
-     "label": "Adult dosing resumes",
-     "ageMin": 12,
-     "useAdult": true,
-     "note": "The patch is a single adult-strength formulation, which suits an adolescent of adult size.",
-     "src": [
-      "label-scopolamine"
-     ],
-     "minWeightKg": 40
-    },
-    {
-     "use": "ponv",
      "label": "Scopolamine patch in children",
      "pedBlocked": true,
-     "note": "The transdermal patch is an adult formulation; it is not dosed for children here.",
+     "note": "The label states that safety and effectiveness have not been established in pediatric patients and that the patch is not approved for pediatric use, the indication being limited to adults. It also warns that pediatric patients are particularly susceptible to the anticholinergic adverse reactions of scopolamine, and lists acute psychosis, amblyopia, mydriasis and hyperthermia, one case fatal, among reactions reported in children. The patch comes in a single strength, so there is no smaller pediatric dose to give; that is a reason it cannot be scaled down, not a reason an adolescent of adult size should have one. For a child at moderate or high risk of postoperative nausea use a 5-HT3 antagonist plus a second drug, both of which have pediatric figures here.",
      "src": [
-      "label-scopolamine"
+      "label-scopolamine",
+      "book-nagelhout"
      ],
-     "ageMax": 12
+     "pages": {
+      "book-nagelhout": 261
+     }
     }
    ],
    "moaPage": 260
@@ -4155,21 +4316,29 @@
      "label": "Adult dosing resumes",
      "ageMin": 12,
      "useAdult": true,
-     "note": "No separate pediatric figure is published for this drug, which is why younger ages are blocked. An adolescent of adult size is dosed as an adult in practice, so adult dosing resumes here.",
+     "note": "Checked against Nagelhout's postoperative nausea table, which carries pediatric doses for ondansetron, granisetron and dexamethasone and lists this drug as an adult dose only. So the figure is withheld for children rather than merely unexamined. An adolescent of adult size is dosed as an adult in practice, so adult dosing resumes here.",
      "src": [
+      "book-nagelhout",
       "label-aprepitant"
      ],
-     "minWeightKg": 40
+     "minWeightKg": 40,
+     "pages": {
+      "book-nagelhout": 261
+     }
     },
     {
      "use": "ponv",
      "label": "Aprepitant in children",
      "pedBlocked": true,
-     "note": "The oral and IV doses here are adult doses; use a pediatric reference.",
+     "note": "Nagelhout's postoperative nausea table gives this drug an adult dose only, while carrying pediatric doses for ondansetron, granisetron and dexamethasone. For a child at moderate or high risk the same source advises a 5-HT3 antagonist plus a second drug, so use ondansetron or dexamethasone, both of which have pediatric figures here.",
      "src": [
+      "book-nagelhout",
       "label-aprepitant"
      ],
-     "ageMax": 12
+     "ageMax": 12,
+     "pages": {
+      "book-nagelhout": 261
+     }
     }
    ]
   },
@@ -4240,42 +4409,58 @@
      "label": "Adult dosing resumes",
      "ageMin": 12,
      "useAdult": true,
-     "note": "No separate pediatric figure is published for this drug, which is why younger ages are blocked. An adolescent of adult size is dosed as an adult in practice, so adult dosing resumes here.",
+     "note": "Checked against Nagelhout's postoperative nausea table, which carries pediatric doses for ondansetron, granisetron and dexamethasone and lists this drug as an adult dose only. So the figure is withheld for children rather than merely unexamined. An adolescent of adult size is dosed as an adult in practice, so adult dosing resumes here.",
      "src": [
+      "book-nagelhout",
       "label-amisulpride"
      ],
-     "minWeightKg": 40
+     "minWeightKg": 40,
+     "pages": {
+      "book-nagelhout": 261
+     }
     },
     {
      "use": "rescue",
      "label": "Adult dosing resumes",
      "ageMin": 12,
      "useAdult": true,
-     "note": "No separate pediatric figure is published for this drug, which is why younger ages are blocked. An adolescent of adult size is dosed as an adult in practice, so adult dosing resumes here.",
+     "note": "Checked against Nagelhout's postoperative nausea table, which carries pediatric doses for ondansetron, granisetron and dexamethasone and lists this drug as an adult dose only. So the figure is withheld for children rather than merely unexamined. An adolescent of adult size is dosed as an adult in practice, so adult dosing resumes here.",
      "src": [
+      "book-nagelhout",
       "label-amisulpride"
      ],
-     "minWeightKg": 40
+     "minWeightKg": 40,
+     "pages": {
+      "book-nagelhout": 261
+     }
     },
     {
      "use": "ponv",
      "label": "Amisulpride in children",
      "pedBlocked": true,
-     "note": "The label's doses are adult doses; no pediatric dose is established.",
+     "note": "Nagelhout's postoperative nausea table gives this drug an adult dose only, while carrying pediatric doses for ondansetron, granisetron and dexamethasone. For a child at moderate or high risk the same source advises a 5-HT3 antagonist plus a second drug, so use ondansetron or dexamethasone, both of which have pediatric figures here.",
      "src": [
+      "book-nagelhout",
       "label-amisulpride"
      ],
-     "ageMax": 12
+     "ageMax": 12,
+     "pages": {
+      "book-nagelhout": 261
+     }
     },
     {
      "use": "rescue",
      "label": "Amisulpride in children",
      "pedBlocked": true,
-     "note": "The label's doses are adult doses; no pediatric dose is established.",
+     "note": "Nagelhout's postoperative nausea table gives this drug an adult dose only, while carrying pediatric doses for ondansetron, granisetron and dexamethasone. For a child at moderate or high risk the same source advises a 5-HT3 antagonist plus a second drug, so use ondansetron or dexamethasone, both of which have pediatric figures here.",
      "src": [
+      "book-nagelhout",
       "label-amisulpride"
      ],
-     "ageMax": 12
+     "ageMax": 12,
+     "pages": {
+      "book-nagelhout": 261
+     }
     }
    ]
   },
@@ -4355,21 +4540,29 @@
      "label": "Adult dosing resumes",
      "ageMin": 12,
      "useAdult": true,
-     "note": "No separate pediatric figure is published for this drug, which is why younger ages are blocked. An adolescent of adult size is dosed as an adult in practice, so adult dosing resumes here.",
+     "note": "Checked against Nagelhout's postoperative nausea table, which carries pediatric doses for ondansetron, granisetron and dexamethasone and lists this drug as an adult dose only. So the figure is withheld for children rather than merely unexamined. An adolescent of adult size is dosed as an adult in practice, so adult dosing resumes here.",
      "src": [
+      "book-nagelhout",
       "ponv-5"
      ],
-     "minWeightKg": 40
+     "minWeightKg": 40,
+     "pages": {
+      "book-nagelhout": 261
+     }
     },
     {
      "use": "ponv",
      "label": "Haloperidol in children",
      "pedBlocked": true,
-     "note": "Adult dosing only here; use a pediatric reference.",
+     "note": "Nagelhout's postoperative nausea table gives this drug an adult dose only, while carrying pediatric doses for ondansetron, granisetron and dexamethasone. For a child at moderate or high risk the same source advises a 5-HT3 antagonist plus a second drug, so use ondansetron or dexamethasone, both of which have pediatric figures here.",
      "src": [
+      "book-nagelhout",
       "ponv-5"
      ],
-     "ageMax": 12
+     "ageMax": 12,
+     "pages": {
+      "book-nagelhout": 261
+     }
     }
    ],
    "notes": "The injection's own label does not approve the intravenous route, so PONV dosing by IV is off-label; the label says to monitor the ECG if it is given IV. Treat it as a droperidol alternative with the same QT caution, not a free swap."
@@ -4424,7 +4617,7 @@
      "label": "Adult dosing resumes",
      "ageMin": 12,
      "useAdult": true,
-     "note": "No separate pediatric figure is published for this drug, which is why younger ages are blocked. An adolescent of adult size is dosed as an adult in practice, so adult dosing resumes here.",
+     "note": "Palonosetron's pediatric figure covers chemotherapy-induced nausea, not PONV, so no pediatric PONV dose is carried here and younger ages are blocked. An adolescent of adult size is dosed as an adult in practice, so adult dosing resumes here.",
      "src": [
       "ponv-5"
      ],
@@ -4434,11 +4627,15 @@
      "use": "ponv",
      "label": "Palonosetron in children",
      "pedBlocked": true,
-     "note": "Adult dosing only here; use a pediatric reference.",
+     "note": "No pediatric figure for PONV prophylaxis. Nagelhout's postoperative nausea table gives pediatric doses for the other 5-HT3 antagonists, ondansetron at 50 to 100 mcg/kg to a 4 mg maximum and granisetron at 40 mcg/kg up to 0.6 mg, but lists palonosetron as an adult dose only. Palonosetron does have a labeled pediatric intravenous dose, but it is for chemotherapy-induced nausea rather than for PONV, so it is not carried over here. Use ondansetron or granisetron for a child, or look the figure up yourself.",
      "src": [
+      "book-nagelhout",
       "ponv-5"
      ],
-     "ageMax": 12
+     "ageMax": 12,
+     "pages": {
+      "book-nagelhout": 261
+     }
     }
    ]
   },
@@ -4515,24 +4712,22 @@
    "pedUses": [
     {
      "use": "preop",
-     "label": "Adult dosing resumes",
-     "ageMin": 12,
-     "useAdult": true,
-     "note": "No separate pediatric figure is published for this drug, which is why younger ages are blocked. An adolescent of adult size is dosed as an adult in practice, so adult dosing resumes here.",
-     "src": [
-      "poqi-multimodal"
+     "label": "Preoperative, child",
+     "perKg": [
+      15,
+      15
      ],
-     "minWeightKg": 40
-    },
-    {
-     "use": "preop",
-     "label": "Gabapentin in children",
-     "pedBlocked": true,
-     "note": "Adult ERAS dosing; use a pediatric reference.",
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "book-jaffe",
+     "singleMax": 300,
+     "note": "15 mg/kg by mouth preoperatively, to a 300 mg maximum, which is Jaffe's own ceiling and half the adult 600 mg. Postoperatively the same source gives 5 mg/kg three times a day for five days.",
      "src": [
-      "poqi-multimodal"
+      "book-jaffe"
      ],
-     "ageMax": 12
+     "pages": {
+      "book-jaffe": 3237
+     }
     }
    ]
   },
@@ -4593,24 +4788,22 @@
    "pedUses": [
     {
      "use": "preop",
-     "label": "Adult dosing resumes",
-     "ageMin": 12,
-     "useAdult": true,
-     "note": "No separate pediatric figure is published for this drug, which is why younger ages are blocked. An adolescent of adult size is dosed as an adult in practice, so adult dosing resumes here.",
-     "src": [
-      "poqi-multimodal"
+     "label": "Preoperative, child",
+     "perKg": [
+      2,
+      2
      ],
-     "minWeightKg": 40
-    },
-    {
-     "use": "preop",
-     "label": "Pregabalin in children",
-     "pedBlocked": true,
-     "note": "Adult ERAS dosing; use a pediatric reference.",
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "book-jaffe",
+     "singleMax": 150,
+     "note": "2 mg/kg by mouth preoperatively. Postoperatively the same source gives 1 mg/kg twice a day for five days, to a 150 mg maximum, which is also the adult preoperative dose and the cap used here.",
      "src": [
-      "poqi-multimodal"
+      "book-jaffe"
      ],
-     "ageMax": 12
+     "pages": {
+      "book-jaffe": 3237
+     }
     }
    ]
   },
@@ -4689,24 +4882,35 @@
    "pedUses": [
     {
      "use": "preop",
-     "label": "Adult dosing resumes",
-     "ageMin": 12,
-     "useAdult": true,
-     "note": "No separate pediatric figure is published for this drug, which is why younger ages are blocked. An adolescent of adult size is dosed as an adult in practice, so adult dosing resumes here.",
-     "src": [
-      "poqi-multimodal"
+     "label": "Preoperative, child 2 years and over",
+     "ageMin": 2,
+     "minWeightKg": 10,
+     "perKg": [
+      2,
+      4
      ],
-     "minWeightKg": 40
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "book-jaffe",
+     "singleMax": 100,
+     "note": "2 to 4 mg/kg by mouth preoperatively as part of a pediatric multimodal regimen. The label's own pediatric dosing for juvenile rheumatoid arthritis is by weight band, 50 mg twice daily from 10 to 25 kg and 100 mg twice daily above 25 kg, which brackets this figure at the weights where both apply. Capped at 100 mg, which is Jaffe's stated maximum per dose and the label's own per-dose figure above 25 kg; the adult 200 mg would make a single preoperative dose equal a full labeled day.",
+     "src": [
+      "book-jaffe",
+      "label-celecoxib"
+     ],
+     "pages": {
+      "book-jaffe": 3316
+     }
     },
     {
      "use": "preop",
-     "label": "Celecoxib in children",
+     "label": "Celecoxib under 2 years or under 10 kg",
+     "ageMax": 2,
      "pedBlocked": true,
-     "note": "Adult ERAS dosing; use a pediatric reference.",
+     "note": "The label states celecoxib has not been studied under 2 years of age or below 10 kg, and gives no dose for either group.",
      "src": [
-      "poqi-multimodal"
-     ],
-     "ageMax": 12
+      "label-celecoxib"
+     ]
     }
    ]
   },

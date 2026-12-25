@@ -209,7 +209,7 @@
       return { text: fmt(extra.neoRange[0] * use.ratio) + ' to ' + fmt(extra.neoRange[1] * use.ratio) + ' ' + unit, basis: '0.2 mg per 1 mg neostigmine' };
     }
     if (use.fixed !== undefined) {
-      if (ctx.ped && !use.allowAdult) return { text: 'adult fixed dose, not for children', basis: 'Look up the weight-based pediatric dose', pending: true, pedPending: true };
+      if (ctx.ped && !use.allowAdult && !use.pedFixed) return { text: 'adult fixed dose, not for children', basis: 'Look up the weight-based pediatric dose', pending: true, pedPending: true };
       let f = use.fixed;
       if (use.reducedFixed && ctx.ketorolacReduced) f = use.reducedFixed;
       if (!f) return { text: 'dose pending', basis: '', pending: true };
@@ -250,7 +250,7 @@
         else if (match) {
           use = { ...use, ...match };
           if (match.perKg) { delete use.fixed; delete use.rate; if (match.typicalPerKg == null) delete use.typicalPerKg; if (match.maxTotal == null) delete use.maxTotal; if (match.singleMax == null) delete use.singleMax; }
-          if (match.fixed !== undefined) { delete use.perKg; delete use.rate; }
+          if (match.fixed !== undefined) { delete use.perKg; delete use.rate; use.pedFixed = true; }
           if (match.rate) { delete use.fixed; delete use.perKg; }
           pedNote = 'Pediatric dose.';
         }
@@ -310,7 +310,8 @@
     const apap = add('Multimodal analgesia', 'acetaminophen', 'analgesia'); if (apap) apap.recommended = !avoid('acetaminophen');
     const kt = add('Multimodal analgesia', 'ketorolac', 'single'); if (kt) kt.recommended = !avoid('ketorolac') && !kt.flags.some(x => x.level === 'caution');
     const ka = add('Multimodal analgesia', 'ketamine_analgesia', 'bolus'); if (ka) ka.recommended = (ctx.osa || ctx.stopBangHigh || ctx.opioidTolerant) && !avoid('ketamine_analgesia');
-    add('Multimodal analgesia', 'magnesium', 'preeclampsia');
+    add('Multimodal analgesia', 'magnesium', 'analgesia');
+    if (f.has('cond:pregnant') || f.has('cond:pregnant_t2')) add('Rescue', 'magnesium', 'preeclampsia');
     add('Multimodal analgesia', 'celecoxib', 'preop');
     add('Multimodal analgesia', 'gabapentin', 'preop');
     add('Multimodal analgesia', 'pregabalin', 'preop');
@@ -319,7 +320,7 @@
     add('Local anesthetic limits', 'lidocaine', 'max_plain');
     add('Local anesthetic limits', 'bupivacaine', 'max_plain');
     // PONV: fifth consensus guideline advises at least two interventions at any risk level
-    const ponvOrder = ['ondansetron', 'dexamethasone', 'amisulpride', 'palonosetron', 'haloperidol', 'aprepitant', 'scopolamine', 'droperidol', 'metoclopramide', 'diphenhydramine', 'promethazine'];
+    const ponvOrder = ['ondansetron', 'granisetron', 'dexamethasone', 'amisulpride', 'palonosetron', 'haloperidol', 'aprepitant', 'scopolamine', 'droperidol', 'metoclopramide', 'diphenhydramine', 'promethazine'];
     const want = Math.max(2, Math.min(4, ctx.apfel || 0));
     // Prophylaxis must combine different classes, so only one agent per class is recommended.
     const ponvClass = { ondansetron: '5HT3', palonosetron: '5HT3', dexamethasone: 'steroid', amisulpride: 'D2', haloperidol: 'D2', droperidol: 'D2', metoclopramide: 'D2', aprepitant: 'NK1', scopolamine: 'anticholinergic', diphenhydramine: 'antihistamine', promethazine: 'antihistamine' };
@@ -393,7 +394,7 @@
       steps: [
         'Remove the likely trigger (antibiotic, relaxant, chlorhexidine, latex, dye); call for help; 100% O2',
         ped
-          ? 'Epinephrine 1 mcg/kg IV' + (kg ? ' = ' + fmt(Math.min(kg, 50)) + ' mcg' : '') + ' (child under 12), repeat as needed; or 0.01 mg/kg IM into the thigh' + (kg ? ' = ' + fmt(Math.min(0.01 * kg, 0.5)) + ' mg' : '') + ', max 0.5 mg IM'
+          ? 'Epinephrine 1 mcg/kg IV' + (kg ? ' = ' + fmt(Math.min(kg, 50)) + ' mcg' : '') + ', repeat as needed; or 0.01 mg/kg IM into the thigh' + (kg ? ' = ' + fmt(Math.min(0.01 * kg, 0.5)) + ' mg' : '') + ', max 0.5 mg IM'
           : 'Epinephrine 50 mcg IV (0.5 mL of 1:10,000), repeat as needed; 0.5 mg IM if no IV',
         'Crystalloid 20 mL/kg' + (kg ? ' (' + n(20 * kg, -1) + ' mL)' : '') + ' rapidly, repeat until BP recovers',
         'Poor response to boluses: start an epinephrine infusion; involve ICU early',
@@ -406,11 +407,23 @@
       steps: [
         'Rule out mimics first: kinked, mainstem or misplaced tube, secretions, pulmonary edema, laryngospasm; consider anaphylaxis and aspiration',
         '100% O2; deepen with propofol or volatile agent; hand ventilate to feel compliance; longer expiratory time and watch for auto-PEEP',
-        'First line: inhaled albuterol (salbutamol) by inhaler into the circuit or nebulizer, 5 mg nebulized in adults',
+        'First line: inhaled albuterol (salbutamol) by inhaler into the circuit or nebulizer'
+          + (ped
+            ? (pedAge != null && pedAge < 5
+              ? '; nebulized 0.63 to 2.5 mg under 5 years'
+              : '; nebulized 1.25 to 5 mg from 5 years')
+            : ', 5 mg nebulized')
+          + '. Most of a metered dose is lost in the circuit, so it takes far more puffs than by mouth',
         'Epinephrine slow IV 0.1 to 1 mcg/kg' + (kg ? ' (' + fmt(Math.min(0.1 * kg, 10)) + ' to ' + fmt(Math.min(kg, 100)) + ' mcg)' : ' (adult 10 to 100 mcg)'),
-        'Magnesium ' + per(50, 2000) + ' IV over 20 min',
-        'Ketamine 20 mg bolus in adults, then 1 to 3 mg/kg/h if needed; hydrocortisone ' + per(4, 200) + ' IV'
-      ], sourceIds: ['aa-qrh-bronchospasm'] });
+        (ped
+          ? 'Magnesium ' + (kg == null ? '25 to 45 mg/kg' : fmt(Math.min(25 * kg, 2000)) + ' to ' + fmt(Math.min(45 * kg, 2000)) + ' mg (25 to 45 mg/kg'
+              + (45 * kg > 2000 ? ', capped at 2000' : '') + ')') + ' IV over 30 min'
+          : 'Magnesium ' + per(50, 2000) + ' IV over 20 min'),
+        (ped
+          ? 'Ketamine ' + per(1, 100) + ' bolus, allowing time for effect before repeating, then 1 to 3 mg/kg/h if needed'
+          : 'Ketamine 20 mg bolus, then 1 to 3 mg/kg/h if needed')
+          + '; hydrocortisone ' + per(4, 200) + ' IV'
+      ], sourceIds: ['aa-qrh-bronchospasm'].concat(ped ? ['nagelhout-asthma', 'miller-ped-asthma'] : []) });
     const procMax = kg == null ? null : 17 * kg;
     cards.push({ id: 'laryngospasm', name: 'Laryngospasm', relevant: !!ctx.laryngospasmRisk,
       recognize: 'Stridor or silent obstruction, chest moving with no bag movement, falling SpO2; usually in a light plane or at emergence',
@@ -418,7 +431,7 @@
         'Remove the stimulus; suction under direct view; call for help',
         'Jaw thrust and 100% O2 by tight mask with CPAP',
         'Deepen with propofol 0.25 to 0.5 mg/kg' + (kg ? ' (' + fmt(0.25 * kg) + ' to ' + fmt(0.5 * kg) + ' mg)' : ''),
-        'Still obstructed or SpO2 falling: succinylcholine IV (QRH lists 0.25 to 0.5 mg/kg' + (kg ? ', ' + fmt(0.25 * kg) + ' to ' + fmt(0.5 * kg) + ' mg' : '') + '), or 4 mg/kg IM if no IV' + (kg ? ' (' + fmt(4 * kg) + ' mg)' : '') + '; then intubate if needed',
+        'Still obstructed or SpO2 falling: succinylcholine IV (QRH lists 0.25 to 0.5 mg/kg' + (kg ? ', ' + fmt(0.25 * kg) + ' to ' + fmt(0.5 * kg) + ' mg' : '') + '), or IM if no IV: ' + per(4, 150) + '; then intubate if needed',
         'Atropine for bradycardia, especially after succinylcholine',
         'Afterward: watch for aspiration and negative-pressure pulmonary edema'
       ], sourceIds: ['aa-qrh-laryngospasm', 'gavel-2014'] });
@@ -436,11 +449,11 @@
       steps: [
         'Look for the cause first: hypoxia; vagal stimulus (insufflation, traction, eye pressure, carotid manipulation) so ask the surgeon to stop; high spinal; drugs (succinylcholine, neostigmine, dexmedetomidine, opioids, beta blockers)',
         ped
-          ? 'Bradycardia in a child is usually hypoxia until proven otherwise: oxygenate and ventilate first. If HR stays under 60 with poor perfusion despite oxygenation and ventilation, start CPR. Then epinephrine 0.01 mg/kg' + (kg ? ' = ' + fmt(0.01 * kg) + ' mg' : '') + ', and atropine 0.02 mg/kg' + (kg ? ' = ' + fmt(0.02 * kg) + ' mg' : '') + ' for increased vagal tone or AV block (PALS)'
+          ? 'Bradycardia in a child is usually hypoxia until proven otherwise: oxygenate and ventilate first. If HR stays under 60 with poor perfusion despite oxygenation and ventilation, start CPR. Then epinephrine ' + per(0.01, 1) + ', max 1 mg a dose, and atropine ' + per(0.02, 0.5) + ' for increased vagal tone or AV block, repeated once, 0.5 mg maximum a dose' + (kg != null && 0.02 * kg < 0.1 ? '. At this weight 0.02 mg/kg computes below the 0.1 mg minimum PALS sets for bradycardia, so give 0.1 mg' : '') + ' (PALS)'
           : 'Atropine 1 mg IV, repeat every 3 to 5 min, max 3 mg',
         (ped
           ? 'Still bradycardic: repeat epinephrine every 3 to 5 min, consider an epinephrine or dopamine infusion per your pediatric guidance, and consider pacing. Atropine may be repeated once'
-          : 'Atropine not working: transcutaneous pacing, or epinephrine infusion 2 to 10 mcg/min, or dopamine 5 to 20 mcg/kg/min') + (kg ? ' (' + fmt(5 * kg) + ' to ' + fmt(20 * kg) + ' mcg/min)' : ''),
+          : 'Atropine not working: transcutaneous pacing, or epinephrine infusion 2 to 10 mcg/min, or dopamine 5 to 20 mcg/kg/min' + (kg ? ' (' + fmt(5 * kg) + ' to ' + fmt(20 * kg) + ' mcg/min)' : '')),
         'Consider transvenous pacing and expert help; check potassium',
         'Milder anesthesia-related bradycardia: glycopyrrolate or a smaller atropine dose is common practice (see the drug drawer)'
       ], sourceIds: ped ? ['pals-2020', 'core-texts'] : ['aha-2025-brady', 'core-texts'] });
@@ -704,6 +717,7 @@
     // Prolonged QT: the drugs most often stacked onto it are the ones on this tray. Miller names
     // them and gives the torsades treatment, so each pairing cites the same page.
     { cond: 'long_qt', drug: 'ondansetron', level: 'caution', text: 'Prolonged QT with ondansetron: 5-HT3 antagonists are the QT-prolonging drugs most often given in PACU. Weigh a different antiemetic class, and have magnesium 1 to 2 g IV ready for torsades.', src: ['book-miller'], page: 11503 },
+    { cond: 'long_qt', drug: 'granisetron', level: 'caution', text: 'Prolonged QT with granisetron: every first-generation 5-HT3 antagonist may prolong the QTc, which is why intravenous dolasetron was withdrawn, so granisetron is not a safer substitute for ondansetron here. Weigh a different antiemetic class, and have magnesium 1 to 2 g IV ready for torsades.', src: ['book-nagelhout'], page: 260 },
     { cond: 'long_qt', drug: 'droperidol', level: 'avoid', text: 'Prolonged QT with droperidol: named among the commonest QT-prolonging drugs given perioperatively. Pick another antiemetic class; if it is used anyway, monitor the ECG and keep magnesium to hand.', src: ['book-miller'], page: 11503 },
     { cond: 'long_qt', drug: 'haloperidol', level: 'avoid', text: 'Prolonged QT with haloperidol: named among the commonest QT-prolonging drugs given perioperatively. Pick another antiemetic class.', src: ['book-miller'], page: 11503 },
     { cond: 'long_qt', drug: 'albuterol', level: 'caution', text: 'Prolonged QT with albuterol: listed among the QT-prolonging drugs commonly given perioperatively. Still treat real bronchospasm, but do not give it reflexively.', src: ['book-miller'], page: 11503 },
@@ -942,7 +956,16 @@
     const asa = asaSuggest(input, data, b, age);
     if (input.asaOverride) {
       asa.overridden = true;
-      asa.label = 'ASA ' + input.asaOverride + (input.emergency ? 'E' : '');
+      // The override used to set only the label, so a plan could print ASA III while every
+      // dose was still computed from the suggested class: propofolReduced below and anything
+      // else reading asa.asa never saw it. Set the number too.
+      const n = { I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6 }[String(input.asaOverride).toUpperCase()]
+        || parseInt(input.asaOverride, 10);
+      if (n >= 1 && n <= 6) asa.asa = n;
+      // Print the numeral the same way the suggested label does, so an overridden plan does
+      // not read "ASA 3" where an unoverridden one reads "ASA III".
+      asa.label = 'ASA ' + (n >= 1 && n <= 6 ? ['', 'I', 'II', 'III', 'IV', 'V', 'VI'][n] : input.asaOverride)
+        + (input.emergency ? 'E' : '');
     }
     const tech = technique(input, ctx, surgery);
 
@@ -1122,6 +1145,14 @@
     if (usesEtt) f.add('fact:anyParalysis');
     if (m.weightKg != null && m.weightKg < 50) f.add('fact:under50kg');
     ctx.age = age; ctx.ped = ped; ctx.apfel = apfelScore; ctx.opioidTolerant = meds.has('chronic_opioid') || meds.has('buprenorphine');
+    // For a child, LBW and IBW are deliberately collapsed onto actual weight. This is not an
+    // oversight to be tidied up later: Devine IBW and the Janmahasatian lean-weight formula are
+    // adult formulas, and the adult IBW here already gives up below 60 inches of height, which
+    // covers most children. Feeding an adult formula a child's height is the exact failure
+    // check-ped-leakage exists to catch, which is why it flags "ideal body weight" and "lean
+    // body weight" as adult weight formulas in a pediatric plan. The consequence is real and is
+    // stated in pedNotes: an obese adolescent is dosed on actual weight where an adult of the
+    // same weight would get a lean-weight reduction on propofol, etomidate and midazolam.
     const drugs = drugPlan(data, f, ctx, tech, ped ? { TBW: m.weightKg, LBW: m.weightKg, IBW: m.weightKg } : { TBW: m.weightKg, LBW: weights.lbw, IBW: weights.ibw });
     const ph = data.physiology?.entries || {};
     const physKeys = [...(age != null && age >= 65 ? ['age_older'] : []), ...(b != null && b >= 30 ? ['obesity'] : []), ...(ped && age >= 1.5 && age <= 6 ? ['emergence_delirium'] : []), ...data.conditions.filter(c => conds.has(c.id)).map(c => c.id)];
@@ -1142,6 +1173,10 @@
       pedNotes.push({ text: 'Succinylcholine carries a boxed warning in children: reserve it for emergency intubation or when a vein is not accessible, because cardiac arrest from hyperkalemic rhabdomyolysis has happened in apparently healthy children later found to have an undiagnosed myopathy', sourceIds: ['label-succinylcholine', 'label-quelicin'] });
       pedNotes.push({ text: 'Clear liquids: ASA says 2 hours. European and Canadian pediatric societies allow 1 hour for healthy children, which most US centers have not adopted. Follow your facility policy', sourceIds: ['asa-fasting', 'ped-fasting'] });
       pedNotes.push({ text: 'Weight-for-age formulas (IBW, LBW, adjusted) are adult formulas: dose on actual weight and check against a pediatric reference', sourceIds: ['tool-cutoff'] });
+      // The generic note above says which weight is used. For a large adolescent it is worth
+      // saying what that costs, because an adult at the same weight would be dosed differently
+      // on the same drugs, and because a child below this threshold can still be obese for age.
+      if (b != null && b >= 30) pedNotes.push({ text: 'This child\'s BMI is ' + C.round(b, 1) + ', so every per-kilogram figure here is on actual weight. An adult at the same weight would have propofol, etomidate and midazolam reduced onto lean weight, but that reduction is not applied to a child because the lean and ideal weight formulas are adult ones and are not validated in children. Judge the induction doses against a pediatric reference and titrate. Note also that pediatric obesity is defined by BMI percentile for age on the CDC growth charts rather than by an absolute BMI, and this tool does not calculate percentile, so a child under a BMI of 30 may still be obese for their age', sourceIds: ['book-miller', 'tool-cutoff'], page: 8297 });
       if (age < 1) pedNotes.push({ text: 'Local anesthetic clearance is immature in infants: bupivacaine clearance reaches its maximum around 12 months, so repeated or infusion dosing of long-acting agents needs extra caution. Neonates and small infants can also drop their blood pressure after a caudal', sourceIds: ['caudal-bja-2019'] });
       if (age < 1) pedNotes.push({ text: 'Infant: desaturates fast after apnea, from higher oxygen consumption and a smaller ratio of FRC to closing volume. The hypoxemia can then tip them into a bradycardic, poorly perfusing state, which is why bradycardia in a child is treated as hypoxia first. Capnography catches the apnea early, through a sudden drop or loss of the trace. Have the airway and temperature plan ready before you induce', sourceIds: ['book-barash'], page: 2112 });
     }
