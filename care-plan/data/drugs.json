@@ -1521,10 +1521,14 @@
      "unit": "mg",
      "weight": "TBW",
      "weightSrc": "label-rocuronium",
-     "note": "Lower than the adult 0.1 to 0.2 mg/kg. Watch the twitch rather than the clock: duration is more variable in infants.",
+     "note": "Lower than the adult 0.1 to 0.2 mg/kg. Watch the twitch rather than the clock: duration is more variable in infants. Jaffe corroborates independently, giving rocuronium 0.1 mg/kg as the supplemental relaxant dose in children, which sits inside the range here.",
      "src": [
+      "book-jaffe",
       "label-rocuronium"
-     ]
+     ],
+     "pages": {
+      "book-jaffe": 2646
+     }
     }
    ]
   },
@@ -2666,13 +2670,16 @@
      "weight": "TBW",
      "weightSrc": "book-nagelhout",
      "singleMax": 600,
-     "note": "40 mcg/kg up to 0.6 mg. This is one of only three drugs on Nagelhout's postoperative nausea table with a pediatric figure, the others being ondansetron and dexamethasone, and the same source advises a 5-HT3 antagonist plus a second drug for a child at moderate or high risk.",
+     "note": "40 mcg/kg up to 0.6 mg. This is one of only three drugs on Nagelhout's postoperative nausea table with a pediatric figure, the others being ondansetron and dexamethasone, and the same source advises a 5-HT3 antagonist plus a second drug for a child at moderate or high risk. The label does not support this use and says so directly: safety and efficacy for postoperative nausea and vomiting have not been established in children, and it states that use for PONV in children is not recommended, citing both a lack of efficacy and QT prolongation seen in a pediatric trial. So this is an off-label pediatric dose with a label that actively advises against it, not merely one the label is silent on. The label's only pediatric figure is 10 mcg/kg for chemotherapy-induced nausea in children 2 to 16, and it has not been studied below 2 years. Ondansetron and dexamethasone are the pediatric PONV agents with a dose here that the evidence supports.",
      "src": [
-      "book-nagelhout"
+      "book-nagelhout",
+      "label-granisetron"
      ],
      "pages": {
-      "book-nagelhout": 261
-     }
+      "book-nagelhout": 261,
+      "label-granisetron": 1
+     },
+     "offLabelPed": true
     }
    ],
    "sideEffects": [
