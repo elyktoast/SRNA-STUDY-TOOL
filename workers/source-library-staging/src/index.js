@@ -107,6 +107,24 @@ export default {async fetch(request,env){
        characters:p.characters,ocr_failed:p.ocr_failed===true,has_images:p.has_images===true})),
      approval_enabled:false,verified_source_binding:true},200,h);
  }
+ // A rendered image of one flagged page. The reviewer needs to see the page to
+ // judge it, and an iframe PDF with a #page fragment does not work on iOS Safari,
+ // which showed page 1 of a 300 MB file while asking about page 2276. The image is
+ // rendered once at publication; only pages the attested queue flags are served, so
+ // this is not a way to read the book a page at a time.
+ if(url.pathname==='/materials/review-page'&&request.method==='GET'){
+   const key=url.searchParams.get('path');
+   const v=await verifiedQueue(env,uid,key,h,json);
+   if(v.error)return v.error;
+   const page=Number(url.searchParams.get('page'));
+   if(!Number.isSafeInteger(page)||!v.flagged.has(page))
+     return json({error:'That page was not flagged for this source'},400,h);
+   const imageKey=uid+'/_review_pages/'+key.slice(uid.length+1)+'/'+page+'.png';
+   const object=await env.TEXTBOOKS.get(imageKey);
+   if(!object)return json({error:'Page image not published; re-publish the review queue'},404,h);
+   return new Response(object.body,{status:200,headers:{...h,'content-type':'image/png',
+     'cache-control':'private, max-age=300','content-disposition':'inline'}});
+ }
  // Record or read back a reviewer's decision on a flagged page.
  // The page must appear in the attested queue, so a browser cannot invent one.
  // Writing goes through a security-definer function called with the reviewer's own
