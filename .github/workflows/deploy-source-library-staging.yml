@@ -50,7 +50,10 @@ jobs:
       - name: Confirm the new endpoints are live
         run: |
           set -euo pipefail
-          url=https://srna-source-library-staging.dalley-kyle.workers.dev
+          # workers_dev is false for this worker, so the *.workers.dev hostname
+          # does not resolve and returns Cloudflare error 1042. The worker is
+          # reachable only on its custom domain.
+          url=https://source-library-staging.srnastudytool.com
           # /health sits behind the origin check, so send the allowed origin.
           code=$(curl -s -o /tmp/health.json -w '%{http_code}' \
             -H 'origin: https://staging.srnastudytool.com' "$url/health")
