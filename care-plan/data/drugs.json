@@ -2752,9 +2752,10 @@
      "unit": "mg",
      "weight": "fixed",
      "why": "PONV prophylaxis",
-     "note": "1 mg IV, given at the end of surgery as for the other first-generation 5-HT3 antagonists. Worth knowing that granisetron 1 mg IV has been reported ineffective at reducing intraoperative nausea and vomiting during elective cesarean delivery, so it is not the drug to reach for there. Being first generation it may prolong the QTc, as they all may; that is what took intravenous dolasetron off the market.",
+     "note": "1 mg IV, given at the end of surgery as for the other first-generation 5-HT3 antagonists. Worth knowing that granisetron 1 mg IV has been reported ineffective at reducing intraoperative nausea and vomiting during elective cesarean delivery, so it is not the drug to reach for there. Being first generation it may prolong the QTc, as they all may; that is what took intravenous dolasetron off the market. The Fifth Consensus Guidelines corroborate this independently of Nagelhout, but with a far wider range than the single figure here: 0.1 to 3 mg intravenously at the end of surgery. The dose matters within that range. The guidelines cite 3 mg giving 10 percent PONV at 24 hours against 26.7 percent for ondansetron 4 mg in lower abdominal surgery, and 2 mg beating ondansetron 4 mg for late PONV. So 1 mg is a defensible dose but sits well below the doses that outperformed ondansetron, which is worth knowing if granisetron is the agent on hand and the case is a high-risk one.",
      "src": [
-      "book-nagelhout"
+      "book-nagelhout",
+      "ponv-5"
      ],
      "onset": "Given at the end of surgery for prophylaxis, as for ondansetron",
      "peak": null,
@@ -6412,9 +6413,10 @@
      "kineticSrc": "book-nagelhout",
      "kineticPage": 1491,
      "why": "Antihistamine option in a multimodal PONV plan, and a different class from the 5-HT3 and dopamine agents",
-     "note": "Sedation is the main cost, which matters for a same-day discharge.",
+     "note": "Sedation is the main cost, which matters for a same-day discharge. The Fifth Consensus Guidelines corroborate this independently of Nagelhout and give a reason to prefer the top of the range. In ambulatory gynaecological surgery 50 mg reduced PONV against placebo while 25 mg did not, so the bottom of the range shown here is the dose that failed in that trial. The guidelines also record 30 mg reducing PONV and rescue analgesia in recovery after ENT surgery, and 0.4 mg/kg given before induction alongside ondansetron in sleeve gastrectomy. Weigh that against the sedation and anticholinergic load, which is the usual reason this drug sits second line.",
      "src": [
-      "book-nagelhout"
+      "book-nagelhout",
+      "ponv-5"
      ],
      "peakNA": "not applicable, dosed by timing relative to surgery rather than titrated to a peak; the timing is on the onset line"
     }
