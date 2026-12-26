@@ -6021,8 +6021,8 @@
      "use": "preop",
      "label": "Preoperative oral dose",
      "fixed": [
-      600,
-      600
+      300,
+      300
      ],
      "unit": "mg",
      "weight": "fixed",
@@ -6031,7 +6031,7 @@
      "duration": null,
      "kineticSrc": "bockbrader-2010",
      "why": "Opioid-sparing adjunct in ERAS pathways",
-     "note": "ERAS protocols commonly give 600 mg PO (or pregabalin 150 mg) before surgery. Renally excreted. Sedation, dizziness and respiratory depression with opioids are the reasons to be careful, especially in older or frail patients; many centers have pulled back from routine use. Read this one carefully, because the two sources disagree with each other and with the figure shown. Barash's preoperative analgesia table gives 300 mg by mouth under 65 and 100 to 300 mg at 65 or older, half the dose on this card. Miller's supports 600 mg from a volunteer study, but its own number-needed-to-treat table puts gabapentin 600 mg at 11, against about 2 to 3 for celecoxib, so this is a weak analgesic even at the higher dose. Barash notes gabapentin is cleared entirely by the kidneys and needs adjusting in renal failure, and that gabapentinoids cause excessive sedation and respiratory depression when combined with opioids. Given a number needed to treat of 11 and that interaction, 300 mg is the more defensible starting dose in an older or opioid-exposed patient.",
+     "note": "300 mg PO before surgery. Lowered from 600 mg to match Barash's preoperative analgesia table, which gives 300 mg under 65 and 100 to 300 mg at 65 or older. Miller's supports 600 mg from a volunteer study, but its own number-needed-to-treat table puts gabapentin 600 mg at 11, against about 2 to 3 for celecoxib, so the higher dose buys little. Barash notes gabapentin is cleared entirely by the kidneys and needs adjusting in renal failure, and that gabapentinoids cause excessive sedation and respiratory depression when combined with opioids. In an older or opioid-exposed patient 100 to 200 mg is a reasonable starting point, and Barash suggests dosing it at bedtime if daytime sedation is a problem.",
      "src": [
       "book-barash",
       "book-miller",
@@ -6097,7 +6097,7 @@
      "weight": "TBW",
      "weightSrc": "book-jaffe",
      "singleMax": 300,
-     "note": "15 mg/kg by mouth preoperatively, to a 300 mg maximum, which is Jaffe's own ceiling and half the adult 600 mg. Postoperatively the same source gives 5 mg/kg three times a day for five days.",
+     "note": "15 mg/kg by mouth preoperatively, to a 300 mg maximum, which is Jaffe's own ceiling and now equals the adult preoperative dose, since that was lowered from 600 mg to 300 mg to match Barash. A child at or above 20 kg therefore reaches the same 300 mg an adult gets, so weigh the sedation risk the same way. Postoperatively the same source gives 5 mg/kg three times a day for five days.",
      "src": [
       "book-jaffe"
      ],
@@ -6197,7 +6197,33 @@
    "uses": [
     {
      "use": "preop",
-     "label": "Preoperative oral dose",
+     "label": "Preoperative oral dose, under 65",
+     "fixed": [
+      400,
+      400
+     ],
+     "unit": "mg",
+     "weight": "fixed",
+     "onset": "Oral, so give it preoperatively rather than expecting an intraoperative effect",
+     "peak": "Peak plasma levels about 3 hours after an oral dose, 2.8 hours as the mean Tmax in the single-dose table. Food pushes it back another 1 to 2 hours, which matters less in a fasted patient, but the 3 hours still does: given on call to the room it will not have peaked by incision",
+     "duration": "Dosed 200 mg every 12 hours in multimodal regimens",
+     "kineticSrc": "label-celecoxib",
+     "why": "Opioid-sparing NSAID with less platelet inhibition; common in ERAS pathways",
+     "note": "400 mg PO before surgery. Barash's preoperative analgesia table gives 400 mg under 65 and 200 mg at 65 or older, and this card previously showed the older figure for every adult. Miller's number-needed-to-treat table makes the difference real rather than nominal: about 2.1 at 400 mg against 3.5 at 200 mg. Barash says to avoid celecoxib in pre-existing renal failure. Miller's notes COX-2 inhibitors may be better tolerated than non-selective agents in aspirin-sensitive asthma, and are preferred by surgeons because platelet function is spared, though blood loss in high-risk surgery such as tonsillectomy was not actually lower than with non-selective NSAIDs.",
+     "src": [
+      "book-barash",
+      "book-miller",
+      "poqi-multimodal"
+     ],
+     "kineticPage": 1561,
+     "pages": {
+      "book-barash": 4656,
+      "book-miller": 11600
+     }
+    },
+    {
+     "use": "preop_older",
+     "label": "Preoperative oral dose, 65 or older",
      "fixed": [
       200,
       200
@@ -6209,7 +6235,7 @@
      "duration": "Dosed 200 mg every 12 hours in multimodal regimens",
      "kineticSrc": "label-celecoxib",
      "why": "Opioid-sparing NSAID with less platelet inhibition; common in ERAS pathways",
-     "note": "200 mg PO before surgery, up to 400 mg daily in these protocols. The figure here is Barash's dose for a patient 65 or older. Barash's preoperative analgesia table gives 400 mg by mouth under 65 and 200 mg at 65 or older, so for most adults this card sits at half the recommended preoperative dose. Miller's number-needed-to-treat table supports the difference being real rather than nominal: about 2.1 for 400 mg against 3.5 for 200 mg. Barash says to avoid it in pre-existing renal failure, and Miller's notes COX-2 inhibitors may be better tolerated than non-selective agents in aspirin-sensitive asthma and are preferred by surgeons because platelet function is spared.",
+     "note": "200 mg PO before surgery, the reduced dose Barash's preoperative analgesia table gives at 65 or older; under 65 it gives 400 mg. Miller's number-needed-to-treat is about 3.5 at this dose against 2.1 at 400 mg, so the reduction does cost some analgesia and is worth pairing with another non-opioid rather than raising the dose. Barash says to avoid celecoxib in pre-existing renal failure, which is the more likely constraint in this age group.",
      "src": [
       "book-barash",
       "book-miller",
@@ -6279,7 +6305,7 @@
      "weight": "TBW",
      "weightSrc": "book-jaffe",
      "singleMax": 100,
-     "note": "2 to 4 mg/kg by mouth preoperatively as part of a pediatric multimodal regimen. The label's own pediatric dosing for juvenile rheumatoid arthritis is by weight band, 50 mg twice daily from 10 to 25 kg and 100 mg twice daily above 25 kg, which brackets this figure at the weights where both apply. Capped at 100 mg, which is Jaffe's stated maximum per dose and the label's own per-dose figure above 25 kg; the adult 200 mg would make a single preoperative dose equal a full labeled day.",
+     "note": "2 to 4 mg/kg by mouth preoperatively as part of a pediatric multimodal regimen. The label's own pediatric dosing for juvenile rheumatoid arthritis is by weight band, 50 mg twice daily from 10 to 25 kg and 100 mg twice daily above 25 kg, which brackets this figure at the weights where both apply. Capped at 100 mg, which is Jaffe's stated maximum per dose and the label's own per-dose figure above 25 kg; the adult preoperative dose is now 400 mg under 65 and 200 mg at 65 or older, either of which would make a single pediatric dose equal or exceed a full labeled day.",
      "src": [
       "book-jaffe",
       "label-celecoxib"
@@ -6290,6 +6316,38 @@
     },
     {
      "use": "preop",
+     "label": "Celecoxib under 2 years or under 10 kg",
+     "ageMax": 2,
+     "pedBlocked": true,
+     "note": "The label states celecoxib has not been studied under 2 years of age or below 10 kg, and gives no dose for either group.",
+     "src": [
+      "label-celecoxib"
+     ]
+    },
+    {
+     "use": "preop_older",
+     "label": "Preoperative, child 2 years and over",
+     "ageMin": 2,
+     "minWeightKg": 10,
+     "perKg": [
+      2,
+      4
+     ],
+     "unit": "mg",
+     "weight": "TBW",
+     "weightSrc": "book-jaffe",
+     "singleMax": 100,
+     "note": "2 to 4 mg/kg by mouth preoperatively as part of a pediatric multimodal regimen. The label's own pediatric dosing for juvenile rheumatoid arthritis is by weight band, 50 mg twice daily from 10 to 25 kg and 100 mg twice daily above 25 kg, which brackets this figure at the weights where both apply. Capped at 100 mg, which is Jaffe's stated maximum per dose and the label's own per-dose figure above 25 kg; the adult preoperative dose is now 400 mg under 65 and 200 mg at 65 or older, either of which would make a single pediatric dose equal or exceed a full labeled day.",
+     "src": [
+      "book-jaffe",
+      "label-celecoxib"
+     ],
+     "pages": {
+      "book-jaffe": 3316
+     }
+    },
+    {
+     "use": "preop_older",
      "label": "Celecoxib under 2 years or under 10 kg",
      "ageMax": 2,
      "pedBlocked": true,

@@ -106,6 +106,15 @@ t('Data: midazolam and ketamine induction follow the texts, not the label', () =
   // hypotension waiting to happen. Do not restore the label figure.
   assert.deepEqual(use('hydralazine', 'IV or IM for severe hypertension').fixed, [5, 20],
     'hydralazine reverted to label dosing');
+  // Gabapentin was lowered from 600 to 300 to match Barash, whose own NNT for 600 mg is 11.
+  assert.deepEqual(use('gabapentin', 'Preoperative oral dose').fixed, [300, 300],
+    'gabapentin preoperative dose reverted');
+  // Celecoxib is split at 65 per Barash: 400 under, 200 at or over. Both bands need a
+  // pediatric counterpart or a child falls through to an adult figure.
+  assert.deepEqual(use('celecoxib', 'Preoperative oral dose, under 65').fixed, [400, 400],
+    'celecoxib under-65 dose wrong');
+  assert.deepEqual(use('celecoxib', 'Preoperative oral dose, 65 or older').fixed, [200, 200],
+    'celecoxib 65-and-over dose wrong');
   const ket = use('ketamine', 'Induction, IV over 60 s');
   assert.deepEqual(ket.perKg, [1, 2], 'ketamine induction reverted to the label range');
   // typical must never sit at the top of the range, which would nudge toward the maximum.
