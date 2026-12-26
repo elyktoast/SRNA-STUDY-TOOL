@@ -140,6 +140,26 @@
    "reviewEveryMonths": 12
   },
   {
+   "id": "amisulpride-aln-2018",
+   "tier": 4,
+   "org": "Anesthesiology",
+   "title": "Kranke P, Bergese SD, Minkowitz H, et al. Amisulpride Prevents Postoperative Nausea and Vomiting in Patients at High Risk: A Randomized, Double-blind, Placebo-controlled Trial",
+   "version": "2018;128(6):1099-1106",
+   "url": "https://researchconnect.suny.edu/en/publications/amisulpride-prevents-postoperative-nausea-and-vomiting-in-patient/",
+   "lastChecked": "2026-12-25",
+   "reviewEveryMonths": 60
+  },
+  {
+   "id": "amisulpride-aln-2019",
+   "tier": 4,
+   "org": "Anesthesiology",
+   "title": "Habib AS, Kranke P, Bergese SD, et al. Amisulpride for the Rescue Treatment of Postoperative Nausea or Vomiting in Patients Failing Prophylaxis: A Randomized, Placebo-controlled Phase III Trial",
+   "version": "2019;130(2):203-212",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/30475232/",
+   "lastChecked": "2026-12-25",
+   "reviewEveryMonths": 60
+  },
+  {
    "id": "ang-lee-2001",
    "tier": 4,
    "org": "JAMA",
@@ -1160,6 +1180,16 @@
    "reviewEveryMonths": 12
   },
   {
+   "id": "mgso4-cochrane-2014",
+   "tier": 4,
+   "org": "Cochrane Database of Systematic Reviews",
+   "title": "Kew KM, Kirtchuk L, Michell CI. Intravenous magnesium sulfate for treating adults with acute asthma in the emergency department",
+   "version": "2014, Issue 5, Art. No. CD010909",
+   "url": "https://doi.org/10.1002/14651858.CD010909.pub2",
+   "lastChecked": "2026-12-25",
+   "reviewEveryMonths": 60
+  },
+  {
    "id": "mhaus-crisis",
    "tier": 1,
    "org": "MHAUS",
@@ -1301,6 +1331,16 @@
    "reviewEveryMonths": 12
   },
   {
+   "id": "palonosetron-aa-2008",
+   "tier": 4,
+   "org": "Anesthesia & Analgesia",
+   "title": "A randomized, double-blind study to evaluate the efficacy and safety of three different doses of palonosetron versus placebo for preventing postoperative nausea and vomiting",
+   "version": "2008;107(2):445-451",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/18633022/",
+   "lastChecked": "2026-12-25",
+   "reviewEveryMonths": 60
+  },
+  {
    "id": "pals-2020",
    "tier": 1,
    "org": "American Heart Association",
@@ -1395,6 +1435,16 @@
    "url": "https://www.resus.org.uk/sites/default/files/2024-01/2526%20AAP%20RCUK%20periop%20anaphylaxis-8C.pdf",
    "lastChecked": "2026-12-19",
    "reviewEveryMonths": 24
+  },
+  {
+   "id": "rosenberg-2004",
+   "tier": 4,
+   "org": "Regional Anesthesia and Pain Medicine",
+   "title": "Rosenberg PH, Veering BT, Urmey WF. Maximum recommended doses of local anesthetics: a multifactorial concept",
+   "version": "2004;29(6):564-575",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/15635516/",
+   "lastChecked": "2026-12-25",
+   "reviewEveryMonths": 60
   },
   {
    "id": "salmasi-2017",

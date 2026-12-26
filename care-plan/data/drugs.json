@@ -3498,16 +3498,18 @@
      "weightSrc": "core-texts",
      "maxTotal": 300,
      "why": "Infiltration and nerve block; also used to blunt propofol injection pain",
-     "note": "Label: individual dose not over 4.5 mg/kg and generally not over 300 mg total. IV regional: not over 4 mg/kg. Neither Barash's nor Stoelting's obesity dosing-weight table lists this drug, so the weight choice here is the tool's.",
+     "note": "Label: individual dose not over 4.5 mg/kg and generally not over 300 mg total. IV regional: not over 4 mg/kg. Neither Barash's nor Stoelting's obesity dosing-weight table lists this drug, so the weight choice here is the tool's. A review in Regional Anesthesia and Pain Medicine corroborates the 300 mg figure as the United States maximum for plain lidocaine, and is worth reading for what it says about the number itself. Maximum doses in labels and textbooks are not derived from randomised trials; the European maximum is 200 mg for the same drug, and the long-standing figure came from reports of toxicity during infiltration. The review argues a single milligram or per-kilogram ceiling cannot be justified, because the plasma level a dose produces depends mostly on where it is injected. Intercostal block gives the highest concentrations and subcutaneous infiltration the lowest, so treat this figure as a regulatory limit rather than a physiological one, and judge the real risk by site.",
      "src": [
-      "label-lidocaine"
+      "label-lidocaine",
+      "rosenberg-2004"
      ],
      "onset": "Lumbar epidural block within 5 to 15 minutes",
      "peak": null,
      "duration": "Surgical anesthesia about 1 to 2 hours; epinephrine 1:200,000 lengthens it noticeably",
      "kineticSrc": "book-miller",
      "kineticPage": 3582,
-     "peakNA": "a maximum dose ceiling, not a bolus"
+     "peakNA": "a maximum dose ceiling, not a bolus",
+     "pages": {}
     },
     {
      "use": "infusion",
@@ -3623,16 +3625,18 @@
      "unit": "mg",
      "weight": "fixed",
      "why": "Long-acting blocks and infiltration",
-     "note": "Label: most experience is with single doses up to 175 mg without epinephrine and up to 225 mg with epinephrine 1:200,000. The 0.75% concentration is not recommended for obstetric anesthesia.",
+     "note": "Label: most experience is with single doses up to 175 mg without epinephrine and up to 225 mg with epinephrine 1:200,000. The 0.75% concentration is not recommended for obstetric anesthesia. The same review in Regional Anesthesia and Pain Medicine covers bupivacaine. It does not confirm this milligram figure, and that is the point: it argues the maximum doses quoted for every local anaesthetic are not evidence based and that only block-specific ranges can be justified, since the site of injection matters more than the total dose. Read 175 mg as the labelled ceiling, not as a threshold where toxicity begins, and reduce it for an intercostal or interpleural block.",
      "src": [
-      "label-bupivacaine"
+      "label-bupivacaine",
+      "rosenberg-2004"
      ],
      "onset": "Slower than lidocaine because of its high pKa",
      "peak": null,
      "duration": "Suits procedures up to about 2.5 to 3 hours; epidural surgical anesthesia 3 to 4 hours",
      "kineticSrc": "book-miller",
      "kineticPage": 6043,
-     "peakNA": "a maximum dose ceiling, not a bolus"
+     "peakNA": "a maximum dose ceiling, not a bolus",
+     "pages": {}
     }
    ],
    "sideEffects": [
@@ -4896,15 +4900,17 @@
      "weightSrc": "aa-qrh-bronchospasm",
      "maxTotal": 2000,
      "why": "Bronchodilator when inhaled beta-2 agonist is not enough",
-     "note": "Second line after inhaled albuterol; watch for hypotension",
+     "note": "Second line after inhaled albuterol; watch for hypotension A Cochrane review of 14 randomised trials in 2,313 adults corroborates this independently: a single infusion of 1.2 g or 2 g given over 15 to 30 minutes reduced hospital admissions and improved lung function in adults whose asthma had not responded to oxygen, nebulised bronchodilators and steroids. The 2 g over 20 minutes on this card sits inside both the dose and the time window. The qualifier matters: the benefit is in severe exacerbations that have already failed first-line treatment, and an earlier review of the same question found no support for giving it routinely to everyone wheezing.",
      "src": [
-      "aa-qrh-bronchospasm"
+      "aa-qrh-bronchospasm",
+      "mgso4-cochrane-2014"
      ],
      "onset": "1.2 to 2 g IV over about 20 minutes, as an add-on after inhaled bronchodilators and steroids",
      "peak": null,
      "duration": "Second-line and off-label for severe asthma; watch for hypotension from smooth muscle relaxation",
      "kineticSrc": "mag-asthma",
-     "peakNA": "not applicable, an infusion given over 20 minutes rather than a bolus with a peak. The same toxicity endpoints apply, deep tendon reflexes first"
+     "peakNA": "not applicable, an infusion given over 20 minutes rather than a bolus with a peak. The same toxicity endpoints apply, deep tendon reflexes first",
+     "pages": {}
     }
    ],
    "sideEffects": [
@@ -5730,10 +5736,12 @@
      "duration": "Level falls to about half of peak within roughly 15 minutes; elimination half-life about 4 to 5 hours",
      "kineticSrc": "label-amisulpride",
      "why": "Prophylaxis, alone or with an antiemetic of a different class",
-     "note": "Single IV injection over 1 to 2 minutes at induction; no dilution needed.",
+     "note": "Single IV injection over 1 to 2 minutes at induction; no dilution needed. A phase III trial in Anesthesiology corroborates 5 mg independently of the label. In 1,147 patients with three or four risk factors, 5 mg given at induction alongside one standard non-dopaminergic antiemetic raised complete response from 46.6 to 57.7 percent. Two points follow for a plan. It was studied as an addition to ondansetron or dexamethasone rather than on its own, which is how it should appear here. And an earlier dose-finding trial tested 1, 5 and 20 mg: 5 mg was the best of the three and 20 mg did worse than 5, so this is not a drug to push upward.",
      "src": [
+      "amisulpride-aln-2018",
       "label-amisulpride"
-     ]
+     ],
+     "pages": {}
     },
     {
      "use": "rescue",
@@ -5749,10 +5757,12 @@
      "duration": "Level falls to about half of peak within roughly 15 minutes; elimination half-life about 4 to 5 hours",
      "kineticSrc": "label-amisulpride",
      "why": "The one agent FDA approved for rescue after prophylaxis with another class has failed",
-     "note": "Single IV injection over 1 to 2 minutes when nausea or vomiting occurs after surgery.",
+     "note": "Single IV injection over 1 to 2 minutes when nausea or vomiting occurs after surgery. A separate phase III trial in Anesthesiology corroborates 10 mg for this indication and explains why the rescue dose is double the prophylactic one. In 702 patients who vomited despite prophylaxis, 10 mg beat placebo, 41.7 against 28.5 percent, while 5 mg did not differ from placebo. So after a failed prophylaxis the smaller dose is not a weaker option, it is an ineffective one.",
      "src": [
+      "amisulpride-aln-2019",
       "label-amisulpride"
-     ]
+     ],
+     "pages": {}
     }
    ],
    "sideEffects": [
@@ -5959,12 +5969,14 @@
      "duration": "Half-life about 40 hours, which is why it is dosed early and may cover the period after discharge",
      "kineticSrc": "book-nagelhout",
      "why": "Long-acting 5-HT3 option; optimal timing not established",
-     "note": "Long-acting agents such as palonosetron and aprepitant should not routinely be redosed in the PACU.",
+     "note": "Long-acting agents such as palonosetron and aprepitant should not routinely be redosed in the PACU. A dose-ranging trial in Anesthesia & Analgesia corroborates 0.075 mg independently of the consensus panel. It compared 0.025, 0.050 and 0.075 mg against placebo, and only the 0.075 mg dose significantly raised complete response over the first 24 hours, 43 against 26 percent, with less intense nausea and less interference with function. The lower doses are in the literature but are not the effective ones.",
      "src": [
+      "palonosetron-aa-2008",
       "ponv-5"
      ],
      "kineticPage": 1491,
-     "peakNA": "not applicable, dosed by timing relative to surgery rather than titrated to a peak; the timing is on the onset line"
+     "peakNA": "not applicable, dosed by timing relative to surgery rather than titrated to a peak; the timing is on the onset line",
+     "pages": {}
     }
    ],
    "sideEffects": [
