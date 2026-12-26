@@ -3246,15 +3246,19 @@
      "onset": "Oral and IV are both dosed on a schedule rather than titrated",
      "duration": "Dosed every 6 hours in multimodal regimens; watch the 24-hour total across every route and product",
      "why": "Opioid-sparing baseline analgesia",
-     "note": "1000 mg every 6 h or 650 mg every 4 h, max 4000 mg/day from all sources. Under 50 kg: 15 mg/kg every 6 h, max 75 mg/kg/day. Give as a 15-minute infusion.",
+     "note": "1000 mg every 6 h or 650 mg every 4 h, max 4000 mg/day from all sources. Under 50 kg: 15 mg/kg every 6 h, max 75 mg/kg/day. Give as a 15-minute infusion. Barash's preoperative analgesia table corroborates this at 975 mg intravenously for an adult, which is the same dose in practice. The caution Barash attaches is narrower than the usual blanket warning about liver disease: avoid it in acute decompensated liver failure, rather than in any abnormal liver function.",
      "src": [
+      "book-barash",
       "label-acetaminophen"
      ],
      "peak": null,
      "kineticSrc": "book-jaffe",
      "kineticPage": 1561,
      "peakNotStated": "checked the label and section 12.2 gives no onset, no time to peak and no duration for analgesia, only that acetaminophen has analgesic and antipyretic activity. The nearest figure it offers is from a trial in section 14.2, a significant antipyretic effect through 6 hours against placebo. Widely quoted peaks of about an hour come from secondary sources, not the label",
-     "peakNotStatedSrc": "label-acetaminophen"
+     "peakNotStatedSrc": "label-acetaminophen",
+     "pages": {
+      "book-barash": 4656
+     }
     }
    ],
    "sideEffects": [
@@ -3515,12 +3519,16 @@
      "duration": "Commonly 1 to 2 mg/kg/h as part of a multimodal regimen; keep it in the running total against any local anesthetic the surgeon injects",
      "kineticSrc": "book-miller",
      "why": "Opioid-sparing, and it speeds return of bowel function",
-     "note": "Off-label: the optimal regimen is still uncertain. Count the infusion toward the patient's total local anesthetic load, and do not run it alongside a large block without recalculating. Follow your facility's protocol.",
+     "note": "Off-label: the optimal regimen is still uncertain. Count the infusion toward the patient's total local anesthetic load, and do not run it alongside a large block without recalculating. Follow your facility's protocol. Miller's corroborates the practice and gives the dose in different units, 1 to 2 mg/kg per hour, which it describes as commonly used in multimodal regimens across a wide range of procedures. At 70 kg that works out at roughly 1.2 to 2.3 mg per minute, so the bottom of the range here agrees while the top, 3 mg per minute, sits above what Miller's reports. Miller's also notes intravenous lidocaine has not been well studied for pain after thoracotomy or video-assisted thoracoscopic surgery, so the evidence is not uniform across operations.",
      "src": [
+      "book-miller",
       "poqi-multimodal"
      ],
      "kineticPage": 7284,
-     "peakNA": "infusion titrated to effect"
+     "peakNA": "infusion titrated to effect",
+     "pages": {
+      "book-miller": 7284
+     }
     }
    ],
    "sideEffects": [
@@ -6023,11 +6031,17 @@
      "duration": null,
      "kineticSrc": "bockbrader-2010",
      "why": "Opioid-sparing adjunct in ERAS pathways",
-     "note": "ERAS protocols commonly give 600 mg PO (or pregabalin 150 mg) before surgery. Renally excreted. Sedation, dizziness and respiratory depression with opioids are the reasons to be careful, especially in older or frail patients; many centers have pulled back from routine use.",
+     "note": "ERAS protocols commonly give 600 mg PO (or pregabalin 150 mg) before surgery. Renally excreted. Sedation, dizziness and respiratory depression with opioids are the reasons to be careful, especially in older or frail patients; many centers have pulled back from routine use. Read this one carefully, because the two sources disagree with each other and with the figure shown. Barash's preoperative analgesia table gives 300 mg by mouth under 65 and 100 to 300 mg at 65 or older, half the dose on this card. Miller's supports 600 mg from a volunteer study, but its own number-needed-to-treat table puts gabapentin 600 mg at 11, against about 2 to 3 for celecoxib, so this is a weak analgesic even at the higher dose. Barash notes gabapentin is cleared entirely by the kidneys and needs adjusting in renal failure, and that gabapentinoids cause excessive sedation and respiratory depression when combined with opioids. Given a number needed to treat of 11 and that interaction, 300 mg is the more defensible starting dose in an older or opioid-exposed patient.",
      "src": [
+      "book-barash",
+      "book-miller",
       "poqi-multimodal"
      ],
-     "kineticPage": 3262
+     "kineticPage": 3262,
+     "pages": {
+      "book-barash": 4656,
+      "book-miller": 11600
+     }
     }
    ],
    "sideEffects": [
@@ -6115,11 +6129,15 @@
      "duration": null,
      "kineticSrc": "bockbrader-2010",
      "why": "Opioid-sparing adjunct; the alternative to gabapentin in ERAS pathways",
-     "note": "150 mg PO before surgery in common protocols. Same sedation and renal cautions as gabapentin.",
+     "note": "150 mg PO before surgery in common protocols. Same sedation and renal cautions as gabapentin. Miller's corroborates 150 mg as a premedication dose, from a trial where it was combined with ibuprofen after day-case gynaecological laparoscopy; the same trial also tested 75 mg. Barash's postoperative inpatient table uses a much lower 25 to 50 mg twice daily, so do not read this preoperative figure as a continuing dose. The same sedation and respiratory depression caution applies as for gabapentin when opioids are on board.",
      "src": [
+      "book-miller",
       "poqi-multimodal"
      ],
-     "kineticPage": 2889
+     "kineticPage": 2889,
+     "pages": {
+      "book-miller": 9910
+     }
     }
    ],
    "sideEffects": [
@@ -6191,11 +6209,17 @@
      "duration": "Dosed 200 mg every 12 hours in multimodal regimens",
      "kineticSrc": "label-celecoxib",
      "why": "Opioid-sparing NSAID with less platelet inhibition; common in ERAS pathways",
-     "note": "200 mg PO before surgery, up to 400 mg daily in these protocols.",
+     "note": "200 mg PO before surgery, up to 400 mg daily in these protocols. The figure here is Barash's dose for a patient 65 or older. Barash's preoperative analgesia table gives 400 mg by mouth under 65 and 200 mg at 65 or older, so for most adults this card sits at half the recommended preoperative dose. Miller's number-needed-to-treat table supports the difference being real rather than nominal: about 2.1 for 400 mg against 3.5 for 200 mg. Barash says to avoid it in pre-existing renal failure, and Miller's notes COX-2 inhibitors may be better tolerated than non-selective agents in aspirin-sensitive asthma and are preferred by surgeons because platelet function is spared.",
      "src": [
+      "book-barash",
+      "book-miller",
       "poqi-multimodal"
      ],
-     "kineticPage": 1561
+     "kineticPage": 1561,
+     "pages": {
+      "book-barash": 4656,
+      "book-miller": 11600
+     }
     }
    ],
    "sideEffects": [
