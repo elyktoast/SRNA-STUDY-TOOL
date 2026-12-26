@@ -3989,10 +3989,10 @@
     {
      "use": "infusion",
      "label": "Hypotension, IV infusion",
-     "rate": "0.05 to 2 mcg/kg/min, titrated to mean arterial pressure, then weaned gradually",
+     "rate": "0.05 to 0.5 mcg/kg/min, titrated to mean arterial pressure in increments of 0.05 to 0.2 mcg/kg/min every 10 to 15 min, then weaned gradually",
      "weight": "TBW",
      "weightSrc": "label-epinephrine",
-     "note": "Label rate is for septic shock; dilute and infuse into a large vein. Read the top of this range with care. Stoelting's Pharmacology lists the adult continuous infusion as 1 to 35 mcg/min, which is roughly 0.015 to 0.5 mcg/kg/min in a 70 kg adult, so the figure here extends about four times above that table's ceiling. Miller's describes what the upper end does, in its paediatric guidance rather than for adults: starting doses of 0.05 to 0.2 mcg/kg/min, and at 1 to 2 mcg/kg/min profound vasoconstriction in the periphery and abdominal organs that shunts blood to the heart and brain. That is the trade being made at the top of this range, not simply more pressure, so start at 0.05 and treat anything approaching 1 mcg/kg/min as a decision about perfusing gut and limbs.",
+     "note": "Label rate is for septic shock; dilute and infuse into a large vein. The ceiling shown here is 0.5 mcg/kg/min, lowered from the label's 2, and the reasoning is worth knowing because the label argues against its own top figure. The same label states that epinephrine shows dose-proportional pharmacokinetics over 0.03 to 1.7 mcg/kg/min, so its suggested ceiling of 2 sits above the range it has kinetic data for. Every practice source runs lower still: Stoelting's Pharmacology gives the adult infusion as 1 to 35 mcg/min, roughly 0.015 to 0.5 mcg/kg/min at 70 kg, a published perioperative vasopressor table gives 0.01 to 0.5 mcg/kg/min, and teaching references for anaesthesia start at 0.01 to 0.02 and cap around 0.15. Miller's describes what the old top did: at 1 to 2 mcg/kg/min, profound vasoconstriction in the periphery and abdominal organs to shunt blood to the heart and brain, which is gut and limb ischaemia rather than extra pressure. The Surviving Sepsis Campaign 2021 guidelines point the same way by strategy rather than dose: noradrenaline is first line and adrenaline only an alternative where it is unavailable, the evidence for adrenaline is graded low, and the guidance is to add a second agent at a noradrenaline dose of 0.25 to 0.5 mcg/kg/min rather than escalate one drug. If 0.5 mcg/kg/min is not holding the pressure, the next move is another agent or a different diagnosis, not a bigger number. The label's full 0.05 to 2 range is kept here for reference.",
      "src": [
       "book-flood",
       "book-miller",
@@ -4051,12 +4051,16 @@
      "label": "Infusion, child",
      "rate": "0.01 to 1 mcg/kg/min, titrated",
      "weight": "TBW",
-     "note": "Pediatric range. For arrest the bolus is 10 mcg/kg (0.1 mL/kg of 1:10,000) IV or IO; by tracheal tube it is tenfold that, 100 mcg/kg. The floor here is the pediatric chart's 0.01, not the adult label's 0.05.",
+     "note": "Pediatric range. For arrest the bolus is 10 mcg/kg (0.1 mL/kg of 1:10,000) IV or IO; by tracheal tube it is tenfold that, 100 mcg/kg. The floor here is the pediatric chart's 0.01, not the adult label's 0.05. Miller's addresses this range directly and places the working dose well below the top: typical starting doses in children are 0.05 to 0.2 mcg/kg/min, and at 1 to 2 mcg/kg/min there is profound vasoconstriction in the periphery and abdominal organs, shunting blood to the heart and brain. The ceiling shown here, 1 mcg/kg/min, is therefore the point where that trade begins rather than a target. The adult card on this drug has been narrowed to 0.5 for the same reason; this range is left wider because the paediatric charts and PALS support it, but treat anything above 0.2 as a decision about perfusing gut and limbs.",
      "src": [
+      "book-miller",
       "pals-2020",
-      "peds-dose-chart",
-      "peds-anesth-doses"
-     ]
+      "peds-anesth-doses",
+      "peds-dose-chart"
+     ],
+     "pages": {
+      "book-miller": 11133
+     }
     },
     {
      "use": "anaphylaxis",
