@@ -4865,9 +4865,10 @@
      "weight": "TBW",
      "weightSrc": "book-barash",
      "why": "Opioid-sparing NMDA antagonist adjuvant",
-     "note": "30 to 50 mg/kg as a loading dose, followed by an infusion of 6 to 20 mg/kg/hr, from Barash's table of perioperative magnesium indications. This is the opioid-sparing use; it is off-label, as the note on the obstetric dose already said. Barash gives the figure as mg/kg without naming a dosing weight, so total body weight is used here and is worth checking yourself in an obese patient. Watch for weakness, loss of deep tendon reflexes and potentiation of neuromuscular blockade. Barash's perioperative magnesium table gives the infusion this card stops short of: a 30 to 50 mg/kg load, the range shown, followed by 6 to 20 mg/kg per hour. The same table gives 150 to 600 mg as a perineural adjuvant alongside the primary local anaesthetic, which is a different use from this one and a much smaller dose, so do not carry the per-kilogram figure into a block.",
+     "note": "30 to 50 mg/kg as a loading dose, followed by an infusion of 6 to 20 mg/kg/hr, from Barash's table of perioperative magnesium indications. This is the opioid-sparing use; it is off-label, as the note on the obstetric dose already said. Barash gives the figure as mg/kg without naming a dosing weight, so total body weight is used here and is worth checking yourself in an obese patient. Watch for weakness, loss of deep tendon reflexes and potentiation of neuromuscular blockade. Barash's perioperative magnesium table gives the infusion this card stops short of: a 30 to 50 mg/kg load, the range shown, followed by 6 to 20 mg/kg per hour. The same table gives 150 to 600 mg as a perineural adjuvant alongside the primary local anaesthetic, which is a different use from this one and a much smaller dose, so do not carry the per-kilogram figure into a block. A meta-analysis of randomised trials in Anesthesiology corroborates the practice rather than this exact figure, and puts a number on what it buys: opioid use fell by about 10.5 mg of intravenous morphine equivalents against control. Two caveats come with it. Part of the variation between trials was explained by whether magnesium was given intraoperatively alone or continued afterwards, which argues for the infusion rather than a single load. And a later umbrella review found the benefit held up but that heterogeneity was substantial for every outcome, so treat this as a real but modest adjunct.",
      "src": [
-      "book-barash"
+      "book-barash",
+      "magnesium-aln-2013"
      ],
      "pages": {
       "book-barash": 1238
@@ -5017,8 +5018,9 @@
      "weight": "TBW",
      "weightSrc": "peds-dose-chart",
      "singleMax": 2000,
-     "note": "25 to 50 mg/kg IV over 10 to 20 minutes, to a maximum of 2 g. Watch the same toxicity endpoints as in an adult, deep tendon reflexes fading first. The label does not establish this in children, so pediatric practice references are what this figure rests on: off-label, but standard. Coté gives the same 25 to 50 mg/kg with a 2 g maximum, but for torsades de pointes rather than bronchospasm. The dose magnitude agrees; the indication does not, so this is not a second voice for this use.",
+     "note": "25 to 50 mg/kg IV over 10 to 20 minutes, to a maximum of 2 g. Watch the same toxicity endpoints as in an adult, deep tendon reflexes fading first. The label does not establish this in children, so pediatric practice references are what this figure rests on: off-label, but standard. Coté gives the same 25 to 50 mg/kg with a 2 g maximum, but for torsades de pointes rather than bronchospasm. The dose magnitude agrees; the indication does not, so this is not a second voice for this use. A Cochrane review of children corroborates the intervention, though not this milligram figure, since it pooled trials at any dose. It is worth knowing how thin the evidence is: five trials and 182 children, with only 115 in the main admission analysis, and the reviewers said the studies were small enough that the benefits and harms cannot be stated with confidence, and too few to tell whether the reduction in admissions varied with age or severity. The adult evidence behind the same drug is much stronger, so do not carry adult confidence into a child.",
      "src": [
+      "mgso4-peds-cochrane-2016",
       "peds-dose-chart"
      ]
     }
