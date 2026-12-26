@@ -1180,12 +1180,32 @@
    "reviewEveryMonths": 12
   },
   {
+   "id": "magnesium-aln-2013",
+   "tier": 4,
+   "org": "Anesthesiology",
+   "title": "De Oliveira GS Jr, Castro-Alves LJ, Khan JH, McCarthy RJ. Perioperative systemic magnesium to minimize postoperative pain: a meta-analysis of randomized controlled trials",
+   "version": "2013;119(1):178-190",
+   "url": "https://doi.org/10.1097/ALN.0b013e318297630d",
+   "lastChecked": "2026-12-25",
+   "reviewEveryMonths": 60
+  },
+  {
    "id": "mgso4-cochrane-2014",
    "tier": 4,
    "org": "Cochrane Database of Systematic Reviews",
    "title": "Kew KM, Kirtchuk L, Michell CI. Intravenous magnesium sulfate for treating adults with acute asthma in the emergency department",
    "version": "2014, Issue 5, Art. No. CD010909",
    "url": "https://doi.org/10.1002/14651858.CD010909.pub2",
+   "lastChecked": "2026-12-25",
+   "reviewEveryMonths": 60
+  },
+  {
+   "id": "mgso4-peds-cochrane-2016",
+   "tier": 4,
+   "org": "Cochrane Database of Systematic Reviews",
+   "title": "Griffiths B, Kew KM. Intravenous magnesium sulfate for treating children with acute asthma in the emergency department",
+   "version": "2016, Issue 4, Art. No. CD011050",
+   "url": "https://doi.org/10.1002/14651858.CD011050.pub2",
    "lastChecked": "2026-12-25",
    "reviewEveryMonths": 60
   },
