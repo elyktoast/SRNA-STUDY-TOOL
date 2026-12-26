@@ -1055,13 +1055,17 @@
      "onset": "Faster than morphine; a bolus is working well before morphine would be",
      "duration": "Analgesia lasts 4 to 5 hours",
      "why": "Longer-acting opioid for postoperative pain",
-     "note": "Give slowly over at least 2 to 3 min; lower starting dose in older, debilitated, hepatic or renal patients",
+     "note": "Give slowly over at least 2 to 3 min; lower starting dose in older, debilitated, hepatic or renal patients Stoelting's Pharmacology corroborates the bottom of this range but in a different setting, so read it with the context attached. Its table of starting intravenous patient-controlled analgesia regimens gives a hydromorphone bolus of 0.2 to 0.4 mg with a 6 to 10 minute lockout and a basal rate of 0 to 0.4 mg per hour. That is small and frequent where this card is larger and every 2 to 3 hours. The useful comparison is that 1 mg at the top of this range is roughly two to five times a PCA bolus, so it is a dose for a patient being watched, not a routine starting point.",
      "src": [
+      "book-flood",
       "label-hydromorphone"
      ],
      "peak": "About 20 minutes after an IV bolus, against about 94 minutes for an equivalent morphine bolus",
      "kineticSrc": "book-miller",
-     "kineticPage": 2849
+     "kineticPage": 2849,
+     "pages": {
+      "book-flood": 806
+     }
     }
    ],
    "sideEffects": [
@@ -2469,12 +2473,19 @@
      "rate": "10 to 35 mcg/min, titrated, not over 200 mcg/min",
      "weight": "fixed",
      "src": [
+      "book-flood",
+      "book-nagelhout",
       "label-phenylephrine"
      ],
      "onset": "Under 1 minute",
      "peak": "1 minute",
      "duration": "15 to 20 minutes",
-     "kineticSrc": "nagelhout-vasoactive"
+     "kineticSrc": "nagelhout-vasoactive",
+     "pages": {
+      "book-flood": 1438,
+      "book-nagelhout": 227
+     },
+     "note": "Two texts corroborate this independently and between them bracket the whole range. Nagelhout's vasoactive table gives 0.15 to 0.75 mcg/kg/min, about 10 to 50 mcg/min in a 70 kg adult, which is the starting range shown here, and its vasopressor table gives 20 to 200 mcg/min with the same 200 ceiling this card carries. Stoelting's Pharmacology runs higher at 20 to 300 mcg/min. Nagelhout adds the kinetics, onset under a minute, peak at one minute and duration 15 to 20 minutes, so it is titratable minute to minute. Two clinical points: the reflex bradycardia is baroreceptor-mediated and is the reason careful titration matters, and the same property makes phenylephrine the pressor of choice when the patient is also in a supraventricular tachycardia."
     }
    ],
    "sideEffects": [
@@ -3956,14 +3967,20 @@
      "rate": "0.05 to 2 mcg/kg/min, titrated to mean arterial pressure, then weaned gradually",
      "weight": "TBW",
      "weightSrc": "label-epinephrine",
-     "note": "Label rate is for septic shock; dilute and infuse into a large vein.",
+     "note": "Label rate is for septic shock; dilute and infuse into a large vein. Read the top of this range with care. Stoelting's Pharmacology lists the adult continuous infusion as 1 to 35 mcg/min, which is roughly 0.015 to 0.5 mcg/kg/min in a 70 kg adult, so the figure here extends about four times above that table's ceiling. Miller's describes what the upper end does, in its paediatric guidance rather than for adults: starting doses of 0.05 to 0.2 mcg/kg/min, and at 1 to 2 mcg/kg/min profound vasoconstriction in the periphery and abdominal organs that shunts blood to the heart and brain. That is the trade being made at the top of this range, not simply more pressure, so start at 0.05 and treat anything approaching 1 mcg/kg/min as a decision about perfusing gut and limbs.",
      "src": [
+      "book-flood",
+      "book-miller",
       "label-epinephrine"
      ],
      "onset": "Under 1 minute",
      "peak": "1 to 2 minutes",
      "duration": "5 to 10 minutes",
-     "kineticSrc": "nagelhout-vasoactive"
+     "kineticSrc": "nagelhout-vasoactive",
+     "pages": {
+      "book-flood": 1438,
+      "book-miller": 11133
+     }
     }
    ],
    "sideEffects": [
