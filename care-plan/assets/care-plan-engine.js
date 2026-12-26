@@ -347,7 +347,7 @@
     const ka = add('Multimodal analgesia', 'ketamine_analgesia', 'bolus'); if (ka) ka.recommended = (ctx.osa || ctx.stopBangHigh || ctx.opioidTolerant) && !avoid('ketamine_analgesia');
     add('Multimodal analgesia', 'magnesium', 'analgesia');
     if (f.has('cond:pregnant') || f.has('cond:pregnant_t2')) add('Rescue', 'magnesium', 'preeclampsia');
-    add('Multimodal analgesia', 'celecoxib', 'preop');
+    add('Multimodal analgesia', 'celecoxib', ctx.ageOver65 ? 'preop_older' : 'preop');
     add('Multimodal analgesia', 'gabapentin', 'preop');
     add('Multimodal analgesia', 'pregabalin', 'preop');
     add('Multimodal analgesia', 'lidocaine', 'infusion');
