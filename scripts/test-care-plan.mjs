@@ -115,6 +115,11 @@ t('Data: midazolam and ketamine induction follow the texts, not the label', () =
     'celecoxib under-65 dose wrong');
   assert.deepEqual(use('celecoxib', 'Preoperative oral dose, 65 or older').fixed, [200, 200],
     'celecoxib 65-and-over dose wrong');
+  // Epinephrine's infusion ceiling is deliberately 0.5, not the label's 2. The label itself
+  // only claims dose-proportional kinetics to 1.7, and Miller's puts profound peripheral and
+  // splanchnic vasoconstriction at 1 to 2. Do not restore the label figure.
+  assert.match(use('epinephrine', 'Hypotension, IV infusion').rate, /0\.05 to 0\.5 mcg\/kg\/min/,
+    'epinephrine infusion ceiling reverted to the label range');
   const ket = use('ketamine', 'Induction, IV over 60 s');
   assert.deepEqual(ket.perKg, [1, 2], 'ketamine induction reverted to the label range');
   // typical must never sit at the top of the range, which would nudge toward the maximum.
