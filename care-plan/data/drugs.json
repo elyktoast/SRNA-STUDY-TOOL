@@ -341,6 +341,12 @@
      "noteAdultOnly": true,
      "pages": {
       "book-barash": 4500
+     },
+     "deviation": {
+      "from": "label-ketamine",
+      "stated": "1 to 4.5 mg/kg",
+      "shown": "1 to 2 mg/kg",
+      "why": "Barash teaches 1 to 2 mg/kg and uses 1 for rapid sequence induction. No current text recommends anything near 4.5 mg/kg intravenously."
      }
     }
    ],
@@ -492,6 +498,12 @@
       "book-miller": 2523,
       "book-barash": 1501,
       "book-flood": 597
+     },
+     "deviation": {
+      "from": "label-midazolam-dose",
+      "stated": "0.3 to 0.35 mg/kg",
+      "shown": "0.1 to 0.2 mg/kg",
+      "why": "Miller's, Barash and Stoelting's Pharmacology all teach 0.1 to 0.2 mg/kg. Nothing current teaches 0.35, which is 24.5 mg in a 70 kg adult; the label's range dates from when midazolam was used as a sole induction agent."
      }
     },
     {
@@ -520,7 +532,13 @@
       "book-barash": 1501,
       "book-flood": 597
      },
-     "note": "Caution on this figure. It is the label's, but three texts agree on a lower dose: Miller's gives 0.1 to 0.2 mg/kg in premedicated patients and up to 0.3 mg/kg unpremedicated, Barash's dosing table gives 0.1 to 0.2 mg/kg, and Stoelting's Pharmacology gives 0.1 to 0.2 mg/kg over 30 to 60 seconds. Nothing current teaches 0.35 mg/kg. Stoelting's also notes midazolam is seldom used as a sole induction agent now, which is why the label's range still reflects 1980s practice. Use 0.1 to 0.2 mg/kg as the working dose. The figure shown is now the dose the textbooks teach, not the label's. Miller's gives 0.1 to 0.2 mg/kg in premedicated patients and up to 0.3 mg/kg unpremedicated, Barash's dosing table gives 0.1 to 0.2 mg/kg, and Stoelting's Pharmacology gives 0.1 to 0.2 mg/kg over 30 to 60 seconds. The label's own figures run higher, 0.3 to 0.35 mg/kg under 55 and 0.3 mg/kg at 55 or older, and are kept here for reference only: Stoelting's notes midazolam is seldom used as a sole induction agent now, so the label's range still reflects practice from when it was. Miller's states elderly patients need smaller doses than younger ones but gives no separate figure, so this band carries the same range. Start at 0.1 mg/kg and titrate."
+     "note": "Caution on this figure. It is the label's, but three texts agree on a lower dose: Miller's gives 0.1 to 0.2 mg/kg in premedicated patients and up to 0.3 mg/kg unpremedicated, Barash's dosing table gives 0.1 to 0.2 mg/kg, and Stoelting's Pharmacology gives 0.1 to 0.2 mg/kg over 30 to 60 seconds. Nothing current teaches 0.35 mg/kg. Stoelting's also notes midazolam is seldom used as a sole induction agent now, which is why the label's range still reflects 1980s practice. Use 0.1 to 0.2 mg/kg as the working dose. The figure shown is now the dose the textbooks teach, not the label's. Miller's gives 0.1 to 0.2 mg/kg in premedicated patients and up to 0.3 mg/kg unpremedicated, Barash's dosing table gives 0.1 to 0.2 mg/kg, and Stoelting's Pharmacology gives 0.1 to 0.2 mg/kg over 30 to 60 seconds. The label's own figures run higher, 0.3 to 0.35 mg/kg under 55 and 0.3 mg/kg at 55 or older, and are kept here for reference only: Stoelting's notes midazolam is seldom used as a sole induction agent now, so the label's range still reflects practice from when it was. Miller's states elderly patients need smaller doses than younger ones but gives no separate figure, so this band carries the same range. Start at 0.1 mg/kg and titrate.",
+     "deviation": {
+      "from": "label-midazolam-dose",
+      "stated": "0.3 mg/kg",
+      "shown": "0.1 to 0.2 mg/kg",
+      "why": "Same three texts. Miller's adds that elderly patients need less than younger ones but gives no separate figure, so this band carries the younger range with a note to start at 0.1."
+     }
     },
     {
      "use": "induction_debilitated",
@@ -548,7 +566,13 @@
       "book-barash": 1501,
       "book-flood": 597
      },
-     "note": "Caution on this figure. It is the label's, but three texts agree on a lower dose: Miller's gives 0.1 to 0.2 mg/kg in premedicated patients and up to 0.3 mg/kg unpremedicated, Barash's dosing table gives 0.1 to 0.2 mg/kg, and Stoelting's Pharmacology gives 0.1 to 0.2 mg/kg over 30 to 60 seconds. Nothing current teaches 0.35 mg/kg. Stoelting's also notes midazolam is seldom used as a sole induction agent now, which is why the label's range still reflects 1980s practice. Use 0.1 to 0.2 mg/kg as the working dose. The figure shown is now the dose the textbooks teach, not the label's. Miller's gives 0.1 to 0.2 mg/kg in premedicated patients and up to 0.3 mg/kg unpremedicated, Barash's dosing table gives 0.1 to 0.2 mg/kg, and Stoelting's Pharmacology gives 0.1 to 0.2 mg/kg over 30 to 60 seconds. The label's own figures run higher, 0.3 to 0.35 mg/kg under 55 and 0.3 mg/kg at 55 or older, and are kept here for reference only: Stoelting's notes midazolam is seldom used as a sole induction agent now, so the label's range still reflects practice from when it was. None of the three texts gives a separate figure for debilitated patients, so this band carries the same range. Start at 0.1 mg/kg, and remember midazolam takes about 1 to 5 minutes to reach its effect site, so space the doses or you will stack them."
+     "note": "Caution on this figure. It is the label's, but three texts agree on a lower dose: Miller's gives 0.1 to 0.2 mg/kg in premedicated patients and up to 0.3 mg/kg unpremedicated, Barash's dosing table gives 0.1 to 0.2 mg/kg, and Stoelting's Pharmacology gives 0.1 to 0.2 mg/kg over 30 to 60 seconds. Nothing current teaches 0.35 mg/kg. Stoelting's also notes midazolam is seldom used as a sole induction agent now, which is why the label's range still reflects 1980s practice. Use 0.1 to 0.2 mg/kg as the working dose. The figure shown is now the dose the textbooks teach, not the label's. Miller's gives 0.1 to 0.2 mg/kg in premedicated patients and up to 0.3 mg/kg unpremedicated, Barash's dosing table gives 0.1 to 0.2 mg/kg, and Stoelting's Pharmacology gives 0.1 to 0.2 mg/kg over 30 to 60 seconds. The label's own figures run higher, 0.3 to 0.35 mg/kg under 55 and 0.3 mg/kg at 55 or older, and are kept here for reference only: Stoelting's notes midazolam is seldom used as a sole induction agent now, so the label's range still reflects practice from when it was. None of the three texts gives a separate figure for debilitated patients, so this band carries the same range. Start at 0.1 mg/kg, and remember midazolam takes about 1 to 5 minutes to reach its effect site, so space the doses or you will stack them.",
+     "deviation": {
+      "from": "label-midazolam-dose",
+      "stated": "0.15 to 0.25 mg/kg",
+      "shown": "0.1 to 0.2 mg/kg",
+      "why": "No text gives a separate debilitated figure. Left at the taught range rather than above it, since it would otherwise sit higher than the healthy-patient band."
+     }
     }
    ],
    "sideEffects": [
@@ -4005,6 +4029,12 @@
      "pages": {
       "book-flood": 1438,
       "book-miller": 11133
+     },
+     "deviation": {
+      "from": "label-epinephrine",
+      "stated": "0.05 to 2 mcg/kg/min",
+      "shown": "0.05 to 0.5 mcg/kg/min",
+      "why": "The same label states dose-proportional pharmacokinetics only over 0.03 to 1.7 mcg/kg/min, so its ceiling exceeds the range it has data for. Practice sources run 0.01 to 0.5, and Miller's puts profound peripheral and splanchnic vasoconstriction at 1 to 2 mcg/kg/min."
      }
     }
    ],
@@ -4444,6 +4474,12 @@
      "pages": {
       "book-flood": 1569,
       "book-stoelting": 715
+     },
+     "deviation": {
+      "from": "label-hydralazine",
+      "stated": "20 to 40 mg",
+      "shown": "5 to 20 mg",
+      "why": "Stoelting's Pharmacology gives 5 to 20 mg and Stoelting's Co-Existing Disease 5 to 10 mg every 20 to 30 minutes for preeclampsia. The label is two to four times either figure on a drug this tool surfaces for preeclampsia."
      }
     }
    ],
@@ -6101,6 +6137,12 @@
      "pages": {
       "book-barash": 4656,
       "book-miller": 11600
+     },
+     "deviation": {
+      "from": "poqi-multimodal",
+      "stated": "600 mg",
+      "shown": "300 mg",
+      "why": "Barash's preoperative analgesia table gives 300 mg under 65 and 100 to 300 mg at 65 or older. Miller's own number needed to treat for gabapentin 600 mg is 11, against about 2 to 3 for celecoxib, so the extra 300 mg buys little against the sedation and respiratory depression gabapentinoids cause with opioids."
      }
     }
    ],

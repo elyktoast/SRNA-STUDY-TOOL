@@ -126,6 +126,26 @@ t('Data: midazolam and ketamine induction follow the texts, not the label', () =
   assert.ok(ket.typicalPerKg == null || ket.typicalPerKg < ket.perKg[1], 'ketamine typical is at the range maximum');
 });
 
+// Every recorded deviation must name a source the use actually cites, and say what that
+// source states, what the card shows instead, and why. A deviation that cites a source the
+// card does not list would be unauditable, which defeats the point of recording it.
+t('Data: recorded deviations are complete and cite a source the use carries', () => {
+  const ids = new Set(sources.map(s => s.id));
+  let n = 0;
+  for (const d of data.drugs) for (const group of ['uses', 'pedUses']) for (const u of d[group] || []) {
+    if (!u.deviation) continue;
+    n++;
+    const where = d.id + ' / ' + (u.label || '(no label)');
+    for (const field of ['from', 'stated', 'shown', 'why'])
+      assert.ok(u.deviation[field], where + ' deviation is missing ' + field);
+    assert.ok(ids.has(u.deviation.from), where + ' deviation cites unknown source ' + u.deviation.from);
+    assert.ok((u.src || []).includes(u.deviation.from),
+      where + ' deviates from ' + u.deviation.from + ' but does not cite it');
+    assert.notEqual(u.deviation.stated, u.deviation.shown, where + ' deviation states no difference');
+  }
+  assert.ok(n >= 7, 'expected the recorded deviations to still be present, found ' + n);
+});
+
 t('Data: tier 1 and 2 sources have a URL and check date', () => {
   for (const s of sources) if (s.tier === 1 || s.tier === 2) assert.ok(s.url && s.lastChecked, s.id);
 });
