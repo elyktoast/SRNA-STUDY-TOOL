@@ -744,10 +744,15 @@
      "duration": "30 to 60 minutes after a single IV dose up to 100 mcg; respiratory depression can outlast the analgesia",
      "why": "Blunts the response to laryngoscopy; intraoperative analgesia",
      "src": [
+      "book-miller",
       "label-fentanyl"
      ],
      "peak": "Maximal analgesia may take several minutes; peak respiratory depression 5 to 15 minutes after a single IV dose",
-     "kineticSrc": "label-fentanyl"
+     "kineticSrc": "label-fentanyl",
+     "pages": {
+      "book-miller": 2815
+     },
+     "note": "Miller's speaks to adult bolus dosing but at a lower range and for a narrower purpose, so read it as context rather than confirmation. For monitored anaesthesia care it gives intermittent intravenous boluses of 25 to 50 mcg, which is half the range shown here, and says to reduce that further in older adults or when it is given with another sedative or hypnotic. The figure on this card is a general starting dose; if the case is sedation rather than general anaesthesia, start at the lower number and expect to go lower again in an older patient."
     },
     {
      "use": "premed",
@@ -2407,7 +2412,26 @@
      "treat": "Usually supportive"
     }
    ],
-   "flags": [],
+   "flags": [
+    {
+     "when": {},
+     "level": "consider",
+     "text": "As an antisialagogue the drying effect takes about 15 to 30 minutes, so give it in the preoperative area rather than on the way to the room. Barash gives 0.2 to 0.4 mg intramuscularly or intravenously for that purpose, which is a larger dose than the intraoperative vagal dose on this card and a different indication.",
+     "src": [
+      "book-barash"
+     ],
+     "page": 2378
+    },
+    {
+     "when": {},
+     "level": "caution",
+     "text": "Do not rely on an intramuscular anticholinergic in the premedication to prevent the oculocardiac reflex: Barash reports that it is ineffective given that way. Atropine given intravenously within 30 minutes of surgery may reduce the incidence instead.",
+     "src": [
+      "book-barash"
+     ],
+     "page": 4150
+    }
+   ],
    "sourceIds": [
     "label-glycopyrrolate",
     "nagelhout-reversal"
